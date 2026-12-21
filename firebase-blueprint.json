@@ -1,0 +1,731 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public non-PII social audio profile for Vdaa Talk users.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "Unique persistent anonymous handle (e.g. Vdaa_83921)" },
+        "displayName": { "type": "string", "description": "Public display alias" },
+        "bio": { "type": "string", "description": "Short user bio" },
+        "avatarColorIndex": { "type": "integer", "description": "Color palette index 0..10" },
+        "anonymousMode": { "type": "boolean", "description": "Whether public alias hides real name" },
+        "level": { "type": "integer", "description": "Current progression level (>= 1)" },
+        "totalXp": { "type": "integer", "description": "Accumulated experience points" },
+        "premiumMember": { "type": "boolean", "description": "Premium removal protection entitlement" },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted", "suspended"] },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether user completed mandatory post-login name setup" },
+        "dailyStreak": { "type": "integer", "description": "Consecutive daily login streak count" },
+        "lastCheckInDate": { "type": "string", "description": "Last UTC check-in date (YYYY-MM-DD)" },
+        "totalCheckIns": { "type": "integer", "description": "Total lifetime daily login check-ins" },
+        "allowFriendRequests": { "type": "boolean", "description": "Whether other users can send friend requests" },
+        "directCallDnd": { "type": "boolean", "description": "When true, friends cannot initiate incoming 1-to-1 direct voice calls to this user" },
+        "online": { "type": "boolean", "description": "Live online presence indicator" },
+        "lastSeenEpochMs": { "type": "integer", "description": "UTC epoch ms of last online heartbeat" },
+        "roomBanned": { "type": "boolean", "description": "True if account is banned from creating/entering rooms due to multi-account/clone device policy" },
+        "roomBanReason": { "type": "string", "description": "Reason why account is banned from rooms" },
+        "deviceIdHash": { "type": "string", "description": "Privacy-safe SHA-256 device hash for anti-clone & 3-account device enforcement" },
+        "relationshipStatus": { "type": "string", "enum": ["single", "bonded", "cooling_off_unlink"], "description": "One-Bond relationship status with 24h cooling-off support" },
+        "bondId": { "type": "string", "description": "Active or cooling-off PartnerBond document ID" },
+        "bondedPartnerId": { "type": "string", "description": "UID of currently bonded partner" },
+        "bondedPartnerName": { "type": "string", "description": "Display name of currently bonded partner" },
+        "bondStartedEpochMs": { "type": "integer", "description": "UTC epoch ms when bond became active" },
+        "unlinkRequestedAtEpochMs": { "type": "integer", "description": "UTC epoch ms when 24h cooling-off unlink started" },
+        "unlinkEffectiveAtEpochMs": { "type": "integer", "description": "UTC epoch ms when 24h cooling-off unlink completes" },
+        "recentlyUnlinkedUntilEpochMs": { "type": "integer", "description": "UTC epoch ms until which Recently Unlinked / Bond Ended transparency tag appears" },
+        "bondShieldOff": { "type": "boolean", "description": "True if bonded user force-enabled flirty lounge games (No-Dual-Chemistry override)" },
+        "loyalStreakDays": { "type": "integer", "description": "Loyal bond streak days" },
+        "sanctuaryRoomId": { "type": "string", "description": "Private 2-seat Couple Sanctuary room ID" },
+        "flirtActivityCount": { "type": "integer", "description": "Count of spicy cards / flirty lounge plays for Vibe Meter transparency" },
+        "loungeSessionsCount": { "type": "integer", "description": "Count of Velvet Lounge entries for Vibe Meter transparency" },
+        "lastFlirtActivityEpochMs": { "type": "integer", "description": "UTC epoch ms of latest flirty lounge activity" },
+        "activityPresence": { "type": "string", "enum": ["online", "in_couple_room", "in_social_lounge", "offline"], "description": "Clean live activity indicator" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "username", "displayName", "bio", "avatarColorIndex", "anonymousMode", "level", "totalXp", "premiumMember", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "PrivateAccount": {
+      "title": "PrivateAccount",
+      "description": "PII-isolated private identity link record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "linkedProvider": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "linkedProvider", "createdAt", "updatedAt"]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "Private user coin balance and gift totals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "coinBalance": { "type": "integer" },
+        "totalSpentCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "coinBalance", "totalSpentCoins", "createdAt", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable financial coin ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "txType": { "type": "string", "enum": ["topup", "gift_sent", "reward"] },
+        "amount": { "type": "integer" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "txType", "amount", "description", "createdAt"]
+    },
+    "UserBlock": {
+      "title": "UserBlock",
+      "description": "User block entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "blockedUserId": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "blockedUserId", "blockedUsername", "createdAt"]
+    },
+    "VoiceRoom": {
+      "title": "VoiceRoom",
+      "description": "Social audio room with 50-member capacity and 10 speaker seats.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "ownerUsername": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "category": { "type": "string" },
+        "backgroundThemeId": { "type": "string", "description": "Owner-selected aesthetic background theme ID" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "status": { "type": "string", "enum": ["active", "locked", "closed", "suspended"] },
+        "maxMembers": { "type": "integer" },
+        "maxSpeakers": { "type": "integer" },
+        "memberCount": { "type": "integer" },
+        "speakerCount": { "type": "integer" },
+        "announcementLocked": { "type": "boolean" },
+        "announcementText": { "type": "string" },
+        "announcementBy": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "approvedMemberUids": { "type": "array", "description": "Permanent approved room members who can enter even when room is locked" },
+        "adminUids": { "type": "array" },
+        "bannedUids": { "type": "array" },
+        "tempBans": { "type": "object", "description": "Map of uid -> UTC expiry epoch ms for 10-minute vote-out bans" },
+        "tempBanNames": { "type": "object", "description": "Map of uid -> display name for temporary bans list" },
+        "adminVoteMap": { "type": "object", "description": "Map of candidate uid -> array of voter uids for Vote-to-Admin (7 votes -> 30 min)" },
+        "tempAdmins": { "type": "object", "description": "Map of uid -> UTC expiry epoch ms for 30-minute voted temporary room admins" },
+        "tempAdminCooldowns": { "type": "object", "description": "Map of uid -> UTC cooldown expiry epoch ms (1 hour after 30-min voted admin ends)" },
+        "bigBossTakeoverActive": { "type": "boolean", "description": "True when BIG BOSS muted all speakers and took over the room mic" },
+        "bigBossBroadcastAudioUrl": { "type": "string", "description": "Optional audio clip URL broadcast to room during takeover" },
+        "bigBossArrivalNonce": { "type": "integer", "description": "Monotonic counter triggering Big Boss entry voice/sound in room" },
+        "bigBossArrivalPhrase": { "type": "string", "description": "Spoken entry phrase for Big Boss arrival" },
+        "bigBossArrivalAudioUrl": { "type": "string", "description": "Optional custom audio URL played before Big Boss enters" },
+        "peakConcurrentListeners": { "type": "integer", "description": "Highest simultaneous listener count recorded in this room" },
+        "totalRoomJoins": { "type": "integer", "description": "Cumulative count of room join events" },
+        "totalSeatDurationSeconds": { "type": "integer", "description": "Cumulative speaker seat duration in seconds across completed seat sessions" },
+        "completedSeatSessions": { "type": "integer", "description": "Count of completed speaker seat sessions for computing average time on seat" },
+        "totalMessagesSent": { "type": "integer", "description": "Total room chat and reaction messages sent" },
+        "totalGiftsReceived": { "type": "integer", "description": "Total gifts sent inside this room" },
+        "totalGiftCoinsReceived": { "type": "integer", "description": "Total coin value of gifts sent inside this room" },
+        "youtubeEnabled": { "type": "boolean", "description": "Owner-controlled room setting enabling the 16:9 YouTube watch-together stage" },
+        "youtubeVideoId": { "type": "string", "description": "Validated 11-character YouTube video ID currently loaded on stage (empty when idle)" },
+        "youtubeVideoTitle": { "type": "string", "description": "Title of the currently loaded YouTube video" },
+        "youtubeChannelTitle": { "type": "string", "description": "Channel or uploader name of the currently loaded YouTube video" },
+        "youtubeThumbnailUrl": { "type": "string", "description": "HTTPS thumbnail URL for the active YouTube video" },
+        "youtubePlaying": { "type": "boolean", "description": "Synchronized play/pause playback state controlled by the room owner" },
+        "youtubePositionSeconds": { "type": "integer", "description": "Playback position in seconds at youtubeUpdatedAtEpochMs for live drift sync" },
+        "youtubeUpdatedAtEpochMs": { "type": "integer", "description": "UTC epoch milliseconds when the room owner last updated YouTube playback state" },
+        "youtubeStartedBy": { "type": "string", "description": "Display name of the room owner who started the current YouTube video" },
+        "activeGame": { "type": "object", "description": "Optional live in-room social game state (rapid_fire, truth_dare, debate) synced across participants; null when idle" },
+        "debateVotes": { "type": "object", "description": "Map of uid -> 'A' or 'B' representing live room debate votes" },
+        "autoWipeChatMinutes": { "type": "integer", "description": "Ephemeral chat window in minutes (0=off, 5, 15, or 60)" },
+        "voiceProvider": { "type": "string", "enum": ["LIVEKIT", "AGORA", "JITSI"], "description": "Room-locked active cascading voice provider" },
+        "voiceProviderEpoch": { "type": "integer", "description": "Monotonic failover epoch preventing split-brain voice provider flips" },
+        "voiceChannelId": { "type": "string", "description": "Active voice channel/conference identifier for the room" },
+        "roomExperienceType": { "type": "string", "enum": ["standard", "velvet_lounge", "couple_sanctuary"], "description": "Distinguishes standard rooms, Velvet Sofa Lounge, and 2-seat Couple Sanctuary" },
+        "sofaColorId": { "type": "string", "description": "Velvet sofa color preset ID" },
+        "moodLightingId": { "type": "string", "description": "Ambient lighting mode ID (rose_glow, midnight_velvet, sunset, after_hours)" },
+        "chemistryScore": { "type": "integer", "description": "0..100 live couple compatibility meter" },
+        "chemistryPartnerUids": { "type": "array", "description": "Seated pair UIDs linked to current Chemistry Meter" },
+        "vipSofaUnlockedUntilEpochMs": { "type": "integer", "description": "UTC epoch ms until 5-minute Private VIP Sofa isolation expires" },
+        "vipSofaPairUids": { "type": "array", "description": "UIDs of the pair inside the 5-minute Private VIP Sofa" },
+        "spicyCardState": { "type": "object", "description": "Mutual opt-in Spicy Card state for Velvet Sofa Lounge" },
+        "roleplayPromptText": { "type": "string", "description": "Active character & scenario roleplay prompt" },
+        "whisperModeEnabled": { "type": "boolean", "description": "Whether 1-on-1 Whisper Mode is active" },
+        "blindfoldFlirtEnabled": { "type": "boolean", "description": "Whether Blindfold Flirt mode is active" },
+        "whisperPairUids": { "type": "array", "description": "UIDs engaged in 1-on-1 whisper/private sofa interaction" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerUsername", "title", "description", "roomCode", "category", "visibility", "status", "maxMembers", "maxSpeakers", "memberCount", "speakerCount", "announcementLocked", "announcementText", "announcementBy", "memberUids", "adminUids", "createdAt", "updatedAt"]
+    },
+    "RoomInvite": {
+      "title": "RoomInvite",
+      "description": "Shareable invite code for joining a private voice room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "roomTitle": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "maxUses": { "type": "integer" },
+        "uses": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomCode", "roomTitle", "createdBy", "maxUses", "uses", "active", "createdAt", "updatedAt"]
+    },
+    "RoomSeat": {
+      "title": "RoomSeat",
+      "description": "Speaker seat 1..10 with server-enforced mic permission precedence.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "seatNumber": { "type": "integer" },
+        "occupantId": { "type": "string" },
+        "occupantName": { "type": "string" },
+        "occupantLevel": { "type": "integer" },
+        "occupantPremium": { "type": "boolean" },
+        "seatLocked": { "type": "boolean" },
+        "occupantLocked": { "type": "boolean", "description": "Locks seated occupant so they cannot leave seat or room until unlocked by Owner/Admin/BIG BOSS" },
+        "micPermission": { "type": "string", "enum": ["allowed", "self_muted", "owner_muted", "admin_muted", "platform_muted", "announcement_locked"] },
+        "seatedAtEpochMs": { "type": "integer", "description": "UTC epoch milliseconds when the current speaker took this seat (0 when unoccupied)" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "seatNumber", "occupantId", "occupantName", "occupantLevel", "occupantPremium", "seatLocked", "micPermission", "updatedAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Public message, emoji reaction, or gift event inside a voice room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderLevel": { "type": "integer" },
+        "senderRole": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "emoji", "gift", "system"] },
+        "content": { "type": "string" },
+        "giftName": { "type": "string" },
+        "giftCoins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "senderName", "senderLevel", "senderRole", "messageType", "content", "createdAt"]
+    },
+    "MatchQueueEntry": {
+      "title": "MatchQueueEntry",
+      "description": "Random 1-to-1 calling matchmaking queue entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "level": { "type": "integer" },
+        "language": { "type": "string" },
+        "interests": { "type": "array" },
+        "status": { "type": "string", "enum": ["waiting", "matched"] },
+        "callSessionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "level", "language", "interests", "status", "callSessionId", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "1-to-1 random audio call session and history record.",
+      "type": "object",
+      "properties": {
+        "callType": { "type": "string", "enum": ["random", "group"] },
+        "conferenceName": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "callerId": { "type": "string" },
+        "calleeId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "calleeName": { "type": "string" },
+        "callerAccepted": { "type": "boolean" },
+        "calleeAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "active", "ended", "rejected"] },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callType", "conferenceName", "participantIds", "callerId", "calleeId", "callerName", "calleeName", "callerAccepted", "calleeAccepted", "status", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "CallGiftEvent": {
+      "title": "CallGiftEvent",
+      "description": "Virtual gift sent between participants during an active 1-to-1 voice call.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "giftId": { "type": "string" },
+        "giftName": { "type": "string" },
+        "giftEmoji": { "type": "string" },
+        "giftCoins": { "type": "integer" },
+        "xpBonus": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "participantIds", "senderId", "senderName", "receiverId", "receiverName", "giftId", "giftName", "giftEmoji", "giftCoins", "xpBonus", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between two users.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "source": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "participantIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "receiverId", "receiverName", "source", "status", "participantIds", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Accepted friendship edge.",
+      "type": "object",
+      "properties": {
+        "userIds": { "type": "array" },
+        "user1Id": { "type": "string" },
+        "user1Name": { "type": "string" },
+        "user2Id": { "type": "string" },
+        "user2Name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userIds", "user1Id", "user1Name", "user2Id", "user2Name", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 inbox thread.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "user1Name": { "type": "string" },
+        "user2Name": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "unreadByUids": { "type": "array" },
+        "blockedByUid": { "type": "string", "description": "UID of participant who blocked the other user (empty if unblocked)" },
+        "blockedByName": { "type": "string", "description": "Display name of the blocker for last-chance message banner" },
+        "lastChanceUsed": { "type": "boolean", "description": "True after blocked participant sends their 1 allowed last-chance message" },
+        "coBrowseStatus": { "type": "string", "enum": ["off", "pending", "accepted"], "description": "Shared inbox TV browser session status requiring peer acceptance" },
+        "coBrowseInitiatorId": { "type": "string", "description": "UID of the friend who initiated the shared TV browser request" },
+        "coBrowseInitiatorName": { "type": "string", "description": "Display name of the friend who initiated the shared TV browser" },
+        "coBrowseAcceptedBy": { "type": "string", "description": "UID of the other friend who explicitly accepted the shared TV browser" },
+        "coBrowseUrl": { "type": "string", "description": "Synchronized public HTTP/HTTPS URL or Google search URL currently shown to both friends" },
+        "coBrowseUpdatedBy": { "type": "string", "description": "UID of the friend who last navigated or updated video playback" },
+        "coBrowseUpdatedByName": { "type": "string", "description": "Display name of the friend who last navigated or updated playback" },
+        "coBrowseNonce": { "type": "integer", "description": "Monotonic epoch ms counter used to deduplicate synced navigation updates" },
+        "coBrowsePlaying": { "type": "boolean", "description": "Synchronized HTML5/YouTube video play/pause state" },
+        "coBrowsePositionSec": { "type": "integer", "description": "Synchronized video playback position in seconds" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "user1Name", "user2Name", "lastMessage", "createdAt", "updatedAt"]
+    },
+    "VdaaNotification": {
+      "title": "VdaaNotification",
+      "description": "In-app social, gift, and safety notice notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "read": { "type": "boolean" },
+        "roomId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "body", "actorId", "actorName", "read", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Live Safety Admin configurable platform settings including Big Boss entry voice & stealth defaults.",
+      "type": "object",
+      "properties": {
+        "roomCreationMinLevel": { "type": "integer" },
+        "maxRoomMembers": { "type": "integer" },
+        "maxRoomSpeakers": { "type": "integer" },
+        "bigBossEntryVoiceEnabled": { "type": "boolean" },
+        "bigBossEntryPhrase": { "type": "string" },
+        "bigBossEntryAudioUrl": { "type": "string" },
+        "bigBossEntryAudioName": { "type": "string" },
+        "bigBossStealthDefault": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCreationMinLevel", "maxRoomMembers", "maxRoomSpeakers", "updatedBy", "updatedAt"]
+    },
+    "PlatformAd": {
+      "title": "PlatformAd",
+      "description": "Platform-wide Banner, Video, or In-Style promotional ad managed exclusively by BIG BOSS Super Admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "adType": { "type": "string", "enum": ["banner", "video", "in_style"] },
+        "placement": { "type": "string", "enum": ["home", "room", "all"] },
+        "mediaUrl": { "type": "string" },
+        "ctaLabel": { "type": "string" },
+        "ctaUrl": { "type": "string" },
+        "accentHex": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "adType", "placement", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PrivateMessage": {
+      "title": "PrivateMessage",
+      "description": "Message inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "content": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "room_invite", "image", "gif", "voice", "screenshot_alert"] },
+        "imageDataBase64": { "type": "string", "description": "Compressed JPEG Base64 payload for inbox image messages" },
+        "gifUrl": { "type": "string", "description": "Direct HTTPS URL for animated GIF messages" },
+        "audioDataBase64": { "type": "string", "description": "Compressed AAC (.m4a) Base64 payload for inbox voice notes (<= 340KB)" },
+        "audioDurationMs": { "type": "integer", "description": "Duration of the inbox voice note in milliseconds (<= 65000ms)" },
+        "audioMimeType": { "type": "string", "description": "MIME type of the voice note (e.g., audio/mp4)" },
+        "roomId": { "type": "string" },
+        "roomTitle": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "roomThemeId": { "type": "string" },
+        "roomCategory": { "type": "string" },
+        "roomMemberCount": { "type": "integer" },
+        "read": { "type": "boolean", "description": "True once the recipient opens and reads this message" },
+        "readAt": { "type": "string", "format": "date-time", "description": "Server timestamp when recipient read this message" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "participantIds", "senderId", "senderName", "content", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "User safety report submitted for Safety Admin review.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetId", "roomId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only Safety Admin moderation audit record.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "targetId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "action": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "targetId", "roomId", "action", "reason", "createdAt"]
+    },
+    "DailyMissionProgress": {
+      "title": "DailyMissionProgress",
+      "description": "Per-user UTC daily mission progress and claimed reward tracking for extra EXP engagement.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string", "description": "UTC date key YYYY-MM-DD" },
+        "roomsJoined": { "type": "integer" },
+        "roomsShared": { "type": "integer" },
+        "roomMessagesSent": { "type": "integer" },
+        "seatsTaken": { "type": "integer" },
+        "giftsSent": { "type": "integer" },
+        "claimedMissionIds": { "type": "array" },
+        "bonusClaimed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "roomsJoined", "roomsShared", "roomMessagesSent", "seatsTaken", "giftsSent", "claimedMissionIds", "bonusClaimed", "createdAt", "updatedAt"]
+    },
+    "RoomSeatOffer": {
+      "title": "RoomSeatOffer",
+      "description": "Seat invitation offered by Room Owner or Admin to an active room listener.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "offeredByUid": { "type": "string" },
+        "offeredByName": { "type": "string" },
+        "seatNumber": { "type": "integer" },
+        "createdAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "targetUserId", "targetName", "offeredByUid", "offeredByName", "seatNumber", "createdAtEpochMs", "createdAt"]
+    },
+    "TypingStatus": {
+      "title": "TypingStatus",
+      "description": "Real-time typing indicator document in room chat or private DM conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "typing": { "type": "boolean" },
+        "updatedAtEpochMs": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "typing", "updatedAtEpochMs", "updatedAt"]
+    },
+    "DeviceRegistryEntry": {
+      "title": "DeviceRegistryEntry",
+      "description": "Tracks unique accounts per physical device hash to enforce max 3 allowed accounts and auto-ban 4th+ accounts from rooms.",
+      "type": "object",
+      "properties": {
+        "deviceHash": { "type": "string" },
+        "accountUids": { "type": "array" },
+        "accountFirstSeenMs": { "type": "object" },
+        "bannedUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceHash", "accountUids", "accountFirstSeenMs", "bannedUids", "createdAt", "updatedAt"]
+    },
+    "UserActiveRoom": {
+      "title": "UserActiveRoom",
+      "description": "Per-user active room lock enforcing maximum 1 active voice room per unique user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "deviceIdHash": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "roomId", "active", "createdAt", "updatedAt"]
+    },
+    "CallReconnectRequest": {
+      "title": "CallReconnectRequest",
+      "description": "Mutual reconnect handshake for the most recent random call partner.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "requesterUids": { "type": "array" },
+        "user1Id": { "type": "string" },
+        "user1Name": { "type": "string" },
+        "user2Id": { "type": "string" },
+        "user2Name": { "type": "string" },
+        "callSessionId": { "type": "string" },
+        "expiresAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "requesterUids", "user1Id", "user1Name", "user2Id", "user2Name", "callSessionId", "expiresAtEpochMs", "createdAt", "updatedAt"]
+    },
+    "RoomYouTubeQueueItem": {
+      "title": "RoomYouTubeQueueItem",
+      "description": "Collaborative listener-suggested YouTube song queue item with upvoting and host approval.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "videoId": { "type": "string" },
+        "title": { "type": "string" },
+        "channelTitle": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "requestedByUid": { "type": "string" },
+        "requestedByName": { "type": "string" },
+        "upvoteUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "approved", "played"] },
+        "createdAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "videoId", "title", "channelTitle", "thumbnailUrl", "requestedByUid", "requestedByName", "upvoteUids", "status", "createdAtEpochMs", "createdAt"]
+    },
+    "RoomHandRaise": {
+      "title": "RoomHandRaise",
+      "description": "FIFO raised-hand speaker seat waitlist entry inside a voice room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "level": { "type": "integer" },
+        "createdAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "userId", "displayName", "level", "createdAtEpochMs", "createdAt"]
+    },
+    "PartnerBond": {
+      "title": "PartnerBond",
+      "description": "One-Bond partner link enforcing single active bond, 24h cooling-off unlink, shield transparency, and Couple Sanctuary link.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "requesterId": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "partnerId": { "type": "string" },
+        "partnerName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "active", "cooling_off", "ended", "rejected"] },
+        "sanctuaryRoomId": { "type": "string" },
+        "unlinkRequestedBy": { "type": "string" },
+        "unlinkRequestedAtEpochMs": { "type": "integer" },
+        "unlinkEffectiveAtEpochMs": { "type": "integer" },
+        "shieldOffByUid": { "type": "string" },
+        "shieldOffAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "requesterId", "requesterName", "partnerId", "partnerName", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public non-PII user profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateAccount" },
+      "description": "PII-isolated private account and wallet documents."
+    },
+    "/users/{userId}/wallet_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable user coin ledger."
+    },
+    "/users/{userId}/blocks/{blockedUid}": {
+      "schema": { "$ref": "#/entities/UserBlock" },
+      "description": "User block relationships."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/VoiceRoom" },
+      "description": "Social audio rooms."
+    },
+    "/rooms/{roomId}/seats/{seatId}": {
+      "schema": { "$ref": "#/entities/RoomSeat" },
+      "description": "Ten speaker seat slots per room."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Room chat messages and gift events."
+    },
+    "/rooms/{roomId}/seat_offers/{targetUid}": {
+      "schema": { "$ref": "#/entities/RoomSeatOffer" },
+      "description": "Seat invitations sent by Room Owner or Room Admin."
+    },
+    "/rooms/{roomId}/typing/{typingUid}": {
+      "schema": { "$ref": "#/entities/TypingStatus" },
+      "description": "Live room chat typing indicators."
+    },
+    "/rooms/{roomId}/youtube_queue/{itemId}": {
+      "schema": { "$ref": "#/entities/RoomYouTubeQueueItem" },
+      "description": "Collaborative YouTube song queue items with upvoting and host approval."
+    },
+    "/rooms/{roomId}/hand_raises/{raiseUid}": {
+      "schema": { "$ref": "#/entities/RoomHandRaise" },
+      "description": "FIFO raise-hand speaker seat waitlist."
+    },
+    "/match_queue/{userId}": {
+      "schema": { "$ref": "#/entities/MatchQueueEntry" },
+      "description": "Random 1-to-1 matchmaking queue."
+    },
+    "/call_sessions/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "Random and direct audio call sessions."
+    },
+    "/call_sessions/{callId}/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/CallGiftEvent" },
+      "description": "Real-time virtual gift events during 1-to-1 voice calls."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Pending and resolved friend requests."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Accepted friendships."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1-to-1 inbox conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PrivateMessage" },
+      "description": "Private messages."
+    },
+    "/conversations/{conversationId}/typing/{typingUid}": {
+      "schema": { "$ref": "#/entities/TypingStatus" },
+      "description": "Live DM typing indicators."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Safety moderation reports."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only platform administration audit logs."
+    },
+    "/room_invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/RoomInvite" },
+      "description": "Private room invite codes."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/VdaaNotification" },
+      "description": "Per-user in-app notifications."
+    },
+    "/platform_settings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Live platform-wide settings managed by Safety Admin."
+    },
+    "/platform_ads/{adId}": {
+      "schema": { "$ref": "#/entities/PlatformAd" },
+      "description": "Live Banner, Video, and In-Style promotional ads managed by BIG BOSS Super Admin."
+    },
+    "/users/{userId}/daily_missions/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyMissionProgress" },
+      "description": "Per-user UTC daily mission progress and claimed reward tracking."
+    },
+    "/device_registry/{deviceHash}": {
+      "schema": { "$ref": "#/entities/DeviceRegistryEntry" },
+      "description": "Device-to-account registry enforcing the 3-oldest-account room policy."
+    },
+    "/user_active_rooms/{ownerId}": {
+      "schema": { "$ref": "#/entities/UserActiveRoom" },
+      "description": "Single active room lock per unique user."
+    },
+    "/call_reconnects/{pairId}": {
+      "schema": { "$ref": "#/entities/CallReconnectRequest" },
+      "description": "Mutual reconnect requests between last random callers."
+    },
+    "/partner_bonds/{bondId}": {
+      "schema": { "$ref": "#/entities/PartnerBond" },
+      "description": "One-Bond committed partner links with 24-hour cooling-off unlink grace period."
+    }
+  }
+}

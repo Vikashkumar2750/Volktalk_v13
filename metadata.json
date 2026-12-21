@@ -1,0 +1,8 @@
+{
+  "name": "Voktalk",
+  "description": "Social audio platform with 10-seat voice rooms, random 1-to-1 calling, friends, gifts, and safety admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,4 @@
+Subscription Product ID,Base Plan ID,Title,Billing Period,Auto-Renew,Price (INR),Description / Benefits
+vip_silver_30,silver-monthly,Silver VIP,1 Month (P1M),Yes,149,Premium room removal protection + Silver VIP avatar ring + 250 bonus coins each billing cycle
+vip_gold_30,gold-monthly,Gold VIP,1 Month (P1M),Yes,299,All Silver VIP benefits + Gold VIP profile and avatar aura + 700 bonus coins each billing cycle
+vip_diamond_90,diamond-quarterly,Diamond VIP,3 Months (P3M),Yes,699,All Gold VIP benefits for 3 months + Diamond VIP crown styling + 2000 bonus coins each billing cycle

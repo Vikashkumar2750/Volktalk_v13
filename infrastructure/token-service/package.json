@@ -1,0 +1,14 @@
+{
+  "name": "vdaa-talk-token-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vdaa Talk Jitsi HS256 JWT token issuer & web download portal for Railway and Vercel",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/token.test.mjs"
+  }
+}

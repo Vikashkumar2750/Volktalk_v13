@@ -1,0 +1,15 @@
+Product ID,Published State,Purchase Type,Auto Translate,Locale; Title; Description,Auto Fill Prices,Price (INR),Pricing Template ID,Product Category
+coins_100,published,managed_by_android,false,en-US; 100 Coins; Starter pack for quick room gifts,true,29000000,,consumable
+coins_500,published,managed_by_android,false,en-US; 500 Coins; Popular pack - +50 bonus coins included,true,99000000,,consumable
+coins_1200,published,managed_by_android,false,en-US; 1200 Coins; Best value - +200 bonus coins included,true,199000000,,consumable
+coins_3000,published,managed_by_android,false,en-US; 3000 Coins; Creator pack - +600 bonus coins included,true,449000000,,consumable
+badge_verified_voice,published,managed_by_android,false,en-US; Verified Voice Badge; Clean blue voice crest on your Voktalk profile,true,49000000,,non_consumable
+badge_host_star,published,managed_by_android,false,en-US; Host Star Badge; Show off your live room hosting status,true,79000000,,non_consumable
+badge_royal_crown,published,managed_by_android,false,en-US; Royal Crown Badge; Signature gold crown badge on your profile,true,129000000,,non_consumable
+badge_supporter,published,managed_by_android,false,en-US; Early Supporter Badge; Exclusive Voktalk community emblem,true,99000000,,non_consumable
+bundle_starter,published,managed_by_android,false,en-US; Starter Bundle; 600 Coins + Verified Voice badge,true,119000000,,consumable
+bundle_creator,published,managed_by_android,false,en-US; Creator Bundle; 1200 Coins + 30-day Silver VIP perk + Host Star badge,true,249000000,,consumable
+bundle_legend,published,managed_by_android,false,en-US; Legend Bundle; 3000 Coins + 30-day Gold VIP perk + Royal Crown badge,true,549000000,,consumable
+badge_gold_sovereign,published,managed_by_android,false,en-US; Golden Sovereign Badge; Luxury 24K brushed gold crest,true,149000000,,non_consumable
+badge_gold_phoenix,published,managed_by_android,false,en-US; Golden Phoenix Badge; Radiant gold wing emblem,true,199000000,,non_consumable
+badge_gold_imperial,published,managed_by_android,false,en-US; Golden Imperial Badge; Elite collector gold seal,true,249000000,,non_consumable

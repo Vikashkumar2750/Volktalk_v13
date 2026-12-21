@@ -1,0 +1,1953 @@
+Vdaa Talk by Techaavik
+Complete Technical Implementation Blueprint
+Architecture finalized
+ Android + Web
+ Self-hosted media
+
+
+We will treat Vdaa Talk as a new social audio platform, not a customized copy of Jitsi or Rocket.Chat.
+
+The finalized decisions are:
+Decision	Final architecture
+Platforms	Android + Web
+Media infrastructure	Self-hosted Jitsi
+Calling	Random 1-to-1 + group rooms
+Identity	Persistent anonymous identity
+Admin access	Visible Safety Admin
+Premium protection	Protected from ordinary owner removal
+First deliverable	Complete PRD, schema, API and deployment blueprint
+
+One architectural decision I am adding: Build the backend as a modular monolith first, not as multiple microservices. This will reduce deployment complexity and development time. We can split out matchmaking, messaging or moderation later when traffic justifies it.
+1. Final system architecture
+VDAA TALK
+BY TECHAAVIK
+
+Social Audio · Random Calling · Communities
+
+Web App
+
+Next.js
+
+
+Android App
+
+React Native
+
+
+
+
+API Gateway / Backend
+
+NestJS · REST · WebSocket · Authentication · Permissions
+
+Supabase
+
+PostgreSQL · Auth · Storage
+
+
+Redis
+
+Presence · Queues · Locks · Events
+
+
+
+
+Jitsi Media Infrastructure
+
+Prosody
+
+
+Jicofo
+
+
+Jitsi Videobridge
+
+
+Coturn
+
+
+
+Public UDP media connectivity
+
+Recommended deployment: Vercel + Railway + Supabase + Redis + dedicated public-UDP VPS.
+Infrastructure ownership
+Infrastructure	Hosting	Responsibility
+Web frontend	Vercel	Web UI
+Android distribution	Google Play	Android application
+API	Railway	Application backend
+Redis	Railway or managed Redis	Live state
+PostgreSQL	Supabase	Permanent data
+File storage	Supabase Storage	Avatars, gifts, audio
+Jitsi	Dedicated VPS	Voice media
+Monitoring	Sentry + infrastructure monitoring	Errors and uptime
+
+Do not make Vercel responsible for long-running WebSocket business processes or media traffic.
+
+2. Repository strategy — what we will actually create
+I recommend one GitHub organization/repository for Vdaa Talk, with a monorepo containing all application components.
+
+Repository name:
+techaavik/vdaa-talk
+
+Recommended repository
+One repository · Shared types · Shared business rules · Independent deployment pipelines
+ Copy repository name
+Complete folder structure
+vdaa-talk/
+│
+├── apps/
+│   │
+│   ├── web/
+│   │   ├── app/
+│   │   │   ├── (auth)/
+│   │   │   ├── (main)/
+│   │   │   │   ├── home/
+│   │   │   │   ├── discover/
+│   │   │   │   ├── random-call/
+│   │   │   │   ├── rooms/
+│   │   │   │   │   └── [roomId]/
+│   │   │   │   ├── friends/
+│   │   │   │   ├── inbox/
+│   │   │   │   ├── profile/
+│   │   │   │   └── settings/
+│   │   │   └── admin/
+│   │   ├── components/
+│   │   │   ├── room/
+│   │   │   ├── seats/
+│   │   │   ├── audio/
+│   │   │   ├── chat/
+│   │   │   └── gifts/
+│   │   ├── features/
+│   │   └── lib/
+│   │       └── jitsi/
+│   │
+│   ├── mobile/
+│   │   ├── src/
+│   │   │   ├── navigation/
+│   │   │   ├── screens/
+│   │   │   ├── components/
+│   │   │   ├── features/
+│   │   │   ├── calling/
+│   │   │   ├── notifications/
+│   │   │   └── native/
+│   │   └── android/
+│   │
+│   └── api/
+│       ├── src/
+│       │   ├── auth/
+│       │   ├── users/
+│       │   ├── rooms/
+│       │   ├── seats/
+│       │   ├── calling/
+│       │   ├── matchmaking/
+│       │   ├── friends/
+│       │   ├── messaging/
+│       │   ├── gifts/
+│       │   ├── wallet/
+│       │   ├── levels/
+│       │   ├── moderation/
+│       │   ├── announcements/
+│       │   ├── notifications/
+│       │   ├── admin/
+│       │   ├── common/
+│       │   └── main.ts
+│       ├── test/
+│       └── Dockerfile
+│
+├── packages/
+│   ├── contracts/
+│   ├── shared-types/
+│   ├── validation/
+│   ├── constants/
+│   ├── design-tokens/
+│   └── api-client/
+│
+├── infrastructure/
+│   ├── jitsi/
+│   │   ├── docker-jitsi-meet/
+│   │   ├── config/
+│   │   ├── coturn/
+│   │   ├── prosody/
+│   │   └── deployment/
+│   │
+│   ├── redis/
+│   ├── monitoring/
+│   └── scripts/
+│
+├── supabase/
+│   ├── migrations/
+│   ├── seed.sql
+│   ├── functions/
+│   └── tests/
+│
+├── docs/
+│   ├── PRD.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE.md
+│   ├── API.md
+│   ├── DEPLOYMENT.md
+│   ├── SECURITY.md
+│   └── RUNBOOK.md
+│
+├── .github/
+│   └── workflows/
+│
+├── package.json
+├── pnpm-workspace.yaml
+├── turbo.json
+├── .env.example
+└── README.md
+
+
+Why this structure?
+The applications share business logic, but not every component should be shared.
+
+For example:
+- Web and Android share API contracts and validation.
+- Web has its own custom lib-jitsi-meet integration.
+- Android has its own React Native Jitsi integration.
+- Backend owns all permissions and room state.
+- Supabase migrations are version-controlled.
+- Infrastructure deployment remains separate from application deployment.
+This avoids the problem of changing the mobile application every time you change a database or backend rule.
+Source repositories to use
+Repository	How we use it
+docker-jitsi-meet	Deployment base; do not rewrite
+lib-jitsi-meet	Web audio integration
+jitsi-meet	Reference and advanced customization
+Jitsi React Native SDK	Android calling integration
+
+I would initially use official upstream dependencies rather than maintaining a private Jitsi fork. Fork only when a feature genuinely cannot be achieved through supported APIs.
+
+3. Technical stack and version policy
+Layer	Selected technology
+Monorepo	pnpm + Turborepo
+Web	Next.js + TypeScript
+Android	React Native + TypeScript
+API	NestJS
+API validation	Zod
+API documentation	OpenAPI / Swagger
+Realtime	Socket.IO
+Database	Supabase PostgreSQL
+Authentication	Supabase Auth
+Queue and presence	Redis
+Media	Jitsi Meet
+Media transport	WebRTC / UDP
+File storage	Supabase Storage
+Error monitoring	Sentry
+CI/CD	GitHub Actions
+Web hosting	Vercel
+API hosting	Railway
+Media hosting	Ubuntu VPS + Docker
+
+Version management rule
+Do not automatically install the newest versions of every library.
+
+At project initialization:
+1. Select a supported Node.js LTS release.
+2. Select a compatible React Native release.
+3. Pin the Jitsi SDK release.
+4. Verify the Android Gradle Plugin and SDK requirements.
+5. Pin Docker Jitsi images to a tested release.
+6. Commit the lockfile.
+7. Run a clean build in CI.
+The Jitsi React Native SDK currently documents Android minSdkVersion 26 and Gradle plugin 8.4.2 or later, along with the required Android permissions. Confirm those requirements against the SDK release selected for the project. 
+Jitsi Meet
+
+4. Database design — production schema
+The database should be designed around permanent user identity, room membership, speaking permissions and auditable transactions.
+
+I recommend these PostgreSQL schemas:
+- public: user-facing application data.
+- private: security-sensitive internal data.
+- audit: append-only moderation and administrative history.
+4.1 Entity relationships
+#chatgpt-mermaid-_r_4j6_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_4j6_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_4j6_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_4j6_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-_r_4j6_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4j6_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_4j6_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_4j6_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_4j6_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_4j6_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_4j6_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_4j6_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4j6_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4j6_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_4j6_ p{margin:0;}#chatgpt-mermaid-_r_4j6_ .entityBox{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_4j6_ .relationshipLabelBox{fill:rgb(243, 243, 243);opacity:0.7;background-color:rgb(243, 243, 243);}#chatgpt-mermaid-_r_4j6_ .relationshipLabelBox rect{opacity:0.5;}#chatgpt-mermaid-_r_4j6_ .labelBkg{background-color:rgba(243, 243, 243, 0.5);}#chatgpt-mermaid-_r_4j6_ .edgeLabel{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-_r_4j6_ .edgeLabel .label rect{fill:rgb(252, 252, 252);}#chatgpt-mermaid-_r_4j6_ .edgeLabel .label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4j6_ .edgeLabel .label{fill:rgb(83, 154, 248);font-size:14px;}#chatgpt-mermaid-_r_4j6_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4j6_ .edge-pattern-dashed{stroke-dasharray:8,8;}#chatgpt-mermaid-_r_4j6_ .node rect,#chatgpt-mermaid-_r_4j6_ .node circle,#chatgpt-mermaid-_r_4j6_ .node ellipse,#chatgpt-mermaid-_r_4j6_ .node polygon{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_4j6_ .relationshipLine{stroke:rgb(143, 143, 143);stroke-width:1px;fill:none;}#chatgpt-mermaid-_r_4j6_ .marker{fill:none!important;stroke:rgb(143, 143, 143)!important;stroke-width:1;}#chatgpt-mermaid-_r_4j6_ [data-look=neo].labelBkg{background-color:rgba(243, 243, 243, 0.5);}#chatgpt-mermaid-_r_4j6_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_4j6_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_4j6_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_4j6_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_4j6_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_4j6_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4j6_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_4j6_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4j6_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}PROFILESROOM_MEMBERSROOMSROOM_SEATSCALL_SESSIONSCALL_PARTICIPANTSFRIEND_REQUESTSFRIENDSHIPSCONVERSATIONSMESSAGESUSER_XP_EVENTSWALLET_TRANSACTIONSMODERATION_ACTIONSjoinsownscontainshasoccupiescreatescontainsparticipatessendshascontainsearnsownsrecords
+
+
+
+
+
+4.2 Core tables
+I would divide the tables into eight modules.
+Module 1 — Identity and profiles
+Table	Purpose
+profiles	Public user profiles
+user_identity_links	Optional Google, email or phone identity
+user_devices	Device sessions and push tokens
+user_preferences	Language, audio and privacy settings
+user_blocks	Block relationships
+
+
+Module 2 — Rooms and seats
+Table	Purpose
+rooms	Room information
+room_members	Current membership
+room_membership_history	Join and leave history
+room_seats	Ten speaker positions
+room_admins	Owner-appointed admins
+room_admin_permissions	Permission assignments
+room_bans	Room-level bans
+
+
+Module 3 — Calling and matchmaking
+Table	Purpose
+call_sessions	Call records
+call_participants	Call participants
+call_events	Call lifecycle events
+match_preferences	Matching filters
+match_history	Random matching history
+
+
+Module 4 — Social networking
+Table	Purpose
+friend_requests	Friend requests
+friendships	Accepted relationships
+conversations	Private conversations
+conversation_members	Conversation participants
+messages	Private messages
+room_messages	Public room messages
+
+
+Module 5 — Levels and rewards
+Table	Purpose
+user_xp_events	XP history
+level_definitions	Level thresholds
+user_badges	Achievements
+activity_daily_summary	Daily activity
+gift_catalog	Available gifts
+gift_transactions	Gift transfers
+
+
+Module 6 — Premium and wallet
+Table	Purpose
+subscriptions	Premium status
+wallets	User coin balances
+wallet_transactions	Immutable financial ledger
+purchase_orders	Purchase records
+
+
+Module 7 — Platform administration
+Table	Purpose
+platform_admins	Platform-level roles
+moderation_actions	User and room actions
+reports	User reports
+announcements	Audio announcements
+announcement_targets	Rooms targeted
+platform_settings	Configurable rules
+
+
+Module 8 — Notifications and infrastructure
+Table	Purpose
+notifications	User notifications
+outbox_events	Reliable event delivery
+idempotency_keys	Duplicate request prevention
+media_servers	Media server inventory
+media_sessions	Conference assignments
+
+
+4.3 Important column specifications
+profiles
+create table public.profiles (
+    id uuid primary key references auth.users(id),
+    username varchar(30) unique not null,
+    display_name varchar(50),
+    avatar_url text,
+    bio varchar(250),
+
+    level integer not null default 1,
+    total_xp bigint not null default 0,
+
+    is_anonymous boolean not null default true,
+    is_premium boolean not null default false,
+    is_verified boolean not null default false,
+
+    account_status text not null default 'active'
+      check (account_status in (
+        'active', 'restricted', 'suspended', 'deleted'
+      )),
+
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+
+is_premium and level should be maintained by trusted backend operations, never directly editable by users.
+rooms
+create table public.rooms (
+    id uuid primary key default gen_random_uuid(),
+    owner_id uuid not null references public.profiles(id),
+
+    title varchar(80) not null,
+    description varchar(300),
+    room_code varchar(12) unique not null,
+
+    visibility text not null default 'public'
+      check (visibility in ('public', 'private')),
+
+    status text not null default 'active'
+      check (status in (
+        'active', 'locked', 'closed', 'suspended'
+      )),
+
+    max_members integer not null default 50
+      check (max_members = 50),
+
+    max_speakers integer not null default 10
+      check (max_speakers = 10),
+
+    is_announcement_locked boolean not null default false,
+
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+
+The constants are fixed initially, but the application should read its configuration from the backend.
+room_members
+create table public.room_members (
+    id uuid primary key default gen_random_uuid(),
+
+    room_id uuid not null references public.rooms(id),
+    user_id uuid not null references public.profiles(id),
+
+    role text not null default 'listener'
+      check (role in ('owner', 'admin', 'member')),
+
+    member_tag boolean not null default false,
+
+    status text not null default 'active'
+      check (status in ('active', 'removed', 'left')),
+
+    joined_at timestamptz not null default now(),
+
+    unique(room_id, user_id)
+);
+
+
+For room membership history, create a separate event/history table. Do not overwrite the previous visit information when a user leaves.
+room_seats
+create table public.room_seats (
+    id uuid primary key default gen_random_uuid(),
+
+    room_id uuid not null references public.rooms(id),
+    seat_number integer not null check (
+      seat_number between 1 and 10
+    ),
+
+    occupant_id uuid references public.profiles(id),
+    is_locked boolean not null default false,
+
+    mic_permission text not null default 'allowed'
+      check (mic_permission in (
+        'allowed',
+        'owner_muted',
+        'admin_muted',
+        'platform_muted',
+        'announcement_locked'
+      )),
+
+    updated_at timestamptz not null default now(),
+
+    unique(room_id, seat_number)
+);
+
+create unique index room_seat_one_per_user
+on public.room_seats(room_id, occupant_id)
+where occupant_id is not null;
+
+
+The seat assignment must also verify that the user is an active room member. A database trigger or transactional backend function should enforce that condition.
+user_xp_events
+create table public.user_xp_events (
+    id uuid primary key default gen_random_uuid(),
+
+    user_id uuid not null references public.profiles(id),
+    activity_type varchar(50) not null,
+
+    xp_change integer not null,
+    reference_id uuid,
+
+    idempotency_key varchar(150) unique not null,
+
+    created_at timestamptz not null default now()
+);
+
+
+call_sessions
+create table public.call_sessions (
+    id uuid primary key default gen_random_uuid(),
+
+    call_type text not null
+      check (call_type in ('random', 'group')),
+
+    room_id uuid references public.rooms(id),
+    conference_name varchar(150) unique not null,
+
+    status text not null default 'waiting'
+      check (status in (
+        'waiting', 'active', 'ended', 'failed'
+      )),
+
+    started_at timestamptz,
+    ended_at timestamptz,
+
+    created_at timestamptz not null default now()
+);
+
+
+platform_admins
+create table private.platform_admins (
+    user_id uuid primary key references auth.users(id),
+
+    role text not null
+      check (role in (
+        'super_admin',
+        'safety_admin',
+        'support_admin'
+      )),
+
+    is_active boolean not null default true,
+    created_at timestamptz not null default now()
+);
+
+
+Only trusted platform operators should be able to assign these roles.
+Additional indexes
+create index idx_room_members_user
+on public.room_members(user_id, status);
+
+create index idx_room_members_room
+on public.room_members(room_id, status);
+
+create index idx_messages_conversation
+on public.messages(conversation_id, created_at desc);
+
+create index idx_xp_user_created
+on public.user_xp_events(user_id, created_at desc);
+
+create index idx_notifications_user
+on public.notifications(user_id, created_at desc);
+
+create index idx_call_participants_user
+on public.call_participants(user_id, joined_at desc);
+
+
+Important: This is the core schema specification, not a complete executable migration. The remaining tables, foreign keys, enum types, triggers, RLS policies, retention rules and concurrency-safe database functions must be added before production deployment.
+
+5. Permission architecture — the most important business logic
+A voice room has several independent permission dimensions. Avoid implementing everything with one role field.
+
+For example, a premium user can be a listener, a room member, and temporarily platform-muted at the same time.
+5.1 Role hierarchy
+Role	Authority
+Super Admin	All platform operations
+Safety Admin	Assigned moderation operations
+Support Admin	Restricted support operations
+Room Owner	Full authority over own room
+Room Admin	Delegated room permissions
+Premium Member	Premium entitlements
+Regular Member	Standard participation
+Listener	Listen and interact
+
+Premium is an entitlement, not a moderation role.
+5.2 Permission matrix
+Action	Listener	Speaker	Room Admin	Owner	Platform Admin
+Listen	Yes	Yes	Yes	Yes	Yes
+Mute own mic	—	Yes	Yes	Yes	Yes
+Unmute own mic	—	If permitted	If permitted	If permitted	If permitted
+Take open seat	No	Already seated	Yes, if eligible	Yes	Yes
+Lock seat	No	No	Yes*	Yes	Yes
+Remove member	No	No	Yes*	Yes	Yes
+Lock room	No	No	If permitted	Yes	Yes
+Mute all	No	No	If permitted	Yes	Yes
+Close room	No	No	No	Yes	Yes
+
+* Depends on the permission assignment by the owner.
+5.3 Premium removal protection
+When a room owner attempts to remove a premium member:
+IF target.is_premium = true
+AND actor.role = ROOM_OWNER
+AND action = REMOVE_FROM_ROOM
+THEN
+    REJECT with PREMIUM_PROTECTED
+
+
+Exceptions:
+- Platform suspension.
+- Verified safety violation.
+- Legal or security requirements.
+- Emergency platform intervention.
+Premium protection must not interfere with the user's right to mute themselves, leave voluntarily, or be moderated by the platform.
+5.4 Mic permission precedence
+Use a priority system:
+Priority	Restriction
+1	Platform suspension / platform mute
+2	Announcement lock
+3	Owner/admin mute
+4	User's own mute
+5	Allowed
+
+The effective microphone permission is the strongest active restriction. Clearing one restriction must not clear another.
+5.5 Admin allocation
+Keep these rules configurable:
+{
+  "roomCreation": {
+    "minimumLevel": 30
+  },
+  "roomAdmins": {
+    "initialSlots": 2,
+    "additionalSlotsByOwnerLevel": {
+      "40": 1,
+      "50": 1,
+      "60": 2,
+      "70": 2
+    }
+  },
+  "roomCapacity": {
+    "members": 50,
+    "speakers": 10
+  }
+}
+
+
+The owner cannot appoint an admin above their permitted slot count. The platform can revoke any appointment.
+
+6. API contracts — complete endpoint specification
+All application requests go through:
+
+https://api.vdaatalk.com/api/v1
+
+Use:
+- REST for business operations.
+- WebSockets for live application events.
+- Jitsi for audio media.
+- Supabase for durable database storage.
+6.1 Authentication and profile APIs
+Method	Endpoint	Purpose
+POST	/auth/bootstrap	Create/load anonymous profile
+POST	/auth/link-identity	Link Google/email/phone
+GET	/users/me	Get current profile
+PATCH	/users/me	Update profile
+GET	/users/:id	View public profile
+GET	/users/:id/stats	View user statistics
+POST	/users/:id/block	Block user
+DELETE	/users/:id/block	Unblock user
+DELETE	/users/me	Request account deletion
+
+Example response:
+{
+  "user": {
+    "id": "uuid",
+    "username": "Vdaa_83921",
+    "level": 1,
+    "xp": 0,
+    "isAnonymous": true,
+    "isPremium": false,
+    "accountStatus": "active"
+  }
+}
+
+
+Anonymous bootstrap should call Supabase Auth's anonymous sign-in flow on the client, then submit the authenticated access token to the backend.
+
+Do not allow the backend to accept a user ID supplied by the client as proof of identity.
+
+Supabase anonymous users cannot recover the same account after clearing their browser data or app data unless they first link another identity. We should clearly communicate this and encourage optional account linking. 
+Supabase Docs+1
+
+6.2 Room APIs
+Method	Endpoint	Purpose
+POST	/rooms	Create room
+GET	/rooms	Discover public rooms
+GET	/rooms/:id	Get room information
+PATCH	/rooms/:id	Update room
+POST	/rooms/:id/join	Join room
+POST	/rooms/:id/leave	Leave room
+POST	/rooms/:id/lock	Lock room
+POST	/rooms/:id/unlock	Unlock room
+POST	/rooms/:id/invite	Generate invitation
+POST	/rooms/:id/members/:userId/tag	Grant membership
+DELETE	/rooms/:id/members/:userId/tag	Revoke membership
+DELETE	/rooms/:id/members/:userId	Remove member
+GET	/rooms/:id/members	List members
+
+Room creation request:
+{
+  "title": "Night Talks",
+  "description": "Meet and talk",
+  "visibility": "public"
+}
+
+
+Room creation must check:
+user.level >= 30
+account.status == active
+user is not currently banned
+user has no conflicting active room ownership
+
+
+Room join response:
+{
+  "roomId": "uuid",
+  "roomCode": "VD883921",
+  "status": "joined",
+  "role": "member",
+  "seatStatus": "listener",
+  "participants": {
+    "members": 12,
+    "speakers": 5
+  }
+}
+
+
+For private rooms, the backend must verify membership or a valid invitation before issuing a media token.
+6.3 Seat APIs
+Method	Endpoint	Purpose
+GET	/rooms/:id/seats	List ten seats
+POST	/rooms/:id/seats/:seat/take	Occupy seat
+POST	/rooms/:id/seats/:seat/leave	Leave seat
+POST	/rooms/:id/seats/:seat/lock	Lock seat
+POST	/rooms/:id/seats/:seat/unlock	Unlock seat
+POST	/rooms/:id/seats/:seat/mute	Mute speaker
+POST	/rooms/:id/seats/:seat/unmute	Restore speaking permission
+
+Example seat response:
+{
+  "seatNumber": 3,
+  "occupant": {
+    "id": "user-uuid",
+    "username": "Vdaa_83921"
+  },
+  "isLocked": false,
+  "micPermission": "allowed"
+}
+
+
+A seat assignment must be atomic. Two users clicking the same seat simultaneously must never both succeed.
+6.4 Calling APIs
+Method	Endpoint	Purpose
+POST	/calls/random/queue	Enter random matching queue
+DELETE	/calls/random/queue	Cancel matching
+GET	/calls/random/status	Check match status
+POST	/calls/:id/accept	Accept match
+POST	/calls/:id/reject	Reject match
+POST	/calls/:id/token	Issue Jitsi JWT
+POST	/calls/:id/end	End call
+GET	/calls/history	Call history
+
+Random call request:
+{
+  "language": "hi",
+  "interests": ["music", "business"],
+  "mode": "audio"
+}
+
+
+Response after successful matching:
+{
+  "matchId": "uuid",
+  "status": "matched",
+  "expiresIn": 30
+}
+
+
+Only after both parties accept should the backend authorize conference entry.
+
+The Jitsi token endpoint returns:
+{
+  "conference": {
+    "server": "meet.vdaatalk.com",
+    "room": "vdaa-random-unique-room-id"
+  },
+  "token": "SHORT_LIVED_SIGNED_JWT",
+  "expiresAt": "2026-11-18T18:00:00Z"
+}
+
+
+The token should have a short expiry, a restricted room claim, the user's authenticated identity and only the privileges required for that call.
+6.5 Friends and messaging APIs
+Method	Endpoint
+POST	/friends/requests
+GET	/friends/requests/incoming
+GET	/friends/requests/outgoing
+POST	/friends/requests/:id/accept
+POST	/friends/requests/:id/reject
+GET	/friends
+DELETE	/friends/:userId
+GET	/conversations
+POST	/conversations
+GET	/conversations/:id/messages
+POST	/conversations/:id/messages
+POST	/rooms/:id/messages
+GET	/rooms/:id/messages
+
+Friend request:
+{
+  "receiverId": "user-uuid",
+  "source": "same_room"
+}
+
+
+Message:
+{
+  "conversationId": "conversation-uuid",
+  "messageType": "text",
+  "content": "Hello!"
+}
+
+
+Use cursor pagination for message history. Never fetch an unlimited conversation history.
+6.6 Gifts and wallet APIs
+Method	Endpoint
+GET	/gifts/catalog
+POST	/gifts/send
+GET	/gifts/history
+GET	/wallet
+GET	/wallet/transactions
+POST	/wallet/purchase
+
+Gift request:
+{
+  "roomId": "room-uuid",
+  "receiverId": "user-uuid",
+  "giftId": "gift-uuid",
+  "quantity": 1,
+  "idempotencyKey": "unique-request-key"
+}
+
+
+All paid gift transfers must use a single database transaction to debit the sender and record the receiver's gift event. If the operation fails, it must roll back.
+6.7 Levels APIs
+Method	Endpoint
+GET	/levels/config
+GET	/users/me/level
+GET	/users/me/xp-history
+GET	/users/me/badges
+GET	/leaderboards
+
+XP should be earned from verified backend events, not arbitrary frontend requests.
+6.8 Platform admin APIs
+Method	Endpoint
+GET	/admin/dashboard
+GET	/admin/rooms
+GET	/admin/rooms/:id
+POST	/admin/rooms/:id/join
+POST	/admin/rooms/:id/mute-all
+POST	/admin/rooms/:id/lock-mics
+POST	/admin/rooms/:id/unlock-mics
+POST	/admin/rooms/:id/close
+POST	/admin/users/:id/restrict
+POST	/admin/users/:id/suspend
+POST	/admin/users/:id/restore
+POST	/admin/announcements
+POST	/admin/announcements/:id/start
+POST	/admin/announcements/:id/end
+GET	/admin/audit-logs
+
+All admin endpoints require server-side platform-role verification, an audit entry, and an appropriate reason for destructive moderation actions.
+
+7. WebSocket event architecture
+Use a single authenticated Socket.IO connection to the NestJS backend.
+
+Suggested namespaces:
+/socket.io
+  ├── /presence
+  ├── /rooms
+  ├── /chat
+  ├── /calls
+  └── /admin
+
+
+Room events
+Event	Direction	Purpose
+room.member.joined	Server → Client	New listener
+room.member.left	Server → Client	Member departure
+room.seat.updated	Server → Client	Seat change
+room.seat.locked	Server → Client	Seat locked
+room.mic.permission	Server → Client	Mic permissions
+room.lock.changed	Server → Client	Room lock
+room.message.created	Server → Client	New message
+room.gift.sent	Server → Client	Gift animation
+
+Calling events
+call.matching.started
+call.matching.found
+call.matching.cancelled
+call.invitation.received
+call.invitation.accepted
+call.connected
+call.ended
+call.failed
+
+
+Admin events
+admin.announcement.started
+admin.announcement.ended
+admin.room.mute_all
+admin.room.mic_lock
+admin.user.removed
+admin.room.closed
+
+
+The client should receive a server-authorized state update. It should not be able to broadcast an event such as room.seat.updated to everyone itself.
+
+Use a transactional outbox pattern so that a database change and its corresponding realtime event cannot silently get out of sync.
+8. Jitsi integration — exact implementation
+This is the core technical integration.
+
+We will not use Jitsi as the application database, user-management system or room-permission engine.
+
+Jitsi will only be responsible for:
+1. Establishing audio conferences.
+2. Connecting WebRTC clients.
+3. Publishing and receiving audio tracks.
+4. Handling network adaptation.
+5. Routing group audio through Jitsi Videobridge.
+Our NestJS backend will decide who is allowed to join, speak and publish audio.
+8.1 Jitsi deployment configuration
+Official deployment:
+jitsi/docker-jitsi-meetUse a dedicated VPS with:
+- Ubuntu 24.04.
+- Docker Engine.
+- Docker Compose.
+- Public IPv4.
+- Domain: meet.vdaatalk.com.
+- Public UDP 10000.
+- HTTPS certificates.
+Basic .env configuration:
+PUBLIC_URL=https://meet.vdaatalk.com
+
+ENABLE_AUTH=1
+AUTH_TYPE=jwt
+
+ENABLE_GUESTS=0
+JWT_ALLOW_EMPTY=0
+
+JWT_APP_ID=vdaa_talk
+JWT_APP_SECRET=GENERATE_A_LONG_RANDOM_SECRET
+
+JVB_PORT=10000
+
+ENABLE_RECORDING=0
+ENABLE_TRANSCRIPTIONS=0
+
+
+This is a configuration excerpt, not a complete production .env. The remaining service passwords, XMPP domains, certificate configuration, media IP advertisement and Docker settings must be generated and configured according to the official deployment guide.
+
+Reference: Jitsi Docker deployment documentation. 
+Jitsi Meet+1
+
+Media network
+Public firewall rules
+Port	Protocol	Purpose
+80	TCP	HTTP / ACME
+443	TCP	HTTPS / signalling
+10000	UDP	Jitsi media
+3478	UDP	TURN, if configured
+5349	TCP	TURN TLS, if configured
+
+
+Internal services
+- Prosody XMPP.
+- Jicofo.
+- Jitsi Videobridge control interfaces.
+- Coturn.
+  
+  Keep internal control ports inaccessible from the public internet. Configure additional TURN relay ports according to the selected Coturn deployment.
+
+Railway's documented public networking is HTTP/HTTPS, with TCP proxy for non-HTTP TCP services. Do not use it as the public JVB UDP endpoint. 
+Railway Docs+2
+
+8.2 JWT token generation
+Only the backend should possess the Jitsi JWT secret.
+
+Install a JWT library in NestJS:
+pnpm add jose
+
+
+Illustrative token service:
+import { SignJWT } from "jose";
+
+export async function createJitsiToken(input: {
+  userId: string;
+  username: string;
+  roomName: string;
+  isModerator: boolean;
+}) {
+  const secret = new TextEncoder().encode(
+    process.env.JITSI_JWT_SECRET!
+  );
+
+  const now = Math.floor(Date.now() / 1000);
+
+  return new SignJWT({
+    aud: process.env.JITSI_JWT_APP_ID,
+    iss: process.env.JITSI_JWT_APP_ID,
+    sub: process.env.JITSI_DOMAIN,
+    room: input.roomName,
+
+    context: {
+      user: {
+        id: input.userId,
+        name: input.username
+      }
+    }
+  })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setIssuedAt(now)
+    .setNotBefore(now - 5)
+    .setExpirationTime(now + 600)
+    .sign(secret);
+}
+
+
+This is an implementation starting point. The final token claims and moderator privileges must be matched to the deployed Prosody JWT authentication configuration. In particular, do not give every room participant moderator privileges.
+
+Use a separate permission decision for every token issuance.
+Token rules
+User	Jitsi permission
+Listener	Join and receive audio
+Speaker	Join and publish audio
+Room admin	Only explicitly delegated media moderation
+Owner	Room-specific moderation
+Safety admin	Platform-authorized moderation
+
+A listener must not be able to turn on their microphone just because they can manipulate the frontend.
+8.3 Web application audio integration
+For web, use lib-jitsi-meet.
+
+Repository: Official lib-jitsi-meet source.
+
+The custom room screen will be developed independently of Jitsi's default UI.
+
+Integration lifecycle:
+Load Jitsi library
+      ↓
+Initialize JitsiConnection
+      ↓
+Authenticate using JWT
+      ↓
+Create JitsiConference
+      ↓
+Join assigned conference
+      ↓
+Listen for participant events
+      ↓
+Create local audio track if authorized
+      ↓
+Publish audio track
+      ↓
+Handle mute / unmute / disconnect
+      ↓
+Leave conference and dispose resources
+
+
+A simplified integration outline:
+import JitsiMeetJS from "lib-jitsi-meet";
+
+JitsiMeetJS.init({
+  disableAudioLevels: false
+});
+
+const connection = new JitsiMeetJS.JitsiConnection(
+  null,
+  token,
+  {
+    hosts: {
+      domain: "meet.vdaatalk.com",
+      muc: "conference.meet.vdaatalk.com"
+    },
+    serviceUrl: "wss://meet.vdaatalk.com/xmpp-websocket",
+    clientNode: "http://jitsi.org/jitsimeet"
+  }
+);
+
+connection.connect();
+
+
+This is an API outline, not a complete conference client. The final implementation needs event listeners, conference configuration, authentication handling, media device lifecycle, reconnection, cleanup and error recovery.
+8.4 Android integration
+Install:
+pnpm add @jitsi/react-native-sdk
+
+
+Follow the official setup:
+
+Jitsi React Native SDK guide.
+
+The key engineering consideration is the ten-seat UI.
+
+The SDK's standard conference experience is not the same as a fully custom social audio room. Therefore:
+- Hide or replace unnecessary Jitsi controls where supported.
+- Build your own room screen.
+- Maintain a backend-authoritative speaker seat model.
+- Use the SDK's supported APIs for conference lifecycle and audio controls.
+- Plan native customization if the required experience cannot be achieved with its exposed API.
+For the first Android build, I would test a working Jitsi conference before developing the full custom native room interface.
+
+9. How to enforce the ten-speaker rule
+This needs particular attention.
+
+Jitsi conferences can have more participants than ten. Our product must enforce a stricter rule:
+\[
+\text{Maximum publishing users per room} = 10
+\]
+
+The backend maintains ten seat records.
+
+When a user occupies a seat:
+1. Backend verifies membership.
+2. Backend verifies seat availability.
+3. Backend verifies mic permissions.
+4. Backend atomically assigns the seat.
+5. Backend authorizes audio publication.
+6. Client creates or publishes the audio track.
+7. Backend updates the live room state.
+When the user leaves the seat:
+1. Backend revokes publishing permission.
+2. Client removes or mutes its audio track.
+3. Backend releases the seat.
+4. Other users receive the update.
+Important security requirement: A malicious client must not be able to publish a track without a seat.
+
+Jitsi's standard JWT authentication is useful for conference admission, but your application-level ten-seat rules are not automatically enforced by JWT alone.
+
+You will need an authoritative media-control adapter. It should use the supported Jitsi conference moderation mechanisms and, where necessary, controlled Prosody/Jicofo integration. Verify that unauthorized publishing is blocked at the conference/media layer, not merely hidden in your UI.
+
+This is a critical integration spike before implementing the entire product.
+9.1 Room announcement audio
+For the Big Boss announcement system, I recommend a dedicated announcement publisher.
+
+There are two announcement modes:
+Mode	Implementation
+Admin speaks live	Safety Admin joins visibly and publishes microphone audio
+Pre-recorded track	Dedicated authorized publisher joins and publishes an audio track
+
+For pre-recorded tracks, build a dedicated media publisher that feeds an authorized audio source into the Jitsi conference.
+
+For example, a controlled browser-based publisher can create a Web Audio MediaStreamDestination from an approved recording and publish its audio track through the Jitsi client.
+
+This is more reliable than telling every mobile client to independently play a local MP3.
+
+The announcement service must:
+- Verify the admin's permission.
+- Verify the target room.
+- Restrict ordinary speakers.
+- Publish the announcement track.
+- Display the announcement banner.
+- Track announcement start and end.
+- Restore only permissions that remain valid.
+Do not use an ordinary user session to impersonate the platform administrator.
+
+10. Random matchmaking engine
+The random calling system should be independent of Jitsi.
+
+Redis manages the temporary matchmaking state.
+
+PostgreSQL stores permanent call history.
+Matchmaking flow
+#chatgpt-mermaid-_r_4oi_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_4oi_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_4oi_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_4oi_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-_r_4oi_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_4oi_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_4oi_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_4oi_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_4oi_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_4oi_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4oi_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4oi_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_4oi_ p{margin:0;}#chatgpt-mermaid-_r_4oi_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ .cluster-label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ .cluster-label span{color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-_r_4oi_ .label text,#chatgpt-mermaid-_r_4oi_ span{fill:rgb(13, 13, 13);color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ .node rect,#chatgpt-mermaid-_r_4oi_ .node circle,#chatgpt-mermaid-_r_4oi_ .node ellipse,#chatgpt-mermaid-_r_4oi_ .node polygon,#chatgpt-mermaid-_r_4oi_ .node path{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .rough-node .label text,#chatgpt-mermaid-_r_4oi_ .node .label text,#chatgpt-mermaid-_r_4oi_ .image-shape .label,#chatgpt-mermaid-_r_4oi_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-_r_4oi_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .rough-node .label,#chatgpt-mermaid-_r_4oi_ .node .label,#chatgpt-mermaid-_r_4oi_ .image-shape .label,#chatgpt-mermaid-_r_4oi_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-_r_4oi_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-_r_4oi_ .root .anchor path{fill:rgb(143, 143, 143)!important;stroke-width:0;stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4oi_ .arrowheadPath{fill:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4oi_ .edgePath .path{stroke:rgb(143, 143, 143);stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .flowchart-link{stroke:rgb(143, 143, 143);fill:none;}#chatgpt-mermaid-_r_4oi_ .edgeLabel{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-_r_4oi_ .edgeLabel p{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-_r_4oi_ .edgeLabel rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-_r_4oi_ .labelBkg{background-color:rgba(252, 252, 252, 0.5);}#chatgpt-mermaid-_r_4oi_ .cluster rect{fill:rgb(243, 243, 243);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .cluster text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ .cluster span{color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(243, 243, 243);border:1px solid rgba(0, 0, 0, 0.1);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-_r_4oi_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_4oi_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-_r_4oi_ .icon-shape,#chatgpt-mermaid-_r_4oi_ .image-shape{background-color:rgb(252, 252, 252);text-align:center;}#chatgpt-mermaid-_r_4oi_ .icon-shape p,#chatgpt-mermaid-_r_4oi_ .image-shape p{background-color:rgb(252, 252, 252);padding:2px;}#chatgpt-mermaid-_r_4oi_ .icon-shape .label rect,#chatgpt-mermaid-_r_4oi_ .image-shape .label rect{opacity:0.5;background-color:rgb(252, 252, 252);fill:rgb(252, 252, 252);}#chatgpt-mermaid-_r_4oi_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-_r_4oi_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-_r_4oi_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_4oi_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_4oi_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_4oi_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_4oi_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_4oi_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4oi_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_4oi_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_4oi_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_4oi_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(0, 79, 153);}#chatgpt-mermaid-_r_4oi_ .node tspan[font-weight="normal"],#chatgpt-mermaid-_r_4oi_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-_r_4oi_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .node rect,#chatgpt-mermaid-_r_4oi_ .node circle,#chatgpt-mermaid-_r_4oi_ .node ellipse,#chatgpt-mermaid-_r_4oi_ .node polygon,#chatgpt-mermaid-_r_4oi_ .node path{fill:rgb(229, 243, 255);stroke:rgba(0, 0, 0, 0.1);stroke-width:1px;}#chatgpt-mermaid-_r_4oi_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-_r_4oi_ .mermaid-decision .label-container{fill:rgb(245, 250, 255);stroke:rgb(206, 219, 229);stroke-dasharray:2,2;}#chatgpt-mermaid-_r_4oi_ .edgePaths .flowchart-link{stroke:rgb(143, 143, 143);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-_r_4oi_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_4oi_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}User taps Find Random CallCheck account and availabilityCheck block and ban listsEnter Redis queueFind compatible userMatch found?Continue waitingReserve matchSend invitation to both usersBoth accept?Release reservationCreate call sessionIssue room-specific Jitsi JWTsConnect both usersRecord call eventsCalculate XPNoYesNoYes
+
+
+
+
+
+Redis key design
+vdaa:match:queue:hi
+vdaa:match:user:{userId}
+vdaa:match:reservation:{matchId}
+
+vdaa:presence:user:{userId}
+vdaa:room:{roomId}:presence
+vdaa:room:{roomId}:seats
+vdaa:room:{roomId}:mic-state
+
+
+Use atomic Redis operations or Lua scripts for matching and reservation.
+
+A user must never appear in two active matchmaking reservations simultaneously.
+Matchmaking rules
+Initial rules:
+- Match active users only.
+- Do not match a user with themselves.
+- Respect blocks and bans.
+- Avoid recently matched pairs.
+- Enforce acceptance timeout.
+- Support queue cancellation.
+- Requeue the unmatched user after rejection.
+- Apply per-user matching limits.
+Do not reward users for simply entering and cancelling random calls.
+
+11. Supabase security and authentication
+This product has anonymous users, private conversations, paid entitlements and administrative controls. Security must be designed from the beginning.
+11.1 Anonymous authentication
+Use Supabase Auth's signInAnonymously().
+
+The authentication process:
+First app launch
+    ↓
+Check secure local session
+    ↓
+Session exists?
+  ├── Yes → Restore session
+  └── No  → Create anonymous Supabase account
+                 ↓
+            Create profile
+                 ↓
+            Generate username
+                 ↓
+            Store session securely
+
+
+For web, use secure session handling and server-side validation. For Android, use secure storage for refresh credentials.
+
+Supabase explicitly warns that anonymous users cannot recover their original identity after clearing browser storage or application data without linking another authentication method. 
+Supabase Docs+1
+
+
+I recommend showing this onboarding message:
+Your Vdaa identity is ready! Link Google or your phone number anytime to protect your account and keep your level, friends and history if you change devices.
+
+11.2 RLS policies
+Every exposed application table must have Row Level Security enabled.
+
+Examples:
+- Users can edit only their own profile.
+- Users can view public profiles.
+- Users can read private messages only when they belong to the conversation.
+- Users cannot change their own XP.
+- Users cannot change their premium status.
+- Users cannot assign themselves room admin roles.
+- Users cannot change platform admin permissions.
+- Users cannot debit or credit wallets directly.
+For example:
+alter table public.profiles
+enable row level security;
+
+create policy "Read public profiles"
+on public.profiles
+for select
+to authenticated
+using (true);
+
+create policy "Update own profile"
+on public.profiles
+for update
+to authenticated
+using (id = (select auth.uid()))
+with check (id = (select auth.uid()));
+
+
+This is only a demonstration. A production profile policy must also prevent users from changing protected columns such as level, total_xp, is_premium and account_status, using restricted column grants or backend-only updates.
+
+Supabase recommends RLS, explicit grants and testing policies for every operation. 
+Supabase Docs+1
+
+Security boundary
+I would make the NestJS backend the only writer for:
+- Room seat assignments.
+- Room admin assignments.
+- User XP.
+- Wallet transactions.
+- Premium status.
+- Moderation actions.
+- Jitsi token issuance.
+- Matchmaking reservations.
+Do not expose the Supabase service-role key to either client.
+11.3 Anonymous abuse protection
+Anonymous does not mean unrestricted.
+
+Implement:
+- Cloudflare Turnstile on web signup.
+- Rate limits on anonymous account creation.
+- Per-device and per-IP abuse detection.
+- Message rate limits.
+- Friend request limits.
+- Room creation cooldowns.
+- Duplicate gift protection.
+- Temporary bans for repeated abuse.
+- CAPTCHA escalation for suspicious activity.
+Supabase also recommends CAPTCHA for anonymous sign-in abuse prevention. 
+Supabase Docs+1
+
+
+12. Levels and progression engine
+I recommend storing the progression rules in level_definitions rather than hardcoding them.
+Initial progression
+Level	Unlock
+1	Join public rooms
+5	Basic profile badge
+10	Additional social privileges
+20	Advanced room participation
+30	Create rooms
+40	Three admin slots
+50	Four admin slots
+60	Six admin slots
+70	Eight admin slots
+
+These are proposed product rules and can be adjusted from the admin panel.
+XP calculation
+Use the following formula as an initial progression model:
+\[
+XP_{\text{next}}=100+25L+5L^2
+\]
+
+For example:
+Current level	XP to next level
+1	130
+5	350
+10	850
+20	2,600
+30	5,350
+40	9,100
+
+XP fraud prevention
+A user should not be able to create fake activity by repeatedly joining and leaving rooms.
+
+Suggested eligibility:
+- A call must last at least five minutes to earn call-completion XP.
+- Only actual active participation counts.
+- Apply daily XP limits.
+- Do not reward repeated matches between the same two accounts without limits.
+- Do not award XP for banned or suspended activity.
+- Do not allow clients to submit their own XP amount.
+Store every reward in user_xp_events with an idempotency key.
+
+13. UI and branding implementation
+I recommend a dark, premium, social-audio visual identity for Vdaa Talk.
+VDAA TALK
+LIVE
+
+BY TECHAAVIK
+Your voice. Your people.
+Meet new people, join conversations and make your own community.
+Start Talking
+
+
+Suggested design tokens
+
+Midnight
+
+#151B29
+
+
+
+Surface
+
+#202B3B
+
+
+
+Accent
+
+#EE3E80
+
+
+
+Text
+
+#FFFFFF
+
+
+
+Success
+
+#23B9B7
+
+
+
+Premium
+
+#F4B942
+
+
+
+
+Main application screens
+Screen	Essential features
+Splash	Vdaa Talk branding
+Onboarding	Anonymous identity
+Home	Random calling and room discovery
+Discover	Search, categories and trending rooms
+Random call	Matchmaking state
+Voice room	Ten seats, chat and member list
+Room settings	Owner/admin controls
+Inbox	Private conversations
+Friends	Friends and requests
+Profile	Level, XP, history and badges
+Gift store	Gift catalog and wallet
+Admin dashboard	Platform moderation
+Admin room monitor	Visible supervision and announcements
+
+Most important screen: Voice room
+The room screen must be custom-built.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12
+
+
+
+
+
+
+
+
+
+
+
+Suggested layout:
+1. Header: room name, room ID, lock status.
+2. Ten circular speaker seats.
+3. Listener/member count.
+4. Scrollable room chat.
+5. Gift and emoji button.
+6. Friend request action.
+7. Mic and speaker controls.
+8. Room information and participant drawer.
+The room should not look like a video-conferencing application.
+
+It should look like a social voice community.
+
+14. Step-by-step implementation order
+This is the exact order I would give the development team. It minimizes rework because each phase validates the underlying infrastructure before the next layer depends on it.
+Development execution plan
+Estimated six to eight weeks for an experienced small team, subject to testing and SDK integration complexity.
+1. Milestone 1 — Repository and development environment
+   Foundation
+   - Create GitHub repository.
+   - Configure pnpm and Turborepo.
+   - Initialize Next.js.
+   - Initialize React Native.
+   - Initialize NestJS.
+   - Configure shared TypeScript packages.
+   - Configure CI and linting.
+   - Create Supabase development project.
+   Deliverable: All three applications build successfully.
+2. Milestone 2 — Jitsi infrastructure
+   - Purchase and configure VPS.
+   - Configure DNS.
+   - Deploy Docker Jitsi Meet.
+   - Configure Prosody JWT authentication.
+   - Open UDP 10000.
+   - Configure Coturn.
+   - Test WebRTC on mobile networks.
+   - Test two-user audio calls.
+   Deliverable: Stable, authenticated one-to-one audio call.
+3. Milestone 3 — Media-control proof of concept
+   Critical technical gate
+   - Test custom web conference integration.
+   - Test Android SDK integration.
+   - Verify listener versus speaker permissions.
+   - Enforce ten simultaneous publishers.
+   - Test forced mute and unmute restrictions.
+   - Verify unauthorized media publishing is blocked.
+   Deliverable: A working ten-seat audio room with server-enforced permissions.
+4. Milestone 4 — Identity and backend
+   - Implement anonymous authentication.
+   - Generate usernames.
+   - Implement profile creation.
+   - Configure RLS.
+   - Implement account linking.
+   - Create REST API.
+   - Configure WebSockets.
+   - Implement Redis presence.
+   Deliverable: Working authenticated application.
+5. Milestone 5 — Rooms and matchmaking
+   - Create public/private rooms.
+   - Join through room ID.
+   - Implement 50-member limit.
+   - Implement ten-seat allocation.
+   - Implement seat locking.
+   - Implement owner/admin permissions.
+   - Implement random matchmaking.
+   - Implement call history.
+   Deliverable: Complete core voice platform.
+6. Milestone 6 — Social experience
+   - Friends.
+   - Friend requests.
+   - Private inbox.
+   - Room chat.
+   - Free emoji.
+   - Gift catalog.
+   - User profiles.
+   - User blocking.
+   Deliverable: Social networking layer.
+7. Milestone 7 — Gamification and monetization
+   - XP engine.
+   - Level progression.
+   - Room creation at level 30.
+   - Dynamic admin slots.
+   - Premium entitlements.
+   - Gift wallet and ledger.
+   Deliverable: Engagement and monetization system.
+8. Milestone 8 — Platform administration
+   - Big Boss dashboard.
+   - Room supervision.
+   - Mute all.
+   - Announcement banner.
+   - Live audio publishing.
+   - Pre-recorded announcement playback.
+   - Moderation history.
+   - Safety controls.
+   Deliverable: Operational platform control.
+9. Milestone 9 — Production release
+   - Android build.
+   - Web production deployment.
+   - Load tests.
+   - Network tests.
+   - Security tests.
+   - Backup and recovery.
+   - Google Play preparation.
+   - Monitoring and incident runbook.
+   Deliverable: Production-ready Vdaa Talk V1.
+
+15. Local development setup
+Prerequisites
+Install:
+- Node.js LTS.
+- pnpm.
+- Git.
+- Docker Desktop.
+- Android Studio.
+- Java version compatible with the selected React Native/Gradle toolchain.
+- Supabase CLI.
+- Redis.
+Initialize the repository
+mkdir vdaa-talk
+
+cd vdaa-talk
+
+git init
+
+pnpm init
+
+
+Configure the workspace:
+
+pnpm-workspace.yaml
+packages:
+  - "apps/*"
+  - "packages/*"
+
+
+Install Turborepo:
+pnpm add -D turbo typescript
+
+
+Create the applications:
+mkdir apps
+
+cd apps
+
+pnpm create next-app web
+
+npx @nestjs/cli new api
+
+npx @react-native-community/cli@latest init mobile
+
+
+The React Native initialization should be run with the CLI version compatible with the chosen React Native release. Commit the generated lockfiles and avoid upgrading the three frameworks independently without integration testing.
+Recommended environment variables
+.env.example
+# Application
+NODE_ENV=development
+APP_URL=http://localhost:3000
+API_URL=http://localhost:4000
+
+# Supabase
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+
+# Redis
+REDIS_URL=
+
+# Jitsi
+JITSI_DOMAIN=meet.vdaatalk.com
+JITSI_JWT_APP_ID=
+JITSI_JWT_SECRET=
+
+# Security
+JWT_SECRET=
+ENCRYPTION_KEY=
+
+# Storage
+SUPABASE_STORAGE_BUCKET=public-assets
+
+# Monitoring
+SENTRY_DSN=
+
+
+Keep actual secrets in environment-specific secret managers. Never commit .env files.
+Development ports
+Service	Local port
+Web	3000
+API	4000
+Supabase local	CLI-managed
+Redis	6379
+Jitsi	VPS domain
+
+
+16. Production deployment instructions
+A. Supabase
+1. Create a Supabase project.
+2. Enable anonymous authentication.
+3. Configure CAPTCHA.
+4. Create development and production environments.
+5. Initialize migrations.
+6. Create the database schemas.
+7. Apply RLS policies.
+8. Configure Storage buckets.
+9. Configure database backups.
+10. Test migrations in CI.
+Suggested commands:
+supabase init
+
+supabase link --project-ref YOUR_PROJECT_REF
+
+supabase migration new initial_schema
+
+supabase db push
+
+
+Never use the production database as your development database.
+B. Railway
+Create a project with:
+vdaa-production/
+    ├── vdaa-api
+    └── redis
+
+
+Configure the API service:
+- Root directory: /apps/api
+- Build command: pnpm build
+- Start command: node dist/main.js
+- Health endpoint: /health
+- Public domain: api.vdaatalk.com
+Add the Supabase and Jitsi secrets using Railway environment variables.
+
+Use a managed Redis service or a Redis deployment with persistent storage and suitable availability. Do not use Redis as the only permanent record of a call or financial transaction.
+C. Vercel
+Connect the GitHub repository.
+
+Create a project:
+Project: vdaa-talk-web
+Root Directory: apps/web
+Framework: Next.js
+Domain: app.vdaatalk.com
+
+
+Configure environment variables for the Supabase public configuration and API URL.
+
+Keep administrative credentials and service-role secrets off the browser.
+D. Jitsi VPS
+Deploy the official Jitsi Docker stack separately from Railway.
+
+Configure:
+meet.vdaatalk.com
+    ↓
+VPS public IP
+    ↓
+Reverse proxy / HTTPS
+    ↓
+Jitsi Web + Prosody + Jicofo
+    ↓
+Jitsi Videobridge
+    ↓
+UDP 10000
+
+
+Configure Coturn separately and test it from mobile networks.
+
+A public UDP firewall rule is necessary but not sufficient: JVB must also advertise the correct public IP, and NAT/security-group configuration must be correct.
+
+17. Admin dashboard specification
+I would develop the admin dashboard as a separate section of the Next.js application.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10
+
+
+
+
+
+
+
+
+
+
+
+Dashboard navigation
+VDAA ADMIN
+│
+├── Overview
+├── Live Rooms
+│   ├── All Rooms
+│   ├── Room Details
+│   └── Live Participants
+│
+├── Users
+│   ├── User Search
+│   ├── Premium Users
+│   ├── Suspended Users
+│   └── User History
+│
+├── Moderation
+│   ├── Reports
+│   ├── Active Restrictions
+│   └── Action History
+│
+├── Announcements
+│   ├── Audio Library
+│   ├── Create Announcement
+│   └── Announcement History
+│
+├── Gamification
+│   ├── XP Rules
+│   ├── Levels
+│   └── Badges
+│
+├── Monetization
+│   ├── Gifts
+│   ├── Wallet
+│   └── Subscriptions
+│
+├── Settings
+└── Audit Logs
+
+
+Live room control panel
+An authorized Safety Admin opens a room and sees:
+- Room name and ID.
+- Owner and admins.
+- Total participants.
+- Ten seat statuses.
+- Current microphone states.
+- Active reports.
+- Room history.
+- Current announcement state.
+Available operations:
+- Enter as visible moderator.
+- Mute all.
+- Restrict unmuting.
+- Remove a participant.
+- Suspend room.
+- Close room.
+- Play approved announcement.
+- Restore eligible speaking permissions.
+Every action should produce an audit record containing:
+{
+  "actorId": "admin-uuid",
+  "targetId": "user-uuid",
+  "roomId": "room-uuid",
+  "action": "mute_all",
+  "reason": "Official announcement",
+  "timestamp": "2026-11-18T12:00:00Z",
+  "requestId": "unique-request-id"
+}
+
+
+Audit records should be append-only and inaccessible for editing by ordinary administrators.
+
+18. Testing and production acceptance criteria
+I would not approve launch just because the home screen, rooms and login appear to work.
+
+These are the release gates.
+Area	Acceptance criteria
+Authentication	Anonymous identity persists across normal restarts
+Identity recovery	Optional account linking works
+Web calling	Two-way audio on supported browsers
+Android calling	Two-way audio on supported Android devices
+UDP	Direct JVB media connectivity verified
+TURN	Relay fallback verified
+Rooms	50 members maximum
+Seats	Exactly 10 occupied seats maximum
+Mic control	Unauthorized users cannot publish
+Room owner	Correct room permissions
+Premium	Owner removal protection works
+Admin	Platform moderation overrides premium
+Matchmaking	No duplicate active matches
+Inbox	Messaging works while in a room
+Chat	Room messages delivered reliably
+Gifts	Duplicate transactions prevented
+XP	XP awarded only for eligible activity
+Announcements	Audio reaches all connected participants
+Moderation	Every administrative action logged
+Recovery	Calls recover or terminate safely on server failure
+
+Load testing scenarios
+Test gradually:
+1. Two users in one random call.
+2. Ten users in one room.
+3. Fifty users in one room, ten speakers.
+4. Ten rooms with ten speakers each.
+5. One hundred simultaneous users.
+6. Two hundred simultaneous users.
+7. One thousand concurrent users, after media-server scaling work.
+These are test scenarios, not claims about the capacity of a single VPS.
+
+Monitor:
+- CPU.
+- RAM.
+- Network bandwidth.
+- UDP packet loss.
+- RTT.
+- Jitter.
+- Audio interruptions.
+- JVB participant counts.
+- Concurrent publishers.
+- Redis latency.
+- API response times.
+For the media infrastructure, scale JVB capacity based on measured network and media load. Do not simply increase CPU without monitoring bandwidth and packet loss.
+
+19. Costs and infrastructure planning
+I would not commit to a large infrastructure bill before validating the first 100–200 concurrent users.
+
+Use the following as procurement categories rather than fixed price quotes:
+Component	Initial requirement	Scaling approach
+VPS	One media VPS	Add JVB nodes
+Railway	One API service	Increase resources or replicas
+Redis	Small managed instance	Increase memory/availability
+Supabase	Development/production projects	Upgrade database resources
+Vercel	Web hosting	Upgrade based on traffic
+Storage	Avatars, gifts, audio	Expand with usage
+Monitoring	Basic error and uptime monitoring	Add media analytics
+
+The largest unpredictable costs will probably be media-server bandwidth, TURN relay traffic, database resources and premium gift/payment processing.
+
+One more point: for a commercial social audio product, review Google Play policies, app privacy requirements, user-generated-content moderation obligations and the applicable Indian legal requirements before launch. If paid virtual currency is introduced, design the purchase, refund and ledger model to comply with applicable app-store and payment rules.
+
+20. Final development priorities
+These are the five decisions that matter most to the success of the build.
+P0
+Prove the media engine
+
+Before developing 30 screens, verify Jitsi JWT authentication, ten-seat enforcement, forced mute and mobile UDP connectivity.
+P0
+Make the backend authoritative
+
+No client-side control over levels, seat ownership, premium entitlements, platform roles or wallet balances.
+P0
+Implement room and call reliability
+
+Handle disconnections, reconnects, duplicate sessions, queue expiry and media-server failure.
+P1
+Build the social experience
+
+Profiles, friends, inbox, room chat, gifts and XP.
+P1
+Launch platform governance
+
+Big Boss dashboard, announcements, reports, premium rules and moderation audit.
+21. What should be built first: technical proof of concept
+Although the full architecture is now defined, I would make the first development deliverable a working vertical slice rather than generating the entire application in one go.
+
+It should contain only:
+1. Anonymous login.
+2. Two-user random audio calling.
+3. Create a public room.
+4. Join using room ID.
+5. Fifty-member admission limit.
+6. Ten speaker seats.
+7. Listener and speaker distinction.
+8. Room owner mute and seat removal.
+9. Visible Safety Admin mute-all.
+10. Jitsi connection and disconnection handling.
+Once these ten operations work on both web and Android, the remaining product modules can be developed against a proven foundation.
+22. Official technical references
+These are the primary references I would keep attached to the project documentation.
+
+
+
+
+
+
+
+
+
+
+Jitsi
+
+- Docker deployment
+- Low-level JavaScript API
+- JWT and server configuration
+- React Native SDK
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  Supabase
+- Anonymous authentication
+- Row Level Security
+- Realtime
+  
+  
+  
+  Infrastructure
+- Railway networking
+- Vercel documentation
+- Redis documentation
+
+
+My final recommendation
+Do not begin by cloning Rocket.Chat or modifying Jitsi Meet's complete source code.
+
+Start with this structure:
+- One Vdaa Talk monorepo.
+- One self-hosted Jitsi media deployment.
+- One NestJS backend.
+- One Supabase database.
+- One Redis instance.
+- One Next.js web application.
+- One React Native Android application.
+This is the fastest sensible architecture that preserves your ability to customize the product and scale it.
+
+The biggest technical risk is not creating the screens or database. It is enforcing ten-speaker permissions reliably inside the Jitsi media layer while maintaining a completely custom Android and web experience. Validate that first.

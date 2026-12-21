@@ -1,0 +1,72 @@
+# Voktalk / Vdaa Talk Self-Hosted Jitsi Instant-Connect Override
+# Extends official https://github.com/jitsi/docker-jitsi-meet
+# Usage:
+#   git clone https://github.com/jitsi/docker-jitsi-meet.git
+#   cp .env.example docker-jitsi-meet/.env
+#   docker compose -f docker-jitsi-meet/docker-compose.yml -f docker-compose.yml up -d
+
+services:
+  web:
+    environment:
+      - PUBLIC_URL=${PUBLIC_URL:-https://meet.voktalk.com}
+      - ENABLE_XMPP_WEBSOCKET=${ENABLE_XMPP_WEBSOCKET:-1}
+      - ENABLE_COLIBRI_WEBSOCKET=${ENABLE_COLIBRI_WEBSOCKET:-1}
+      - ENABLE_PREJOIN_PAGE=0
+      - ENABLE_WELCOME_PAGE=0
+      - ENABLE_LOBBY=0
+      - ENABLE_P2P=0
+      - DISABLE_DEEP_LINKING=1
+      - ENABLE_OPUS_RED=${ENABLE_OPUS_RED:-1}
+      - OPUS_MAX_AVERAGE_BITRATE=${OPUS_MAX_AVERAGE_BITRATE:-32000}
+      - START_WITH_VIDEO_MUTED=1
+
+  prosody:
+    environment:
+      - ENABLE_XMPP_WEBSOCKET=${ENABLE_XMPP_WEBSOCKET:-1}
+      - ENABLE_AUTH=${ENABLE_AUTH:-1}
+      - AUTH_TYPE=${AUTH_TYPE:-jwt}
+      - ENABLE_GUESTS=${ENABLE_GUESTS:-0}
+      - ENABLE_LOBBY=0
+      - JWT_ALLOW_EMPTY=${JWT_ALLOW_EMPTY:-0}
+      - JWT_APP_ID=${JWT_APP_ID:-vdaa_talk}
+      - JWT_APP_SECRET=${JWT_APP_SECRET}
+      - JWT_ACCEPTED_ISSUERS=${JWT_ACCEPTED_ISSUERS:-vdaa_talk}
+      - JWT_ACCEPTED_AUDIENCES=${JWT_ACCEPTED_AUDIENCES:-vdaa_talk}
+      - TURN_HOST=${TURN_HOST:-turn.voktalk.com}
+      - TURN_PORT=${TURN_PORT:-3478}
+      - TURNS_PORT=${TURNS_PORT:-5349}
+      - TURN_TRANSPORT=${TURN_TRANSPORT:-udp,tcp}
+      - TURN_CREDENTIALS=${TURN_CREDENTIALS}
+
+  jicofo:
+    environment:
+      - ENABLE_AUTH=${ENABLE_AUTH:-1}
+      - AUTH_TYPE=${AUTH_TYPE:-jwt}
+      - ENABLE_LOBBY=0
+
+  jvb:
+    ports:
+      - "${JVB_PORT:-10000}:10000/udp"
+    environment:
+      - DOCKER_HOST_ADDRESS=${DOCKER_HOST_ADDRESS}
+      - JVB_ADVERTISE_IPS=${JVB_ADVERTISE_IPS:-${DOCKER_HOST_ADDRESS}}
+      - JVB_PORT=${JVB_PORT:-10000}
+      - ENABLE_COLIBRI_WEBSOCKET=${ENABLE_COLIBRI_WEBSOCKET:-1}
+      - JVB_ENABLE_APIS=${JVB_ENABLE_APIS:-rest,colibri}
+      - JVB_STUN_SERVERS=${JVB_STUN_SERVERS:-turn.voktalk.com:3478,stun.l.google.com:19302}
+
+  coturn:
+    image: coturn/coturn:4.6.2
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "-n"
+      - "--log-file=stdout"
+      - "--listening-port=${TURN_PORT:-3478}"
+      - "--tls-listening-port=${TURNS_PORT:-5349}"
+      - "--use-auth-secret"
+      - "--static-auth-secret=${TURN_CREDENTIALS}"
+      - "--realm=${TURN_HOST:-turn.voktalk.com}"
+      - "--min-port=49152"
+      - "--max-port=65535"
+      - "--no-cli"

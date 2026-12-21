@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Voktalk</string>
+    <string name="tagline_brand">VOKTALK · LIVE SOCIAL AUDIO</string>
+    <string name="tagline_subtitle">Your voice. Your people.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_anonymous">Continue as Guest</string>
+    <string name="cd_hero_banner">Voktalk social audio wave banner</string>
+    <string name="cd_empty_rooms">No live audio rooms illustration</string>
+    <string name="cd_mic_toggle">Toggle microphone</string>
+    <string name="cd_voice_commands">Toggle hands-free voice commands</string>
+    <string name="cd_leave_room">Leave voice room</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_gift_store">Open gift store</string>
+    <string name="cd_noise_cancellation">Toggle background noise cancellation</string>
+    <string name="cd_far_field_voice_boost">Toggle far-field voice boost</string>
+</resources>
