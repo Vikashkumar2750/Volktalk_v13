@@ -32,7 +32,7 @@ export interface JitsiSessionCredentialsPayload {
 export async function createJitsiToken(input: JitsiTokenInput): Promise<string> {
   const secretValue = process.env.JITSI_JWT_SECRET || process.env.JWT_APP_SECRET;
   const appId = process.env.JITSI_JWT_APP_ID || process.env.JWT_APP_ID || "vdaa_talk";
-  const publicUrl = process.env.PUBLIC_URL || "https://meet.vdaatalk.com";
+  const publicUrl = process.env.PUBLIC_URL || "https://meet.voktalk.com";
   const domain = process.env.JITSI_DOMAIN || new URL(publicUrl).host;
 
   if (!secretValue) {
@@ -111,7 +111,7 @@ export async function createJitsiSessionCredentials(
   input: JitsiTokenInput
 ): Promise<JitsiSessionCredentialsPayload> {
   const token = await createJitsiToken(input);
-  const serverUrl = (process.env.PUBLIC_URL || "https://meet.vdaatalk.com").replace(/\/+$/, "");
+  const serverUrl = (process.env.PUBLIC_URL || "https://meet.voktalk.com").replace(/\/+$/, "");
   const iceServers = createTurnIceServers(input.userId, 3600);
   return {
     token,

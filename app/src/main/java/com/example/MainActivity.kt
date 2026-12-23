@@ -148,6 +148,8 @@ import com.example.ui.components.VdaaMotion
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CallEndedSummaryData
 import com.example.ui.screens.CallEndedSummaryScreen
+import com.example.data.learn.LearnRepository
+import com.example.ui.screens.LearnAndGrowScreen
 import com.example.ui.screens.HomeDiscoverScreen
 import com.example.ui.screens.NameSetupScreen
 import com.example.ui.screens.PrivateCallStage
@@ -171,6 +173,7 @@ import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.viewmodel.HomeDiscoverViewModel
 import com.example.ui.viewmodel.IncomingMessageAlert
+import com.example.ui.viewmodel.LearnViewModel
 import com.example.ui.viewmodel.ProfileAdminViewModel
 import com.example.ui.viewmodel.RandomCallViewModel
 import com.example.ui.viewmodel.SocialInboxViewModel
@@ -695,6 +698,7 @@ private fun AuthenticatedVdaaShell(
     var showMiniShareDialog by remember { mutableStateOf(false) }
     var liveRoomJoinedAtMs by rememberSaveable { mutableLongStateOf(0L) }
     var callEndedSummary by remember { mutableStateOf<CallEndedSummaryData?>(null) }
+    var showLearnAndGrow by rememberSaveable { mutableStateOf(false) }
 
     val remoteConfig by RemoteConfigManager.config.collectAsStateWithLifecycle()
     LaunchedEffect(remoteConfig.adsEnabled) {
@@ -767,6 +771,22 @@ private fun AuthenticatedVdaaShell(
                     audioEngine = sharedAudioEngine,
                     appContext = app,
                     callPrefsStore = CallPreferencesStore(app)
+                )
+            }
+        }
+    )
+
+    val learnVm: LearnViewModel = viewModel(
+        key = "${currentUserId}_learn",
+        factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[APPLICATION_KEY])
+                val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
+                LearnViewModel(
+                    repository = LearnRepository(db),
+                    currentUserId = currentUserId,
+                    isAdmin = homeVm.isSafetyAdmin,
+                    adminEmail = Firebase.auth.currentUser?.email.orEmpty()
                 )
             }
         }
@@ -1794,6 +1814,12 @@ private fun AuthenticatedVdaaShell(
                 adsEnabled = remoteConfig.adsEnabled,
                 onBackToLobby = { callEndedSummary = null }
             )
+        } else if (showLearnAndGrow) {
+            LearnAndGrowScreen(
+                viewModel = learnVm,
+                isAdmin = homeVm.isSafetyAdmin,
+                onClose = { showLearnAndGrow = false }
+            )
         } else {
             // Ensure system Back returns to Home (Discover, tab 0) from any other tab before closing the app
             BackHandler(enabled = selectedTab != 0) {
@@ -1986,6 +2012,7 @@ private fun AuthenticatedVdaaShell(
                                         socialVm.startConversationWithFriend(friendId, friendName)
                                         selectedTab = 3
                                     },
+                                    onOpenLearnAndGrow = { showLearnAndGrow = true },
                                     adsEnabled = remoteConfig.adsEnabled,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -2069,6 +2096,7 @@ private fun AuthenticatedVdaaShell(
                                     viewModel = profileVm,
                                     onEnterRoomFromAdmin = { roomId, stealth -> openOrSwitchRoom(roomId, stealth) },
                                     onRoomTapped = { room, stealth -> preconnectTappedRoom(room, stealth, jwtOnly = false) },
+                                    onOpenLearnAndGrow = { showLearnAndGrow = true },
                                     adsEnabled = remoteConfig.adsEnabled,
                                     modifier = Modifier.fillMaxSize()
                                 )

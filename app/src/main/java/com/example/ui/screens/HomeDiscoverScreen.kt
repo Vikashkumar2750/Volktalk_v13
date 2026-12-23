@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Visibility
@@ -166,6 +167,7 @@ fun HomeDiscoverScreen(
     onNavigateToInbox: () -> Unit = {},
     onStartDirectFriendCall: (friendId: String, friendName: String) -> Unit = { _, _ -> },
     onOpenFriendChat: (friendId: String, friendName: String) -> Unit = { _, _ -> },
+    onOpenLearnAndGrow: () -> Unit = {},
     adsEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -220,7 +222,7 @@ fun HomeDiscoverScreen(
     val friendPreviews = remember(friendships, profilesByUid, currentUserId) {
         val nowMs = System.currentTimeMillis()
         friendships.mapNotNull { f ->
-            if (!f.isFollowingFor(currentUserId)) return@mapNotNull null
+            if (!f.isMutualFollow()) return@mapNotNull null
             val peerId = if (f.user1Id == currentUserId) f.user2Id else f.user1Id
             if (peerId.isBlank() || peerId == currentUserId) return@mapNotNull null
             val peerName = if (f.user1Id == currentUserId) f.user2Name else f.user1Name
@@ -673,6 +675,7 @@ fun HomeDiscoverScreen(
                                         onOpenRooms = onNavigateToRooms,
                                         onOpenProfile = onNavigateToProfile
                                     )
+                                    LearnAndGrowHomeCard(onClick = onOpenLearnAndGrow)
                                     if (!viewModel.isSafetyAdmin) {
                                         DailyMissionsEntryCard(
                                             missionsState = dailyMissionsState,
@@ -747,6 +750,10 @@ fun HomeDiscoverScreen(
                                 onOpenRooms = onNavigateToRooms,
                                 onOpenProfile = onNavigateToProfile
                             )
+                        }
+
+                        item(key = "home_learn_and_grow_card") {
+                            LearnAndGrowHomeCard(onClick = onOpenLearnAndGrow)
                         }
 
                         if (scheduledReminders.isNotEmpty()) {
@@ -1994,4 +2001,65 @@ private fun HomeUpcomingRemindersStrip(
         }
     }
 }
+
+@Composable
+private fun LearnAndGrowHomeCard(onClick: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = VdaaSurface),
+        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.35f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("home_learn_and_grow_card")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(VdaaTeal.copy(alpha = 0.14f), VdaaGold.copy(alpha = 0.08f))
+                    )
+                )
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = VdaaTeal.copy(alpha = 0.18f),
+                modifier = Modifier.size(46.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.School,
+                        contentDescription = null,
+                        tint = VdaaTeal,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "Learn & Grow",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Daily 5 Words · Grammar · Intellectual · Sanatan Wisdom",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VdaaTextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                contentDescription = "Open Learn & Grow",
+                tint = VdaaTeal
+            )
+        }
+    }
+}
+
 

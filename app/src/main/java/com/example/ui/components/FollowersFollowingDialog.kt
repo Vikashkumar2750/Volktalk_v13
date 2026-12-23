@@ -77,6 +77,8 @@ fun FollowersFollowingDialog(
     allFriendships: List<Friendship>,
     onUnfollow: (friendshipId: String, peerName: String) -> Unit,
     onFollowBack: (friendshipId: String, peerName: String) -> Unit,
+    feedbackMessage: String? = null,
+    onDismissFeedback: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     var selectedTab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
@@ -230,7 +232,50 @@ fun FollowersFollowingDialog(
                         .widthIn(max = 720.dp)
                         .padding(horizontal = 16.dp)
                 ) {
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
+                    if (!feedbackMessage.isNullOrBlank()) {
+                        Surface(
+                            color = VdaaSurfaceElevated,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .testTag("followers_feedback_banner")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = feedbackMessage,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = VdaaTextPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = onDismissFeedback,
+                                    modifier = Modifier.minimumInteractiveComponentSize()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = "Dismiss message",
+                                        tint = VdaaTextMuted,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        text = "Both sides following = Friends. Unfollowing only removes them from your Following list.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = VdaaTextMuted,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
@@ -379,12 +424,16 @@ fun FollowersFollowingDialog(
                                                 Spacer(modifier = Modifier.height(2.dp))
                                                 Text(
                                                     text = when {
-                                                        iAmFollowing && followsMe -> "Follows you · Following"
-                                                        iAmFollowing -> "Following"
+                                                        iAmFollowing && followsMe -> "Friends · Mutual follow"
+                                                        iAmFollowing -> "Following · Not mutual"
                                                         else -> "Follows you"
                                                     },
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = if (iAmFollowing) VdaaTeal else VdaaTextMuted,
+                                                    color = when {
+                                                        iAmFollowing && followsMe -> VdaaTeal
+                                                        iAmFollowing -> VdaaTextSecondary
+                                                        else -> VdaaTextMuted
+                                                    },
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )

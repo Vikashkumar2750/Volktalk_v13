@@ -246,6 +246,7 @@ fun SocialInboxScreen(
 
     val blockedIds = remember(blocks) { blocks.map { it.blockedUserId }.toSet() }
     val conversations = (conversationsState as? UiState.Success)?.data ?: emptyList()
+    val friendships = (friendshipsState as? UiState.Success)?.data ?: emptyList()
     val currentConversation = activeConversation
     val requests = (requestsState as? UiState.Success)?.data ?: emptyList()
     val incomingPending = requests.filter { it.receiverId == currentUserId && it.status == "pending" }
@@ -259,6 +260,9 @@ fun SocialInboxScreen(
         val isTvIconEnabled = tvIconEnabledByConvId[conv.id] ?: true
         val isBlockedByMe = conv.blockedByUid == currentUserId
         val isBlockedByPeer = conv.blockedByUid.isNotBlank() && conv.blockedByUid != currentUserId
+        val hasFriendshipRecord = friendships.any { f ->
+            f.id == conv.id || (currentUserId in f.userIds && otherId in f.userIds)
+        }
 
         val currentInspected = inspectedUser
         if (currentInspected != null) {
@@ -318,6 +322,7 @@ fun SocialInboxScreen(
                 typingUsers = activeTypingUsers,
                 snackbarHostState = snackbarHostState,
                 isTvIconEnabled = isTvIconEnabled,
+                hasFriendshipRecord = hasFriendshipRecord,
                 onStartCoBrowse = { viewModel.startCoBrowse(conv) },
                 onAcceptCoBrowse = { viewModel.acceptCoBrowse(conv) },
                 onNavigateCoBrowse = { url -> viewModel.navigateCoBrowse(conv, url) },
@@ -628,12 +633,12 @@ fun SocialInboxScreen(
                             is UiState.Success -> {
                                 val visibleFriends = state.data.filter { friend ->
                                     val otherId = if (friend.user1Id == currentUserId) friend.user2Id else friend.user1Id
-                                    otherId !in blockedIds && friend.isFollowingFor(currentUserId)
+                                    otherId !in blockedIds && friend.isMutualFollow()
                                 }
                                 if (visibleFriends.isEmpty()) {
                                     EmptySocialState(
-                                        title = "No friends added yet",
-                                        subtitle = "Tap any speaker seat in a room or add your partner after a random call.",
+                                        title = "No mutual friends yet",
+                                        subtitle = "When both sides follow each other, they appear here as Friends.",
                                         actionLabel = "Check Requests",
                                         onAction = { selectedTab = 2 }
                                     )
@@ -817,8 +822,47 @@ fun SocialInboxScreen(
                         .fillMaxHeight()
                         .background(VdaaMidnight)
                 ) {
+                    val tabletInspected = inspectedUser
                     if (currentConversation != null) {
                         renderDetailPane(currentConversation, Modifier.fillMaxSize())
+                    } else if (tabletInspected != null) {
+                        val (uid, name, startReport) = tabletInspected
+                        InboxFriendProfileScreen(
+                            targetUserId = uid,
+                            displayName = name,
+                            profile = profilesByUid[uid],
+                            isBlockedByMe = uid in blockedIds,
+                            isBlockedByPeer = false,
+                            isTvIconEnabled = true,
+                            startWithReportExpanded = startReport,
+                            onToggleTvIconEnabled = {},
+                            onOpenSharedTvNow = {
+                                inspectedUser = null
+                                viewModel.startConversationWithFriend(uid, name)
+                            },
+                            onStartCall = {
+                                inspectedUser = null
+                                if (onStartDirectFriendCall != null) {
+                                    onStartDirectFriendCall(uid, name)
+                                } else {
+                                    viewModel.startDirectCallWithFriend(uid, name, onNavigateToCall)
+                                }
+                            },
+                            onBlockUser = {
+                                inspectedUser = null
+                                viewModel.blockUser(uid, name)
+                            },
+                            onUnblockUser = {
+                                inspectedUser = null
+                                viewModel.unblockUser(uid)
+                            },
+                            onSubmitReport = { reason ->
+                                inspectedUser = null
+                                viewModel.submitReport(uid, reason)
+                            },
+                            onBack = { inspectedUser = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
                     } else {
                         Box(
                             modifier = Modifier
@@ -838,8 +882,48 @@ fun SocialInboxScreen(
                 }
             }
         } else {
+            val standaloneInspected = inspectedUser
             if (currentConversation != null) {
                 renderDetailPane(currentConversation, Modifier.fillMaxSize())
+            } else if (standaloneInspected != null) {
+                val (uid, name, startReport) = standaloneInspected
+                val isBlockedByMe = uid in blockedIds
+                InboxFriendProfileScreen(
+                    targetUserId = uid,
+                    displayName = name,
+                    profile = profilesByUid[uid],
+                    isBlockedByMe = isBlockedByMe,
+                    isBlockedByPeer = false,
+                    isTvIconEnabled = true,
+                    startWithReportExpanded = startReport,
+                    onToggleTvIconEnabled = {},
+                    onOpenSharedTvNow = {
+                        inspectedUser = null
+                        viewModel.startConversationWithFriend(uid, name)
+                    },
+                    onStartCall = {
+                        inspectedUser = null
+                        if (onStartDirectFriendCall != null) {
+                            onStartDirectFriendCall(uid, name)
+                        } else {
+                            viewModel.startDirectCallWithFriend(uid, name, onNavigateToCall)
+                        }
+                    },
+                    onBlockUser = {
+                        inspectedUser = null
+                        viewModel.blockUser(uid, name)
+                    },
+                    onUnblockUser = {
+                        inspectedUser = null
+                        viewModel.unblockUser(uid)
+                    },
+                    onSubmitReport = { reason ->
+                        inspectedUser = null
+                        viewModel.submitReport(uid, reason)
+                    },
+                    onBack = { inspectedUser = null },
+                    modifier = Modifier.fillMaxSize()
+                )
             } else {
                 renderMasterListPane(Modifier.fillMaxSize())
             }
@@ -875,25 +959,6 @@ fun SocialInboxScreen(
                     Text("Cancel", color = VdaaTextSecondary)
                 }
             }
-        )
-    }
-    inspectedUser?.let { (uid, name, startReport) ->
-        UserProfileReportDialog(
-            targetUserId = uid,
-            displayName = name,
-            profile = profilesByUid[uid],
-            roleSubtitle = "Friend on Voktalk",
-            isAlreadyFriend = true,
-            startWithReportExpanded = startReport,
-            onBlockUser = {
-                inspectedUser = null
-                viewModel.blockUser(uid, name)
-            },
-            onSubmitReport = { reason ->
-                inspectedUser = null
-                viewModel.submitReport(uid, reason)
-            },
-            onDismiss = { inspectedUser = null }
         )
     }
 }
@@ -1149,6 +1214,7 @@ internal fun PrivateChatThreadView(
     onShareActiveRoom: (VoiceRoom) -> Unit = {},
     onJoinSharedRoom: (roomId: String) -> Unit = {},
     isTvIconEnabled: Boolean = true,
+    hasFriendshipRecord: Boolean = true,
     onStartCoBrowse: () -> Unit = {},
     onAcceptCoBrowse: () -> Unit = {},
     onNavigateCoBrowse: (String) -> Unit = {},
@@ -1171,9 +1237,11 @@ internal fun PrivateChatThreadView(
     val isUnfollowedByMe = conversation.isUnfollowedBy(currentUserId)
     val unfollowMessagesLeft = conversation.remainingMessagesAfterUnfollow(currentUserId)
     val isUnfollowLimitReached = conversation.isPostUnfollowLimitReached(currentUserId)
+    val requiresMutualFollowFirst = !hasFriendshipRecord && !isUnfollowActive && !isBlockedByMe && !isBlockedByPeer
     val canSendMessage = !isBlockedByMe &&
         (!isBlockedByPeer || !conversation.lastChanceUsed) &&
-        !isUnfollowLimitReached
+        !isUnfollowLimitReached &&
+        !requiresMutualFollowFirst
 
     val isGifApproved = !isBlockedByMe && !isBlockedByPeer && conversation.isGifApprovedForBoth()
     val isGifIncoming = !isBlockedByMe && !isBlockedByPeer && conversation.isGifIncomingRequestFor(currentUserId)
@@ -2283,6 +2351,24 @@ internal fun PrivateChatThreadView(
                             Text("Unblock", color = VdaaTeal, fontWeight = FontWeight.Bold)
                         }
                     }
+                }
+            } else if (requiresMutualFollowFirst) {
+                Surface(
+                    color = VdaaGold.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .testTag("mutual_follow_required_banner")
+                ) {
+                    Text(
+                        text = "Both you and $otherName need to follow each other before sending a message for the first time.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = VdaaGold,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
                 }
             } else if (isUnfollowActive) {
                 Surface(

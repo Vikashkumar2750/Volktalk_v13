@@ -13,6 +13,8 @@
     { "source": "/", "destination": "/admin.html" },
     { "source": "/health", "destination": "/api/health" },
     { "source": "/api/admin/verify", "destination": "/api/admin-verify" },
+    { "source": "/api/turn-credentials", "destination": "/api/turn-credentials" },
+    { "source": "/api/coturn-credentials", "destination": "/api/turn-credentials" },
     { "source": "/admin", "destination": "/admin.html" }
   ]
 }

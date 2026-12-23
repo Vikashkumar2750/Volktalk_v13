@@ -103,11 +103,11 @@ class ExampleRobolectricTest {
         val initial = store.configFlow.first()
         assertEquals(JitsiServerConfig.DEFAULT_COMMUNITY_URL, initial.serverUrl)
 
-        store.saveConfig("meet.vdaatalk.com/", " token123 ", "token.vdaatalk.com/api/jitsi-token/")
+        store.saveConfig("meet.voktalk.com/", " token123 ", "token.voktalk.com/api/jitsi-token/")
         val updated = store.configFlow.first()
-        assertEquals("https://meet.vdaatalk.com", updated.serverUrl)
+        assertEquals("https://meet.voktalk.com", updated.serverUrl)
         assertEquals("token123", updated.jwtToken)
-        assertEquals("https://token.vdaatalk.com/api/jitsi-token", updated.tokenEndpointUrl)
+        assertEquals("https://token.voktalk.com/api/jitsi-token", updated.tokenEndpointUrl)
     }
 
     @Test

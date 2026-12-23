@@ -5,6 +5,7 @@ import {
   buildCorsHeaders,
   getPublicAdminConfig,
   handleTokenRequest,
+  handleTurnCredentialsRequest,
   parseJwtUnsafe,
   signJitsiJwt,
   verifyFirebaseIdToken,
@@ -367,4 +368,82 @@ test("handleVoiceTokenRequest cascades LIVEKIT -> AGORA -> JITSI at 90% monthly 
   assert.equal(usageRes.status, 200);
   assert.equal(getVoiceQuotaSnapshot(env).providers.JITSI.usedMins >= 15, true);
 });
+
+test("handleTurnCredentialsRequest generates RFC HMAC-SHA1 CoTURN credentials for Jio and Airtel NAT traversal", async () => {
+  const projectId = "gen-lang-client-0098159683";
+  const { idToken, jwks } = await createMockFirebasePair(projectId, {
+    uid: "jio_user_99",
+    email: "learner@voktalk.com",
+    emailVerified: true,
+    name: "Learner",
+  });
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  // Missing config returns 503 cleanly
+  const unconfigured = await handleTurnCredentialsRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    env: { FIREBASE_PROJECT_ID: projectId },
+    jwksOverride: jwks,
+    nowSeconds: nowSec,
+  });
+  assert.equal(unconfigured.status, 503);
+
+  // Missing auth returns 401
+  const env = {
+    FIREBASE_PROJECT_ID: projectId,
+    TURN_HOST: "turn.voktalk.com",
+    TURN_PORT: "3478",
+    TURNS_PORT: "443",
+    TURN_BACKUP_HOSTS: "turn2.voktalk.com",
+    TURN_CREDENTIALS: "super_secret_coturn_key",
+  };
+  const noAuth = await handleTurnCredentialsRequest({
+    method: "GET",
+    authorizationHeader: "",
+    env,
+    jwksOverride: jwks,
+    nowSeconds: nowSec,
+  });
+  assert.equal(noAuth.status, 401);
+
+  // Valid request returns STUN + TURN UDP + TURN TCP + TURNS TLS with valid HMAC-SHA1 signature
+  const res = await handleTurnCredentialsRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: { carrier: "jio", ttlSeconds: 1800 },
+    env,
+    jwksOverride: jwks,
+    nowSeconds: nowSec,
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.json.ok, true);
+  assert.equal(res.json.carrierProfile, "jio");
+  assert.equal(res.json.ttlSeconds, 1800);
+  assert.equal(res.json.username, `${nowSec + 1800}:jio_user_99`);
+  assert.equal(res.headers["Cache-Control"], "no-store");
+
+  // Verify HMAC-SHA1 credential matches RFC CoTURN secret derivation
+  const hmacKey = await globalThis.crypto.subtle.importKey(
+    "raw",
+    encoder.encode(env.TURN_CREDENTIALS),
+    { name: "HMAC", hash: "SHA-1" },
+    false,
+    ["sign"]
+  );
+  const expectedSig = await globalThis.crypto.subtle.sign(
+    "HMAC",
+    hmacKey,
+    encoder.encode(res.json.username)
+  );
+  const expectedCred = Buffer.from(expectedSig).toString("base64");
+  assert.equal(res.json.credential, expectedCred);
+
+  const turnEntry = res.json.iceServers.find((s) => s.username);
+  assert.ok(turnEntry.urls.includes("turn:turn.voktalk.com:3478?transport=udp"));
+  assert.ok(turnEntry.urls.includes("turn:turn.voktalk.com:3478?transport=tcp"));
+  assert.ok(turnEntry.urls.includes("turns:turn.voktalk.com:443?transport=tcp"));
+  assert.ok(turnEntry.urls.includes("turns:turn2.voktalk.com:443?transport=tcp"));
+});
+
 

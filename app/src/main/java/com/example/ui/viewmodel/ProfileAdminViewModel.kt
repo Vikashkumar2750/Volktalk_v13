@@ -172,14 +172,31 @@ class ProfileAdminViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), PlatformSettings())
 
-    val allFriendships: StateFlow<List<Friendship>> = socialRepo.observeFriendships(currentUserId)
+    private val _optimisticUnfollowOverrides = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+
+    private val rawFriendships: Flow<List<Friendship>> = socialRepo.observeFriendships(currentUserId)
         .catch { error ->
             val firestoreError = generateSequence(error) { it.cause }
                 .filterIsInstance<FirebaseFirestoreException>().firstOrNull()
             if (firestoreError == null && error is CancellationException) throw error
             emit(emptyList())
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
+
+    val allFriendships: StateFlow<List<Friendship>> = combine(
+        rawFriendships,
+        _optimisticUnfollowOverrides
+    ) { list, overrides ->
+        if (overrides.isEmpty()) list
+        else list.map { f ->
+            val overrideUnfollowed = overrides[f.id] ?: return@map f
+            val nextList = if (overrideUnfollowed) {
+                (f.unfollowedByUids + currentUserId).distinct()
+            } else {
+                f.unfollowedByUids.filter { it != currentUserId }
+            }
+            f.copy(unfollowedByUids = nextList)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptyList())
 
     val friendshipsCount: StateFlow<Int> = allFriendships
         .map { list -> list.count { it.isFollowingFor(currentUserId) } }
@@ -197,24 +214,28 @@ class ProfileAdminViewModel(
     val followingCount: StateFlow<Int> = friendshipsCount
 
     fun unfollowFriend(friendshipId: String, friendName: String) {
+        _optimisticUnfollowOverrides.value = _optimisticUnfollowOverrides.value + (friendshipId to true)
         viewModelScope.launch {
             socialRepo.removeFriend(friendshipId)
                 .onSuccess {
-                    _feedback.value = "Unfollowed $friendName (3-message limit applies until you follow again)."
+                    _feedback.value = "Unfollowed $friendName. They remain in your Followers until they unfollow you (max 3 messages in chat)."
                 }
                 .onFailure {
+                    _optimisticUnfollowOverrides.value = _optimisticUnfollowOverrides.value - friendshipId
                     _feedback.value = it.message ?: "Could not unfollow $friendName"
                 }
         }
     }
 
     fun reFollowFriend(friendshipId: String, friendName: String) {
+        _optimisticUnfollowOverrides.value = _optimisticUnfollowOverrides.value + (friendshipId to false)
         viewModelScope.launch {
             socialRepo.reFollowFriend(friendshipId)
                 .onSuccess {
                     _feedback.value = "You are following $friendName again."
                 }
                 .onFailure {
+                    _optimisticUnfollowOverrides.value = _optimisticUnfollowOverrides.value - friendshipId
                     _feedback.value = it.message ?: "Could not follow $friendName"
                 }
         }

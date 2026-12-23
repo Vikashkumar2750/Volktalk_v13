@@ -11,6 +11,7 @@ import {
   fetchSupabaseTelemetry,
   getPublicAdminConfig,
   handleTokenRequest,
+  handleTurnCredentialsRequest,
   logAdminActionToSupabase,
   verifySuperAdminRequest,
 } from "./lib/jwt-core.mjs";
@@ -176,6 +177,33 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 3a. Dynamic HMAC-SHA1 CoTURN Credentials Endpoint (Jio & Airtel NAT Traversal)
+  if (url.pathname === "/api/turn-credentials" || url.pathname === "/api/coturn-credentials") {
+    let body = {};
+    if (req.method === "POST") {
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 400, { error: err.message }, corsHeaders);
+        return;
+      }
+    }
+    const result = await handleTurnCredentialsRequest({
+      method: req.method || "GET",
+      authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      body,
+      query: {
+        ttlSeconds: url.searchParams.get("ttlSeconds") || undefined,
+        carrier: url.searchParams.get("carrier") || undefined,
+      },
+      env: process.env,
+    });
+    sendJson(res, result.status, result.json, result.headers);
+    return;
+  }
+
   // 3b. Phase 4 Multi-Provider Cascading Voice Quota Router (LiveKit -> Agora -> Jitsi)
   if (url.pathname === "/api/voice-token") {
     let body = {};
@@ -311,18 +339,29 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 6. Super Admin Web Console (hosted on Vercel by default; opt-in on Railway via SERVE_ADMIN_UI=true)
-  if (
-    process.env.SERVE_ADMIN_UI === "true" &&
-    (url.pathname === "/admin" || url.pathname === "/admin.html") &&
-    fs.existsSync(PUBLIC_ADMIN)
-  ) {
-    const html = fs.readFileSync(PUBLIC_ADMIN, "utf8");
-    res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8",
-      "X-Content-Type-Options": "nosniff",
-    });
-    res.end(html);
-    return;
+  if (process.env.SERVE_ADMIN_UI === "true") {
+    const adminAssets = new Map([
+      ["/admin", { file: "admin.html", type: "text/html; charset=utf-8" }],
+      ["/admin.html", { file: "admin.html", type: "text/html; charset=utf-8" }],
+      ["/admin.css", { file: "admin.css", type: "text/css; charset=utf-8" }],
+      ["/admin-core.js", { file: "admin-core.js", type: "text/javascript; charset=utf-8" }],
+      ["/admin-app.js", { file: "admin-app.js", type: "text/javascript; charset=utf-8" }],
+      ["/admin-learn.js", { file: "admin-learn.js", type: "text/javascript; charset=utf-8" }],
+    ]);
+    const asset = adminAssets.get(url.pathname);
+    if (asset) {
+      const assetPath = path.join(path.dirname(PUBLIC_ADMIN), asset.file);
+      if (fs.existsSync(assetPath)) {
+        const body = fs.readFileSync(assetPath, "utf8");
+        res.writeHead(200, {
+          "Content-Type": asset.type,
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "no-store",
+        });
+        res.end(body);
+        return;
+      }
+    }
   }
 
   // 7. Google Play Legal Pages & AdMob app-ads.txt

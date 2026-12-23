@@ -666,6 +666,21 @@ object YouTubeRoomService {
                   } catch (e) {}
                 }
 
+                var endedSentForVideoKey = '';
+                function getVideoPlaybackKey() {
+                  return String(desiredState.videoId || '') + '|' + String(desiredState.syncNonce || 0);
+                }
+                function triggerEndedOnce() {
+                  var key = getVideoPlaybackKey();
+                  if (!desiredState.videoId || endedSentForVideoKey === key) return;
+                  endedSentForVideoKey = key;
+                  try {
+                    if (window.VoktalkYtBridge && window.VoktalkYtBridge.onPlayerEnded) {
+                      window.VoktalkYtBridge.onPlayerEnded();
+                    }
+                  } catch (e) {}
+                }
+
                 function applyDesiredState(forceSeek) {
                   if (!player || !playerReady || !desiredState.videoId) return;
                   try {
@@ -677,6 +692,9 @@ object YouTubeRoomService {
                     } catch (e) {}
 
                     if (currentId && currentId !== desiredState.videoId) {
+                      endedSentForVideoKey = '';
+                      lastSentCur = -1;
+                      lastSentDur = -1;
                       if (desiredState.playing) {
                         player.loadVideoById({ videoId: desiredState.videoId, startSeconds: desiredState.startSeconds });
                       } else {
@@ -717,12 +735,19 @@ object YouTubeRoomService {
                         window.VoktalkYtBridge.onPlayerProgress(cur, dur);
                       }
                     }
+                    // Backup auto-advance trigger in case WebView swallows YT state 0 (ENDED)
+                    if (desiredState.playing && dur > 5 && cur >= dur - 1) {
+                      triggerEndedOnce();
+                    }
                   } catch (e) {}
                 }
 
                 window.voktalkSeekTo = function(positionSeconds) {
                   var target = Math.max(0, Math.floor(Number(positionSeconds) || 0));
                   desiredState.startSeconds = target;
+                  if (target < 3) {
+                    endedSentForVideoKey = '';
+                  }
                   if (player && playerReady) {
                     try {
                       player.seekTo(target, true);
@@ -732,9 +757,15 @@ object YouTubeRoomService {
                 };
 
                 window.voktalkSyncYouTube = function(videoId, playing, positionSeconds, muted, forceSeek, volumePercent) {
-                  desiredState.videoId = videoId || '';
+                  var nextId = videoId || '';
+                  var nextPos = Math.max(0, Number(positionSeconds) || 0);
+                  if (nextId !== desiredState.videoId || (forceSeek && nextPos < 3)) {
+                    desiredState.syncNonce = (desiredState.syncNonce || 0) + 1;
+                    endedSentForVideoKey = '';
+                  }
+                  desiredState.videoId = nextId;
                   desiredState.playing = !!playing;
-                  desiredState.startSeconds = Math.max(0, Number(positionSeconds) || 0);
+                  desiredState.startSeconds = nextPos;
                   desiredState.muted = !!muted;
                   if (typeof volumePercent === 'number' && !isNaN(volumePercent)) {
                     desiredState.volume = Math.max(0, Math.min(100, Math.round(volumePercent)));
@@ -820,11 +851,7 @@ object YouTubeRoomService {
                             } catch (e) {}
                           }
                         } else if (ev && ev.data === 0) {
-                          try {
-                            if (window.VoktalkYtBridge && window.VoktalkYtBridge.onPlayerEnded) {
-                              window.VoktalkYtBridge.onPlayerEnded();
-                            }
-                          } catch (e) {}
+                          triggerEndedOnce();
                         }
                       },
                       onError: function(ev) {

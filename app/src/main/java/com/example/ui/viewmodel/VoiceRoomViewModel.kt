@@ -300,6 +300,11 @@ class VoiceRoomViewModel(
 
     private var youtubeSearchJob: Job? = null
     private var youtubeAutoSwitchJob: Job? = null
+    private var youtubeAutoAdvanceWatchdogJob: Job? = null
+    private var lastAutoAdvanceKey: String = ""
+    private var lastKnownYouTubeVideoId: String = ""
+    private var lastKnownYouTubeDurationSec: Long = 0L
+    private var queueAutoPlayStoppedManually: Boolean = false
     private val failedYouTubeVideoIds = mutableSetOf<String>()
     private var lastAutoSwitchTitleKey: String = ""
     private var autoSwitchAttemptsForTitle: Int = 0
@@ -2332,6 +2337,9 @@ class VoiceRoomViewModel(
         val starterName = myProfile.value?.publicPersonaName?.ifBlank { room.ownerUsername }
             ?: room.ownerUsername.ifBlank { "Seat #1 Host" }
         youtubeAutoSwitchJob?.cancel()
+        youtubeAutoAdvanceWatchdogJob?.cancel()
+        queueAutoPlayStoppedManually = false
+        lastAutoAdvanceKey = ""
         failedYouTubeVideoIds.remove(result.videoId)
         lastAutoSwitchTitleKey = result.title.trim().lowercase()
         autoSwitchAttemptsForTitle = 0
@@ -2516,7 +2524,14 @@ class VoiceRoomViewModel(
 
             val latestRoom = (roomState.value as? UiState.Success)?.data ?: return@launch
             val seatedOnOneNow = isCurrentUserOnSeatOne()
-            if (replacement == null || latestRoom.youtubeVideoId != failedVideoId || !canControlYouTubePlayback(latestRoom)) {
+            if (latestRoom.youtubeVideoId != failedVideoId || !canControlYouTubePlayback(latestRoom)) {
+                return@launch
+            }
+            if (replacement == null) {
+                if (!queueAutoPlayStoppedManually && youtubeQueueState.value.isNotEmpty()) {
+                    showInfo("Skipping restricted song — auto-playing next in queue")
+                    playNextQueuedYouTubeSong(autoTriggered = true)
+                }
                 return@launch
             }
 
@@ -2535,6 +2550,42 @@ class VoiceRoomViewModel(
         }
     }
 
+    fun onYouTubeVideoDurationKnown(videoId: String, durationSeconds: Long) {
+        if (videoId.isBlank() || durationSeconds <= 5L) return
+        lastKnownYouTubeVideoId = videoId
+        lastKnownYouTubeDurationSec = durationSeconds
+        scheduleQueueAutoAdvanceWatchdog()
+    }
+
+    fun refreshYouTubeQueueWatchdog() {
+        scheduleQueueAutoAdvanceWatchdog()
+    }
+
+    private fun scheduleQueueAutoAdvanceWatchdog() {
+        youtubeAutoAdvanceWatchdogJob?.cancel()
+        val room = (roomState.value as? UiState.Success)?.data ?: return
+        if (queueAutoPlayStoppedManually) return
+        if (!room.youtubeEnabled || !room.hasActiveYouTubeVideo || !room.youtubePlaying) return
+        if (!canControlYouTubePlayback(room)) return
+        if (youtubeQueueState.value.isEmpty()) return
+        if (lastKnownYouTubeVideoId != room.youtubeVideoId || lastKnownYouTubeDurationSec <= 5L) return
+
+        val watchedVideoId = room.youtubeVideoId
+        val watchedUpdatedAt = room.youtubeUpdatedAtEpochMs
+        val elapsedSec = room.computeCurrentYouTubePositionSeconds().coerceAtLeast(0L)
+        val remainingMs = ((lastKnownYouTubeDurationSec - elapsedSec).coerceAtLeast(0L) * 1000L) + 1800L
+        youtubeAutoAdvanceWatchdogJob = viewModelScope.launch {
+            delay(remainingMs)
+            val latestRoom = (roomState.value as? UiState.Success)?.data ?: return@launch
+            if (queueAutoPlayStoppedManually) return@launch
+            if (!latestRoom.youtubeEnabled || !latestRoom.youtubePlaying) return@launch
+            if (latestRoom.youtubeVideoId != watchedVideoId || latestRoom.youtubeUpdatedAtEpochMs != watchedUpdatedAt) return@launch
+            if (!canControlYouTubePlayback(latestRoom)) return@launch
+            if (youtubeQueueState.value.isEmpty()) return@launch
+            playNextQueuedYouTubeSong(autoTriggered = true)
+        }
+    }
+
     fun stopYouTubeVideo() {
         val room = (roomState.value as? UiState.Success)?.data ?: return
         val seatedOnOne = isCurrentUserOnSeatOne()
@@ -2542,7 +2593,10 @@ class VoiceRoomViewModel(
             showError("Only the Room Owner or Admin seated on Seat #1 can stop YouTube playback.")
             return
         }
+        queueAutoPlayStoppedManually = true
         youtubeAutoSwitchJob?.cancel()
+        youtubeAutoAdvanceWatchdogJob?.cancel()
+        lastAutoAdvanceKey = ""
         autoSwitchAttemptsForTitle = 0
         viewModelScope.launch {
             roomRepo.clearRoomYouTubeVideo(
@@ -3412,10 +3466,15 @@ class VoiceRoomViewModel(
 
     fun playNextQueuedYouTubeSong(autoTriggered: Boolean = false) {
         val room = (roomState.value as? UiState.Success)?.data ?: return
+        if (autoTriggered && queueAutoPlayStoppedManually) return
         if (!canControlYouTubePlayback(room)) {
             if (!autoTriggered) {
                 showError("Sit on Seat #1 (Host/Admin) to skip to the next queued song.")
             }
+            return
+        }
+        val playbackKey = "${room.youtubeVideoId}_${room.youtubeUpdatedAtEpochMs}"
+        if (autoTriggered && playbackKey == lastAutoAdvanceKey) {
             return
         }
         val nextItem = selectNextYouTubeQueueItem(
@@ -3428,6 +3487,8 @@ class VoiceRoomViewModel(
             }
             return
         }
+        lastAutoAdvanceKey = playbackKey
+        queueAutoPlayStoppedManually = false
         playYouTubeQueueItem(nextItem)
         val prefix = if (autoTriggered) "Auto-playing next" else "Playing next"
         showInfo("$prefix: ${nextItem.title.take(42)}")

@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
 
   const secret = Deno.env.get("JITSI_JWT_SECRET") || "";
   const appId = Deno.env.get("JITSI_JWT_APP_ID") || "vdaa_talk";
-  const domain = Deno.env.get("JITSI_DOMAIN") || "meet.vdaatalk.com";
+  const domain = Deno.env.get("JITSI_DOMAIN") || "meet.voktalk.com";
   const projectId = Deno.env.get("FIREBASE_PROJECT_ID") || "gen-lang-client-0098159683";
   const adminEmails = (Deno.env.get("SAFETY_ADMIN_EMAILS") || Deno.env.get("SAFETY_ADMIN_EMAIL") || "smuserd3@gmail.com,smuserd31@gmail.com")
     .split(/[,/\s;]+/)

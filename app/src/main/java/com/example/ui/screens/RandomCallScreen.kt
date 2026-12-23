@@ -159,7 +159,9 @@ fun RandomCallScreen(
 ) {
     val context = LocalContext.current
     val friendIds = remember(friendships, currentUserId) {
-        friendships.map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }.toSet()
+        friendships.filter { it.isMutualFollow() }
+            .map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }
+            .toSet()
     }
     val selectedLanguage by viewModel.selectedLanguage.collectAsStateWithLifecycle()
     val selectedInterests by viewModel.selectedInterests.collectAsStateWithLifecycle()

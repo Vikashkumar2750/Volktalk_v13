@@ -3,406 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voktalk — BIG BOSS Web Super Admin Console</title>
-  <style>
-    :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #161f32;
-      --surface-hover: #1e293b;
-      --border: #243047;
-      --border-strong: #334155;
-      --text: #f8fafc;
-      --text-2: #94a3b8;
-      --muted: #64748b;
-      --blue: #2563eb;
-      --blue-hover: #1d4ed8;
-      --gold: #f5b942;
-      --gold-subtle: rgba(245, 185, 66, 0.14);
-      --teal: #2dd4bf;
-      --teal-subtle: rgba(45, 212, 191, 0.14);
-      --danger: #ef4444;
-      --danger-subtle: rgba(239, 68, 68, 0.14);
-      --success: #22c55e;
-      --success-subtle: rgba(34, 197, 94, 0.14);
-      --purple: #7c3aed;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 24px;
-      background: rgba(9, 13, 22, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--gold), #d97706);
-      color: #090d16;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 16px;
-    }
-    .brand h1 {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .brand p {
-      font-size: 12px;
-      color: var(--text-2);
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      border: 1px solid var(--border);
-    }
-    .pill-gold { background: var(--gold-subtle); color: var(--gold); border-color: rgba(245, 185, 66, 0.45); }
-    .pill-teal { background: var(--teal-subtle); color: var(--teal); border-color: rgba(45, 212, 191, 0.45); }
-    .pill-danger { background: var(--danger-subtle); color: var(--danger); border-color: rgba(239, 68, 68, 0.45); }
-    .pill-success { background: var(--success-subtle); color: var(--success); border-color: rgba(34, 197, 94, 0.45); }
-    .pill-muted { background: var(--surface-2); color: var(--text-2); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--text-2); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); border-color: var(--blue-hover); }
-    .btn-gold { background: var(--gold); border-color: var(--gold); color: #090d16; }
-    .btn-gold:hover:not(:disabled) { background: #eab308; }
-    .btn-danger { background: var(--danger-subtle); border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; }
-    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
-    .btn-teal { background: var(--teal-subtle); border-color: rgba(45, 212, 191, 0.55); color: var(--teal); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
-
-    .shell {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 20px 24px 60px;
-    }
-
-    .auth-gate {
-      max-width: 480px;
-      margin: 72px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 32px;
-      text-align: center;
-    }
-    .auth-gate h2 { font-size: 22px; margin: 14px 0 8px; letter-spacing: -0.02em; }
-    .auth-gate p { color: var(--text-2); font-size: 14px; margin-bottom: 20px; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px;
-    }
-    .kpi-label { font-size: 12px; color: var(--text-2); font-weight: 600; }
-    .kpi-value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 20px;
-    }
-    .tab {
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-2);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab:hover { background: var(--surface-2); color: var(--text); }
-    .tab.active {
-      background: var(--gold-subtle);
-      color: var(--gold);
-      border-color: rgba(245, 185, 66, 0.45);
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .panel-title { font-size: 16px; font-weight: 700; }
-    .panel-sub { font-size: 13px; color: var(--text-2); }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-      font-family: inherit;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--surface-2);
-      margin-bottom: 10px;
-      cursor: pointer;
-    }
-    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--gold); }
-
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .row-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .row-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .skeleton {
-      height: 76px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(90deg, var(--surface-2) 25%, #1e293b 50%, var(--surface-2) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-    }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-    .empty-box, .error-box {
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 28px;
-      text-align: center;
-      color: var(--text-2);
-    }
-    .error-box {
-      border-style: solid;
-      border-color: rgba(239, 68, 68, 0.55);
-      background: var(--danger-subtle);
-      color: #fecaca;
-    }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 60;
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--gold);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-      display: none;
-    }
-    .toast.show { display: block; }
-    .toast.error { border-color: var(--danger); color: #fecaca; }
-
-    .hidden { display: none !important; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-2);
-      background: var(--surface-2);
-    }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-  </style>
+  <title>Voktalk — BIG BOSS Super Admin Console</title>
+  <link rel="stylesheet" href="/admin.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">BB</div>
       <div>
-        <h1>Voktalk — BIG BOSS Web Super Admin</h1>
-        <p>Live Control Plane · Authorized Access Only</p>
+        <h1>Voktalk Super Admin</h1>
+        <p>BIG BOSS Control Plane · Rooms, Users, Features &amp; Learn CMS</p>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="topbar-right">
       <span id="connectionPill" class="pill pill-muted">Disconnected</span>
       <span id="userPill" class="pill pill-gold hidden"></span>
       <button id="signOutBtn" class="btn btn-sm hidden" type="button">Sign Out</button>
     </div>
   </header>
 
-  <main class="shell">
-    <!-- Auth Gate (Zero internal IDs or admin emails exposed publicly) -->
-    <section id="authGate" class="auth-gate">
-      <span class="pill pill-gold">EXCLUSIVE SUPER ADMIN PORTAL</span>
+  <!-- Auth Gate (No admin emails or internal secrets in client HTML/JS) -->
+  <div id="authGate" class="auth-wrap">
+    <section class="auth-gate">
+      <span class="pill pill-gold">RESTRICTED SUPER ADMIN PORTAL</span>
       <h2>BIG BOSS Command Center</h2>
       <p>
-        Sign in with an authorized administrator Google account to manage live voice rooms,
-        announcements, platform ads, and safety moderation.
+        Sign in with an authorized administrator Google account to join live voice rooms,
+        moderate users, control app features, publish ads, and manage Learn &amp; Grow content.
       </p>
-      <div id="authErrorBox" class="error-box hidden" style="margin-bottom:16px;"></div>
-      <button id="googleSignInBtn" class="btn btn-gold" style="width:100%;padding:12px;" type="button">
+      <div id="authErrorBox" class="error-box hidden mb-12"></div>
+      <button id="googleSignInBtn" class="btn btn-gold" style="width:100%;min-height:44px;" type="button">
         Sign in with Google
       </button>
     </section>
+  </div>
 
-    <!-- Authenticated Console -->
-    <section id="adminApp" class="hidden">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">LIVE &amp; LOCKED ROOMS</div>
-          <div id="kpiRooms" class="kpi-value">0</div>
-          <div class="kpi-sub">All public, private &amp; locked sessions</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">ACTIVE PLATFORM ADS</div>
-          <div id="kpiAds" class="kpi-value">0</div>
-          <div class="kpi-sub">Banner · Video · In-Style campaigns</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">REGISTERED PROFILES</div>
-          <div id="kpiUsers" class="kpi-value">0</div>
-          <div class="kpi-sub">Realtime user directory</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">OPEN SAFETY REPORTS</div>
-          <div id="kpiReports" class="kpi-value">0</div>
-          <div class="kpi-sub">Pending review queue</div>
-        </div>
+  <!-- Authenticated Console Shell -->
+  <div id="adminApp" class="app-layout hidden">
+    <aside class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-group">
+        <div class="nav-group-label">Live Ops</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-tab="rooms" type="button">
+            <span>Rooms &amp; Live Entry</span>
+            <span id="navRoomsCount" class="nav-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="users" type="button">
+            <span>Users &amp; Safety</span>
+            <span id="navReportsCount" class="nav-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="devices" type="button">
+            <span>Devices &amp; Locks</span>
+            <span id="navLocksCount" class="nav-count">0</span>
+          </button>
+        </nav>
       </div>
 
-      <nav class="tabs" role="tablist">
-        <button class="tab active" data-tab="rooms" type="button">Live Rooms &amp; Takeover</button>
-        <button class="tab" data-tab="ads" type="button">Platform Ads Studio</button>
-        <button class="tab" data-tab="voice" type="button">Big Boss Voice &amp; Settings</button>
-        <button class="tab" data-tab="users" type="button">Users &amp; Safety</button>
-        <button class="tab" data-tab="audit" type="button">Audit Logs</button>
-        <button class="tab" data-tab="infra" type="button">Infra &amp; DB (Railway / Supabase)</button>
-      </nav>
+      <div class="sidebar-group">
+        <div class="nav-group-label">Growth &amp; App</div>
+        <nav class="nav-list">
+          <button class="nav-item" data-tab="features" type="button">
+            <span>Features &amp; Voice</span>
+          </button>
+          <button class="nav-item" data-tab="ads" type="button">
+            <span>Platform Ads</span>
+            <span id="navAdsCount" class="nav-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="learn" type="button">
+            <span>Learn &amp; Grow CMS</span>
+            <span id="navLearnCount" class="nav-count">—</span>
+          </button>
+        </nav>
+      </div>
 
-      <!-- TAB 1: LIVE ROOMS & TAKEOVER -->
+      <div class="sidebar-group">
+        <div class="nav-group-label">Governance</div>
+        <nav class="nav-list">
+          <button class="nav-item" data-tab="audit" type="button">
+            <span>Audit Logs</span>
+          </button>
+          <button class="nav-item" data-tab="infra" type="button">
+            <span>Infra &amp; CoTURN</span>
+          </button>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- KPI Overview Bar -->
+      <section class="kpi-grid" aria-label="Platform Snapshot">
+        <div class="kpi-card">
+          <div class="kpi-label">Active / Locked Rooms</div>
+          <div id="kpiRooms" class="kpi-value">0</div>
+          <div id="kpiRoomsSub" class="kpi-sub">0 total rooms in database</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Users Loaded</div>
+          <div id="kpiUsers" class="kpi-value">0</div>
+          <div id="kpiUsersSub" class="kpi-sub">0 online · 0 VIP</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Open Safety Reports</div>
+          <div id="kpiReports" class="kpi-value">0</div>
+          <div class="kpi-sub">Pending moderator action</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Platform Ads</div>
+          <div id="kpiAds" class="kpi-value">0</div>
+          <div class="kpi-sub">Home &amp; in-room campaigns</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Listeners Right Now</div>
+          <div id="kpiListeners" class="kpi-value">0</div>
+          <div class="kpi-sub">Across active voice rooms</div>
+        </div>
+      </section>
+
+      <!-- TAB: ROOMS & LIVE ENTRY -->
       <section id="tab-rooms" class="tab-panel">
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Broadcast &amp; 1-Tap Takeover Payload</div>
-              <div class="panel-sub">Used when you trigger Takeover or Audio Broadcast on any room below.</div>
+              <div class="panel-title">Broadcast &amp; Entry Payload</div>
+              <div class="panel-sub">Default announcement &amp; audio clip used when you trigger Takeover, Broadcast, or Live Room Entry.</div>
             </div>
+            <label class="flex small text-2" style="cursor:pointer;">
+              <input id="entryFireSoundChk" type="checkbox" checked style="accent-color:var(--gold);" />
+              Fire "Big Boss Coming" sound on non-stealth entry
+            </label>
           </div>
           <div class="form-grid">
             <div class="field">
-              <label for="takeoverText">Takeover / Announcement Phrase (Spoken + Banner)</label>
+              <label for="takeoverText">Takeover / Announcement Phrase</label>
               <input id="takeoverText" type="text" maxlength="200" value="BIG BOSS has taken over the room. All speakers muted." />
             </div>
             <div class="field">
-              <label for="takeoverAudioUrl">Optional Broadcast Audio Clip URL (HTTPS MP3/M4A)</label>
+              <label for="takeoverAudioUrl">Optional Audio Clip URL (HTTPS MP3/M4A)</label>
               <input id="takeoverAudioUrl" type="url" maxlength="500" placeholder="https://cdn.example.com/big-boss-announcement.mp3" />
             </div>
           </div>
@@ -411,10 +147,28 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">All Voice Rooms (Public, Private &amp; Locked)</div>
-              <div class="panel-sub">Real-time Firestore sync — commands execute instantly on Android clients.</div>
+              <div class="panel-title">Voice Rooms Directory &amp; Live Entry</div>
+              <div class="panel-sub">Enter any room directly in-browser (normal or stealth), take over stage, inspect seats, switch provider, or ban users.</div>
             </div>
-            <span id="roomsCountPill" class="pill pill-teal">0 Active</span>
+            <span id="roomsCountPill" class="pill pill-teal">0 shown</span>
+          </div>
+          <div class="filter-bar">
+            <div class="chip-group" id="roomStatusFilters">
+              <button class="chip active" data-room-filter="live" type="button">Active &amp; Locked</button>
+              <button class="chip" data-room-filter="active" type="button">Active</button>
+              <button class="chip" data-room-filter="locked" type="button">Locked</button>
+              <button class="chip" data-room-filter="suspended" type="button">Suspended</button>
+              <button class="chip" data-room-filter="closed" type="button">Closed</button>
+              <button class="chip" data-room-filter="all" type="button">All</button>
+            </div>
+            <div class="flex-wrap">
+              <select id="roomVisFilter" class="search-input" style="min-width:130px;">
+                <option value="all">All Visibility</option>
+                <option value="public">Public</option>
+                <option value="private">Private</option>
+              </select>
+              <input id="roomSearchInput" class="search-input" type="search" placeholder="Search title, code, host…" />
+            </div>
           </div>
           <div id="roomsContainer" class="list">
             <div class="skeleton"></div>
@@ -423,17 +177,146 @@
         </div>
       </section>
 
-      <!-- TAB 2: PLATFORM ADS STUDIO -->
+      <!-- TAB: USERS & SAFETY -->
+      <section id="tab-users" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">User Control &amp; Moderation Directory</div>
+              <div class="panel-sub">Click Inspect on any user to manage Room Ban, Device Ban, VIP badge, Level/XP, room locks, or send an official notice.</div>
+            </div>
+            <input id="userSearchInput" class="search-input" type="search" placeholder="Search name, username, UID…" />
+          </div>
+          <div class="filter-bar">
+            <div class="chip-group" id="userFilters">
+              <button class="chip active" data-user-filter="all" type="button">All</button>
+              <button class="chip" data-user-filter="online" type="button">Online</button>
+              <button class="chip" data-user-filter="vip" type="button">VIP</button>
+              <button class="chip" data-user-filter="restricted" type="button">Restricted</button>
+              <button class="chip" data-user-filter="suspended" type="button">Suspended</button>
+              <button class="chip" data-user-filter="room_banned" type="button">Room Banned</button>
+            </div>
+            <span id="usersCountPill" class="pill pill-muted">0 users</span>
+          </div>
+          <div id="usersContainer" class="table-wrap">
+            <div class="skeleton"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Safety Reports Queue</div>
+              <div class="panel-sub">Review user-submitted reports, inspect the reported target directly, and resolve or reopen cases.</div>
+            </div>
+            <div class="chip-group" id="reportFilters">
+              <button class="chip active" data-report-filter="open" type="button">Open</button>
+              <button class="chip" data-report-filter="resolved" type="button">Resolved</button>
+              <button class="chip" data-report-filter="all" type="button">All</button>
+            </div>
+          </div>
+          <div id="reportsContainer" class="list">
+            <div class="skeleton"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DEVICES & ROOM LOCKS -->
+      <section id="tab-devices" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Active Host Room Locks (<code>user_active_rooms</code>)</div>
+              <div class="panel-sub">Clear stale locks if a host is stuck and unable to create a new voice room.</div>
+            </div>
+          </div>
+          <div id="locksContainer" class="table-wrap">
+            <div class="skeleton"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Device Registry &amp; Multi-Account Guard</div>
+              <div class="panel-sub">Devices with 3+ linked accounts are flagged automatically. Ban or clear device entries safely.</div>
+            </div>
+          </div>
+          <div id="devicesContainer" class="table-wrap">
+            <div class="skeleton"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: FEATURES & VOICE SETTINGS -->
+      <section id="tab-features" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Platform Feature Flags &amp; "Big Boss Coming" Voice</div>
+              <div class="panel-sub">Writes directly to <code>platform_settings/runtime</code> and propagates live to every Voktalk Android client.</div>
+            </div>
+            <button id="testEntryVoiceBtn" class="btn btn-teal btn-sm" type="button">Preview Entry Voice</button>
+          </div>
+          <form id="settingsForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="minRoomLevel">Minimum Level to Create Room (1–100)</label>
+                <input id="minRoomLevel" type="number" min="1" max="100" value="30" />
+              </div>
+              <div class="field">
+                <label for="maxRoomMembers">Max Members Per Room (2–50)</label>
+                <input id="maxRoomMembers" type="number" min="2" max="50" value="50" />
+              </div>
+              <div class="field">
+                <label for="maxRoomSpeakers">Max Speaker Seats (2–10)</label>
+                <input id="maxRoomSpeakers" type="number" min="2" max="10" value="10" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="entryPhrase">Built-in Entry Announcement Phrase (TTS)</label>
+              <input id="entryPhrase" type="text" maxlength="200" value="Attention everyone! Big Boss is coming!" />
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="entryAudioUrl">Custom Entry Audio URL (HTTPS MP3/M4A — overrides TTS)</label>
+                <input id="entryAudioUrl" type="url" maxlength="600" placeholder="https://cdn.example.com/big-boss-coming.mp3" />
+              </div>
+              <div class="field">
+                <label for="entryAudioName">Custom Audio Label (Optional)</label>
+                <input id="entryAudioName" type="text" maxlength="120" placeholder="Big Boss Royal Horn" />
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input id="entryAudioEnabled" type="checkbox" checked />
+              <span><strong>Enable "Big Boss Coming" Sound</strong> — play fanfare &amp; voice before Grand Entry</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="stealthDefault" type="checkbox" />
+              <span><strong>Default Stealth / Ghost Mode</strong> — enter rooms invisibly by default</span>
+            </label>
+            <label class="checkbox-row">
+              <input id="roomLockEnabledForOwners" type="checkbox" />
+              <span><strong>Allow Room Owners to Lock Rooms</strong> — toggle room locking feature app-wide</span>
+            </label>
+            <button class="btn btn-gold" type="submit">Save App Feature &amp; Voice Settings</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB: PLATFORM ADS STUDIO -->
       <section id="tab-ads" class="tab-panel hidden">
         <div class="grid-2">
           <div class="panel">
             <div class="panel-header">
               <div>
-                <div class="panel-title">Publish Platform Ad</div>
-                <div class="panel-sub">Push Banner, Video, or In-Style spotlight ads live to Home and/or Voice Rooms.</div>
+                <div id="adFormHeading" class="panel-title">Create Platform Ad</div>
+                <div class="panel-sub">Push Banner, Video, or In-Style spotlight ads live across Voktalk.</div>
               </div>
+              <button id="adCancelEditBtn" class="btn btn-sm hidden" type="button">Cancel Edit</button>
             </div>
             <form id="adForm">
+              <input id="adEditId" type="hidden" value="" />
               <div class="form-grid">
                 <div class="field">
                   <label for="adType">Ad Format</label>
@@ -446,23 +329,27 @@
                 <div class="field">
                   <label for="adPlacement">Placement</label>
                   <select id="adPlacement">
-                    <option value="all">All (Home + Voice Rooms)</option>
+                    <option value="all">All (Home + Rooms)</option>
                     <option value="home">Home Discover Only</option>
                     <option value="room">Inside Voice Rooms Only</option>
                   </select>
                 </div>
+                <div class="field">
+                  <label for="adAccent">Accent Hex</label>
+                  <input id="adAccent" type="text" maxlength="16" value="#f5b942" placeholder="#f5b942" />
+                </div>
               </div>
               <div class="field">
-                <label for="adTitle">Headline</label>
-                <input id="adTitle" type="text" maxlength="100" required placeholder="Vdaa Talk Live Championship Tonight" />
+                <label for="adTitle">Headline *</label>
+                <input id="adTitle" type="text" maxlength="80" required placeholder="Voktalk Live Voice Championship Tonight" />
               </div>
               <div class="field">
                 <label for="adSubtitle">Description / Subtitle</label>
-                <textarea id="adSubtitle" rows="2" maxlength="240" placeholder="Join the grand voice arena with BIG BOSS at 9 PM."></textarea>
+                <textarea id="adSubtitle" rows="2" maxlength="240" placeholder="Join the voice arena with BIG BOSS at 9 PM IST."></textarea>
               </div>
               <div class="field">
-                <label for="adMediaUrl">Media URL (Image or MP4 Video HTTPS URL)</label>
-                <input id="adMediaUrl" type="url" maxlength="500" placeholder="https://example.com/promo.mp4" />
+                <label for="adMediaUrl">Media URL (HTTPS Image/MP4)</label>
+                <input id="adMediaUrl" type="url" maxlength="600" placeholder="https://example.com/promo.mp4" />
               </div>
               <div class="form-grid">
                 <div class="field">
@@ -471,19 +358,25 @@
                 </div>
                 <div class="field">
                   <label for="adCtaUrl">CTA Link URL (Optional)</label>
-                  <input id="adCtaUrl" type="url" maxlength="500" placeholder="https://vdaatalk.com" />
+                  <input id="adCtaUrl" type="url" maxlength="500" placeholder="https://voktalk.com" />
                 </div>
               </div>
-              <button class="btn btn-gold" type="submit" style="width:100%;">Publish Ad Live</button>
+              <div id="adPreviewBox" class="ad-preview mb-12"></div>
+              <button id="adSubmitBtn" class="btn btn-gold" type="submit" style="width:100%;">Publish Ad Live</button>
             </form>
           </div>
 
           <div class="panel">
             <div class="panel-header">
               <div>
-                <div class="panel-title">Live &amp; Paused Campaigns</div>
-                <div class="panel-sub">Toggle visibility or delete ads instantly.</div>
+                <div class="panel-title">Campaign Manager</div>
+                <div class="panel-sub">Filter, edit, pause/activate, or delete campaigns instantly.</div>
               </div>
+              <select id="adFilterSelect" class="search-input" style="min-width:130px;">
+                <option value="all">All Status</option>
+                <option value="active">Live Only</option>
+                <option value="paused">Paused Only</option>
+              </select>
             </div>
             <div id="adsContainer" class="list">
               <div class="skeleton"></div>
@@ -492,53 +385,20 @@
         </div>
       </section>
 
-      <!-- TAB 3: BIG BOSS VOICE & SETTINGS -->
-      <section id="tab-voice" class="tab-panel hidden">
+      <!-- TAB: LEARN & GROW CMS -->
+      <section id="tab-learn" class="tab-panel hidden">
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">"Big Boss Coming" Entry Voice &amp; Platform Rules</div>
-              <div class="panel-sub">Played automatically on all room devices before BIG BOSS enters a room.</div>
+              <div class="panel-title">Learn &amp; Grow Master Database Targets</div>
+              <div class="panel-sub">Zero-AI verified curriculum synced live to Android. Monitor shortage alerts against production targets.</div>
             </div>
-            <button id="testEntryVoiceBtn" class="btn btn-teal btn-sm" type="button">Test Voice / Audio</button>
+            <div class="flex-wrap">
+              <button id="learnRefreshBtn" class="btn btn-sm" type="button">Refresh Counts</button>
+              <button id="learnAddBtn" class="btn btn-gold btn-sm" type="button">+ Add Entry</button>
+            </div>
           </div>
-          <form id="settingsForm">
-            <div class="field">
-              <label for="entryPhrase">Built-in Entry Announcement Phrase (TTS)</label>
-              <input id="entryPhrase" type="text" maxlength="160" value="Attention everyone! Big Boss is coming!" />
-            </div>
-            <div class="field">
-              <label for="entryAudioUrl">Custom Uploaded Entry Audio URL (HTTPS MP3/M4A — overrides TTS when set)</label>
-              <input id="entryAudioUrl" type="url" maxlength="500" placeholder="https://cdn.example.com/big-boss-coming.mp3" />
-            </div>
-            <div class="field">
-              <label for="minRoomLevel">Minimum User Level to Create Voice Room (BIG BOSS always bypasses)</label>
-              <input id="minRoomLevel" type="number" min="1" max="100" value="30" />
-            </div>
-            <label class="checkbox-row">
-              <input id="entryAudioEnabled" type="checkbox" checked />
-              <span><strong>Enable "Big Boss Coming" Sound</strong> — play fanfare + voice on Grand Entry</span>
-            </label>
-            <label class="checkbox-row">
-              <input id="stealthDefault" type="checkbox" />
-              <span><strong>Default Stealth / Ghost Mode</strong> — enter rooms invisibly by default</span>
-            </label>
-            <button class="btn btn-gold" type="submit">Save Platform &amp; Voice Settings</button>
-          </form>
-        </div>
-      </section>
-
-      <!-- TAB 4: USERS & REPORTS -->
-      <section id="tab-users" class="tab-panel hidden">
-        <div class="panel">
-          <div class="panel-header">
-            <div>
-              <div class="panel-title">User Moderation Directory</div>
-              <div class="panel-sub">Restrict, suspend, or restore accounts in real time.</div>
-            </div>
-            <input id="userSearchInput" type="search" placeholder="Search username or UID..." style="padding:7px 12px;border-radius:8px;border:1px solid var(--border-strong);background:var(--bg);color:var(--text);font-size:13px;" />
-          </div>
-          <div id="usersContainer" class="table-wrap">
+          <div id="learnTargetsGrid" class="grid-3">
             <div class="skeleton"></div>
           </div>
         </div>
@@ -546,23 +406,101 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Safety Reports Queue</div>
-              <div class="panel-sub">Resolve or dismiss user-submitted room safety reports.</div>
+              <div class="panel-title">Content Browser &amp; Approval Queue</div>
+              <div class="panel-sub">Browse, edit, approve, schedule, or archive curated lessons and MCQ banks.</div>
+            </div>
+            <span id="learnCountPill" class="pill pill-teal">0 shown</span>
+          </div>
+          <div class="filter-bar">
+            <div class="chip-group">
+              <button class="chip active" data-learn-entity="vocab" type="button">Vocabulary</button>
+              <button class="chip" data-learn-entity="grammar" type="button">Grammar</button>
+              <button class="chip" data-learn-entity="intellectual" type="button">Intellectual</button>
+              <button class="chip" data-learn-entity="sanatan" type="button">Sanatan</button>
+              <button class="chip" data-learn-entity="questions" type="button">Test Questions</button>
+            </div>
+            <div class="flex-wrap">
+              <select id="learnLevelFilter" class="search-input" style="min-width:120px;">
+                <option value="all">All Levels</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+              <select id="learnStatusFilter" class="search-input" style="min-width:120px;">
+                <option value="all">All Status</option>
+                <option value="approved">Approved</option>
+                <option value="draft">Draft</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="archived">Archived</option>
+              </select>
+              <input id="learnSearchInput" class="search-input" type="search" placeholder="Search content…" />
             </div>
           </div>
-          <div id="reportsContainer" class="list">
+          <div id="learnItemsContainer">
             <div class="skeleton"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Bulk Upload (CSV / JSON)</div>
+                <div class="panel-sub">Import hundreds of words, lessons, or questions in one validated batch. Use <code>|</code> to separate lists in CSV columns.</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="learnBulkEntity">Target Collection</label>
+                <select id="learnBulkEntity">
+                  <option value="vocab">Vocabulary Words</option>
+                  <option value="grammar">Grammar Lessons</option>
+                  <option value="intellectual">Intellectual Topics</option>
+                  <option value="sanatan">Sanatan Wisdom</option>
+                  <option value="questions">Test Questions</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="learnBulkFile">Upload File (.csv / .json)</label>
+                <input id="learnBulkFile" type="file" accept=".csv,.json,.txt" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="learnBulkInput">Or Paste CSV / JSON Payload</label>
+              <textarea id="learnBulkInput" rows="5" placeholder='word,englishMeaning,hindiMeaning,level,examples&#10;Appreciate,Recognize value,सराहना करना,beginner,I appreciate your help.|Please appreciate effort.'></textarea>
+            </div>
+            <div class="flex-wrap">
+              <button id="learnBulkPreviewBtn" class="btn btn-teal btn-sm" type="button">Validate &amp; Preview</button>
+              <button id="learnBulkCommitBtn" class="btn btn-gold btn-sm" type="button" disabled>Commit Valid Rows</button>
+            </div>
+            <div id="learnBulkPreview"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Immutable Version History</div>
+                <div class="panel-sub">Recent snapshots from <code>learn_content_versions</code>.</div>
+              </div>
+            </div>
+            <div id="learnVersionsContainer">
+              <div class="empty-box">Open Learn CMS to load version logs.</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 5: AUDIT LOGS -->
+      <!-- TAB: AUDIT LOGS -->
       <section id="tab-audit" class="tab-panel hidden">
         <div class="panel">
           <div class="panel-header">
             <div>
               <div class="panel-title">Immutable Super Admin Audit Trail</div>
-              <div class="panel-sub">Append-only compliance ledger of BIG BOSS actions across Android and Web.</div>
+              <div class="panel-sub">Append-only compliance ledger of BIG BOSS actions across Android &amp; Web.</div>
+            </div>
+            <div class="flex-wrap">
+              <input id="auditSearchInput" class="search-input" type="search" placeholder="Filter action, actor, room…" />
+              <button id="auditExportCsvBtn" class="btn btn-teal btn-sm" type="button">Export CSV</button>
             </div>
           </div>
           <div id="auditContainer" class="table-wrap">
@@ -571,31 +509,35 @@
         </div>
       </section>
 
-      <!-- TAB 6: INFRASTRUCTURE & DATABASE (RAILWAY + SUPABASE + FIREBASE) -->
+      <!-- TAB: INFRASTRUCTURE & COTURN -->
       <section id="tab-infra" class="tab-panel hidden">
         <div class="grid-2">
           <div class="panel">
             <div class="panel-header">
               <div>
-                <div class="panel-title">Railway Backend Connection</div>
-                <div class="panel-sub">Verify your Railway JWT Token Service, CoTURN ICE, and legal routes.</div>
+                <div class="panel-title">Token &amp; CoTURN Backend Health</div>
+                <div class="panel-sub">Used for self-hosted Jitsi JWT room entry, CoTURN HMAC-SHA1 ICE credentials, and Supabase audit mirror.</div>
               </div>
-              <button id="refreshInfraBtn" class="btn btn-teal btn-sm" type="button">Refresh Status</button>
+              <div class="flex-wrap">
+                <button id="testTurnBtn" class="btn btn-gold btn-sm" type="button">Test CoTURN ICE</button>
+                <button id="refreshInfraBtn" class="btn btn-teal btn-sm" type="button">Refresh Status</button>
+              </div>
             </div>
             <div class="field">
-              <label for="railwayUrlInput">Railway Backend URL (pre-filled from Vercel RAILWAY_API_URL env)</label>
+              <label for="railwayUrlInput">Backend API Base URL (pre-filled from RAILWAY_API_URL env or current origin)</label>
               <input id="railwayUrlInput" type="url" maxlength="300" placeholder="https://your-voktalk-api.up.railway.app" />
             </div>
             <div id="railwayHealthContainer" class="list">
-              <div class="empty-box">Set <code>RAILWAY_API_URL</code> in Vercel Environment Variables (or paste above) and click <strong>Refresh Status</strong>.</div>
+              <div class="empty-box">Click <strong>Refresh Status</strong> to verify backend health.</div>
             </div>
+            <div id="turnTestResult" class="mt-12"></div>
           </div>
 
           <div class="panel">
             <div class="panel-header">
               <div>
-                <div class="panel-title">Active Database Configuration</div>
-                <div class="panel-sub">Firebase Firestore (real-time audio/rooms) + Optional Supabase Postgres (analytics/audit mirror).</div>
+                <div class="panel-title">Active Database Topology</div>
+                <div class="panel-sub">Firebase Firestore (primary realtime DB) + Optional Supabase Postgres telemetry mirror.</div>
               </div>
             </div>
             <div id="dbConfigSummary" class="list">
@@ -608,932 +550,74 @@
           <div class="panel-header">
             <div>
               <div class="panel-title">Cascading Voice Quota (LiveKit &rarr; Agora &rarr; Jitsi)</div>
-              <div class="panel-sub">Real-time monthly participant-minute routing from <code>/api/voice-token</code> &amp; <code>/api/voice-usage</code>. Automatically rolls over at 90% of free tier.</div>
+              <div class="panel-sub">Monthly participant-minute routing from <code>/api/voice-token</code>.</div>
             </div>
             <span id="voiceQuotaMonthPill" class="pill pill-muted">Not Checked</span>
           </div>
           <div id="voiceQuotaContainer" class="list">
-            <div class="empty-box">Click <strong>Refresh Status</strong> to inspect live monthly LiveKit / Agora / Jitsi quota allocation.</div>
+            <div class="empty-box">Click <strong>Refresh Status</strong> to check voice quota routing.</div>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Supabase Postgres Telemetry Mirror (via Railway)</div>
-              <div class="panel-sub">Live rows from <code>call_audit_events</code> and <code>admin_audit_mirror</code> fetched with verified BIG BOSS Firebase ID Token.</div>
+              <div class="panel-title">Supabase Postgres Telemetry Mirror</div>
+              <div class="panel-sub">Recent token issuance events fetched using verified BIG BOSS ID token.</div>
             </div>
             <span id="supabaseStatusPill" class="pill pill-muted">Not Checked</span>
           </div>
           <div id="supabaseTelemetryContainer" class="table-wrap">
-            <div class="empty-box">Configure <code>SUPABASE_URL</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> on Railway and click <strong>Refresh Status</strong> to inspect Postgres telemetry.</div>
+            <div class="empty-box">Click <strong>Refresh Status</strong> to load telemetry.</div>
           </div>
         </div>
       </section>
-    </section>
-  </main>
+    </main>
+  </div>
+
+  <!-- Slide-over Inspector Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h3 id="drawerTitle">Inspector</h3>
+          <div id="drawerSub" class="small muted"></div>
+        </div>
+        <button id="drawerCloseBtn" class="btn btn-sm" type="button" aria-label="Close drawer">Close</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Docked Live Audio Room Stage (In-Browser Room Entry!) -->
+  <aside id="roomStage" class="room-stage hidden" aria-label="Live Voice Room Stage">
+    <div class="stage-head">
+      <div style="min-width:0;">
+        <div class="flex" style="gap:6px;">
+          <strong id="stageRoomTitle" class="small truncate">Live Room</strong>
+          <span id="stageServerPill" class="pill pill-muted">Idle</span>
+        </div>
+        <div id="stageRoomMeta" class="mono muted truncate"></div>
+      </div>
+      <div class="flex" style="gap:4px;">
+        <button id="stageExpandBtn" class="btn btn-sm" type="button">Expand</button>
+        <button id="stageMinimizeBtn" class="btn btn-sm" type="button">Hide</button>
+        <button id="stageLeaveBtn" class="btn btn-danger btn-sm" type="button">Leave</button>
+      </div>
+    </div>
+    <div class="stage-quickbar">
+      <button id="stageMuteBtn" class="btn btn-gold btn-sm" type="button">Unmute Mic</button>
+      <button id="stageArrivalBtn" class="btn btn-teal btn-sm" type="button">Arrival Sound</button>
+      <button id="stageTakeoverBtn" class="btn btn-gold btn-sm" type="button">Takeover</button>
+      <button id="stageReleaseBtn" class="btn btn-sm" type="button">Release</button>
+      <button id="stageMuteAllBtn" class="btn btn-sm" type="button">Mute All</button>
+      <button id="stageOpenTabBtn" class="btn btn-ghost btn-sm" type="button">Open Tab</button>
+    </div>
+    <div id="stageEmbedMount" class="stage-body"></div>
+  </aside>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDocs,
-      setDoc,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      writeBatch,
-      onSnapshot,
-      query,
-      orderBy,
-      limit,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
-
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBkbXUR-qWBJvHcT2kNmZAz2XP9wgms1Wg",
-      authDomain: "gen-lang-client-0098159683.firebaseapp.com",
-      projectId: "gen-lang-client-0098159683",
-      storageBucket: "gen-lang-client-0098159683.firebasestorage.app",
-      messagingSenderId: "782456524263",
-      appId: "1:782456524263:android:d1253f153d35d46de38142"
-    };
-
-    let runtimeConfig = {
-      firebase: { ...DEFAULT_FIREBASE_CONFIG },
-      firestoreDatabaseId: "ai-studio-android-vdaatalk-38dfaae0-a48d-4056-ab89-36d693c8ef1d",
-      railwayApiUrl: ""
-    };
-
-    try {
-      const cfgResp = await fetch("/api/admin-config", { cache: "no-store" });
-      if (cfgResp.ok) {
-        const remoteCfg = await cfgResp.json();
-        runtimeConfig = {
-          ...runtimeConfig,
-          ...remoteCfg,
-          firebase: {
-            ...DEFAULT_FIREBASE_CONFIG,
-            ...(remoteCfg.firebase || {})
-          }
-        };
-      }
-    } catch (_) {
-      // Static local preview fallback uses default public Firebase config
-    }
-
-    const FIRESTORE_DATABASE_ID = runtimeConfig.firestoreDatabaseId;
-    const FIREBASE_CONFIG = runtimeConfig.firebase;
-
-    const app = initializeApp(FIREBASE_CONFIG);
-    const auth = getAuth(app);
-    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
-
-    let unsubscribers = [];
-    let currentUser = null;
-    let cachedProfiles = [];
-    let cachedSettings = {
-      roomCreationMinLevel: 30,
-      bigBossEntryPhrase: "Attention everyone! Big Boss is coming!",
-      bigBossEntryAudioUrl: "",
-      bigBossEntryVoiceEnabled: true,
-      bigBossStealthDefault: false
-    };
-
-    const $ = (id) => document.getElementById(id);
-    const esc = (str) => String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-
-    if ($("railwayUrlInput")) {
-      $("railwayUrlInput").value = runtimeConfig.railwayApiUrl || (window.location.origin.includes("railway.app") ? window.location.origin : "");
-    }
-
-    let toastTimer = null;
-    function showToast(msg, isError = false) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.className = `toast show ${isError ? "error" : ""}`;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.className = "toast"; }, 3800);
-    }
-
-    function getActiveRailwayBaseUrl() {
-      const raw = ($("railwayUrlInput")?.value || runtimeConfig.railwayApiUrl || "").trim().replace(/\/+$/, "");
-      if (!raw) return "";
-      try {
-        const parsed = new URL(raw);
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
-        return parsed.origin;
-      } catch {
-        return "";
-      }
-    }
-
-    async function writeAuditLog(action, roomId = "", targetId = "", reason = "") {
-      if (!currentUser) return;
-      try {
-        await addDoc(collection(db, "audit_logs"), {
-          actorId: currentUser.uid,
-          actorEmail: (currentUser.email || "").trim().toLowerCase(),
-          targetId,
-          roomId,
-          action,
-          reason,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        console.warn("Audit log write skipped:", err);
-      }
-
-      // Optional dual-write mirror to Supabase Postgres via Railway backend
-      const railwayBase = getActiveRailwayBaseUrl();
-      if (railwayBase) {
-        try {
-          const idToken = await currentUser.getIdToken();
-          await fetch(`${railwayBase}/api/admin/audit-mirror`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${idToken}`
-            },
-            body: JSON.stringify({ action, roomId, targetId, reason })
-          });
-        } catch (_) {
-          // Mirror is non-blocking
-        }
-      }
-    }
-
-    function renderDbConfigSummary(serviceInfo = null) {
-      const el = $("dbConfigSummary");
-      if (!el) return;
-      const supabaseReady = Boolean(serviceInfo && serviceInfo.supabaseConfigured);
-      el.innerHTML = `
-        <div class="row-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <strong>Primary Realtime DB · Firebase Firestore</strong>
-            <span class="pill pill-success">CONNECTED</span>
-          </div>
-          <div style="font-size:12px;color:var(--text-2);">
-            Live rooms, seats, moderation, ads, and audit logs synced in real time.
-          </div>
-        </div>
-        <div class="row-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <strong>Companion Postgres DB · Supabase</strong>
-            <span class="pill ${supabaseReady ? "pill-teal" : "pill-muted"}">${supabaseReady ? "MIRROR ACTIVE" : "OPTIONAL / IDLE"}</span>
-          </div>
-          <div style="font-size:12px;color:var(--text-2);">
-            ${supabaseReady
-              ? "Railway backend is writing call JWT audits & BIG BOSS actions into Supabase Postgres."
-              : "Add SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY in Railway Variables after running infrastructure/supabase/schema.sql."}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderVoiceQuota(vq) {
-      const container = $("voiceQuotaContainer");
-      const monthPill = $("voiceQuotaMonthPill");
-      if (!container || !monthPill) return;
-      if (!vq || !vq.providers) {
-        monthPill.textContent = "Unavailable";
-        monthPill.className = "pill pill-muted";
-        container.innerHTML = `<div class="empty-box">Voice quota telemetry not returned by backend yet.</div>`;
-        return;
-      }
-      const providers = vq.providers;
-      const order = ["LIVEKIT", "AGORA", "JITSI"];
-      const activeProvider = order.find((p) => providers[p]?.healthyForRouting) || "JITSI";
-      monthPill.textContent = `${vq.month || "Current Month"} · Active: ${activeProvider}`;
-      monthPill.className = activeProvider === "LIVEKIT" ? "pill pill-success" : "pill pill-teal";
-
-      const meta = {
-        LIVEKIT: { label: "1. LiveKit (Primary SFU)", note: "Free tier / Self-hosted Go SFU" },
-        AGORA: { label: "2. Agora (Failover Tier)", note: "10,000 free mins/mo failover" },
-        JITSI: { label: "3. Jitsi (Unlimited Fallback)", note: "Always-on self-hosted / FFMuc safety net" }
-      };
-
-      container.innerHTML = order.map((key) => {
-        const p = providers[key] || {};
-        const isActive = key === activeProvider;
-        const limit = p.limitMins;
-        const used = Math.round(Number(p.usedMins || 0));
-        const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-        const barColor = pct >= 90 ? "var(--danger, #ff6b6b)" : pct >= 75 ? "var(--gold, #f5b942)" : "var(--teal, #2dd4bf)";
-        const statusBadge = isActive
-          ? `<span class="pill pill-success">ACTIVE ROUTE</span>`
-          : !p.configured && key !== "JITSI"
-            ? `<span class="pill pill-muted">NOT CONFIGURED</span>`
-            : !p.healthyForRouting
-              ? `<span class="pill pill-danger">QUOTA ROLLED OVER</span>`
-              : `<span class="pill pill-teal">STANDBY</span>`;
-
-        const usageLine = limit
-          ? `${used.toLocaleString()} / ${limit.toLocaleString()} mins (${pct}% · ${Number(p.remainingMins || 0).toLocaleString()} left)`
-          : `${used.toLocaleString()} mins tracked · Unlimited fallback`;
-
-        return `
-          <div class="row-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <div>
-                <strong>${esc(meta[key].label)}</strong>
-                <div style="font-size:12px;color:var(--muted);">${esc(meta[key].note)}</div>
-              </div>
-              ${statusBadge}
-            </div>
-            <div class="mono" style="font-size:12px;color:var(--text-2);margin-bottom:${limit ? "6px" : "0"};">${esc(usageLine)}</div>
-            ${limit ? `
-              <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;">
-                <div style="height:100%;width:${pct}%;background:${barColor};border-radius:999px;transition:width 0.3s ease;"></div>
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function refreshInfraStatus() {
-      if (!currentUser) return;
-      renderDbConfigSummary();
-      const healthEl = $("railwayHealthContainer");
-      const telemetryEl = $("supabaseTelemetryContainer");
-      const supaPill = $("supabaseStatusPill");
-      const railwayBase = getActiveRailwayBaseUrl();
-
-      if (!railwayBase) {
-        healthEl.innerHTML = `<div class="empty-box">No Railway backend URL configured yet. Set <code>RAILWAY_API_URL</code> in Vercel Environment Variables or enter your <code>https://*.up.railway.app</code> URL above.</div>`;
-        supaPill.textContent = "Awaiting Railway URL";
-        supaPill.className = "pill pill-muted";
-        renderVoiceQuota(null);
-        return;
-      }
-
-      healthEl.innerHTML = `<div class="skeleton"></div>`;
-      telemetryEl.innerHTML = `<div class="skeleton"></div>`;
-      if ($("voiceQuotaContainer")) $("voiceQuotaContainer").innerHTML = `<div class="skeleton"></div>`;
-      try {
-        const idToken = await currentUser.getIdToken();
-        const tResp = await fetch(`${railwayBase}/api/admin/telemetry?limit=25`, {
-          cache: "no-store",
-          headers: { Authorization: `Bearer ${idToken}` }
-        });
-        if (!tResp.ok) {
-          const errJson = await tResp.json().catch(() => ({}));
-          throw new Error(errJson.error || `HTTP ${tResp.status}`);
-        }
-        const t = await tResp.json();
-        const h = t.service || {};
-        renderDbConfigSummary(h);
-        renderVoiceQuota(t.voiceQuota);
-        healthEl.innerHTML = `
-          <div class="row-card">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <span class="pill pill-success">RAILWAY ONLINE</span>
-              <span class="pill ${h.jitsiJwtConfigured ? "pill-teal" : "pill-danger"}">${h.jitsiJwtConfigured ? "JITSI JWT READY" : "JWT SECRET MISSING"}</span>
-              <span class="pill ${h.turnConfigured ? "pill-teal" : "pill-muted"}">${h.turnConfigured ? "COTURN READY" : "COTURN OPTIONAL"}</span>
-            </div>
-            <div class="mono" style="color:var(--text-2);">Endpoint: ${esc(railwayBase)}/api/jitsi-token</div>
-            <div class="mono" style="color:var(--text-2);">Jitsi Host: ${esc(h.jitsiDomain || "Not configured")}</div>
-            <div class="mono" style="color:var(--muted);">Uptime: ${esc(h.uptimeSeconds ?? 0)}s</div>
-          </div>
-        `;
-
-        if (!t.configured) {
-          supaPill.textContent = "Firebase Only";
-          supaPill.className = "pill pill-muted";
-          telemetryEl.innerHTML = `<div class="empty-box">Supabase mirror is currently disabled on Railway (running purely on Firebase Firestore). To enable Postgres analytics, run <code>infrastructure/supabase/schema.sql</code> and set <code>SUPABASE_URL</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> in Railway.</div>`;
-        } else {
-          supaPill.textContent = `Supabase Live (${(t.callAuditEvents || []).length} calls)`;
-          supaPill.className = "pill pill-success";
-          const calls = t.callAuditEvents || [];
-          if (!calls.length) {
-            telemetryEl.innerHTML = `<div class="empty-box">Connected to Supabase Postgres! No call token events recorded yet.</div>`;
-          } else {
-            telemetryEl.innerHTML = `
-              <table>
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>User UID</th>
-                    <th>Room</th>
-                    <th>Role</th>
-                    <th>Event</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${calls.map((c) => `
-                    <tr>
-                      <td class="mono">${esc(c.created_at || "—")}</td>
-                      <td class="mono">${esc(c.user_id || "—")}</td>
-                      <td class="mono">${esc(c.room_name || "—")}</td>
-                      <td><span class="pill pill-teal">${esc(c.role || "listener")}</span></td>
-                      <td>${esc(c.event_type || "jitsi_jwt_issued")}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            `;
-          }
-        }
-      } catch (err) {
-        healthEl.innerHTML = `<div class="error-box">Could not reach Railway backend (${esc(err.message)}). Verify your URL and ensure <code>ALLOWED_ORIGINS</code> on Railway includes <code>${esc(window.location.origin)}</code>.</div>`;
-        telemetryEl.innerHTML = `<div class="empty-box">Telemetry unavailable while Railway backend is unreachable.</div>`;
-        supaPill.textContent = "Unreachable";
-        supaPill.className = "pill pill-danger";
-        renderVoiceQuota(null);
-      }
-    }
-
-    if ($("refreshInfraBtn")) {
-      $("refreshInfraBtn").addEventListener("click", refreshInfraStatus);
-    }
-
-    // Tab switching
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-        btn.classList.add("active");
-        $("tab-" + btn.dataset.tab).classList.remove("hidden");
-        if (btn.dataset.tab === "infra") {
-          refreshInfraStatus();
-        }
-      });
-    });
-
-    // Auth Actions
-    $("googleSignInBtn").addEventListener("click", async () => {
-      $("authErrorBox").classList.add("hidden");
-      try {
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (err && err.code === "auth/unauthorized-domain") {
-          $("authErrorBox").textContent =
-            `This domain (${window.location.hostname}) is not authorized yet in Firebase Authentication. Add it under Firebase Console → Authentication → Settings → Authorized domains.`;
-        } else {
-          $("authErrorBox").textContent = `Sign-In failed: ${err?.message || "Authentication error"}`;
-        }
-        $("authErrorBox").classList.remove("hidden");
-      }
-    });
-
-    $("signOutBtn").addEventListener("click", async () => {
-      stopListeners();
-      await signOut(auth);
-    });
-
-    function stopListeners() {
-      unsubscribers.forEach((fn) => { try { fn(); } catch (_) {} });
-      unsubscribers = [];
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      stopListeners();
-      if (!user) {
-        currentUser = null;
-        $("authGate").classList.remove("hidden");
-        $("adminApp").classList.add("hidden");
-        $("userPill").classList.add("hidden");
-        $("signOutBtn").classList.add("hidden");
-        $("connectionPill").textContent = "Disconnected";
-        $("connectionPill").className = "pill pill-muted";
-        return;
-      }
-
-      // Verify Super Admin authorization strictly on the server (no admin email allowlist in frontend)
-      let verifiedAdmin = false;
-      try {
-        const idToken = await user.getIdToken();
-        const verifyResp = await fetch("/api/admin/verify", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${idToken}` }
-        });
-        if (verifyResp.ok) {
-          const data = await verifyResp.json();
-          verifiedAdmin = data.authorized === true;
-        }
-      } catch (_) {
-        verifiedAdmin = false;
-      }
-
-      if (!verifiedAdmin || !user.emailVerified) {
-        await signOut(auth);
-        $("authErrorBox").textContent =
-          "Access Denied: This Google account is not authorized for Super Admin access.";
-        $("authErrorBox").classList.remove("hidden");
-        return;
-      }
-
-      const email = (user.email || "").trim().toLowerCase();
-      currentUser = user;
-      $("authGate").classList.add("hidden");
-      $("adminApp").classList.remove("hidden");
-      $("userPill").textContent = `BIG BOSS · ${email}`;
-      $("userPill").classList.remove("hidden");
-      $("signOutBtn").classList.remove("hidden");
-      $("connectionPill").textContent = "Firestore Live";
-      $("connectionPill").className = "pill pill-success";
-      startLiveListeners();
-      refreshInfraStatus();
-    });
-
-    function startLiveListeners() {
-      // 1. Live Rooms
-      unsubscribers.push(
-        onSnapshot(
-          query(collection(db, "rooms"), limit(100)),
-          (snap) => {
-            const rooms = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .filter((r) => r.status === "live" || r.status === "locked")
-              .sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
-            $("kpiRooms").textContent = String(rooms.length);
-            $("roomsCountPill").textContent = `${rooms.length} Live`;
-            renderRooms(rooms);
-          },
-          (err) => {
-            $("roomsContainer").innerHTML = `<div class="error-box">Failed to load rooms: ${esc(err.message)}</div>`;
-          }
-        )
-      );
-
-      // 2. Platform Ads
-      unsubscribers.push(
-        onSnapshot(
-          query(collection(db, "platform_ads"), limit(100)),
-          (snap) => {
-            const ads = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-            $("kpiAds").textContent = String(ads.filter((a) => a.active).length);
-            renderAds(ads);
-          },
-          (err) => {
-            $("adsContainer").innerHTML = `<div class="error-box">Failed to load ads: ${esc(err.message)}</div>`;
-          }
-        )
-      );
-
-      // 3. Platform Settings
-      unsubscribers.push(
-        onSnapshot(doc(db, "platform_settings", "runtime"), (snap) => {
-          if (snap.exists()) {
-            const d = snap.data();
-            cachedSettings = { ...cachedSettings, ...d };
-            $("entryPhrase").value = d.bigBossEntryPhrase || "Attention everyone! Big Boss is coming!";
-            $("entryAudioUrl").value = d.bigBossEntryAudioUrl || "";
-            $("minRoomLevel").value = String(d.roomCreationMinLevel || 30);
-            $("entryAudioEnabled").checked = d.bigBossEntryVoiceEnabled !== false;
-            $("stealthDefault").checked = Boolean(d.bigBossStealthDefault);
-          }
-        })
-      );
-
-      // 4. Profiles
-      unsubscribers.push(
-        onSnapshot(
-          query(collection(db, "profiles"), limit(150)),
-          (snap) => {
-            cachedProfiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            $("kpiUsers").textContent = String(cachedProfiles.length);
-            renderUsers();
-          },
-          (err) => {
-            $("usersContainer").innerHTML = `<div class="error-box">Failed to load profiles: ${esc(err.message)}</div>`;
-          }
-        )
-      );
-
-      // 5. Reports
-      unsubscribers.push(
-        onSnapshot(
-          query(collection(db, "reports"), limit(100)),
-          (snap) => {
-            const reports = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-            $("kpiReports").textContent = String(reports.filter((r) => r.status === "open").length);
-            renderReports(reports);
-          },
-          (err) => {
-            $("reportsContainer").innerHTML = `<div class="error-box">Failed to load reports: ${esc(err.message)}</div>`;
-          }
-        )
-      );
-
-      // 6. Audit Logs
-      unsubscribers.push(
-        onSnapshot(
-          query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(50)),
-          (snap) => {
-            const logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            renderAuditLogs(logs);
-          },
-          (err) => {
-            $("auditContainer").innerHTML = `<div class="error-box">Failed to load audit logs: ${esc(err.message)}</div>`;
-          }
-        )
-      );
-    }
-
-    function renderRooms(rooms) {
-      const root = $("roomsContainer");
-      if (!rooms.length) {
-        root.innerHTML = `<div class="empty-box"><strong>No active voice rooms right now.</strong><br/>Live and locked rooms created in Vdaa Talk Android appear here automatically.</div>`;
-        return;
-      }
-      root.innerHTML = rooms.map((r) => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                <span class="pill ${r.status === "locked" ? "pill-gold" : "pill-teal"}">${esc((r.status || "live").toUpperCase())}</span>
-                <span class="pill pill-muted">${esc((r.visibility || "public").toUpperCase())}</span>
-                ${r.bigBossTakeoverActive ? `<span class="pill pill-danger">TAKEOVER LIVE</span>` : ""}
-                <span class="mono" style="color:var(--teal);">${esc(r.roomCode)}</span>
-              </div>
-              <div style="font-size:15px;font-weight:700;">${esc(r.title)}</div>
-              <div style="font-size:12px;color:var(--text-2);">
-                Host: ${esc(r.ownerUsername)} · ${r.memberCount || 0}/50 present · ${r.speakerCount || 0}/10 speakers · ${(r.approvedMemberUids || []).length} permanent members
-              </div>
-            </div>
-            <div class="row-actions">
-              ${r.bigBossTakeoverActive
-                ? `<button class="btn btn-danger btn-sm" data-action="release" data-id="${esc(r.id)}">Release Takeover</button>`
-                : `<button class="btn btn-gold btn-sm" data-action="takeover" data-id="${esc(r.id)}">1-Tap Takeover</button>`}
-              <button class="btn btn-teal btn-sm" data-action="arrival" data-id="${esc(r.id)}">Play "Big Boss Coming"</button>
-              <button class="btn btn-sm" data-action="muteall" data-id="${esc(r.id)}">Mute All</button>
-              <button class="btn btn-danger btn-sm" data-action="close" data-id="${esc(r.id)}">Close Room</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-
-      root.querySelectorAll("button[data-action]").forEach((btn) => {
-        btn.addEventListener("click", () => handleRoomAction(btn.dataset.action, btn.dataset.id));
-      });
-    }
-
-    async function handleRoomAction(action, roomId) {
-      try {
-        const roomRef = doc(db, "rooms", roomId);
-        if (action === "arrival") {
-          const phrase = (cachedSettings.bigBossEntryPhrase || "Attention everyone! Big Boss is coming!").trim();
-          const audioUrl = (cachedSettings.bigBossEntryAudioUrl || "").trim();
-          await updateDoc(roomRef, {
-            bigBossArrivalNonce: Date.now(),
-            bigBossArrivalPhrase: phrase,
-            bigBossArrivalAudioUrl: audioUrl,
-            updatedAt: serverTimestamp()
-          });
-          await writeAuditLog("big_boss_arrival", roomId, "", "Triggered Big Boss Coming sound from Web");
-          showToast("Played 'Big Boss Coming' entrance in room!");
-        } else if (action === "takeover") {
-          const text = $("takeoverText").value.trim() || "BIG BOSS has taken over the room. All speakers muted.";
-          const audioUrl = $("takeoverAudioUrl").value.trim();
-          const seatsSnap = await getDocs(collection(db, "rooms", roomId, "seats"));
-          const batch = writeBatch(db);
-          seatsSnap.docs.forEach((s) => {
-            if (s.data().occupantId) {
-              batch.update(s.ref, { micPermission: "announcement_locked", updatedAt: serverTimestamp() });
-            }
-          });
-          batch.update(roomRef, {
-            announcementLocked: true,
-            announcementText: text,
-            announcementBy: "BIG BOSS (Web)",
-            bigBossTakeoverActive: true,
-            bigBossBroadcastAudioUrl: audioUrl,
-            updatedAt: serverTimestamp()
-          });
-          await batch.commit();
-          await writeAuditLog("big_boss_takeover", roomId, "", text);
-          showToast("1-Tap Takeover LIVE — all speakers muted & announcement cast!");
-        } else if (action === "release") {
-          const seatsSnap = await getDocs(collection(db, "rooms", roomId, "seats"));
-          const batch = writeBatch(db);
-          seatsSnap.docs.forEach((s) => {
-            if (s.data().occupantId && s.data().micPermission === "announcement_locked") {
-              batch.update(s.ref, { micPermission: "allowed", updatedAt: serverTimestamp() });
-            }
-          });
-          batch.update(roomRef, {
-            announcementLocked: false,
-            announcementText: "",
-            announcementBy: "",
-            bigBossTakeoverActive: false,
-            bigBossBroadcastAudioUrl: "",
-            updatedAt: serverTimestamp()
-          });
-          await batch.commit();
-          await writeAuditLog("big_boss_release_takeover", roomId, "", "Released takeover from Web");
-          showToast("Takeover released and speaker mics restored.");
-        } else if (action === "muteall") {
-          const seatsSnap = await getDocs(collection(db, "rooms", roomId, "seats"));
-          const batch = writeBatch(db);
-          seatsSnap.docs.forEach((s) => {
-            if (s.data().occupantId) {
-              batch.update(s.ref, { micPermission: "platform_muted", updatedAt: serverTimestamp() });
-            }
-          });
-          await batch.commit();
-          await writeAuditLog("mute_all", roomId, "", "Muted all speakers from Web");
-          showToast("Muted all speakers in room.");
-        } else if (action === "close") {
-          if (!confirm("Close this voice room immediately for all participants?")) return;
-          await updateDoc(roomRef, { status: "closed", updatedAt: serverTimestamp() });
-          await writeAuditLog("close_room", roomId, "", "Closed from BIG BOSS Web Console");
-          showToast("Room closed.");
-        }
-      } catch (err) {
-        showToast(err.message || "Room command failed", true);
-      }
-    }
-
-    // Platform Ads Form
-    $("adForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const title = $("adTitle").value.trim();
-        if (title.length < 2) {
-          showToast("Headline must be at least 2 characters.", true);
-          return;
-        }
-        await addDoc(collection(db, "platform_ads"), {
-          adType: $("adType").value,
-          placement: $("adPlacement").value,
-          title,
-          subtitle: $("adSubtitle").value.trim(),
-          mediaUrl: $("adMediaUrl").value.trim(),
-          ctaLabel: $("adCtaLabel").value.trim() || "Learn More",
-          ctaUrl: $("adCtaUrl").value.trim(),
-          active: true,
-          createdBy: (currentUser?.email || "").trim().toLowerCase(),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp()
-        });
-        await writeAuditLog("create_platform_ad", "", "", title);
-        $("adTitle").value = "";
-        $("adSubtitle").value = "";
-        $("adMediaUrl").value = "";
-        $("adCtaUrl").value = "";
-        showToast("Platform Ad published live to Android clients!");
-      } catch (err) {
-        showToast(err.message || "Could not publish ad", true);
-      }
-    });
-
-    function renderAds(ads) {
-      const root = $("adsContainer");
-      if (!ads.length) {
-        root.innerHTML = `<div class="empty-box"><strong>No platform ads yet.</strong><br/>Create a Banner, Video, or In-Style ad on the left to display across Vdaa Talk.</div>`;
-        return;
-      }
-      root.innerHTML = ads.map((ad) => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-                <span class="pill pill-gold">${esc((ad.adType || "banner").toUpperCase())}</span>
-                <span class="pill pill-teal">${esc((ad.placement || "all").toUpperCase())}</span>
-                <span class="pill ${ad.active ? "pill-success" : "pill-muted"}">${ad.active ? "LIVE" : "PAUSED"}</span>
-              </div>
-              <div style="font-weight:700;">${esc(ad.title)}</div>
-              <div style="font-size:12px;color:var(--text-2);">${esc(ad.subtitle || "—")}</div>
-              ${ad.mediaUrl ? `<div class="mono" style="color:var(--muted);margin-top:4px;word-break:break-all;">${esc(ad.mediaUrl)}</div>` : ""}
-            </div>
-            <div class="row-actions">
-              <button class="btn btn-sm" data-ad-toggle="${esc(ad.id)}" data-active="${ad.active ? "1" : "0"}">${ad.active ? "Pause" : "Activate"}</button>
-              <button class="btn btn-danger btn-sm" data-ad-delete="${esc(ad.id)}">Delete</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-
-      root.querySelectorAll("button[data-ad-toggle]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const nextActive = btn.dataset.active !== "1";
-          try {
-            await updateDoc(doc(db, "platform_ads", btn.dataset.adToggle), {
-              active: nextActive,
-              updatedAt: serverTimestamp()
-            });
-            showToast(nextActive ? "Ad activated." : "Ad paused.");
-          } catch (err) { showToast(err.message, true); }
-        });
-      });
-      root.querySelectorAll("button[data-ad-delete]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm("Delete this platform ad permanently?")) return;
-          try {
-            await deleteDoc(doc(db, "platform_ads", btn.dataset.adDelete));
-            showToast("Ad deleted.");
-          } catch (err) { showToast(err.message, true); }
-        });
-      });
-    }
-
-    // Voice & Platform Settings Form
-    $("testEntryVoiceBtn").addEventListener("click", () => {
-      const url = $("entryAudioUrl").value.trim();
-      const phrase = $("entryPhrase").value.trim() || "Attention everyone! Big Boss is coming!";
-      if (url.startsWith("https://")) {
-        const audio = new Audio(url);
-        audio.play().catch(() => {
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.speak(new SpeechSynthesisUtterance(phrase));
-          }
-        });
-        showToast("Playing custom entry audio preview...");
-      } else if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(phrase);
-        utter.pitch = 0.85;
-        utter.rate = 0.92;
-        window.speechSynthesis.speak(utter);
-        showToast("Playing built-in 'Big Boss Coming' voice...");
-      } else {
-        showToast("Browser speech preview unavailable; works natively on Android.", true);
-      }
-    });
-
-    $("settingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const minLevel = Math.max(1, Math.min(100, parseInt($("minRoomLevel").value, 10) || 30));
-        await setDoc(doc(db, "platform_settings", "runtime"), {
-          roomCreationMinLevel: minLevel,
-          maxRoomMembers: 50,
-          maxRoomSpeakers: 10,
-          bigBossEntryPhrase: $("entryPhrase").value.trim() || "Attention everyone! Big Boss is coming!",
-          bigBossEntryAudioUrl: $("entryAudioUrl").value.trim(),
-          bigBossEntryVoiceEnabled: $("entryAudioEnabled").checked,
-          bigBossStealthDefault: $("stealthDefault").checked,
-          updatedBy: (currentUser?.email || "").trim().toLowerCase(),
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        await writeAuditLog("update_platform_settings", "", "", "Updated Big Boss voice & platform settings from Web");
-        showToast("BIG BOSS Voice & Platform Settings saved!");
-      } catch (err) {
-        showToast(err.message || "Failed to save settings", true);
-      }
-    });
-
-    // Users & Reports
-    $("userSearchInput").addEventListener("input", renderUsers);
-    function renderUsers() {
-      const root = $("usersContainer");
-      const q = ($("userSearchInput").value || "").trim().toLowerCase();
-      const list = cachedProfiles.filter((u) => {
-        if (!q) return true;
-        return (u.displayName || "").toLowerCase().includes(q) ||
-          (u.username || "").toLowerCase().includes(q) ||
-          (u.id || "").toLowerCase().includes(q);
-      });
-      if (!list.length) {
-        root.innerHTML = `<div class="empty-box">No matching users found.</div>`;
-        return;
-      }
-      root.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Level / XP</th>
-              <th>Streak</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list.slice(0, 60).map((u) => `
-              <tr>
-                <td>
-                  <strong>${esc(u.displayName || u.username || "User")}</strong>
-                  <div class="mono" style="color:var(--muted);">${esc(u.username || u.id)}</div>
-                </td>
-                <td>Lv.${u.level || 1} · ${u.totalXp || 0} XP</td>
-                <td>${u.dailyStreak || 0}/30d</td>
-                <td>
-                  <span class="pill ${u.accountStatus === "suspended" ? "pill-danger" : u.accountStatus === "restricted" ? "pill-gold" : "pill-success"}">
-                    ${esc((u.accountStatus || "active").toUpperCase())}
-                  </span>
-                </td>
-                <td>
-                  <div class="row-actions">
-                    <button class="btn btn-sm" data-user-status="active" data-uid="${esc(u.id)}">Active</button>
-                    <button class="btn btn-sm" data-user-status="restricted" data-uid="${esc(u.id)}">Restrict</button>
-                    <button class="btn btn-danger btn-sm" data-user-status="suspended" data-uid="${esc(u.id)}">Suspend</button>
-                  </div>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-
-      root.querySelectorAll("button[data-user-status]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const uid = btn.dataset.uid;
-          const status = btn.dataset.userStatus;
-          try {
-            await updateDoc(doc(db, "profiles", uid), {
-              accountStatus: status,
-              updatedAt: serverTimestamp()
-            });
-            await writeAuditLog(`user_${status}`, "", uid, `Account status set to ${status} via Web`);
-            showToast(`User status updated to ${status}.`);
-          } catch (err) {
-            showToast(err.message || "Update failed", true);
-          }
-        });
-      });
-    }
-
-    function renderReports(reports) {
-      const root = $("reportsContainer");
-      if (!reports.length) {
-        root.innerHTML = `<div class="empty-box">No safety reports submitted yet.</div>`;
-        return;
-      }
-      root.innerHTML = reports.map((r) => `
-        <div class="row-card">
-          <div class="row-top">
-            <div>
-              <span class="pill ${r.status === "open" ? "pill-danger" : "pill-success"}">${esc((r.status || "open").toUpperCase())}</span>
-            <div style="margin-top:6px;font-weight:600;">${esc(r.reason)}</div>
-              <div class="mono" style="color:var(--muted);">Target: ${esc(r.targetId || r.targetUserId)} · Room: ${esc(r.roomId || "N/A")}</div>
-            </div>
-            ${r.status === "open" ? `
-              <div class="row-actions">
-                <button class="btn btn-teal btn-sm" data-rep-id="${esc(r.id)}" data-rep-status="resolved">Mark Resolved</button>
-              </div>
-            ` : ""}
-          </div>
-        </div>
-      `).join("");
-
-      root.querySelectorAll("button[data-rep-id]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          try {
-            await updateDoc(doc(db, "reports", btn.dataset.repId), {
-              status: "resolved",
-              updatedAt: serverTimestamp()
-            });
-            await writeAuditLog("resolve_report", "", btn.dataset.repId, "Resolved via BIG BOSS Web Console");
-            showToast("Report marked resolved.");
-          } catch (err) { showToast(err.message, true); }
-        });
-      });
-    }
-
-    function renderAuditLogs(logs) {
-      const root = $("auditContainer");
-      if (!logs.length) {
-        root.innerHTML = `<div class="empty-box">No audit log entries recorded yet.</div>`;
-        return;
-      }
-      root.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Action</th>
-              <th>Actor</th>
-              <th>Room / Target</th>
-              <th>Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${logs.map((l) => `
-              <tr>
-                <td><span class="pill pill-gold">${esc(l.action)}</span></td>
-                <td class="mono">${esc(l.actorEmail || l.actorId)}</td>
-                <td class="mono">${esc(l.roomId || l.targetId || "—")}</td>
-                <td>${esc(l.reason || "—")}</td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-  </script>
+  <script type="module" src="/admin-app.js"></script>
 </body>
 </html>

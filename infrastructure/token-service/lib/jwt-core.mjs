@@ -223,15 +223,28 @@ export async function buildTurnIceServers({
   userId,
   turnHost,
   turnSecret,
+  turnPort = 3478,
+  turnsPort = 5349,
+  extraTurnHosts = [],
   ttlSeconds = 3600,
   nowSeconds = Math.floor(Date.now() / 1000),
 }) {
-  const host = String(turnHost || "").trim();
+  const hosts = [
+    String(turnHost || "").trim(),
+    ...extraTurnHosts.map((h) => String(h || "").trim()),
+  ].filter(Boolean);
+  const uniqueHosts = [...new Set(hosts)];
   const secret = String(turnSecret || "").trim();
-  if (!host || !secret) return [];
+  if (uniqueHosts.length === 0 || !secret) return [];
 
-  const expiry = nowSeconds + ttlSeconds;
-  const username = `${expiry}:${String(userId || "user").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32)}`;
+  const safePort = Math.max(1, Math.min(65535, parseInt(String(turnPort), 10) || 3478));
+  const safeTlsPort = Math.max(1, Math.min(65535, parseInt(String(turnsPort), 10) || 5349));
+  const safeTtl = Math.max(60, Math.min(86_400, parseInt(String(ttlSeconds), 10) || 3600));
+  const expiry = nowSeconds + safeTtl;
+  const safeUid = String(userId || "user")
+    .replace(/[^A-Za-z0-9_-]/g, "")
+    .slice(0, 32) || "user";
+  const username = `${expiry}:${safeUid}`;
   const key = await globalThis.crypto.subtle.importKey(
     "raw",
     encoder.encode(secret),
@@ -242,16 +255,141 @@ export async function buildTurnIceServers({
   const sig = await globalThis.crypto.subtle.sign("HMAC", key, encoder.encode(username));
   const credential = base64Encode(sig);
 
+  const stunUrls = uniqueHosts.map((h) => `stun:${h}:${safePort}`);
+  const turnUrls = uniqueHosts.flatMap((h) => [
+    `turn:${h}:${safePort}?transport=udp`,
+    `turn:${h}:${safePort}?transport=tcp`,
+    `turns:${h}:${safeTlsPort}?transport=tcp`,
+  ]);
+
   return [
+    { urls: stunUrls },
     {
-      urls: [`stun:${host}:3478`],
-    },
-    {
-      urls: [`turn:${host}:3478?transport=udp`, `turns:${host}:5349?transport=tcp`],
+      urls: turnUrls,
       username,
       credential,
     },
   ];
+}
+
+/**
+ * Authenticated endpoint handler for GET/POST /api/turn-credentials.
+ * Dynamically generates short-lived RFC CoTURN REST API HMAC-SHA1 credentials
+ * optimized for Jio (IPv6/CGNAT) and Airtel (symmetric NAT) traversal.
+ */
+export async function handleTurnCredentialsRequest({
+  method,
+  authorizationHeader = "",
+  originHeader = "",
+  clientIp = "unknown",
+  body = {},
+  query = {},
+  env = {},
+  jwksOverride = null,
+  fetchImpl = globalThis.fetch,
+  nowSeconds = Math.floor(Date.now() / 1000),
+}) {
+  const corsHeaders = buildCorsHeaders(originHeader, env);
+
+  if (method === "OPTIONS") {
+    return { status: 204, headers: corsHeaders, json: null };
+  }
+  if (method !== "GET" && method !== "POST") {
+    return {
+      status: 405,
+      headers: corsHeaders,
+      json: { error: "Method not allowed. Use GET or POST." },
+    };
+  }
+
+  const rate = checkRateLimit(`turn:${clientIp}`, 60);
+  if (!rate.allowed) {
+    return {
+      status: 429,
+      headers: corsHeaders,
+      json: { error: "Too many TURN credential requests. Please retry shortly." },
+    };
+  }
+
+  const turnHost = String(env.TURN_HOST || "").trim();
+  const turnSecret = String(env.TURN_CREDENTIALS || "").trim();
+  if (!turnHost || !turnSecret) {
+    return {
+      status: 503,
+      headers: corsHeaders,
+      json: { error: "CoTURN service is not configured on this server." },
+    };
+  }
+
+  const projectId = env.FIREBASE_PROJECT_ID || DEFAULT_FIREBASE_PROJECT_ID;
+  const bearerMatch = String(authorizationHeader || "").match(/^Bearer\s+(.+)$/i);
+  if (!bearerMatch) {
+    return {
+      status: 401,
+      headers: corsHeaders,
+      json: { error: "Missing Authorization: Bearer <Firebase ID Token> header." },
+    };
+  }
+
+  let verifiedUser;
+  try {
+    verifiedUser = await verifyFirebaseIdToken(bearerMatch[1].trim(), projectId, {
+      jwksOverride,
+      fetchImpl,
+      nowSeconds,
+    });
+  } catch (err) {
+    return {
+      status: 401,
+      headers: corsHeaders,
+      json: { error: err?.message || "Invalid Firebase authentication token." },
+    };
+  }
+
+  const requestedTtlRaw = body?.ttlSeconds ?? query?.ttlSeconds ?? env.TURN_TTL_SECONDS ?? 3600;
+  const ttlSeconds = Math.max(60, Math.min(86_400, parseInt(String(requestedTtlRaw), 10) || 3600));
+  const extraHosts = String(env.TURN_BACKUP_HOSTS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const turnPort = env.TURN_PORT || 3478;
+  const turnsPort = env.TURNS_PORT || 5349;
+  const iceServers = await buildTurnIceServers({
+    userId: verifiedUser.uid,
+    turnHost,
+    turnSecret,
+    turnPort,
+    turnsPort,
+    extraTurnHosts: extraHosts,
+    ttlSeconds,
+    nowSeconds,
+  });
+
+  const carrierHintRaw = String(body?.carrier || query?.carrier || "").trim().toLowerCase();
+  const carrierHint = ["jio", "airtel", "vi", "bsnl", "wifi"].includes(carrierHintRaw)
+    ? carrierHintRaw
+    : "auto";
+  const relayCreds = iceServers.find((entry) => entry.username && entry.credential);
+
+  return {
+    status: 200,
+    headers: {
+      ...corsHeaders,
+      "Cache-Control": "no-store",
+    },
+    json: {
+      ok: true,
+      username: relayCreds?.username || "",
+      credential: relayCreds?.credential || "",
+      ttlSeconds,
+      expiresAtEpochSeconds: nowSeconds + ttlSeconds,
+      iceTransportPolicy: "all",
+      carrierProfile: carrierHint,
+      recommendedOrder: ["udp", "tcp", "tls"],
+      iceServers,
+    },
+  };
 }
 
 async function getGoogleJwks(fetchImpl = globalThis.fetch) {
@@ -608,10 +746,18 @@ export async function handleTokenRequest({
     ttlSeconds,
   });
 
+  const extraTurnHosts = String(env.TURN_BACKUP_HOSTS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   const iceServers = await buildTurnIceServers({
     userId: verifiedUser.uid,
     turnHost: env.TURN_HOST,
     turnSecret: env.TURN_CREDENTIALS,
+    turnPort: env.TURN_PORT || 3478,
+    turnsPort: env.TURNS_PORT || 5349,
+    extraTurnHosts,
+    ttlSeconds: env.TURN_TTL_SECONDS || 3600,
   });
 
   await logTokenAuditToSupabase({

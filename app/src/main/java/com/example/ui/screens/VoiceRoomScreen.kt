@@ -286,7 +286,9 @@ fun VoiceRoomScreen(
     }
 
     val friendIds = remember(friendships, currentUserId) {
-        friendships.map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }.toSet()
+        friendships.filter { it.isMutualFollow() }
+            .map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }
+            .toSet()
     }
 
     var hasAudioPermission by remember {
@@ -1053,6 +1055,15 @@ fun VoiceRoomScreen(
                     isYouTubeMiniBar = true
                 }
             }
+            LaunchedEffect(
+                room.youtubeVideoId,
+                room.youtubePlaying,
+                room.youtubePositionSeconds,
+                room.youtubeUpdatedAtEpochMs,
+                youtubeQueue.size
+            ) {
+                viewModel.refreshYouTubeQueueWatchdog()
+            }
 
             val stageSection: @Composable (Boolean) -> Unit = { isTwoPane ->
                 if (room.youtubeEnabled) {
@@ -1076,6 +1087,7 @@ fun VoiceRoomScreen(
                         queuedCount = youtubeQueue.size,
                         onPlayNextQueued = { viewModel.playNextQueuedYouTubeSong(autoTriggered = false) },
                         onVideoEnded = { viewModel.playNextQueuedYouTubeSong(autoTriggered = true) },
+                        onVideoDurationKnown = viewModel::onYouTubeVideoDurationKnown,
                         onToggleLocalMute = viewModel::toggleLocalYouTubeMuted,
                         onVolumeChange = viewModel::setLocalYouTubeVolume,
                         onToggleBoost = viewModel::toggleYouTubeBoost

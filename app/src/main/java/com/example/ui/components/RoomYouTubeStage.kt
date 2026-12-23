@@ -192,6 +192,7 @@ fun RoomYouTubeStage(
     queuedCount: Int = 0,
     onPlayNextQueued: (() -> Unit)? = null,
     onVideoEnded: (() -> Unit)? = null,
+    onVideoDurationKnown: ((videoId: String, durationSeconds: Long) -> Unit)? = null,
     onAutoSwitchWorkingVersion: ((failedVideoId: String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -318,10 +319,10 @@ fun RoomYouTubeStage(
                         contentAlignment = Alignment.Center
                     ) {
                 if (hasVideo) {
-                    var playerErrorCode by remember(room.youtubeVideoId) { mutableStateOf<Int?>(null) }
-                    var autoSwitchTriggered by remember(room.youtubeVideoId) { mutableStateOf(false) }
-                    var autoNextTriggered by remember(room.youtubeVideoId) { mutableStateOf(false) }
-                    var isActuallyPlaying by remember(room.youtubeVideoId) { mutableStateOf(false) }
+                    var playerErrorCode by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf<Int?>(null) }
+                    var autoSwitchTriggered by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
+                    var autoNextTriggered by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
+                    var isActuallyPlaying by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
                     var tapFeedbackTick by remember(room.youtubeVideoId) { mutableIntStateOf(0) }
                     var tapFeedbackTargetPlaying by remember(room.youtubeVideoId) { mutableStateOf(room.youtubePlaying) }
                     var showTapFeedback by remember(room.youtubeVideoId) { mutableStateOf(false) }
@@ -408,6 +409,9 @@ fun RoomYouTubeStage(
                                 currentPlaybackSec = curSec.coerceAtLeast(0L)
                             }
                             if (durSec > 0L) {
+                                if (totalDurationSec != durSec) {
+                                    onVideoDurationKnown?.invoke(room.youtubeVideoId, durSec)
+                                }
                                 totalDurationSec = durSec
                             }
                         },

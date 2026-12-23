@@ -280,7 +280,7 @@ data class VoiceRoom(
     @ServerTimestamp val updatedAt: Timestamp? = null
 ) {
     val jitsiConferenceUri: String
-        get() = "https://meet.vdaatalk.com/vdaa-room-${roomCode.lowercase()}"
+        get() = "https://meet.voktalk.com/vdaa-room-${roomCode.lowercase()}"
 
     val effectivePeakConcurrentListeners: Long
         get() = maxOf(peakConcurrentListeners, memberCount)
@@ -927,6 +927,12 @@ data class Friendship(
 
     fun isFollowingFor(uid: String): Boolean =
         uid.isNotBlank() && uid !in unfollowedByUids
+
+    fun isMutualFollow(): Boolean =
+        user1Id.isNotBlank() &&
+            user2Id.isNotBlank() &&
+            isFollowingFor(user1Id) &&
+            isFollowingFor(user2Id)
 }
 
 @Keep

@@ -924,12 +924,18 @@ class SocialMatchRepository(
         val convRef = db.collection("conversations").document(friendshipId)
         return try {
             val snap = friendRef.get().await()
-            if (!snap.exists()) return Result.success(Unit)
+            if (!snap.exists()) {
+                return Result.failure(IllegalStateException("Could not find follow record to unfollow."))
+            }
             val existingUnfollowed = (snap.get("unfollowedByUids") as? List<*>)
                 ?.filterIsInstance<String>()
                 .orEmpty()
             val updatedUnfollowed = (existingUnfollowed + uid).distinct().take(2)
-            friendRef.update("unfollowedByUids", updatedUnfollowed).await()
+            if (existingUnfollowed.contains(uid)) {
+                // Already unfollowed by caller; ensure conversation stays synced
+            } else {
+                friendRef.update("unfollowedByUids", updatedUnfollowed).await()
+            }
 
             try {
                 val convSnap = convRef.get().await()
@@ -1059,6 +1065,54 @@ class SocialMatchRepository(
         }
         counts[uid] = mine + 1L
         return Result.success(counts)
+    }
+
+    /**
+     * Enforces mutual-follow inbox messaging rules:
+     * - First time (no mutual friendship document exists yet): blocked until both users follow each other.
+     * - After either side unfollows an existing friendship: max [Conversation.MAX_MESSAGES_AFTER_UNFOLLOW] (3) messages per sender.
+     * - Mutual follow (friendship exists with empty unfollowedByUids): unlimited messaging.
+     */
+    private suspend fun verifyFollowAndUnfollowStep(
+        conversationId: String,
+        freshSnap: DocumentSnapshot,
+        uid: String
+    ): Result<Map<String, Long>?> {
+        val convUnfollowed = (freshSnap.get("unfollowedByUids") as? List<*>)
+            ?.filterIsInstance<String>()
+            .orEmpty()
+        if (convUnfollowed.isNotEmpty()) {
+            return resolvePostUnfollowStep(freshSnap, uid)
+        }
+        val friendSnap = try {
+            db.collection("friendships").document(conversationId).get().await()
+        } catch (_: Exception) {
+            null
+        }
+        if (friendSnap == null || !friendSnap.exists()) {
+            return Result.failure(
+                IllegalStateException(
+                    "Both users must follow each other before sending a message for the first time."
+                )
+            )
+        }
+        val friendUnfollowed = (friendSnap.get("unfollowedByUids") as? List<*>)
+            ?.filterIsInstance<String>()
+            .orEmpty()
+        if (friendUnfollowed.isNotEmpty()) {
+            val counts = readPostUnfollowCounts(freshSnap).toMutableMap()
+            val mine = (counts[uid] ?: 0L).coerceAtLeast(0L)
+            if (mine >= Conversation.MAX_MESSAGES_AFTER_UNFOLLOW.toLong()) {
+                return Result.failure(
+                    IllegalStateException(
+                        "Message limit reached (${Conversation.MAX_MESSAGES_AFTER_UNFOLLOW}/${Conversation.MAX_MESSAGES_AFTER_UNFOLLOW}) after unfollow. Follow again to keep chatting."
+                    )
+                )
+            }
+            counts[uid] = mine + 1L
+            return Result.success(counts)
+        }
+        return Result.success(null)
     }
 
     // --- PRIVATE INBOX ---
@@ -1208,7 +1262,7 @@ class SocialMatchRepository(
                     IllegalStateException("You already used your last message because ${freshBlockedByName.ifBlank { "this user" }} blocked you.")
                 )
             }
-            val nextUnfollowCounts = resolvePostUnfollowStep(freshSnap, uid)
+            val nextUnfollowCounts = verifyFollowAndUnfollowStep(conversation.id, freshSnap, uid)
                 .getOrElse { return Result.failure(it) }
             val batch = db.batch()
             batch.set(
@@ -1279,7 +1333,7 @@ class SocialMatchRepository(
                     IllegalStateException("You already used your last message because ${freshBlockedByName.ifBlank { "this user" }} blocked you.")
                 )
             }
-            val nextUnfollowCounts = resolvePostUnfollowStep(freshSnap, uid)
+            val nextUnfollowCounts = verifyFollowAndUnfollowStep(conversation.id, freshSnap, uid)
                 .getOrElse { return Result.failure(it) }
             val batch = db.batch()
             batch.set(
@@ -1355,7 +1409,7 @@ class SocialMatchRepository(
                     IllegalStateException("You already used your last message because ${freshBlockedByName.ifBlank { "this user" }} blocked you.")
                 )
             }
-            val nextUnfollowCounts = resolvePostUnfollowStep(freshSnap, uid)
+            val nextUnfollowCounts = verifyFollowAndUnfollowStep(conversation.id, freshSnap, uid)
                 .getOrElse { return Result.failure(it) }
             val batch = db.batch()
             batch.set(
@@ -1450,7 +1504,7 @@ class SocialMatchRepository(
                     IllegalStateException("You already used your last message because ${freshBlockedByName.ifBlank { "this user" }} blocked you.")
                 )
             }
-            val nextUnfollowCounts = resolvePostUnfollowStep(freshSnap, uid)
+            val nextUnfollowCounts = verifyFollowAndUnfollowStep(conversation.id, freshSnap, uid)
                 .getOrElse { return Result.failure(it) }
             val payload = mutableMapOf<String, Any>(
                 "conversationId" to conversation.id,
@@ -1628,7 +1682,7 @@ class SocialMatchRepository(
                     IllegalStateException("You already used your last message because ${freshBlockedByName.ifBlank { "this user" }} blocked you.")
                 )
             }
-            val nextUnfollowCounts = resolvePostUnfollowStep(freshSnap, uid)
+            val nextUnfollowCounts = verifyFollowAndUnfollowStep(conversation.id, freshSnap, uid)
                 .getOrElse { return Result.failure(it) }
             val batch = db.batch()
             batch.set(

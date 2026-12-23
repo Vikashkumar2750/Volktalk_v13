@@ -2179,5 +2179,105 @@ service cloud.firestore {
         );
       allow delete: if isAdmin();
     }
+
+    // --- LEARN & GROW (ZERO-AI DATABASE-DRIVEN EDUCATIONAL PLATFORM) ---
+    function isValidLearnLevel(lvl) {
+      return lvl in ['beginner', 'intermediate', 'advanced'];
+    }
+
+    function isValidLearnStatus(st) {
+      return st in ['draft', 'approved', 'scheduled', 'archived'];
+    }
+
+    function isValidLearnContentDoc(data) {
+      return data.keys().hasAll(['id', 'level', 'status', 'version', 'updatedAt']) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 128 &&
+        isValidLearnLevel(data.level) &&
+        isValidLearnStatus(data.status) &&
+        data.version is int && data.version >= 1 && data.version <= 10000 &&
+        (!('publishDate' in data) || (data.publishDate is string && data.publishDate.size() <= 20)) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /learn_vocab_words/{wordId} {
+      allow get, list: if isSignedIn() && (isAdmin() || existing().status == 'approved');
+      allow create, update: if isAdmin() && isValidId(wordId) && incoming().id == wordId && isValidLearnContentDoc(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /learn_grammar_lessons/{lessonId} {
+      allow get, list: if isSignedIn() && (isAdmin() || existing().status == 'approved');
+      allow create, update: if isAdmin() && isValidId(lessonId) && incoming().id == lessonId && isValidLearnContentDoc(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /learn_intellectual_topics/{topicId} {
+      allow get, list: if isSignedIn() && (isAdmin() || existing().status == 'approved');
+      allow create, update: if isAdmin() && isValidId(topicId) && incoming().id == topicId && isValidLearnContentDoc(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /learn_sanatan_lessons/{lessonId} {
+      allow get, list: if isSignedIn() && (isAdmin() || existing().status == 'approved');
+      allow create, update: if isAdmin() && isValidId(lessonId) && incoming().id == lessonId && isValidLearnContentDoc(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /learn_questions/{questionId} {
+      allow get, list: if isSignedIn() && (isAdmin() || existing().status == 'approved');
+      allow create, update: if isAdmin() && isValidId(questionId) && incoming().id == questionId && isValidLearnContentDoc(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /learn_sources/{sourceId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin() && isValidId(sourceId);
+    }
+
+    match /learn_content_versions/{versionId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(versionId) && isValidTimestamp(incoming().createdAt);
+      allow update, delete: if false;
+    }
+
+    match /learn_publication_schedule/{scheduleId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(scheduleId);
+    }
+
+    match /learn_user_profiles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isSignedIn() &&
+        isValidId(uid) &&
+        request.auth.uid == uid &&
+        incoming().userId == uid &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin();
+    }
+
+    match /learn_daily_assignments/{assignmentId} {
+      allow get: if isSignedIn() && isValidId(assignmentId) && (
+        resource == null || existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create, update: if isSignedIn() &&
+        isValidId(assignmentId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin();
+    }
+
+    match /learn_weekly_tests/{testId} {
+      allow get: if isSignedIn() && isValidId(testId) && (
+        resource == null || existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create, update: if isSignedIn() &&
+        isValidId(testId) &&
+        incoming().userId == request.auth.uid &&
+        isValidTimestamp(incoming().updatedAt);
+      allow delete: if isAdmin();
+    }
   }
 }

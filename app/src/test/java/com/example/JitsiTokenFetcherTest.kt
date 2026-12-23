@@ -50,7 +50,7 @@ class JitsiTokenFetcherTest {
         val fullPayload = """
             {
               "token": "eyJhbGciOiJIUzI1NiJ9.payload.sig",
-              "serverUrl": "https://meet.vdaatalk.com",
+              "serverUrl": "https://meet.voktalk.com",
               "ttlSeconds": 1800,
               "iceServers": [
                 { "urls": "stun:turn.vdaatalk.com:3478" },
@@ -68,7 +68,7 @@ class JitsiTokenFetcherTest {
 
         val parsed = JitsiTokenFetcher.parseMediaCredentialsJson(fullPayload)
         assertEquals("eyJhbGciOiJIUzI1NiJ9.payload.sig", parsed.jwtToken)
-        assertEquals("https://meet.vdaatalk.com", parsed.serverUrlOverride)
+        assertEquals("https://meet.voktalk.com", parsed.serverUrlOverride)
         assertEquals(1800L, parsed.ttlSeconds)
         assertEquals(2, parsed.iceServers.size)
         assertEquals(listOf("stun:turn.vdaatalk.com:3478"), parsed.iceServers[0].urls)
@@ -113,7 +113,7 @@ class JitsiTokenFetcherTest {
         val endpoint = "https://tokens.vdaatalk.com/jitsi"
         val roomName = "vdaa-room-vd123456"
         val config = JitsiServerConfig(
-            serverUrl = "https://meet.vdaatalk.com",
+            serverUrl = "https://meet.voktalk.com",
             tokenEndpointUrl = endpoint,
             isSelfHosted = true
         )
@@ -130,7 +130,7 @@ class JitsiTokenFetcherTest {
                 gate.await()
                 JitsiMediaCredentials(
                     jwtToken = "jwt_v1",
-                    serverUrlOverride = "https://meet.vdaatalk.com",
+                    serverUrlOverride = "https://meet.voktalk.com",
                     ttlSeconds = 300L
                 )
             }

@@ -22,13 +22,15 @@ class UnfollowBlockAndRoomLayoutTest {
         )
         assertTrue(mutual.isFollowingFor("alice"))
         assertTrue(mutual.isFollowingFor("bob"))
+        assertTrue(mutual.isMutualFollow())
         assertFalse(mutual.isUnfollowedBy("alice"))
         assertFalse(mutual.isUnfollowedBy("bob"))
 
         val aliceUnfollowed = mutual.copy(unfollowedByUids = listOf("alice"))
         assertFalse(aliceUnfollowed.isFollowingFor("alice"))
         assertTrue(aliceUnfollowed.isUnfollowedBy("alice"))
-        // Bob still sees Alice as followed until Bob unfollows or either blocks
+        assertFalse(aliceUnfollowed.isMutualFollow())
+        // Bob still follows Alice, so Alice keeps Bob in her Followers list
         assertTrue(aliceUnfollowed.isFollowingFor("bob"))
         assertFalse(aliceUnfollowed.isUnfollowedBy("bob"))
     }

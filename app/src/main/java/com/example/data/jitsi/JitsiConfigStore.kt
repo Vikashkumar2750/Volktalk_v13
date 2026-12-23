@@ -34,7 +34,7 @@ data class JitsiServerConfig(
         // Open community Jitsi instance supporting instant WebRTC rooms without moderator login walls
         const val DEFAULT_COMMUNITY_URL = "https://meet.ffmuc.net"
         // Self-hosted docker-jitsi-meet VPS endpoint from Blueprint §8.1
-        const val SELF_HOSTED_VPS_URL = "https://meet.vdaatalk.com"
+        const val SELF_HOSTED_VPS_URL = "https://meet.voktalk.com"
         const val PUBLIC_SANDBOX_URL = "https://meet.jit.si"
     }
 }

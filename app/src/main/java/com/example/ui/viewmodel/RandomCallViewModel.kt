@@ -182,7 +182,7 @@ class RandomCallViewModel(
 
     val friendIds: StateFlow<Set<String>> = socialRepo.observeFriendships(currentUserId)
         .map { list ->
-            list.mapNotNull { f ->
+            list.filter { it.isMutualFollow() }.mapNotNull { f ->
                 if (f.user1Id == currentUserId) f.user2Id else f.user1Id
             }.filter { it.isNotBlank() }.toSet()
         }

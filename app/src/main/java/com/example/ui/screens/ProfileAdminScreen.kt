@@ -65,6 +65,7 @@ import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VolumeOff
@@ -168,6 +169,7 @@ fun ProfileAdminScreen(
     viewModel: ProfileAdminViewModel,
     onEnterRoomFromAdmin: (roomId: String, stealth: Boolean) -> Unit,
     onRoomTapped: (room: com.example.data.model.VoiceRoom, stealth: Boolean) -> Unit = { _, _ -> },
+    onOpenLearnAndGrow: () -> Unit = {},
     adsEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -281,10 +283,12 @@ fun ProfileAdminScreen(
         }
     }
 
-    LaunchedEffect(feedback) {
-        feedback?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.clearFeedback()
+    LaunchedEffect(feedback, followersDialogInitialTab) {
+        if (followersDialogInitialTab == null) {
+            feedback?.let {
+                snackbarHostState.showSnackbar(it)
+                viewModel.clearFeedback()
+            }
         }
     }
 
@@ -556,19 +560,6 @@ fun ProfileAdminScreen(
                                         .weight(1f)
                                         .testTag("profile_calls_pill")
                                 )
-                                StatSummaryPill(
-                                    label = "Coins",
-                                    value = wallet.coinBalance.toString(),
-                                    accentColor = VdaaGold,
-                                    onClick = {
-                                        walletStoreInitialCategory = StoreCategory.COINS
-                                        storeStatusBanner = null
-                                        showWalletStore = true
-                                    },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .testTag("profile_coins_pill")
-                                )
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(
@@ -717,6 +708,31 @@ fun ProfileAdminScreen(
                                 color = VdaaTextSecondary,
                                 fontWeight = FontWeight.SemiBold
                             )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(onClick = onOpenLearnAndGrow)
+                                    .padding(vertical = 4.dp)
+                                    .testTag("profile_open_learn_btn"),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                    Icon(
+                                        Icons.Rounded.School,
+                                        contentDescription = null,
+                                        tint = VdaaTeal,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("Learn & Grow Academy", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                        Text("Daily 5 Words · Grammar · Wisdom · Admin CMS", style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)
+                                    }
+                                }
+                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = VdaaTextMuted)
+                            }
+                            HorizontalDivider(thickness = 0.5.dp, color = VdaaOutline.copy(alpha = 0.25f))
                             // Wallet Coins Row
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -734,14 +750,23 @@ fun ProfileAdminScreen(
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "${wallet.coinBalance} Coins",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                                        color = VdaaGold,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Wallet & Store",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = VdaaGold,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = "View your coins, VIP & badges inside Wallet",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = VdaaTextSecondary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Button(
@@ -2017,7 +2042,12 @@ fun ProfileAdminScreen(
                 onFollowBack = { friendshipId, peerName ->
                     viewModel.reFollowFriend(friendshipId, peerName)
                 },
-                onDismiss = { followersDialogInitialTab = null }
+                feedbackMessage = feedback,
+                onDismissFeedback = { viewModel.clearFeedback() },
+                onDismiss = {
+                    viewModel.clearFeedback()
+                    followersDialogInitialTab = null
+                }
             )
         }
 
