@@ -1952,6 +1952,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /gift_economy_config/{docId} {
+      allow get, list: if isSignedIn() && isValidId(docId);
+      allow create, update, delete: if isAdmin() && isValidId(docId);
+    }
+
     match /platform_ads/{adId} {
       allow get: if isSignedIn() && isValidId(adId);
       allow list: if isSignedIn();

@@ -20,6 +20,13 @@ import {
   signAgoraRtcToken,
   signLiveKitToken,
 } from "../lib/voice-router.mjs";
+import {
+  handleAdminGiftEconomyRequest,
+  handleAdminJitsiMonitorRequest,
+  handleAdminRoomEntryRequest,
+  handleAdminUserBanRequest,
+} from "../lib/admin-handlers.mjs";
+import { fromFirestoreValue, toFirestoreValue } from "../lib/firestore-admin.mjs";
 
 const encoder = new TextEncoder();
 
@@ -445,5 +452,305 @@ test("handleTurnCredentialsRequest generates RFC HMAC-SHA1 CoTURN credentials fo
   assert.ok(turnEntry.urls.includes("turns:turn.voktalk.com:443?transport=tcp"));
   assert.ok(turnEntry.urls.includes("turns:turn2.voktalk.com:443?transport=tcp"));
 });
+
+function createMockFirestore() {
+  const docs = new Map();
+  const commits = [];
+  return {
+    docs,
+    commits,
+    configured: true,
+    fullDocName: (p) => `projects/test/databases/db/documents/${p}`,
+    async getDoc(p) {
+      return docs.has(p) ? { id: p.split("/").pop(), ...docs.get(p) } : null;
+    },
+    async listCollection(prefix) {
+      const clean = `${prefix}/`;
+      const out = [];
+      for (const [k, v] of docs.entries()) {
+        if (k.startsWith(clean) && !k.slice(clean.length).includes("/")) {
+          out.push({ id: k.slice(clean.length), ...v });
+        }
+      }
+      return out;
+    },
+    async patchDoc(p, data) {
+      const prev = docs.get(p) || {};
+      const next = { ...prev, ...data };
+      docs.set(p, next);
+      return { id: p.split("/").pop(), ...next };
+    },
+    async deleteDoc(p) {
+      return docs.delete(p);
+    },
+    async commitWrites(writes) {
+      commits.push(writes);
+      return { ok: true, writeResults: writes.map(() => ({})) };
+    },
+  };
+}
+
+test("Firestore REST value round-trip handles primitives, arrays, maps, and dates", () => {
+  const sample = {
+    a: 42,
+    b: 1.5,
+    c: true,
+    d: "voktalk",
+    e: null,
+    f: [1, "two", { nested: true }],
+    g: new Date("2026-12-23T00:00:00.000Z"),
+  };
+  const encoded = toFirestoreValue(sample);
+  const decoded = fromFirestoreValue(encoded);
+  assert.equal(decoded.a, 42);
+  assert.equal(decoded.b, 1.5);
+  assert.equal(decoded.c, true);
+  assert.equal(decoded.d, "voktalk");
+  assert.equal(decoded.e, null);
+  assert.deepEqual(decoded.f, [1, "two", { nested: true }]);
+  assert.equal(decoded.g, "2026-12-23T00:00:00.000Z");
+});
+
+test("handleAdminRoomEntryRequest enforces RBAC, mints safety_admin JWT, and triggers arrival only when non-stealth", async () => {
+  const projectId = "gen-lang-client-0098159683";
+  const secret = "super_secret_voktalk_test_key_123456";
+  const { idToken: userToken, jwks: userJwks } = await createMockFirebasePair(projectId, {
+    uid: "normal_1",
+    email: "user@example.com",
+    emailVerified: true,
+    name: "Normal",
+  });
+  const { idToken: adminToken, jwks: adminJwks } = await createMockFirebasePair(projectId, {
+    uid: "boss_1",
+    email: "smuserd3@gmail.com",
+    emailVerified: true,
+    name: "Big Boss",
+  });
+  const env = {
+    FIREBASE_PROJECT_ID: projectId,
+    JITSI_JWT_SECRET: secret,
+    JITSI_DOMAIN: "meet.voktalk.com",
+    TURN_HOST: "turn.voktalk.com",
+    TURN_CREDENTIALS: "coturn_secret_test",
+  };
+  const mockFs = createMockFirestore();
+  mockFs.docs.set("platform_settings/runtime", { bigBossEntryPhrase: "Boss has arrived!" });
+
+  const forbidden = await handleAdminRoomEntryRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${userToken}`,
+    body: { roomId: "r1", roomCode: "VD1234" },
+    env,
+    jwksOverride: userJwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(forbidden.status, 403);
+
+  const normalEntry = await handleAdminRoomEntryRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${adminToken}`,
+    body: { roomId: "r1", roomCode: "VD1234", mode: "normal", fireArrival: true },
+    env,
+    jwksOverride: adminJwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(normalEntry.status, 200);
+  assert.equal(normalEntry.json.serverMode, "self_hosted_jwt");
+  assert.equal(normalEntry.json.arrivalTriggered, true);
+  assert.equal(normalEntry.json.conferenceName, "vdaa-room-vd1234");
+  const claims = await verifyHs256(normalEntry.json.token, secret);
+  assert.equal(claims.moderator, true);
+  assert.equal(mockFs.docs.get("rooms/r1").bigBossArrivalPhrase, "Boss has arrived!");
+  assert.ok(normalEntry.json.iceServers.length >= 2);
+
+  mockFs.docs.delete("rooms/r1");
+  const stealthEntry = await handleAdminRoomEntryRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${adminToken}`,
+    body: { roomId: "r1", roomCode: "VD1234", mode: "stealth", fireArrival: true },
+    env,
+    jwksOverride: adminJwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(stealthEntry.status, 200);
+  assert.equal(stealthEntry.json.arrivalTriggered, false);
+  assert.equal(mockFs.docs.has("rooms/r1"), false);
+});
+
+test("handleAdminUserBanRequest executes global ban, device ban, and lock clear atomically", async () => {
+  const projectId = "gen-lang-client-0098159683";
+  const { idToken, jwks } = await createMockFirebasePair(projectId, {
+    uid: "boss_1",
+    email: "smuserd3@gmail.com",
+    emailVerified: true,
+    name: "Big Boss",
+  });
+  const env = { FIREBASE_PROJECT_ID: projectId };
+  const mockFs = createMockFirestore();
+  mockFs.docs.set("profiles/bad_u", { accountStatus: "active", roomBanned: false });
+  mockFs.docs.set("device_registry/dev_abc12345", { accountUids: ["bad_u"], bannedUids: [] });
+  mockFs.docs.set("user_active_rooms/bad_u", { roomId: "r9", active: true });
+
+  const noSa = await handleAdminUserBanRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: { action: "ban_global", targetUid: "bad_u", reason: "Abuse" },
+    env,
+    jwksOverride: jwks,
+  });
+  assert.equal(noSa.status, 503);
+
+  const res = await handleAdminUserBanRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: {
+      action: "ban_global",
+      targetUid: "bad_u",
+      deviceHash: "dev_abc12345",
+      banDevice: true,
+      clearRoomLock: true,
+      reason: "Harassment in voice room",
+    },
+    env,
+    jwksOverride: jwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.json.deviceBanned, true);
+  assert.equal(res.json.roomLockCleared, true);
+  assert.equal(mockFs.docs.get("profiles/bad_u").accountStatus, "suspended");
+  assert.equal(mockFs.docs.get("profiles/bad_u").roomBanned, true);
+  assert.deepEqual(mockFs.docs.get("device_registry/dev_abc12345").bannedUids, ["bad_u"]);
+  assert.equal(mockFs.docs.has("user_active_rooms/bad_u"), false);
+});
+
+test("handleAdminGiftEconomyRequest handles wallet lookup, atomic adjust, overdraft guard, and catalog config", async () => {
+  const projectId = "gen-lang-client-0098159683";
+  const { idToken, jwks } = await createMockFirebasePair(projectId, {
+    uid: "boss_1",
+    email: "smuserd31@gmail.com",
+    emailVerified: true,
+    name: "Big Boss",
+  });
+  const env = { FIREBASE_PROJECT_ID: projectId };
+  const mockFs = createMockFirestore();
+  mockFs.docs.set("users/u_vip/private/wallet", {
+    userId: "u_vip",
+    coinBalance: 250,
+    totalSpentCoins: 100,
+  });
+
+  const walletResp = await handleAdminGiftEconomyRequest({
+    method: "GET",
+    authorizationHeader: `Bearer ${idToken}`,
+    query: { action: "wallet", userId: "u_vip" },
+    env,
+    jwksOverride: jwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(walletResp.status, 200);
+  assert.equal(walletResp.json.wallet.coinBalance, 250);
+
+  const overdraft = await handleAdminGiftEconomyRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: { action: "adjust_coins", userId: "u_vip", mode: "deduct", amount: 500, reason: "Chargeback" },
+    env,
+    jwksOverride: jwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(overdraft.status, 409);
+
+  const grant = await handleAdminGiftEconomyRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: { action: "adjust_coins", userId: "u_vip", mode: "grant", amount: 300, reason: "Event winner" },
+    env,
+    jwksOverride: jwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(grant.status, 200);
+  assert.equal(grant.json.previousBalance, 250);
+  assert.equal(grant.json.newBalance, 550);
+  assert.equal(grant.json.delta, 300);
+  assert.equal(mockFs.commits.length, 1);
+  assert.equal(mockFs.commits[0].length, 3); // wallet + transaction + audit log
+
+  const cfgResp = await handleAdminGiftEconomyRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: {
+      action: "update_config",
+      config: {
+        giftingEnabled: true,
+        globalPriceMultiplier: 1.5,
+        globalXpMultiplier: 2.0,
+        dailyRewardCoins: 75,
+        promoBanner: "2x XP Weekend!",
+        gifts: [{ id: "gift_crown", name: "Royal Crown", emoji: "👑", coins: 200, xpBonus: 15, enabled: true }],
+      },
+    },
+    env,
+    jwksOverride: jwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(cfgResp.status, 200);
+  assert.equal(cfgResp.json.config.globalPriceMultiplier, 1.5);
+  assert.equal(mockFs.docs.get("gift_economy_config/global").gifts[0].coins, 200);
+});
+
+test("handleAdminJitsiMonitorRequest aggregates live rooms, reads Colibri stats, and mints observer JWT", async () => {
+  const projectId = "gen-lang-client-0098159683";
+  const secret = "super_secret_voktalk_test_key_123456";
+  const { idToken, jwks } = await createMockFirebasePair(projectId, {
+    uid: "boss_1",
+    email: "smuserd3@gmail.com",
+    emailVerified: true,
+    name: "Big Boss",
+  });
+  const env = {
+    FIREBASE_PROJECT_ID: projectId,
+    JITSI_JWT_SECRET: secret,
+    JITSI_DOMAIN: "meet.voktalk.com",
+    JITSI_COLIBRI_STATS_URL: "https://meet.voktalk.com/colibri/stats",
+  };
+  const mockFs = createMockFirestore();
+  mockFs.docs.set("rooms/r1", { roomCode: "VD100", title: "Music", status: "active", voiceProvider: "JITSI", memberCount: 8, speakerCount: 3 });
+  mockFs.docs.set("rooms/r2", { roomCode: "VD200", title: "Idle", status: "locked", voiceProvider: "LIVEKIT", memberCount: 0, speakerCount: 0 });
+  const mockFetch = async () => ({
+    ok: true,
+    json: async () => ({ conferences: 2, participants: 8, bit_rate_download: 420, bit_rate_upload: 380, cpu_usage: 0.24 }),
+  });
+
+  const mon = await handleAdminJitsiMonitorRequest({
+    method: "GET",
+    authorizationHeader: `Bearer ${idToken}`,
+    env,
+    jwksOverride: jwks,
+    fetchImpl: mockFetch,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(mon.status, 200);
+  assert.equal(mon.json.roomSummary.totalListeners, 8);
+  assert.equal(mon.json.roomSummary.staleCount, 1);
+  assert.equal(mon.json.roomSummary.providerBreakdown.JITSI, 1);
+  assert.equal(mon.json.roomSummary.providerBreakdown.LIVEKIT, 1);
+  assert.equal(mon.json.bridgeStats.reachable, true);
+  assert.equal(mon.json.bridgeStats.data.conferences, 2);
+
+  const obs = await handleAdminJitsiMonitorRequest({
+    method: "POST",
+    authorizationHeader: `Bearer ${idToken}`,
+    body: { action: "issue_observer_token", roomCode: "VD100" },
+    env,
+    jwksOverride: jwks,
+    firestoreClientOverride: mockFs,
+  });
+  assert.equal(obs.status, 200);
+  assert.equal(obs.json.serverMode, "self_hosted_jwt");
+  const payload = await verifyHs256(obs.json.token, secret);
+  assert.equal(payload.room, "vdaa-room-vd100");
+});
+
 
 

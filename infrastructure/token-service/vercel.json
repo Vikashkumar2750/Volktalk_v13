@@ -13,8 +13,15 @@
     { "source": "/", "destination": "/admin.html" },
     { "source": "/health", "destination": "/api/health" },
     { "source": "/api/admin/verify", "destination": "/api/admin-verify" },
+    { "source": "/api/admin/room-entry", "destination": "/api/admin-room-entry" },
+    { "source": "/api/admin/user-ban", "destination": "/api/admin-user-ban" },
+    { "source": "/api/admin/gift-economy", "destination": "/api/admin-gift-economy" },
+    { "source": "/api/admin/jitsi-monitor", "destination": "/api/admin-jitsi-monitor" },
+    { "source": "/api/admin/telemetry", "destination": "/api/admin-telemetry" },
+    { "source": "/api/admin/audit-mirror", "destination": "/api/admin-audit-mirror" },
     { "source": "/api/turn-credentials", "destination": "/api/turn-credentials" },
     { "source": "/api/coturn-credentials", "destination": "/api/turn-credentials" },
+    { "source": "/api/voice-usage", "destination": "/api/voice-usage" },
     { "source": "/admin", "destination": "/admin.html" }
   ]
 }

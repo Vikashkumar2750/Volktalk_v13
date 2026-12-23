@@ -5,27 +5,28 @@ import { fileURLToPath } from "node:url";
 import {
   buildCorsHeaders,
   checkRateLimit,
-  DEFAULT_FIREBASE_PROJECT_ID,
-  DEFAULT_FIRESTORE_DATABASE_ID,
-  DEFAULT_JITSI_DOMAIN,
-  fetchSupabaseTelemetry,
   getPublicAdminConfig,
   handleTokenRequest,
   handleTurnCredentialsRequest,
-  logAdminActionToSupabase,
   verifySuperAdminRequest,
 } from "./lib/jwt-core.mjs";
 import {
-  getVoiceQuotaSnapshot,
   handleVoiceTokenRequest,
   handleVoiceUsageRequest,
 } from "./lib/voice-router.mjs";
+import {
+  handleAdminAuditMirrorRequest,
+  handleAdminGiftEconomyRequest,
+  handleAdminJitsiMonitorRequest,
+  handleAdminRoomEntryRequest,
+  handleAdminTelemetryRequest,
+  handleAdminUserBanRequest,
+} from "./lib/admin-handlers.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = parseInt(process.env.PORT || "8080", 10);
 const STARTED_AT_MS = Date.now();
 
-const PUBLIC_INDEX = path.join(__dirname, "public", "index.html");
 const PUBLIC_ADMIN = path.join(__dirname, "public", "admin.html");
 
 // Resolve Google Play legal pages whether built via root Dockerfile (./legal) or monorepo Nixpacks (../../public)
@@ -250,91 +251,137 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 4. Verified Super Admin Supabase Telemetry Reader (Vercel -> Railway -> Supabase)
-  if (url.pathname === "/api/admin/telemetry" && req.method === "GET") {
-    const rate = checkRateLimit(`admin:${clientIp}`, 60);
-    if (!rate.allowed) {
-      sendJson(res, 429, { error: "Rate limit exceeded." }, corsHeaders);
-      return;
-    }
-    const authCheck = await verifySuperAdminRequest({
+  // 4. Verified Super Admin Telemetry Reader (Vercel -> Railway -> Supabase)
+  if (url.pathname === "/api/admin/telemetry") {
+    const result = await handleAdminTelemetryRequest({
+      method: req.method || "GET",
       authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      query: { limit: url.searchParams.get("limit") || "25" },
+      env: process.env,
+      startedAtMs: STARTED_AT_MS,
+    });
+    sendJson(res, result.status, result.json, result.headers);
+    return;
+  }
+
+  // 4a. Real-time Super Admin Room Entry (JWT + CoTURN + arrival trigger + audit)
+  if (url.pathname === "/api/admin/room-entry") {
+    let body = {};
+    if (req.method === "POST") {
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 400, { error: err.message }, corsHeaders);
+        return;
+      }
+    }
+    const result = await handleAdminRoomEntryRequest({
+      method: req.method || "GET",
+      authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      body,
       env: process.env,
     });
-    if (!authCheck.ok) {
-      sendJson(res, authCheck.status, { error: authCheck.error }, corsHeaders);
-      return;
+    sendJson(res, result.status, result.json, result.headers);
+    return;
+  }
+
+  // 4b. Server-side Super Admin User / Room / Device Bans
+  if (url.pathname === "/api/admin/user-ban") {
+    let body = {};
+    if (req.method === "POST") {
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 400, { error: err.message }, corsHeaders);
+        return;
+      }
     }
-    const limitParam = url.searchParams.get("limit") || "25";
-    const telemetry = await fetchSupabaseTelemetry({
-      supabaseUrl: process.env.SUPABASE_URL,
-      supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-      limit: limitParam,
+    const result = await handleAdminUserBanRequest({
+      method: req.method || "GET",
+      authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      body,
+      env: process.env,
     });
-    sendJson(
-      res,
-      200,
-      {
-        ...telemetry,
-        service: {
-          ok: true,
-          uptimeSeconds: Math.floor((Date.now() - STARTED_AT_MS) / 1000),
-          jitsiDomain: process.env.JITSI_DOMAIN || DEFAULT_JITSI_DOMAIN,
-          firebaseProjectId: process.env.FIREBASE_PROJECT_ID || DEFAULT_FIREBASE_PROJECT_ID,
-          firestoreDatabaseId: process.env.FIRESTORE_DATABASE_ID || DEFAULT_FIRESTORE_DATABASE_ID,
-          jitsiJwtConfigured: Boolean(
-            process.env.JITSI_JWT_SECRET && process.env.JITSI_JWT_SECRET.length >= 16
-          ),
-          turnConfigured: Boolean(process.env.TURN_HOST && process.env.TURN_CREDENTIALS),
-          supabaseConfigured: Boolean(
-            process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-          ),
-          voiceQuota: getVoiceQuotaSnapshot(process.env),
-        },
+    sendJson(res, result.status, result.json, result.headers);
+    return;
+  }
+
+  // 4c. Privileged Gift Economy & Private Wallet Overrides
+  if (url.pathname === "/api/admin/gift-economy") {
+    let body = {};
+    if (req.method === "POST") {
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 400, { error: err.message }, corsHeaders);
+        return;
+      }
+    }
+    const result = await handleAdminGiftEconomyRequest({
+      method: req.method || "GET",
+      authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      query: {
+        action: url.searchParams.get("action") || "config",
+        userId: url.searchParams.get("userId") || "",
       },
-      corsHeaders
-    );
+      body,
+      env: process.env,
+    });
+    sendJson(res, result.status, result.json, result.headers);
+    return;
+  }
+
+  // 4d. Live Jitsi Room Monitoring & Observer Token Issuer
+  if (url.pathname === "/api/admin/jitsi-monitor") {
+    let body = {};
+    if (req.method === "POST") {
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 400, { error: err.message }, corsHeaders);
+        return;
+      }
+    }
+    const result = await handleAdminJitsiMonitorRequest({
+      method: req.method || "GET",
+      authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      body,
+      env: process.env,
+    });
+    sendJson(res, result.status, result.json, result.headers);
     return;
   }
 
   // 5. Verified Super Admin Action Mirror to Supabase Postgres (optional dual-write from Vercel)
-  if (url.pathname === "/api/admin/audit-mirror" && req.method === "POST") {
-    const rate = checkRateLimit(`admin:${clientIp}`, 60);
-    if (!rate.allowed) {
-      sendJson(res, 429, { error: "Rate limit exceeded." }, corsHeaders);
-      return;
+  if (url.pathname === "/api/admin/audit-mirror") {
+    let body = {};
+    if (req.method === "POST") {
+      try {
+        body = await readJsonBody(req);
+      } catch (err) {
+        sendJson(res, 400, { error: err.message }, corsHeaders);
+        return;
+      }
     }
-    const authCheck = await verifySuperAdminRequest({
+    const result = await handleAdminAuditMirrorRequest({
+      method: req.method || "GET",
       authorizationHeader: req.headers.authorization || "",
+      originHeader,
+      clientIp,
+      body,
       env: process.env,
     });
-    if (!authCheck.ok) {
-      sendJson(res, authCheck.status, { error: authCheck.error }, corsHeaders);
-      return;
-    }
-    let body = {};
-    try {
-      body = await readJsonBody(req);
-    } catch (err) {
-      sendJson(res, 400, { error: err.message }, corsHeaders);
-      return;
-    }
-    const action = String(body.action || "").trim();
-    if (!/^[a-z0-9_:-]{2,80}$/i.test(action)) {
-      sendJson(res, 400, { error: "Invalid action identifier." }, corsHeaders);
-      return;
-    }
-    const mirrorResult = await logAdminActionToSupabase({
-      supabaseUrl: process.env.SUPABASE_URL,
-      supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-      actorUid: authCheck.user.uid,
-      actorEmail: authCheck.user.email,
-      action,
-      roomId: body.roomId || "",
-      targetId: body.targetId || "",
-      reason: body.reason || "",
-    });
-    sendJson(res, 200, mirrorResult, corsHeaders);
+    sendJson(res, result.status, result.json, result.headers);
     return;
   }
 
@@ -347,6 +394,7 @@ const server = http.createServer(async (req, res) => {
       ["/admin-core.js", { file: "admin-core.js", type: "text/javascript; charset=utf-8" }],
       ["/admin-app.js", { file: "admin-app.js", type: "text/javascript; charset=utf-8" }],
       ["/admin-learn.js", { file: "admin-learn.js", type: "text/javascript; charset=utf-8" }],
+      ["/admin-economy.js", { file: "admin-economy.js", type: "text/javascript; charset=utf-8" }],
     ]);
     const asset = adminAssets.get(url.pathname);
     if (asset) {

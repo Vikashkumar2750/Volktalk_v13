@@ -184,20 +184,17 @@ export function createRoomStageController({
     mount.innerHTML = `<div class="stage-placeholder">Preparing secure audio session…</div>`;
     setControlsVisible();
 
-    if (!stealth && fireArrival && typeof onTriggerArrival === "function") {
-      try { await onTriggerArrival(room.id); } catch (_) {}
-    }
-
     const roomCodeSlug = String(room.roomCode || room.id || "room")
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9_-]/g, "");
-    const conferenceName = `vdaa-room-${roomCodeSlug || "lobby"}`;
+    let conferenceName = `vdaa-room-${roomCodeSlug || "lobby"}`;
     const displayName = stealth ? "Voktalk_Monitor" : "BIG BOSS";
 
     let serverUrl = DEFAULT_COMMUNITY_JITSI;
     let jwtToken = "";
     let serverModeLabel = "FFMuc Community";
+    let arrivalAlreadyTriggered = false;
 
     const apiBase = typeof getTokenApiBase === "function" ? getTokenApiBase() : "";
     const user = typeof getCurrentUser === "function" ? getCurrentUser() : null;
@@ -205,30 +202,40 @@ export function createRoomStageController({
     if (apiBase && user) {
       try {
         const idToken = await user.getIdToken();
-        const resp = await fetch(`${apiBase}/api/jitsi-token`, {
+        const entryResp = await fetch(`${apiBase}/api/admin/room-entry`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${idToken}`,
           },
           body: JSON.stringify({
-            roomName: conferenceName,
-            role: "safety_admin",
+            roomId: room.id,
+            roomCode: room.roomCode || room.id,
+            mode: stealth ? "stealth" : "normal",
+            fireArrival: !stealth && fireArrival,
             displayName,
           }),
         });
-        if (resp.ok) {
-          const data = await resp.json();
+        if (entryResp.ok) {
+          const data = await entryResp.json();
           const validServer = safeHttpUrl(data.serverUrl);
-          if (validServer && data.token) {
-            serverUrl = validServer;
+          if (validServer) serverUrl = validServer;
+          if (data.conferenceName) conferenceName = String(data.conferenceName);
+          if (data.token) {
             jwtToken = String(data.token);
-            serverModeLabel = `JWT · ${new URL(validServer).hostname}`;
+            serverModeLabel = `JWT · ${new URL(serverUrl).hostname}`;
+          } else {
+            serverModeLabel = data.serverMode === "community_fallback" ? "FFMuc Community" : serverModeLabel;
           }
+          arrivalAlreadyTriggered = Boolean(data.arrivalTriggered);
         }
       } catch (_) {
-        // Fallback to community Jitsi below with explicit badge
+        // Fallback below if /api/admin/room-entry is unreachable on legacy backend
       }
+    }
+
+    if (!stealth && fireArrival && !arrivalAlreadyTriggered && typeof onTriggerArrival === "function") {
+      try { await onTriggerArrival(room.id); } catch (_) {}
     }
 
     const safeDomain = new URL(serverUrl).host;

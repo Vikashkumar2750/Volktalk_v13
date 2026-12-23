@@ -48,6 +48,9 @@
             <span>Rooms &amp; Live Entry</span>
             <span id="navRoomsCount" class="nav-count">0</span>
           </button>
+          <button class="nav-item" data-tab="monitor" type="button">
+            <span>Jitsi Monitor</span>
+          </button>
           <button class="nav-item" data-tab="users" type="button">
             <span>Users &amp; Safety</span>
             <span id="navReportsCount" class="nav-count">0</span>
@@ -60,8 +63,11 @@
       </div>
 
       <div class="sidebar-group">
-        <div class="nav-group-label">Growth &amp; App</div>
+        <div class="nav-group-label">Growth &amp; Economy</div>
         <nav class="nav-list">
+          <button class="nav-item" data-tab="economy" type="button">
+            <span>Gift Economy</span>
+          </button>
           <button class="nav-item" data-tab="features" type="button">
             <span>Features &amp; Voice</span>
           </button>
@@ -173,6 +179,113 @@
           <div id="roomsContainer" class="list">
             <div class="skeleton"></div>
             <div class="skeleton"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: LIVE JITSI ROOM MONITORING -->
+      <section id="tab-monitor" class="tab-panel hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Live Jitsi Room Monitoring</div>
+              <div class="panel-sub">Real-time room distribution, Colibri videobridge stats, and instant stealth audio monitoring.</div>
+            </div>
+            <div class="flex-wrap">
+              <span id="monitorStatusPill" class="pill pill-muted">Not Checked</span>
+              <label class="flex small text-2" style="cursor:pointer;">
+                <input id="monitorAutoChk" type="checkbox" style="accent-color:var(--gold);" />
+                Auto-refresh 30s
+              </label>
+              <button id="monitorRefreshBtn" class="btn btn-teal btn-sm" type="button">Refresh Monitor</button>
+            </div>
+          </div>
+          <div id="monitorStatsGrid" class="kpi-grid"></div>
+          <div id="monitorBridgeBox" class="mb-12"></div>
+          <div id="monitorRoomsContainer" class="list">
+            <div class="empty-box">Open this tab or click <strong>Refresh Monitor</strong> to inspect live Jitsi rooms.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: GIFT ECONOMY & WALLET OVERRIDES -->
+      <section id="tab-economy" class="tab-panel hidden">
+        <div id="econNoticeBox" class="info-box small hidden mb-12"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">User Private Wallet Lookup &amp; Override</div>
+                <div class="panel-sub">Executes strictly server-side via <code>/api/admin/gift-economy</code> with atomic ledger + audit log.</div>
+              </div>
+              <span id="econModePill" class="pill pill-muted">Checking…</span>
+            </div>
+            <div class="flex-wrap mb-12">
+              <input id="econWalletUid" class="search-input" style="flex:1;" placeholder="Enter target user UID…" />
+              <button id="econWalletLookupBtn" class="btn btn-teal btn-sm" type="button">Load Wallet</button>
+            </div>
+            <div id="econWalletResult" class="mb-12">
+              <div class="empty-box">Enter a UID above (or click <strong>Manage Wallet</strong> inside any User Inspector) to view balance &amp; transactions.</div>
+            </div>
+            <form id="econAdjustForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="econAdjustMode">Override Mode</label>
+                  <select id="econAdjustMode">
+                    <option value="grant">Grant Coins (+)</option>
+                    <option value="deduct">Deduct Coins (-)</option>
+                    <option value="set">Set Exact Balance (=)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="econAdjustAmount">Coins (0–1,000,000)</label>
+                  <input id="econAdjustAmount" type="number" min="0" max="1000000" value="100" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="econAdjustReason">Mandatory Audit Reason *</label>
+                <input id="econAdjustReason" type="text" maxlength="120" required placeholder="Contest prize / billing refund / abuse reversal" />
+              </div>
+              <button id="econAdjustBtn" class="btn btn-gold" type="submit" style="width:100%;">Apply Atomic Coin Override</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Global Gift Catalog &amp; Economy Config</div>
+                <div class="panel-sub">Override pricing, XP bonuses, promo multiplier, or toggle gifting app-wide.</div>
+              </div>
+              <button id="econRefreshBtn" class="btn btn-sm" type="button">Reload</button>
+            </div>
+            <form id="econConfigForm">
+              <label class="checkbox-row">
+                <input id="econGiftingEnabled" type="checkbox" checked />
+                <span><strong>Enable Gifting App-Wide</strong> — uncheck to pause all gifts instantly</span>
+              </label>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="econPriceMult">Price Multiplier (0.1–5.0)</label>
+                  <input id="econPriceMult" type="number" step="0.1" min="0.1" max="5" value="1.0" />
+                </div>
+                <div class="field">
+                  <label for="econXpMult">XP Multiplier (0.5–5.0)</label>
+                  <input id="econXpMult" type="number" step="0.1" min="0.5" max="5" value="1.0" />
+                </div>
+                <div class="field">
+                  <label for="econDailyCoins">Daily Reward Cap</label>
+                  <input id="econDailyCoins" type="number" min="0" max="5000" value="50" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="econPromoBanner">Economy Promo Banner (Optional)</label>
+                <input id="econPromoBanner" type="text" maxlength="160" placeholder="Weekend 2x Gift XP Event Live!" />
+              </div>
+              <div id="econGiftsTable" class="table-wrap mb-12">
+                <div class="skeleton"></div>
+              </div>
+              <button id="econSaveConfigBtn" class="btn btn-gold" type="submit" style="width:100%;">Save Gift Economy Overrides</button>
+            </form>
           </div>
         </div>
       </section>

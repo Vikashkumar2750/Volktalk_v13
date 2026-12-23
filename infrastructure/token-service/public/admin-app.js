@@ -20,6 +20,7 @@ import {
   createRoomStageController,
 } from "./admin-core.js";
 import { createLearnCmsController } from "./admin-learn.js";
+import { createEconomyAndMonitorController } from "./admin-economy.js";
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBkbXUR-qWBJvHcT2kNmZAz2XP9wgms1Wg",
@@ -138,6 +139,32 @@ const learnCms = createLearnCmsController({
   writeAuditLog,
 });
 
+const economyMonitor = createEconomyAndMonitorController({
+  getBackendBaseUrl: getActiveBackendBaseUrl,
+  getCurrentUser: () => currentUser,
+  onEnterRoom: async (room, stealth) => {
+    await roomStage.enterRoom(room, {
+      stealth,
+      fireArrival: !stealth && Boolean($("entryFireSoundChk")?.checked),
+    });
+    renderRooms();
+  },
+  onInspectRoom: (roomId) => openRoomInspector(roomId, "controls"),
+});
+
+function switchTab(tabName) {
+  document.querySelectorAll(".nav-item[data-tab]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tabName);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+  const target = $("tab-" + tabName);
+  if (target) target.classList.remove("hidden");
+  if (tabName === "infra") refreshInfraStatus();
+  if (tabName === "learn") learnCms.ensureLoaded();
+  if (tabName === "economy") economyMonitor.loadGiftEconomyConfig();
+  if (tabName === "monitor") economyMonitor.refreshJitsiMonitor(cachedRooms);
+}
+
 function profileNameById(uid) {
   const p = cachedProfiles.find((u) => u.id === uid);
   return p ? (p.displayName || p.username || uid) : uid;
@@ -154,15 +181,7 @@ document.addEventListener("keydown", (e) => {
 
 // --- Navigation Tabs ---
 document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item[data-tab]").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
-    btn.classList.add("active");
-    const target = $("tab-" + btn.dataset.tab);
-    if (target) target.classList.remove("hidden");
-    if (btn.dataset.tab === "infra") refreshInfraStatus();
-    if (btn.dataset.tab === "learn") learnCms.ensureLoaded();
-  });
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
 
 // --- Auth ---
@@ -183,6 +202,7 @@ $("googleSignInBtn").addEventListener("click", async () => {
 
 $("signOutBtn").addEventListener("click", async () => {
   stopListeners();
+  economyMonitor.stopTimers();
   roomStage.leaveRoom();
   await signOut(auth);
 });
@@ -1110,8 +1130,9 @@ function openUserInspector(uid) {
       ${u.roomBanned ? `<span class="pill pill-danger">ROOM BANNED</span>` : ""}
       ${u.online ? `<span class="pill pill-success">ONLINE</span>` : `<span class="pill pill-muted">OFFLINE</span>`}
     </div>
-    <div class="info-box mb-12 small">
-      <strong>Wallet Note:</strong> Private coin wallets (<code>users/{uid}/private/wallet</code>) are locked to the account owner by Firestore security rules to prevent client tampering. Use Google Play Billing / server-side Admin SDK for coin grants.
+    <div class="flex-wrap mb-12" style="justify-content:space-between;">
+      <button class="btn btn-teal btn-sm" id="uiManageWalletBtn">Manage Wallet / Coins</button>
+      <span class="small muted">Server-verified via <code>/api/admin/user-ban</code> when service account is active</span>
     </div>
 
     <div class="panel" style="padding:14px;">
@@ -1140,6 +1161,7 @@ function openUserInspector(uid) {
       </label>
       <div class="flex-wrap">
         <button class="btn btn-gold btn-sm" id="uiSaveModBtn">Save Moderation Changes</button>
+        <button class="btn btn-danger btn-sm" id="uiQuickGlobalBanBtn">Server Global Ban + Clear Lock</button>
         ${u.deviceIdHash ? `<button class="btn btn-danger btn-sm" id="uiBanDeviceBtn">Ban Device (${esc(u.deviceIdHash.slice(0, 8))}…)</button>` : ""}
         ${lock ? `<button class="btn btn-teal btn-sm" id="uiClearLockBtn">Clear Active Room Lock</button>` : ""}
       </div>
@@ -1205,9 +1227,73 @@ function openUserInspector(uid) {
     } catch (err) { showToast(err.message, true); }
   });
 
+  $("uiManageWalletBtn")?.addEventListener("click", () => {
+    closeDrawer();
+    switchTab("economy");
+    economyMonitor.lookupWallet(uid);
+  });
+
+  $("uiQuickGlobalBanBtn")?.addEventListener("click", async () => {
+    const reason = $("uiBanReason").value.trim().slice(0, 160) || "Suspended via Super Admin global ban";
+    if (!confirm(`Execute global ban for ${u.displayName || uid}${u.deviceIdHash ? " (including device ban)" : ""}?`)) return;
+    try {
+      const idToken = await currentUser.getIdToken();
+      const resp = await fetch(`${getActiveBackendBaseUrl()}/api/admin/user-ban`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({
+          action: "ban_global",
+          targetUid: uid,
+          deviceHash: u.deviceIdHash || "",
+          banDevice: Boolean(u.deviceIdHash),
+          clearRoomLock: true,
+          reason,
+        }),
+      });
+      if (resp.ok) {
+        showToast("Server-verified global ban applied & audited.");
+        closeDrawer();
+        return;
+      }
+      // Graceful fallback to direct Firestore isAdmin() write when service account isn't set yet
+      const profileRef = fs.doc(db, "profiles", uid);
+      const snap = await fs.getDoc(profileRef);
+      if (!snap.exists()) throw new Error("Profile doc missing.");
+      await fs.updateDoc(profileRef, {
+        ...snap.data(),
+        accountStatus: "suspended",
+        roomBanned: true,
+        roomBanReason: reason,
+        updatedAt: fs.serverTimestamp(),
+      });
+      if (u.deviceIdHash) {
+        await fs.updateDoc(fs.doc(db, "device_registry", u.deviceIdHash), {
+          bannedUids: fs.arrayUnion(uid),
+          updatedAt: fs.serverTimestamp(),
+        }).catch(() => {});
+      }
+      await fs.deleteDoc(fs.doc(db, "user_active_rooms", uid)).catch(() => {});
+      await writeAuditLog("ban_global_direct", "", uid, reason);
+      showToast("Global ban applied via direct Firestore rules.");
+      closeDrawer();
+    } catch (err) {
+      showToast(err.message || "Global ban failed", true);
+    }
+  });
+
   $("uiBanDeviceBtn")?.addEventListener("click", async () => {
     if (!u.deviceIdHash) return;
     try {
+      const idToken = await currentUser.getIdToken();
+      const resp = await fetch(`${getActiveBackendBaseUrl()}/api/admin/user-ban`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ action: "ban_device", deviceHash: u.deviceIdHash, targetUid: uid, reason: "Device banned via Web Console" }),
+      });
+      if (resp.ok) {
+        showToast("Server-verified device ban applied.");
+        return;
+      }
       await fs.updateDoc(fs.doc(db, "device_registry", u.deviceIdHash), {
         bannedUids: fs.arrayUnion(uid),
         updatedAt: fs.serverTimestamp(),
@@ -1219,6 +1305,16 @@ function openUserInspector(uid) {
 
   $("uiClearLockBtn")?.addEventListener("click", async () => {
     try {
+      const idToken = await currentUser.getIdToken();
+      const resp = await fetch(`${getActiveBackendBaseUrl()}/api/admin/user-ban`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({ action: "clear_room_lock", targetUid: uid, reason: "Cleared active room lock via Web" }),
+      });
+      if (resp.ok) {
+        showToast("Active room lock cleared via server.");
+        return;
+      }
       await fs.deleteDoc(fs.doc(db, "user_active_rooms", uid));
       await writeAuditLog("clear_room_lock", "", uid, "Cleared active room lock from Web");
       showToast("Active room lock cleared.");
@@ -1712,6 +1808,7 @@ async function refreshInfraStatus() {
           <span class="pill pill-success">BACKEND ONLINE</span>
           <span class="pill ${h.jitsiJwtConfigured ? "pill-teal" : "pill-gold"}">${h.jitsiJwtConfigured ? "JITSI JWT READY" : "JWT FALLBACK (FFMuc)"}</span>
           <span class="pill ${h.turnConfigured ? "pill-teal" : "pill-muted"}">${h.turnConfigured ? "COTURN READY" : "COTURN OPTIONAL"}</span>
+          <span class="pill ${h.serviceAccountConfigured ? "pill-success" : "pill-gold"}">${h.serviceAccountConfigured ? "ADMIN SDK READY" : "SERVICE ACCT OPTIONAL"}</span>
         </div>
         <div class="mono text-2">Base: ${esc(base)}</div>
         <div class="mono text-2">Jitsi Domain: ${esc(h.jitsiDomain || "meet.ffmuc.net (fallback)")}</div>
@@ -1763,6 +1860,7 @@ $("testTurnBtn")?.addEventListener("click", async () => {
   }
 });
 
-// Initialize stage & Learn CMS bindings
+// Initialize stage, Learn CMS, Economy & Jitsi Monitor bindings
 roomStage.bindStageEvents();
 learnCms.bindEvents();
+economyMonitor.bindEvents(() => cachedRooms);
