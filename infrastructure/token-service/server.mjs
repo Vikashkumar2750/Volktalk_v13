@@ -395,6 +395,13 @@ const server = http.createServer(async (req, res) => {
       ["/admin-app.js", { file: "admin-app.js", type: "text/javascript; charset=utf-8" }],
       ["/admin-learn.js", { file: "admin-learn.js", type: "text/javascript; charset=utf-8" }],
       ["/admin-economy.js", { file: "admin-economy.js", type: "text/javascript; charset=utf-8" }],
+      ["/admin-room-console.js", { file: "admin-room-console.js", type: "text/javascript; charset=utf-8" }],
+      ["/learn-seed/vocab.json", { file: "learn-seed/vocab.json", type: "application/json; charset=utf-8" }],
+      ["/learn-seed/grammar.json", { file: "learn-seed/grammar.json", type: "application/json; charset=utf-8" }],
+      ["/learn-seed/intellectual.json", { file: "learn-seed/intellectual.json", type: "application/json; charset=utf-8" }],
+      ["/learn-seed/sanatan.json", { file: "learn-seed/sanatan.json", type: "application/json; charset=utf-8" }],
+      ["/learn-seed/questions.json", { file: "learn-seed/questions.json", type: "application/json; charset=utf-8" }],
+      ["/learn-seed/sources.json", { file: "learn-seed/sources.json", type: "application/json; charset=utf-8" }],
     ]);
     const asset = adminAssets.get(url.pathname);
     if (asset) {

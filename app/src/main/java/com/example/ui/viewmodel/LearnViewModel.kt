@@ -17,6 +17,8 @@ import com.example.data.learn.LearnLevel
 import com.example.data.learn.LearnQuestion
 import com.example.data.learn.LearnRepository
 import com.example.data.learn.LearnSanatanLesson
+import com.example.data.learn.LearnDetailTarget
+import com.example.data.learn.LearnTestDefinition
 import com.example.data.learn.LearnUserProfile
 import com.example.data.learn.LearnVocabWord
 import com.example.data.learn.LearnWeeklyTestAttempt
@@ -30,6 +32,7 @@ data class ActiveLearnTestState(
     val title: String,
     val questions: List<LearnQuestion>,
     val shortageNote: String,
+    val fixedTestId: String? = null,
     val selectedAnswers: Map<String, Int> = emptyMap(),
     val submitted: Boolean = false,
     val score: Int = 0,
@@ -46,6 +49,7 @@ data class LearnUiState(
     val todayAssignment: LearnDailyAssignment? = null,
     val recentAssignments: List<LearnDailyAssignment> = emptyList(),
     val testHistory: List<LearnWeeklyTestAttempt> = emptyList(),
+    val activeDetail: LearnDetailTarget? = null,
     val activeTest: ActiveLearnTestState? = null,
     val shortageAlerts: List<ContentShortageAlert> = emptyList(),
     val versionHistory: List<LearnContentVersion> = emptyList(),
@@ -63,6 +67,7 @@ class LearnViewModel(
 
     private val _uiState = MutableStateFlow(LearnUiState())
     val uiState: StateFlow<LearnUiState> = _uiState.asStateFlow()
+    private var autoSeedAttempted = false
 
     init {
         refreshAll()
@@ -101,7 +106,27 @@ class LearnViewModel(
                     profile = profile,
                     library = lib,
                     recentAssignedWordIds = recentWordIds
-                ).getOrNull()
+                ).getOrNull() ?: LearnDistributionEngine.selectDailyContent(
+                    userId = currentUserId,
+                    dateIso = todayIso,
+                    profile = profile,
+                    allVocab = lib.vocabWords,
+                    allIntellectual = lib.intellectualTopics,
+                    allSanatan = lib.sanatanLessons,
+                    recentAssignedWordIds = recentWordIds
+                ).let { pick ->
+                    LearnDailyAssignment(
+                        id = "${currentUserId}_$todayIso",
+                        userId = currentUserId,
+                        dateIso = todayIso,
+                        vocabWordIds = pick.vocabWords.map { it.id },
+                        completedWordIds = emptyList(),
+                        revisionWordIds = pick.revisionWordIds,
+                        intellectualTopicId = pick.intellectualTopic?.id.orEmpty(),
+                        sanatanLessonId = pick.sanatanLesson?.id.orEmpty(),
+                        vocabShortageCount = pick.shortageCount
+                    )
+                }
             }
 
             val alerts = LearnDistributionEngine.computeShortageAlerts(
@@ -123,6 +148,14 @@ class LearnViewModel(
                 shortageAlerts = alerts,
                 versionHistory = versions
             )
+
+            // Only auto-seed if Firestore is completely empty for an authorized admin.
+            // Bundled v3 content merges immediately under Firestore overrides so Super Admin edits
+            // always win without spamming 4,200 writes silently on every app open.
+            if (isAdmin && !autoSeedAttempted && lib.isBundledFallback) {
+                autoSeedAttempted = true
+                seedStarterLibrary()
+            }
         }
     }
 
@@ -218,6 +251,26 @@ class LearnViewModel(
         )
     }
 
+    fun openLearnDetail(target: LearnDetailTarget) {
+        _uiState.value = _uiState.value.copy(activeDetail = target)
+    }
+
+    fun closeLearnDetail() {
+        _uiState.value = _uiState.value.copy(activeDetail = null)
+    }
+
+    fun startFixedTest(testDef: LearnTestDefinition) {
+        _uiState.value = _uiState.value.copy(
+            activeTest = ActiveLearnTestState(
+                testType = "fixed_${testDef.category}",
+                title = testDef.title,
+                questions = testDef.questions,
+                shortageNote = "",
+                fixedTestId = testDef.id
+            )
+        )
+    }
+
     fun startGrammarAssessment() {
         val state = _uiState.value
         val generated = LearnDistributionEngine.buildGrammarAssessment(
@@ -258,8 +311,21 @@ class LearnViewModel(
         val weakLinks = test.questions
             .filter { it.id in incorrectIds && it.linkedItemId.isNotBlank() }
             .map { it.linkedItemId }
+        val allAnswered = test.selectedAnswers.size >= test.questions.size
+        val nextCompletedTests = if (test.fixedTestId != null && allAnswered) {
+            (state.profile.completedTestIds + test.fixedTestId).distinct()
+        } else {
+            state.profile.completedTestIds
+        }
+        val nextScores = if (test.fixedTestId != null) {
+            state.profile.testScores + (test.fixedTestId to correct)
+        } else {
+            state.profile.testScores
+        }
         val updatedProfile = touchStreak(state.profile, LearnDistributionEngine.todayIso()).let {
             it.copy(
+                completedTestIds = nextCompletedTests,
+                testScores = nextScores,
                 weakWordIds = (it.weakWordIds + weakLinks).distinct(),
                 revisionQueueIds = (it.revisionQueueIds + weakLinks).distinct(),
                 totalTestsAttempted = it.totalTestsAttempted + 1,
@@ -280,11 +346,12 @@ class LearnViewModel(
             shortageNote = test.shortageNote,
             completedAtIso = LearnDistributionEngine.todayIso()
         )
+        val completionNote = if (test.fixedTestId != null && allAnswered) " • Marked Completed ✓" else ""
         _uiState.value = state.copy(
             activeTest = completedTest,
             profile = updatedProfile,
             testHistory = listOf(attempt) + state.testHistory,
-            feedbackMessage = "Submitted! Score: $correct/${test.questions.size} ($pct%)."
+            feedbackMessage = "Submitted! Score: $correct/${test.questions.size} ($pct%)$completionNote"
         )
         viewModelScope.launch {
             repository.saveTestAttempt(attempt)
@@ -306,14 +373,29 @@ class LearnViewModel(
             res.onSuccess { count ->
                 _uiState.value = _uiState.value.copy(
                     isAdminBusy = false,
-                    feedbackMessage = "Seeded $count verified items into Firestore."
+                    feedbackMessage = "Synced $count verified v3 items into Firestore. Editable anytime in Super Admin."
                 )
                 refreshAll()
             }.onFailure { err ->
                 _uiState.value = _uiState.value.copy(
                     isAdminBusy = false,
-                    errorMessage = err.message ?: "Failed to seed starter library."
+                    errorMessage = err.message ?: "Failed to sync Master Pack to Firestore."
                 )
+            }
+        }
+    }
+
+    private fun upgradeOutdatedMasterDocs(existingLibrary: LearnRepository.LearnLibrarySnapshot) {
+        if (!isAdmin) return
+        viewModelScope.launch {
+            val res = repository.upgradeOutdatedMasterDocs(adminEmail, existingLibrary)
+            res.onSuccess { upgradedCount ->
+                if (upgradedCount > 0) {
+                    _uiState.value = _uiState.value.copy(
+                        feedbackMessage = "Upgraded $upgradedCount lessons/MCQs to deep v3 (manual edits preserved)."
+                    )
+                    refreshAll()
+                }
             }
         }
     }

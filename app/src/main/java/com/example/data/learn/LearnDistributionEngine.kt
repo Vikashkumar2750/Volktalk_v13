@@ -221,6 +221,72 @@ object LearnDistributionEngine {
         return Triple(correct, pct, incorrectIds)
     }
 
+    /**
+     * Returns all valid approved questions for a given category (vocab, grammar, gk, sanatan,
+     * synonyms, antonyms) in stable order so test numbers never drift between sessions.
+     */
+    fun questionsForCategory(
+        category: String,
+        allQuestions: List<LearnQuestion>
+    ): List<LearnQuestion> = allQuestions
+        .filter { q ->
+            q.category.equals(category, ignoreCase = true) &&
+                q.options.size == 4 &&
+                q.correctOptionIndex in 0..3 &&
+                q.status.equals(LearnContentStatus.APPROVED.wire, ignoreCase = true)
+        }
+        .sortedBy { it.id }
+
+    /**
+     * Builds fixed 10-question test sets per category:
+     * - grammar: 70 tests x 10 Qs
+     * - vocab:   100 tests x 10 Qs
+     * - gk:      36 tests x 10 Qs
+     * - sanatan: 36 tests x 10 Qs
+     * - synonyms:35 tests x 10 Qs
+     * - antonyms:35 tests x 10 Qs
+     */
+    fun buildCategoryTests(
+        category: String,
+        allQuestions: List<LearnQuestion>,
+        testSize: Int = LearnContentTargets.FIXED_TEST_SIZE
+    ): List<LearnTestDefinition> {
+        val cat = category.lowercase(Locale.US)
+        val pool = questionsForCategory(cat, allQuestions)
+        if (pool.isEmpty()) return emptyList()
+        val label = when (cat) {
+            "vocab" -> "Vocab Test"
+            "grammar" -> "Grammar Test"
+            "gk" -> "Intellectual Test"
+            "sanatan" -> "Sanatan Test"
+            "synonyms" -> "Synonyms Test"
+            "antonyms" -> "Antonyms Test"
+            else -> "Practice Test"
+        }
+        return pool.chunked(testSize).mapIndexed { index, chunk ->
+            val num = index + 1
+            val padded = num.toString().padStart(2, '0')
+            val dominantLevel = chunk.groupingBy { it.level }.eachCount()
+                .maxByOrNull { it.value }?.key ?: "mixed"
+            val subtitle = when (cat) {
+                "grammar" -> "${dominantLevel.replaceFirstChar { it.uppercase() }} • ${chunk.size} teacher MCQs"
+                "vocab" -> "10-Word Bilingual Drill • ${chunk.size} Qs"
+                "synonyms" -> "Closest Meaning • ${chunk.size} Qs"
+                "antonyms" -> "Opposite Meaning • ${chunk.size} Qs"
+                "sanatan" -> "Scripture & Values • ${chunk.size} Qs"
+                else -> "General Knowledge • ${chunk.size} Qs"
+            }
+            LearnTestDefinition(
+                id = "test_${cat}_$padded",
+                category = cat,
+                testNumber = num,
+                title = "$label $padded",
+                subtitle = subtitle,
+                questions = chunk
+            )
+        }
+    }
+
     fun computeShortageAlerts(
         vocab: List<LearnVocabWord>,
         grammar: List<LearnGrammarLesson>,
@@ -239,27 +305,31 @@ object LearnDistributionEngine {
         val gq = approvedCount { it == "grammar" }
         val gkq = approvedCount { it == "gk" }
         val sq = approvedCount { it == "sanatan" }
+        val synq = approvedCount { it == "synonyms" }
+        val antq = approvedCount { it == "antonyms" }
 
         fun alert(label: String, count: Int, target: Int, lowThreshold: Int): ContentShortageAlert {
             val isLow = count < lowThreshold
             val note = when {
                 count == 0 -> "Empty library — import approved batch."
                 count < lowThreshold -> "Low supply ($count/$target). Bulk upload next batch soon."
-                count < target -> "Healthy starter ($count/$target target)."
+                count < target -> "Healthy supply ($count/$target target)."
                 else -> "Target reached!"
             }
             return ContentShortageAlert(label, count, target, isLow, note)
         }
 
         return listOf(
-            alert("English Vocabulary", vocabApproved, LearnContentTargets.VOCAB_WORDS, 30),
-            alert("Grammar Lessons", grammarApproved, LearnContentTargets.GRAMMAR_LESSONS, 10),
-            alert("Intellectual Topics", intelApproved, LearnContentTargets.INTELLECTUAL_TOPICS, 10),
-            alert("Sanatan Wisdom", sanatanApproved, LearnContentTargets.SANATAN_LESSONS, 10),
-            alert("Vocabulary Test Qs", vq, LearnContentTargets.VOCAB_QUESTIONS, 30),
-            alert("Grammar Test Qs", gq, LearnContentTargets.GRAMMAR_QUESTIONS, 20),
-            alert("GK Test Qs", gkq, LearnContentTargets.GK_QUESTIONS, 20),
-            alert("Sanatan Test Qs", sq, LearnContentTargets.SANATAN_QUESTIONS, 20)
+            alert("English Vocabulary", vocabApproved, LearnContentTargets.VOCAB_WORDS, 100),
+            alert("Grammar Chapters", grammarApproved, LearnContentTargets.GRAMMAR_LESSONS, 12),
+            alert("Intellectual Essays", intelApproved, LearnContentTargets.INTELLECTUAL_TOPICS, 12),
+            alert("Sanatan Wisdom", sanatanApproved, LearnContentTargets.SANATAN_LESSONS, 12),
+            alert("Vocabulary Test Qs", vq, LearnContentTargets.VOCAB_QUESTIONS, 350),
+            alert("Grammar Test Qs", gq, LearnContentTargets.GRAMMAR_QUESTIONS, 700),
+            alert("Intellectual Test Qs", gkq, LearnContentTargets.GK_QUESTIONS, 350),
+            alert("Sanatan Test Qs", sq, LearnContentTargets.SANATAN_QUESTIONS, 350),
+            alert("Synonyms Test Qs", synq, LearnContentTargets.SYNONYMS_QUESTIONS, 350),
+            alert("Antonyms Test Qs", antq, LearnContentTargets.ANTONYMS_QUESTIONS, 350)
         )
     }
 

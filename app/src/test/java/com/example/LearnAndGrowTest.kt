@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.learn.LearnBulkImportParser
 import com.example.data.learn.LearnCategoryKey
+import com.example.data.learn.LearnContentPackLoader
 import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
 import com.example.data.learn.LearnStarterLibrary
@@ -11,6 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -122,5 +124,83 @@ class LearnAndGrowTest {
         )
         assertEquals(1, jsonPreview.validItems.size)
         assertEquals("Pragmatic", jsonPreview.validItems.first().word)
+    }
+
+    @Test
+    fun masterAssetPack_loads4204DeepV3RecordsAndBalancedMcqs() {
+        val context = RuntimeEnvironment.getApplication()
+        val pack = LearnContentPackLoader.loadFromAssets(context)
+
+        assertEquals(1000, pack.vocabWords.size)
+        assertEquals(24, pack.grammarLessons.size)
+        assertEquals(24, pack.intellectualTopics.size)
+        assertEquals(24, pack.sanatanLessons.size)
+        assertEquals(3120, pack.questions.size)
+        assertEquals(12, pack.sources.size)
+        assertEquals(4204, pack.totalCount)
+
+        // All 1,000 vocab words are unique and carry Devanagari Hindi meanings
+        assertEquals(1000, pack.vocabWords.map { it.id }.distinct().size)
+        assertEquals(1000, pack.vocabWords.map { it.word.lowercase() }.distinct().size)
+        val devanagari = Regex("[\\u0900-\\u097F]")
+        pack.vocabWords.forEach { w ->
+            assertTrue("Missing Hindi meaning: ${w.id}", w.hindiMeaning.isNotBlank())
+            assertTrue("Hindi meaning must use Devanagari: ${w.id} -> ${w.hindiMeaning}", devanagari.containsMatchIn(w.hindiMeaning))
+            assertTrue("Needs >=1 example: ${w.id}", w.examples.isNotEmpty())
+            assertTrue("Invalid practice MCQ index: ${w.id}", w.correctOptionIndex in w.practiceOptions.indices)
+        }
+
+        // Deep v2 grammar / intellectual / sanatan chapters intact
+        pack.grammarLessons.forEach { g ->
+            assertTrue("Grammar English too short: ${g.id}", g.englishExplanation.length >= 250)
+            assertTrue("Grammar Hindi too short: ${g.id}", g.hindiExplanation.length >= 120)
+            assertTrue("Needs >=5 rules: ${g.id}", g.rules.size >= 5)
+            assertTrue("Needs >=6 examples: ${g.id}", g.examples.size >= 6)
+            assertTrue("Needs >=4 mistakes: ${g.id}", g.commonMistakes.size >= 4)
+            assertTrue("Needs >=3 daily applications: ${g.id}", g.dailyApplications.size >= 3)
+        }
+        pack.intellectualTopics.forEach { t ->
+            assertTrue("Intel essay too short: ${t.id}", t.explanation.length >= 450)
+            assertTrue("Needs >=6 facts: ${t.id}", t.facts.size >= 6)
+            assertTrue("Needs >=2 embedded questions: ${t.id}", t.questions.size >= 2)
+        }
+        pack.sanatanLessons.forEach { s ->
+            assertTrue("Scripture source required: ${s.id}", s.sourceScripture.isNotBlank() && s.reference.isNotBlank())
+            assertTrue("Must be verified: ${s.id}", s.verified)
+            assertTrue("Needs >=4 takeaways: ${s.id}", s.takeaways.size >= 4)
+            assertTrue("Needs commentaryNote: ${s.id}", s.commentaryNote.isNotBlank())
+            assertTrue("Needs >=2 embedded questions: ${s.id}", s.questions.size >= 2)
+        }
+
+        // 3,120 unique balanced MCQs across all 6 tracks
+        assertEquals(3120, pack.questions.map { it.id }.distinct().size)
+        assertEquals(3120, pack.questions.map { it.prompt.trim().lowercase() }.distinct().size)
+        val byCat = pack.questions.groupingBy { it.category }.eachCount()
+        assertEquals(1000, byCat["vocab"])
+        assertEquals(700, byCat["grammar"])
+        assertEquals(360, byCat["gk"])
+        assertEquals(360, byCat["sanatan"])
+        assertEquals(350, byCat["synonyms"])
+        assertEquals(350, byCat["antonyms"])
+
+        pack.questions.forEach { q ->
+            assertEquals("Question needs 4 options: ${q.id}", 4, q.options.size)
+            assertTrue("Invalid correctOptionIndex: ${q.id}", q.correctOptionIndex in q.options.indices)
+        }
+        val spread = pack.questions.groupingBy { it.correctOptionIndex }.eachCount()
+        assertEquals(780, spread[0])
+        assertEquals(780, spread[1])
+        assertEquals(780, spread[2])
+        assertEquals(780, spread[3])
+
+        // Fixed 10-question test builder verification
+        val grammarTests = LearnDistributionEngine.buildCategoryTests("grammar", pack.questions)
+        assertEquals(70, grammarTests.size)
+        assertTrue(grammarTests.all { it.questions.size == 10 })
+        assertEquals(100, LearnDistributionEngine.buildCategoryTests("vocab", pack.questions).size)
+        assertEquals(36, LearnDistributionEngine.buildCategoryTests("gk", pack.questions).size)
+        assertEquals(36, LearnDistributionEngine.buildCategoryTests("sanatan", pack.questions).size)
+        assertEquals(35, LearnDistributionEngine.buildCategoryTests("synonyms", pack.questions).size)
+        assertEquals(35, LearnDistributionEngine.buildCategoryTests("antonyms", pack.questions).size)
     }
 }

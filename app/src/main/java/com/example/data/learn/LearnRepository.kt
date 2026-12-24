@@ -1,20 +1,25 @@
 package com.example.data.learn
 
+import android.content.Context
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 /**
  * Firestore-backed repository for the ZERO-AI Learn & Grow educational platform.
  * Uses the existing named Firestore database; never makes any external AI API call.
  */
 class LearnRepository(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val appContext: Context? = null
 ) {
     private val vocabCol = firestore.collection("learn_vocab_words")
     private val grammarCol = firestore.collection("learn_grammar_lessons")
@@ -38,19 +43,108 @@ class LearnRepository(
         val intellectualTopics: List<LearnIntellectualTopic> = emptyList(),
         val sanatanLessons: List<LearnSanatanLesson> = emptyList(),
         val questions: List<LearnQuestion> = emptyList(),
-        val sources: List<LearnSourceRef> = emptyList()
+        val sources: List<LearnSourceRef> = emptyList(),
+        val isBundledFallback: Boolean = false
     ) {
         val isEmpty: Boolean
             get() = vocabWords.isEmpty() && grammarLessons.isEmpty() &&
                 intellectualTopics.isEmpty() && sanatanLessons.isEmpty()
     }
 
+    fun loadBundledFallbackSnapshot(): LearnLibrarySnapshot {
+        val pack = LearnContentPackLoader.loadMerged(appContext)
+        return LearnLibrarySnapshot(
+            vocabWords = pack.vocabWords,
+            grammarLessons = pack.grammarLessons,
+            intellectualTopics = pack.intellectualTopics,
+            sanatanLessons = pack.sanatanLessons,
+            questions = pack.questions,
+            sources = pack.sources,
+            isBundledFallback = true
+        )
+    }
+
     suspend fun loadLibrary(isAdmin: Boolean): Result<LearnLibrarySnapshot> = try {
-        val vocabQuery = if (isAdmin) vocabCol.get() else vocabCol.whereEqualTo("status", "approved").get()
-        val grammarQuery = if (isAdmin) grammarCol.get() else grammarCol.whereEqualTo("status", "approved").get()
-        val intelQuery = if (isAdmin) intellectualCol.get() else intellectualCol.whereEqualTo("status", "approved").get()
-        val sanatanQuery = if (isAdmin) sanatanCol.get() else sanatanCol.whereEqualTo("status", "approved").get()
-        val qQuery = if (isAdmin) questionsCol.get() else questionsCol.whereEqualTo("status", "approved").get()
+        val basePack = withContext(Dispatchers.IO) { loadBundledFallbackSnapshot() }
+        val remote = try {
+            fetchLibrarySnapshot(includeUnapproved = isAdmin)
+        } catch (e: com.google.firebase.firestore.FirebaseFirestoreException) {
+            if (isAdmin && e.code == com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                fetchLibrarySnapshot(includeUnapproved = false)
+            } else {
+                null
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Exception) {
+            null
+        }
+        val finalSnapshot = if (remote == null || remote.isEmpty) {
+            basePack
+        } else {
+            mergeWithAdminOverrides(basePack, remote)
+        }
+        Result.success(finalSnapshot)
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (e: Exception) {
+        val fallback = withContext(Dispatchers.IO) { loadBundledFallbackSnapshot() }
+        if (!fallback.isEmpty) Result.success(fallback) else Result.failure(e)
+    }
+
+    /**
+     * Ensures every user immediately gets the full v3 1,000-word / 3,120-MCQ catalog while
+     * letting Super Admin edits (version >= bundled version or newly added IDs) always win.
+     */
+    private fun mergeWithAdminOverrides(
+        base: LearnLibrarySnapshot,
+        remote: LearnLibrarySnapshot
+    ): LearnLibrarySnapshot {
+        fun <T> mergeById(
+            baseList: List<T>,
+            remoteList: List<T>,
+            idOf: (T) -> String,
+            versionOf: (T) -> Int
+        ): List<T> {
+            val map = LinkedHashMap<String, T>(baseList.size + remoteList.size)
+            baseList.forEach { map[idOf(it)] = it }
+            remoteList.forEach { item ->
+                val id = idOf(item)
+                val existing = map[id]
+                if (existing == null || versionOf(item) >= versionOf(existing)) {
+                    map[id] = item
+                }
+            }
+            return map.values.toList()
+        }
+
+        val mergedVocab = mergeById(base.vocabWords, remote.vocabWords, { it.id }, { it.version })
+        val mergedGrammar = mergeById(base.grammarLessons, remote.grammarLessons, { it.id }, { it.version })
+            .sortedBy { it.chapterOrder }
+        val mergedIntel = mergeById(base.intellectualTopics, remote.intellectualTopics, { it.id }, { it.version })
+        val mergedSanatan = mergeById(base.sanatanLessons, remote.sanatanLessons, { it.id }, { it.version })
+        val mergedQuestions = mergeById(base.questions, remote.questions, { it.id }, { it.version })
+        val srcMap = LinkedHashMap<String, LearnSourceRef>()
+        base.sources.forEach { srcMap[it.id] = it }
+        remote.sources.forEach { srcMap[it.id] = it }
+
+        return LearnLibrarySnapshot(
+            vocabWords = mergedVocab,
+            grammarLessons = mergedGrammar,
+            intellectualTopics = mergedIntel,
+            sanatanLessons = mergedSanatan,
+            questions = mergedQuestions,
+            sources = srcMap.values.toList(),
+            isBundledFallback = false
+        )
+    }
+
+    private suspend fun fetchLibrarySnapshot(includeUnapproved: Boolean): LearnLibrarySnapshot {
+        val vocabQuery = if (includeUnapproved) vocabCol.get() else vocabCol.whereEqualTo("status", "approved").get()
+        val grammarQuery = if (includeUnapproved) grammarCol.get() else grammarCol.whereEqualTo("status", "approved").get()
+        val intelQuery = if (includeUnapproved) intellectualCol.get() else intellectualCol.whereEqualTo("status", "approved").get()
+        val sanatanQuery = if (includeUnapproved) sanatanCol.get() else sanatanCol.whereEqualTo("status", "approved").get()
+        val qQuery = if (includeUnapproved) questionsCol.get() else questionsCol.whereEqualTo("status", "approved").get()
         val srcQuery = sourcesCol.get()
 
         val vocab = vocabQuery.await().documents.mapNotNull { doc ->
@@ -79,11 +173,7 @@ class LearnRepository(
                 )
             }
         }
-        Result.success(LearnLibrarySnapshot(vocab, grammar, intel, sanatan, questions, sources))
-    } catch (ce: CancellationException) {
-        throw ce
-    } catch (e: Exception) {
-        Result.failure(e)
+        return LearnLibrarySnapshot(vocab, grammar, intel, sanatan, questions, sources)
     }
 
     suspend fun loadUserProfile(uid: String): Result<LearnUserProfile> = try {
@@ -111,6 +201,8 @@ class LearnRepository(
             "completedGrammarIds" to profile.completedGrammarIds.distinct().takeLast(500),
             "completedIntellectualIds" to profile.completedIntellectualIds.distinct().takeLast(1000),
             "completedSanatanIds" to profile.completedSanatanIds.distinct().takeLast(1000),
+            "completedTestIds" to profile.completedTestIds.distinct().takeLast(1000),
+            "testScores" to profile.testScores,
             "bookmarkedIds" to profile.bookmarkedIds.distinct().takeLast(1000),
             "weakWordIds" to profile.weakWordIds.distinct().takeLast(500),
             "revisionQueueIds" to profile.revisionQueueIds.distinct().takeLast(500),
@@ -259,32 +351,26 @@ class LearnRepository(
 
     suspend fun seedStarterLibrary(adminEmail: String): Result<Int> = try {
         requireUserId()
-        val batch = firestore.batch()
-        var total = 0
-        LearnStarterLibrary.vocabWords.forEach { w ->
-            batch.set(vocabCol.document(w.id), vocabToMap(w), SetOptions.merge())
-            total++
+        val pack = LearnContentPackLoader.loadMerged(appContext)
+        val writes = ArrayList<Pair<DocumentReference, Map<String, Any>>>(pack.totalCount)
+        pack.vocabWords.forEach { w ->
+            writes.add(vocabCol.document(w.id) to vocabToMap(w))
         }
-        LearnStarterLibrary.grammarLessons.forEach { g ->
-            batch.set(grammarCol.document(g.id), grammarToMap(g), SetOptions.merge())
-            total++
+        pack.grammarLessons.forEach { g ->
+            writes.add(grammarCol.document(g.id) to grammarToMap(g))
         }
-        LearnStarterLibrary.intellectualTopics.forEach { t ->
-            batch.set(intellectualCol.document(t.id), intellectualToMap(t), SetOptions.merge())
-            total++
+        pack.intellectualTopics.forEach { t ->
+            writes.add(intellectualCol.document(t.id) to intellectualToMap(t))
         }
-        LearnStarterLibrary.sanatanLessons.forEach { s ->
-            batch.set(sanatanCol.document(s.id), sanatanToMap(s), SetOptions.merge())
-            total++
+        pack.sanatanLessons.forEach { s ->
+            writes.add(sanatanCol.document(s.id) to sanatanToMap(s))
         }
-        LearnStarterLibrary.questionBank.forEach { q ->
-            batch.set(questionsCol.document(q.id), questionToMap(q), SetOptions.merge())
-            total++
+        pack.questions.forEach { q ->
+            writes.add(questionsCol.document(q.id) to questionToMap(q))
         }
-        LearnStarterLibrary.sources.forEach { src ->
-            batch.set(
-                sourcesCol.document(src.id),
-                mapOf(
+        pack.sources.forEach { src ->
+            writes.add(
+                sourcesCol.document(src.id) to mapOf(
                     "id" to src.id,
                     "title" to src.title,
                     "category" to src.category,
@@ -292,13 +378,115 @@ class LearnRepository(
                     "notes" to src.notes,
                     "updatedBy" to adminEmail,
                     "updatedAt" to FieldValue.serverTimestamp()
-                ),
-                SetOptions.merge()
+                )
             )
-            total++
         }
-        batch.commit().await()
-        Result.success(total)
+        // Firestore enforces a hard 500-write limit per batch.
+        writes.chunked(400).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach { (ref, data) ->
+                batch.set(ref, data, SetOptions.merge())
+            }
+            batch.commit().await()
+        }
+        recordVersionSnapshot(
+            entityType = "master_pack",
+            entityId = "batch_${System.currentTimeMillis()}",
+            versionNumber = 3,
+            summary = "Seeded ${writes.size} verified v3 Learn & Grow records (vocab=${pack.vocabWords.size}, grammar=${pack.grammarLessons.size}, intel=${pack.intellectualTopics.size}, sanatan=${pack.sanatanLessons.size}, q=${pack.questions.size}, sources=${pack.sources.size})",
+            snapshotText = "${writes.size} records",
+            adminEmail = adminEmail
+        )
+        Result.success(writes.size)
+    } catch (ce: CancellationException) {
+        throw ce
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * Safely upgrades only missing documents or records whose Firestore version is lower than
+     * the bundled Master Pack version (e.g., v1 -> v2). Any record manually edited by an admin
+     * (version >= pack version) is left untouched.
+     */
+    suspend fun upgradeOutdatedMasterDocs(
+        adminEmail: String,
+        existingLibrary: LearnLibrarySnapshot
+    ): Result<Int> = try {
+        requireUserId()
+        val pack = LearnContentPackLoader.loadMerged(appContext)
+        val vocabVersions = existingLibrary.vocabWords.associate { it.id to it.version }
+        val grammarVersions = existingLibrary.grammarLessons.associate { it.id to it.version }
+        val intelVersions = existingLibrary.intellectualTopics.associate { it.id to it.version }
+        val sanatanVersions = existingLibrary.sanatanLessons.associate { it.id to it.version }
+        val questionVersions = existingLibrary.questions.associate { it.id to it.version }
+        val existingSourceIds = existingLibrary.sources.map { it.id }.toSet()
+
+        val writes = ArrayList<Pair<DocumentReference, Map<String, Any>>>()
+        pack.vocabWords.forEach { w ->
+            val current = vocabVersions[w.id]
+            if (current == null || current < w.version) {
+                writes.add(vocabCol.document(w.id) to vocabToMap(w))
+            }
+        }
+        pack.grammarLessons.forEach { g ->
+            val current = grammarVersions[g.id]
+            if (current == null || current < g.version) {
+                writes.add(grammarCol.document(g.id) to grammarToMap(g))
+            }
+        }
+        pack.intellectualTopics.forEach { t ->
+            val current = intelVersions[t.id]
+            if (current == null || current < t.version) {
+                writes.add(intellectualCol.document(t.id) to intellectualToMap(t))
+            }
+        }
+        pack.sanatanLessons.forEach { s ->
+            val current = sanatanVersions[s.id]
+            if (current == null || current < s.version) {
+                writes.add(sanatanCol.document(s.id) to sanatanToMap(s))
+            }
+        }
+        pack.questions.forEach { q ->
+            val current = questionVersions[q.id]
+            if (current == null || current < q.version) {
+                writes.add(questionsCol.document(q.id) to questionToMap(q))
+            }
+        }
+        pack.sources.forEach { src ->
+            if (src.id !in existingSourceIds) {
+                writes.add(
+                    sourcesCol.document(src.id) to mapOf(
+                        "id" to src.id,
+                        "title" to src.title,
+                        "category" to src.category,
+                        "authorOrEdition" to src.authorOrEdition,
+                        "notes" to src.notes,
+                        "updatedBy" to adminEmail,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }
+        }
+        if (writes.isEmpty()) {
+            return Result.success(0)
+        }
+        writes.chunked(400).forEach { chunk ->
+            val batch = firestore.batch()
+            chunk.forEach { (ref, data) ->
+                batch.set(ref, data, SetOptions.merge())
+            }
+            batch.commit().await()
+        }
+        recordVersionSnapshot(
+            entityType = "master_pack_upgrade",
+            entityId = "v3_${System.currentTimeMillis()}",
+            versionNumber = 3,
+            summary = "Upgraded ${writes.size} missing/outdated records to deep v3 (manual admin edits preserved)",
+            snapshotText = "${writes.size} upgraded records",
+            adminEmail = adminEmail
+        )
+        Result.success(writes.size)
     } catch (ce: CancellationException) {
         throw ce
     } catch (e: Exception) {
@@ -670,6 +858,11 @@ class LearnRepository(
         rawLevels?.forEach { (k, v) ->
             if (k is String && v is String) levels[k] = LearnLevel.fromWire(v).wire
         }
+        val rawScores = m["testScores"] as? Map<*, *>
+        val scores = mutableMapOf<String, Int>()
+        rawScores?.forEach { (k, v) ->
+            if (k is String && v is Number) scores[k] = v.toInt()
+        }
         return LearnUserProfile(
             userId = uid,
             categoryLevels = levels,
@@ -679,6 +872,8 @@ class LearnRepository(
             completedGrammarIds = strList(m, "completedGrammarIds"),
             completedIntellectualIds = strList(m, "completedIntellectualIds"),
             completedSanatanIds = strList(m, "completedSanatanIds"),
+            completedTestIds = strList(m, "completedTestIds"),
+            testScores = scores,
             bookmarkedIds = strList(m, "bookmarkedIds"),
             weakWordIds = strList(m, "weakWordIds"),
             revisionQueueIds = strList(m, "revisionQueueIds"),

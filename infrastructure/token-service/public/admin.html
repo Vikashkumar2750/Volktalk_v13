@@ -183,6 +183,81 @@
         </div>
       </section>
 
+      <!-- TAB: IN-DASHBOARD LIVE ROOM CONSOLE (Real Firestore Seats, Chat, Presence & Controls) -->
+      <section id="tab-live-room" class="tab-panel hidden">
+        <div class="panel">
+          <div class="between" style="gap:12px;">
+            <div style="min-width:0;flex:1;">
+              <div class="flex-wrap" style="gap:6px;margin-bottom:6px;">
+                <button id="lrBackBtn" class="btn btn-sm" type="button">&larr; Rooms</button>
+                <span id="liveRoomBadges" class="flex-wrap" style="gap:6px;"></span>
+              </div>
+              <h2 id="liveRoomTitle" style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">Live Room</h2>
+              <div id="liveRoomMeta" class="small text-2"></div>
+            </div>
+            <div class="flex-wrap" style="gap:6px;">
+              <button id="lrAudioBridgeBtn" class="btn btn-gold btn-sm" type="button">Connect Audio</button>
+              <button id="lrArrivalBtn" class="btn btn-teal btn-sm" type="button">Arrival SFX</button>
+              <button id="lrTakeoverBtn" class="btn btn-gold btn-sm" type="button">Takeover</button>
+              <button id="lrMuteAllBtn" class="btn btn-sm" type="button">Mute All</button>
+              <button id="lrSettingsBtn" class="btn btn-sm" type="button">Room Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="live-room-grid">
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Stage Speaker Seats</div>
+                <div class="panel-sub">Real-time mute, lock, kick &amp; user inspect.</div>
+              </div>
+              <span id="liveRoomSeatsCount" class="pill pill-gold">0/10 speaking</span>
+            </div>
+            <div id="liveRoomSeats" class="seat-grid"></div>
+          </div>
+
+          <div class="panel live-chat-panel" style="margin-bottom:0;">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Live Room Chat</div>
+                <div class="panel-sub">Direct messages synced with Android app.</div>
+              </div>
+              <span id="liveRoomMsgCount" class="pill pill-teal">0</span>
+            </div>
+            <div id="liveRoomChatList" class="chat-stream"></div>
+            <form id="liveRoomChatForm" class="chat-composer">
+              <select id="liveRoomChatType" class="search-input" style="min-width:96px;max-width:110px;">
+                <option value="text">Chat</option>
+                <option value="system">Notice</option>
+              </select>
+              <input id="liveRoomChatInput" type="text" maxlength="300" placeholder="Send live message as BIG BOSS…" style="flex:1;min-width:0;" />
+              <button class="btn btn-gold btn-sm" type="submit">Send</button>
+            </form>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="panel" style="margin-bottom:0;">
+              <div class="panel-header">
+                <div class="panel-title">Shared YouTube / Music</div>
+              </div>
+              <div id="liveRoomYtBox" class="small muted">Nothing playing.</div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;flex:1;">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">People in Room</div>
+                  <div class="panel-sub">Live Android presence heartbeats.</div>
+                </div>
+                <span id="liveRoomPresenceCount" class="pill pill-success">0 active</span>
+              </div>
+              <div id="liveRoomPresenceList" class="list" style="max-height:360px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: LIVE JITSI ROOM MONITORING -->
       <section id="tab-monitor" class="tab-panel hidden">
         <div class="panel">
@@ -507,6 +582,7 @@
               <div class="panel-sub">Zero-AI verified curriculum synced live to Android. Monitor shortage alerts against production targets.</div>
             </div>
             <div class="flex-wrap">
+              <button id="learnSeedBtn" class="btn btn-teal btn-sm" type="button">Seed Master Pack (4,204)</button>
               <button id="learnRefreshBtn" class="btn btn-sm" type="button">Refresh Counts</button>
               <button id="learnAddBtn" class="btn btn-gold btn-sm" type="button">+ Add Entry</button>
             </div>
@@ -533,6 +609,15 @@
               <button class="chip" data-learn-entity="questions" type="button">Test Questions</button>
             </div>
             <div class="flex-wrap">
+              <select id="learnQCatFilter" class="search-input hidden" style="min-width:130px;">
+                <option value="all">All Categories</option>
+                <option value="vocab">Vocabulary</option>
+                <option value="grammar">Grammar</option>
+                <option value="gk">GK / Intellectual</option>
+                <option value="sanatan">Sanatan</option>
+                <option value="synonyms">Synonyms</option>
+                <option value="antonyms">Antonyms</option>
+              </select>
               <select id="learnLevelFilter" class="search-input" style="min-width:120px;">
                 <option value="all">All Levels</option>
                 <option value="beginner">Beginner</option>
@@ -724,6 +809,7 @@
       <button id="stageTakeoverBtn" class="btn btn-gold btn-sm" type="button">Takeover</button>
       <button id="stageReleaseBtn" class="btn btn-sm" type="button">Release</button>
       <button id="stageMuteAllBtn" class="btn btn-sm" type="button">Mute All</button>
+      <button id="stagePopupBtn" class="btn btn-gold btn-sm" type="button">Popup</button>
       <button id="stageOpenTabBtn" class="btn btn-ghost btn-sm" type="button">Open Tab</button>
     </div>
     <div id="stageEmbedMount" class="stage-body"></div>

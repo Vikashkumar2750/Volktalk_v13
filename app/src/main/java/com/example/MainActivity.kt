@@ -783,7 +783,7 @@ private fun AuthenticatedVdaaShell(
                 val app = checkNotNull(this[APPLICATION_KEY])
                 val db = FirebaseFirestore.getInstance(app.getString(R.string.firestore_database_id))
                 LearnViewModel(
-                    repository = LearnRepository(db),
+                    repository = LearnRepository(db, app.applicationContext),
                     currentUserId = currentUserId,
                     isAdmin = homeVm.isSafetyAdmin,
                     adminEmail = Firebase.auth.currentUser?.email.orEmpty()

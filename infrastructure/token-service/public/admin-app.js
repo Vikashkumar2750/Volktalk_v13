@@ -21,6 +21,7 @@ import {
 } from "./admin-core.js";
 import { createLearnCmsController } from "./admin-learn.js";
 import { createEconomyAndMonitorController } from "./admin-economy.js";
+import { createLiveRoomConsole } from "./admin-room-console.js";
 
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBkbXUR-qWBJvHcT2kNmZAz2XP9wgms1Wg",
@@ -130,6 +131,7 @@ const roomStage = createRoomStageController({
   onTriggerTakeover: (roomId) => handleRoomQuickAction("takeover", roomId),
   onReleaseTakeover: (roomId) => handleRoomQuickAction("release", roomId),
   onMuteAll: (roomId) => handleRoomQuickAction("muteall", roomId),
+  onStageChange: () => renderRooms(),
 });
 
 const learnCms = createLearnCmsController({
@@ -139,14 +141,30 @@ const learnCms = createLearnCmsController({
   writeAuditLog,
 });
 
+const liveRoomConsole = createLiveRoomConsole({
+  fs,
+  getDb: () => db,
+  getUser: () => currentUser,
+  writeAuditLog,
+  onQuickAction: (act, rId) => handleRoomQuickAction(act, rId),
+  onInspectUser: (uid) => openUserInspector(uid),
+  onInspectRoom: (rId, tab) => openRoomInspector(rId, tab),
+  onOpenAudioBridge: async (room, stealth) => {
+    await roomStage.enterRoom(room, { stealth, fireArrival: false });
+    renderRooms();
+  },
+  onExitConsole: () => {
+    switchTab("rooms");
+    renderRooms();
+  },
+});
+
 const economyMonitor = createEconomyAndMonitorController({
   getBackendBaseUrl: getActiveBackendBaseUrl,
   getCurrentUser: () => currentUser,
   onEnterRoom: async (room, stealth) => {
-    await roomStage.enterRoom(room, {
-      stealth,
-      fireArrival: !stealth && Boolean($("entryFireSoundChk")?.checked),
-    });
+    liveRoomConsole.enterRoom(room, { stealth });
+    switchTab("live-room");
     renderRooms();
   },
   onInspectRoom: (roomId) => openRoomInspector(roomId, "controls"),
@@ -154,7 +172,7 @@ const economyMonitor = createEconomyAndMonitorController({
 
 function switchTab(tabName) {
   document.querySelectorAll(".nav-item[data-tab]").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === tabName);
+    b.classList.toggle("active", b.dataset.tab === tabName || (tabName === "live-room" && b.dataset.tab === "rooms"));
   });
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
   const target = $("tab-" + tabName);
@@ -203,6 +221,7 @@ $("googleSignInBtn").addEventListener("click", async () => {
 $("signOutBtn").addEventListener("click", async () => {
   stopListeners();
   economyMonitor.stopTimers();
+  liveRoomConsole.leaveRoom();
   roomStage.leaveRoom();
   await signOut(auth);
 });
@@ -439,7 +458,7 @@ function renderRooms() {
   root.innerHTML = list.map((r) => {
     const st = r.status || "active";
     const stClass = st === "active" ? "pill-success" : st === "locked" ? "pill-gold" : st === "suspended" ? "pill-danger" : "pill-muted";
-    const inStage = roomStage.getActiveRoomId() === r.id;
+    const inStage = roomStage.getActiveRoomId() === r.id || liveRoomConsole.getActiveRoomId() === r.id;
     return `
       <div class="row-card">
         <div class="row-top">
@@ -491,15 +510,27 @@ async function handleRoomQuickAction(action, roomId) {
 
   try {
     if (action === "enter") {
-      await roomStage.enterRoom(room, {
-        stealth: false,
-        fireArrival: Boolean($("entryFireSoundChk")?.checked),
-      });
-      await writeAuditLog("enter_room_web", roomId, "", "Super Admin entered live room from Web Console");
+      const fireArrival = Boolean($("entryFireSoundChk")?.checked);
+      liveRoomConsole.enterRoom(room, { stealth: false });
+      switchTab("live-room");
+      if (fireArrival) {
+        const phrase = (cachedSettings.bigBossEntryPhrase || "Attention everyone! Big Boss is coming!").trim();
+        const audioUrl = safeHttpUrl(cachedSettings.bigBossEntryAudioUrl || "");
+        await fs.updateDoc(roomRef, {
+          bigBossArrivalNonce: Date.now(),
+          bigBossArrivalPhrase: phrase.slice(0, 200),
+          bigBossArrivalAudioUrl: audioUrl,
+          updatedAt: fs.serverTimestamp(),
+        }).catch(() => {});
+      }
+      await writeAuditLog("enter_room_web", roomId, "", "Super Admin entered live room console from Web");
+      showToast(`Entered ${room.title || room.roomCode} live room.`);
       renderRooms();
     } else if (action === "stealth") {
-      await roomStage.enterRoom(room, { stealth: true, fireArrival: false });
-      await writeAuditLog("stealth_enter_web", roomId, "", "Super Admin stealth-joined live room from Web");
+      liveRoomConsole.enterRoom(room, { stealth: true });
+      switchTab("live-room");
+      await writeAuditLog("stealth_enter_web", roomId, "", "Super Admin stealth-entered live room console");
+      showToast(`Stealth-entered ${room.title || room.roomCode} (invisible in app).`);
       renderRooms();
     } else if (action === "manage") {
       await openRoomInspector(roomId, "controls");
@@ -517,7 +548,7 @@ async function handleRoomQuickAction(action, roomId) {
     } else if (action === "takeover") {
       const text = ($("takeoverText").value || "BIG BOSS has taken over the room. All speakers muted.").trim().slice(0, 200);
       const audioUrl = safeHttpUrl($("takeoverAudioUrl").value || "");
-      const seatsSnap = await fs.getDocs(fs.collection(db, "rooms", roomId, "seats"));
+      const seatsSnap = await fs.getDocs(fs.query(fs.collection(db, "rooms", roomId, "seats"), fs.where("roomId", "==", roomId)));
       const batch = fs.writeBatch(db);
       seatsSnap.docs.forEach((s) => {
         if (s.data().occupantId) {
@@ -536,7 +567,7 @@ async function handleRoomQuickAction(action, roomId) {
       await writeAuditLog("big_boss_takeover", roomId, "", text);
       showToast("Takeover LIVE — all seated speakers muted!");
     } else if (action === "release") {
-      const seatsSnap = await fs.getDocs(fs.collection(db, "rooms", roomId, "seats"));
+      const seatsSnap = await fs.getDocs(fs.query(fs.collection(db, "rooms", roomId, "seats"), fs.where("roomId", "==", roomId)));
       const batch = fs.writeBatch(db);
       seatsSnap.docs.forEach((s) => {
         if (s.data().occupantId && s.data().micPermission === "announcement_locked") {
@@ -555,7 +586,7 @@ async function handleRoomQuickAction(action, roomId) {
       await writeAuditLog("big_boss_release_takeover", roomId, "", "Released takeover from Web");
       showToast("Takeover released and mics restored.");
     } else if (action === "muteall") {
-      const seatsSnap = await fs.getDocs(fs.collection(db, "rooms", roomId, "seats"));
+      const seatsSnap = await fs.getDocs(fs.query(fs.collection(db, "rooms", roomId, "seats"), fs.where("roomId", "==", roomId)));
       const batch = fs.writeBatch(db);
       seatsSnap.docs.forEach((s) => {
         if (s.data().occupantId) {
@@ -740,7 +771,7 @@ async function openRoomInspector(roomId, tab = "controls") {
 
   if (tab === "seats") {
     try {
-      const seatsSnap = await fs.getDocs(fs.collection(db, "rooms", roomId, "seats"));
+      const seatsSnap = await fs.getDocs(fs.query(fs.collection(db, "rooms", roomId, "seats"), fs.where("roomId", "==", roomId)));
       const seats = seatsSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(a.seatNumber || a.id) - Number(b.seatNumber || b.id));
       innerHtml = seats.length
         ? `<div class="list">${seats.map((s) => `
@@ -1860,7 +1891,8 @@ $("testTurnBtn")?.addEventListener("click", async () => {
   }
 });
 
-// Initialize stage, Learn CMS, Economy & Jitsi Monitor bindings
+// Initialize stage, Live Room Console, Learn CMS, Economy & Jitsi Monitor bindings
 roomStage.bindStageEvents();
+liveRoomConsole.bindEvents();
 learnCms.bindEvents();
 economyMonitor.bindEvents(() => cachedRooms);

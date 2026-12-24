@@ -1,0 +1,1024 @@
+[
+  {
+    "id": "g_b01_present_simple",
+    "chapterOrder": 1,
+    "topic": "Present Simple Tense",
+    "level": "beginner",
+    "englishExplanation": "The Present Simple tense is the backbone of everyday English. It describes actions that happen repeatedly (habits and daily routines), general truths and scientific facts, permanent situations (where you live or work), and fixed timetables (trains, metros, office hours, flights).\n\nImportant nuance for learners: unlike Hindi, where 'मैं जा रहा हूँ' and 'मैं जाता हूँ' feel close, English strictly separates what happens regularly (Present Simple: 'I work in Pune') from what is happening right now at this exact second (Present Continuous: 'I am working on a report right now'). Also note that for scheduled future events like trains or classes, Present Simple is actually more natural than 'will': 'The Shatabdi leaves at 6:15 AM.'",
+    "hindiExplanation": "Present Simple tense (सामान्य वर्तमान काल) अंग्रेज़ी की नींव है। इसका उपयोग उन कामों के लिए होता है जो रोज़ाना या बार-बार होते हैं (आदतें और दिनचर्या), अटल सत्य (जैसे सूर्य पूर्व में निकलता है), स्थायी स्थितियाँ (आप कहाँ रहते या काम करते हैं), और तय समय-सारणी (ट्रेन, मेट्रो, क्लास, ऑफिस का समय)।\n\nपहचान: हिन्दी वाक्यों के अंत में अक्सर 'ता है / ती है / ते हैं' आता है। लेकिन ध्यान रखें — अंग्रेज़ी में केवल 'he/she/it' और एकवचन (singular) कर्ता के साथ verb में 's' या 'es' लगता है। प्रश्न और नकारात्मक वाक्यों में 'does' आ जाने के बाद मुख्य क्रिया (main verb) से 's/es' हटा दिया जाता है।",
+    "rules": [
+      "Positive Formula: Subject (I / You / We / They) + V1 (base verb). Example: They play cricket every Sunday.",
+      "Third-Person Singular Rule: Subject (He / She / It / Singular Noun) + V1 + s/es. Spelling: add -es after -ch, -sh, -ss, -x, -o (watch → watches, go → goes); change consonant + y → -ies (study → studies).",
+      "Negative Formula: I/You/We/They + do not (don't) + V1. He/She/It + does not (doesn't) + V1 (NO -s on main verb!).",
+      "Question Formula: Do + I/you/we/they + V1? | Does + he/she/it + V1? | Wh-word + do/does + subject + V1?",
+      "Stative Verbs Rule: Verbs of feeling, belief, or possession (know, like, love, want, need, believe, understand, own) normally stay in Present Simple, NOT Continuous: 'I know the answer' (not 'I am knowing').",
+      "Signal Words: always, usually, often, sometimes, rarely, never, every day/week/month, on Mondays, once a week."
+    ],
+    "examples": [
+      "The first Delhi Metro starts at 5:30 AM every morning. (पहली दिल्ली मेट्रो रोज़ सुबह 5:30 बजे चलती है। — तय समय-सारणी)",
+      "My sister studies computer science at a college in Pune. (मेरी बहन पुणे के एक कॉलेज में कंप्यूटर साइंस पढ़ती है। — स्थायी स्थिति)",
+      "Rohan doesn't drink coffee after 6 PM because it disturbs his sleep. (रोहन शाम 6 बजे के बाद कॉफ़ी नहीं पीता क्योंकि इससे उसकी नींद खराब होती है। — नकारात्मक नियम)",
+      "Does your manager approve leave requests on the same day? (क्या आपके मैनेजर उसी दिन छुट्टी की अर्ज़ी मंज़ूर करते हैं? — प्रश्नवाचक रूप)",
+      "Water boils at 100°C at sea level. (समुद्र तल पर पानी 100°C पर उबलता है। — वैज्ञानिक सत्य)",
+      "We usually visit our grandparents in Jaipur during Diwali. (हम आमतौर पर दिवाली में जयपुर में अपने दादा-दादी से मिलने जाते हैं। — आदत)",
+      "I completely understand your concern about the deadline. (मैं समय-सीमा को लेकर आपकी चिंता पूरी तरह समझता हूँ। — Stative verb)"
+    ],
+    "commonMistakes": [
+      "❌ He does not likes spicy food. → ✅ He does not like spicy food. (Why: 'does' already carries the third-person '-s', so adding '-s' to 'like' double-marks it.)",
+      "❌ She go to office by metro daily. → ✅ She goes to office by metro daily. (Why: Singular subject 'she' requires '-es' after verb ending in '-o'.)",
+      "❌ I am knowing Mr. Sharma since 2020. → ✅ I know Mr. Sharma. / I have known Mr. Sharma since 2020. (Why: 'know' is a stative verb; avoid -ing form.)",
+      "❌ Where you live? → ✅ Where do you live? (Why: Direct Hindi word order omits the helping verb 'do/does', which is mandatory in English questions.)",
+      "❌ She is always coming late to office. (when describing a calm habit) → ✅ She always comes late to office. (Use Present Simple for neutral routines.)"
+    ],
+    "dailyApplications": [
+      "Job Interviews: Introduce yourself smoothly — 'I handle client calls, prepare weekly reports, and coordinate with the design team.'",
+      "Workplace Emails & Schedules: Share office timings, support hours, or weekly syncs clearly.",
+      "Everyday Small Talk: Talk about hobbies, food preferences, hometown, and family routines confidently.",
+      "Giving Directions & Facts: Explain how an app, bank rule, or process normally works."
+    ],
+    "exercisePrompt": "Complete all 3 sentences accurately:\n1) My father ___ (read / reads) the newspaper with morning tea.\n2) ___ (Do / Does) Kavita ___ (work / works) on Saturdays?\n3) Correct the error: 'I am not believing his excuse.'",
+    "exerciseAnswer": "1) reads (singular subject 'my father' takes -s).\n2) Does Kavita work on Saturdays? ('Does' is used for 'Kavita', and the main verb 'work' stays in base form without -s).\n3) 'I do not believe his excuse.' ('believe' is a stative verb, so use Present Simple, not Continuous.)",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b02_articles_a_an_the",
+    "chapterOrder": 2,
+    "topic": "Articles: A, An, The",
+    "level": "beginner",
+    "englishExplanation": "Articles ('a', 'an', 'the', and the zero article Ø) tell your listener whether you are referring to *any one* unspecified thing or a *specific* thing both people know. Because Hindi and most Indian languages do not have exact equivalents for 'a/an/the', articles are the single most common source of small errors in Indian English — and mastering them instantly makes your speech sound crisp and polished.\n\nThe core logic is simple: choose based on **sound** (not spelling!) for 'a' vs 'an', and choose based on **shared specificity** for 'the'. First time you mention a singular countable noun, use 'a/an'. The second time — or when only one exists in the room or world — switch to 'the'.",
+    "hindiExplanation": "हिन्दी में 'a', 'an', और 'the' जैसे अलग शब्द नहीं होते, इसलिए भारतीय learners अक्सर इन्हें छोड़ देते हैं या गलत जगह लगाते हैं। लेकिन अंग्रेज़ी में ये शब्द श्रोता को तुरंत बताते हैं कि आप किसी सामान्य चीज़ की बात कर रहे हैं या किसी खास/पहचानी हुई चीज़ की।\n\nमुख्य नियम: 'a' या 'an' का चुनाव अक्षर (spelling) देखकर नहीं बल्कि पहली आवाज़ (vowel sound: अ, आ, इ, ई, उ, ऊ, ए, ऐ, ओ, औ) देखकर करें! जैसे 'an hour' (आवर — vowel sound) लेकिन 'a university' (यूनिवर्सिटी — 'य' consonant sound)। जब किसी खास या पहले से बताई जा चुकी वस्तु का ज़िक्र हो, तब 'the' लगाएँ।",
+    "rules": [
+      "Use 'a' before a singular countable noun starting with a CONSONANT SOUND: a book, a phone, a university ('yoo-' sound), a one-rupee coin ('wun-' sound).",
+      "Use 'an' before a singular countable noun starting with a VOWEL SOUND: an apple, an email, an hour (silent 'h'), an MBA ('em-bee-ay'), an honest person.",
+      "Use 'the' when the listener knows exactly which one you mean: (a) second mention ('I bought a laptop. The laptop is fast.'), (b) unique items (the sun, the moon, the internet, the CEO), (c) superlatives (the best, the tallest), (d) rivers, oceans, mountain ranges, and some countries with plural/republic names (the Ganga, the Himalayas, the USA, the UK).",
+      "Zero Article (Ø — use NO article): plural or uncountable nouns spoken about in general ('Water is essential', 'Students need guidance'), meals ('I had breakfast'), languages ('She speaks Tamil'), sports ('He plays chess'), most single countries/cities ('India', 'Mumbai', 'Japan').",
+      "Never leave a singular countable noun bare! Say 'I need a pen' or 'I need the pen' — never just 'I need pen'."
+    ],
+    "examples": [
+      "She waited for an hour outside the railway station. (वह रेलवे स्टेशन के बाहर एक घंटे तक इंतज़ार करती रही। — silent 'h' → 'an', specific station → 'the')",
+      "He is a university professor who specializes in economics. (वह एक विश्वविद्यालय के प्रोफेसर हैं जो अर्थशास्त्र में विशेषज्ञ हैं। — 'yoo' sound → 'a')",
+      "I received an urgent email from the HR manager this morning. (मुझे आज सुबह एचआर मैनेजर से एक ज़रूरी ईमेल मिला। — 'urgent' starts with vowel sound)",
+      "Please close the door; the AC is on. (कृपया दरवाज़ा बंद कर दें; एसी चालू है। — दोनों जानते हैं किस दरवाज़े की बात है)",
+      "Honesty is the best policy in business. (व्यापार में ईमानदारी सबसे अच्छी नीति है। — abstract noun = no article, superlative = 'the')",
+      "We watched a documentary about the Himalayas last night. (हमने कल रात हिमालय के बारे में एक डॉक्यूमेंट्री देखी। — mountain range = 'the')",
+      "Sending an OTP takes only a few seconds. (ओटीपी भेजने में कुछ ही सेकंड लगते हैं। — 'O' vowel sound)"
+    ],
+    "commonMistakes": [
+      "❌ She is a honest employee. → ✅ She is an honest employee. (Why: The 'h' is silent, so the spoken word starts with an 'o' vowel sound.)",
+      "❌ I work in bank. → ✅ I work in a bank. (Why: Singular countable noun 'bank' must have an article/determiner.)",
+      "❌ The honesty is important. → ✅ Honesty is important. (Why: Abstract nouns used in general take no article.)",
+      "❌ I am going to the Mumbai tomorrow. → ✅ I am going to Mumbai tomorrow. (Why: Individual city and country names like Mumbai or India do not take 'the'.)",
+      "❌ He is an European designer. → ✅ He is a European designer. (Why: 'European' begins with the consonant sound 'yoo', not a vowel sound.)"
+    ],
+    "dailyApplications": [
+      "Professional Bios & Resumes: Write 'an MBA graduate', 'an engineer', 'a software developer' accurately.",
+      "Workplace Requests: Clearly distinguish 'Share a file' (any draft) from 'Share the file' (the specific one discussed).",
+      "Acronyms in India: Say 'an FIR', 'an EMI', 'an IITian', 'a GST number', 'a PAN card' cleanly.",
+      "Storytelling & Presentations: Introduce new ideas with 'a/an' and track them consistently with 'the'."
+    ],
+    "exercisePrompt": "Fill in a, an, the, or Ø (no article):\n1) My cousin works as ___ HR executive in ___ Hyderabad.\n2) Can you pass me ___ blue folder on ___ table?\n3) ___ patience helps you learn ___ English faster.",
+    "exerciseAnswer": "1) an HR executive in Ø Hyderabad ('HR' starts with 'aych' vowel sound; city names take no article).\n2) the blue folder on the table (both items are specific and visible).\n3) Ø patience ... Ø English (uncountable abstract noun and language used in general take no article).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b03_present_continuous",
+    "chapterOrder": 3,
+    "topic": "Present Continuous Tense",
+    "level": "beginner",
+    "englishExplanation": "The Present Continuous tense (also called Present Progressive) describes actions happening *right now* at the moment of speaking, *temporary* situations happening around this period (even if not this exact second), changing trends, and *fixed personal plans* in the near future.\n\nWatch the key difference from Present Simple: 'I work at a bank' means it is your permanent job; 'I am working on a budget sheet' means you are actively doing it right now or this week. Also remember that English uses Present Continuous very naturally for confirmed near-future arrangements: 'We are meeting our client tomorrow at 4 PM.'",
+    "hindiExplanation": "Present Continuous tense (अपूर्ण वर्तमान काल) का उपयोग उन कामों के लिए होता है जो बोलते समय *अभी चल रहे हैं*, इस हफ्ते/महीने *अस्थायी रूप से* चल रहे हैं, धीरे-धीरे बदल रहे रुझानों के लिए, और पास के *पक्के भविष्य के प्लान* बताने के लिए।\n\nपहचान: हिन्दी में अक्सर 'रहा है / रही है / रहे हैं' आता है। लेकिन हर 'रहा है' वाक्य में -ing नहीं लगता! 'know, like, understand, want, need, believe' जैसी mental/state क्रियाओं के साथ 'am knowing' या 'am understanding' लिखना गलत होता है।",
+    "rules": [
+      "Formula (Positive): I + am + V-ing | He/She/It + is + V-ing | You/We/They + are + V-ing.",
+      "Formula (Negative & Question): Subject + am/is/are + not + V-ing | Am/Is/Are + subject + V-ing?",
+      "Spelling Rules for -ing: drop final silent -e (write → writing, make → making); double final consonant in short CVC verbs (run → running, sit → sitting, plan → planning); change -ie to -y (lie → lying).",
+      "Temporary vs Permanent: 'I live in Surat' (permanent) vs 'I am staying with my uncle this month' (temporary).",
+      "Confirmed Near-Future Arrangement: 'I am flying to Kochi on Friday morning.' (ticket booked / plan confirmed).",
+      "Stative Verb Caution: Avoid -ing with know, like, love, hate, want, need, remember, understand, own, seem, belong."
+    ],
+    "examples": [
+      "I am speaking with the support team right now; please hold on. (मैं अभी सपोर्ट टीम से बात कर रहा हूँ; कृपया होल्ड करें। — अभी हो रहा काम)",
+      "Priya is preparing for the bank exam these days. (प्रिया इन दिनों बैंक परीक्षा की तैयारी कर रही है। — अस्थायी दौर)",
+      "More Indian families are adopting solar rooftop panels every year. (हर साल अधिक भारतीय परिवार सोलर रूफटॉप पैनल अपना रहे हैं। — बदलता ट्रेंड)",
+      "We are visiting our hometown next weekend; tickets are already booked. (हम अगले वीकेंड अपने शहर जा रहे हैं; टिकट पहले ही बुक हो चुके हैं। — पक्का भविष्य प्लान)",
+      "Are you listening to the meeting update? (क्या आप मीटिंग का अपडेट सुन रहे हैं?)",
+      "It isn't raining right now, so let's walk to the station. (अभी बारिश नहीं हो रही है, चलो स्टेशन पैदल चलते हैं।)",
+      "My English fluency is improving steadily because I practice daily. (मेरी अंग्रेज़ी की fluency लगातार बेहतर हो रही है क्योंकि मैं रोज़ अभ्यास करता हूँ।)"
+    ],
+    "commonMistakes": [
+      "❌ I am understanding your point clearly. → ✅ I understand your point clearly. (Why: 'understand' is a stative mental verb.)",
+      "❌ She working from home today. → ✅ She is working from home today. (Why: Never drop the helping verb 'am/is/are'.)",
+      "❌ I am having two brothers. → ✅ I have two brothers. (Why: Use Present Simple for possession/family. 'I am having lunch' IS correct because 'having' means eating.)",
+      "❌ He is runing fast. → ✅ He is running fast. (Why: Double the 'n' in CVC word 'run'.)",
+      "❌ I am liking this song very much. → ✅ I really like this song. (Why: 'like' describes a state, not an action in progress.)"
+    ],
+    "dailyApplications": [
+      "Live Status Updates: 'I am sharing the screen now', 'I am stuck in traffic near Silk Board.'",
+      "Phone & Chat Etiquette: 'I am in a meeting right now; I am calling you back at 5 PM.'",
+      "Explaining Temporary Changes: 'Our main branch is shifting to a new building this week.'",
+      "Talking About Trends in Interviews/GD: 'Digital payments are growing rapidly across tier-2 and tier-3 cities.'"
+    ],
+    "exercisePrompt": "Choose Present Simple or Present Continuous:\n1) Right now, Neha ___ (talks / is talking) to a customer.\n2) I ___ (want / am wanting) to improve my pronunciation.\n3) We ___ (meet / are meeting) the architect tomorrow at 11 AM (confirmed).",
+    "exerciseAnswer": "1) is talking (happening right now).\n2) want ('want' is a stative verb, so use Present Simple).\n3) are meeting (confirmed near-future arrangement).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b04_past_simple",
+    "chapterOrder": 4,
+    "topic": "Past Simple Tense",
+    "level": "beginner",
+    "englishExplanation": "The Past Simple tense reports actions, events, and states that **started and completely finished** at a known or implied time in the past (yesterday, last week, in 2022, two hours ago). It is the main storytelling tense in English.\n\nThe most critical trap to avoid is **double-marking the past**: in positive sentences you use the second form of the verb (V2: 'went', 'spoke', 'finished'), but the moment 'did' or 'didn't' enters a negative sentence or question, the main verb MUST snap back to base form V1 ('go', 'speak', 'finish').",
+    "hindiExplanation": "Past Simple tense (सामान्य भूतकाल) उन घटनाओं और कामों के लिए है जो भूतकाल में किसी तय समय पर *शुरू होकर पूरी तरह समाप्त* हो गए (कल, पिछले हफ्ते, 2022 में, दो घंटे पहले)। कहानी सुनाने और पुराने अनुभव बताने में सबसे ज़्यादा यही tense इस्तेमाल होता है।\n\nसबसे बड़ा नियम: केवल सकारात्मक (positive) वाक्य में verb का दूसरा रूप (V2) लगता है (जैसे went, called, wrote)। जैसे ही नकारात्मक ('did not / didn't') या प्रश्न ('Did ...?') बने, मुख्य verb वापस पहले रूप (V1: go, call, write) में लौट आता है!",
+    "rules": [
+      "Positive Formula: Subject + V2 (past form) — SAME for all subjects (I/you/he/she/we/they went).",
+      "Negative Formula: Subject + did not (didn't) + V1 (base verb!). Example: She didn't attend the call (NOT didn't attended).",
+      "Question Formula: Did + subject + V1? | Wh-word + did + subject + V1?",
+      "Regular Verbs (+ed): call → called, stop → stopped (double consonant), study → studied (y → ied), plan → planned.",
+      "High-Frequency Irregular Verbs: go → went, buy → bought, bring → brought, catch → caught, teach → taught, take → took, write → wrote, speak → spoke, make → made, keep → kept.",
+      "Verb 'be' in Past (NO 'did'!): I/He/She/It + was | You/We/They + were. Question: 'Were you busy?' (NOT 'Did you were busy?').",
+      "Time Markers: yesterday, ago, last night/week/month/year, in 2023, on Monday, when I was a child."
+    ],
+    "examples": [
+      "I submitted the updated proposal yesterday evening. (मैंने कल शाम अपडेटेड प्रपोज़ल जमा कर दिया। — तय भूतकाल समय)",
+      "Did you watch the cricket match last night? (क्या आपने कल रात क्रिकेट मैच देखा? — Did + V1)",
+      "He didn't reply to my message because his battery died. (उसने मेरे संदेश का जवाब नहीं दिया क्योंकि उसकी बैटरी खत्म हो गई थी।)",
+      "We bought train tickets three weeks ago to avoid the rush. (हमने भीड़ से बचने के लिए तीन हफ्ते पहले ट्रेन टिकट खरीदे थे।)",
+      "Where were you at 4 PM when I called? (जब मैंने कॉल किया तब शाम 4 बजे आप कहाँ थे? — 'be' के साथ 'did' नहीं लगता)",
+      "She learned typing in just two months during college. (उसने कॉलेज के दौरान केवल दो महीने में टाइपिंग सीख ली।)",
+      "The train arrived twenty minutes late due to fog. (कोहरे के कारण ट्रेन बीस मिनट देरी से पहुँची।)"
+    ],
+    "commonMistakes": [
+      "❌ I didn't went to the office yesterday. → ✅ I didn't go to the office yesterday. (Why: 'didn't' already marks past tense; main verb stays V1.)",
+      "❌ Did you saw my email? → ✅ Did you see my email? (Why: After 'Did', always use base form 'see'.)",
+      "❌ I have completed my degree in 2021. → ✅ I completed my degree in 2021. (Why: Specific finished year '2021' requires Past Simple, NOT Present Perfect.)",
+      "❌ He buyed a new phone last week. → ✅ He bought a new phone last week. (Why: 'buy' is irregular → 'bought'.)",
+      "❌ Yesterday I was go to market. → ✅ Yesterday I went to the market. (Why: Never pair 'was' with a base verb for simple past actions.)"
+    ],
+    "dailyApplications": [
+      "Daily Stand-ups & Updates: 'Yesterday I fixed two bugs and tested the login screen.'",
+      "Interview Experience Stories: 'In my previous role, I led a team of four and reduced turnaround time by 20%.'",
+      "Explaining Delays or Issues: 'The payment failed because the bank server timed out.'",
+      "Sharing Memories & Travel Stories smoothly in chronological order."
+    ],
+    "exercisePrompt": "Fix or complete each sentence:\n1) Did Amit ___ (send / sent) the invoice last Friday?\n2) We ___ (don't / didn't) ___ (know / knew) about the holiday.\n3) Rewrite correctly: 'I have joined this company in March 2024.'",
+    "exerciseAnswer": "1) send ('Did' + base form V1).\n2) didn't know (past negative requires 'didn't' + V1).\n3) 'I joined this company in March 2024.' (specific finished time 'March 2024' takes Past Simple).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b05_pronouns_possessives",
+    "chapterOrder": 5,
+    "topic": "Pronouns & Possessives",
+    "level": "beginner",
+    "englishExplanation": "Pronouns prevent clumsy repetition by standing in for nouns ('Rohan called Rohan's boss' → 'Rohan called his boss'). English organizes pronouns carefully by **role in the sentence**: Subject (who does the action), Object (who receives the action), Possessive Adjective (placed *before* a noun), Possessive Pronoun (stands *alone*), and Reflexive Pronoun (action turns back to the same person).\n\nTwo everyday traps deserve special focus: (1) choosing **its vs it's** (apostrophe means 'it is', NO apostrophe means 'belonging to it'), and (2) using **your/their** correctly in WhatsApp chats and emails — confusing 'your' with 'you're' or 'their' with 'there' immediately hurts professional credibility.",
+    "hindiExplanation": "Pronouns (सर्वनाम) वाक्य में नाम की बार-बार पुनरावृत्ति रोकते हैं। अंग्रेज़ी में हर काम के लिए अलग रूप तय है: Subject (काम करने वाला: I, he, she, we, they), Object (जिस पर काम हो: me, him, her, us, them), Possessive Adjective (noun से पहले: my, your, his, her, their), और Possessive Pronoun (अकेला: mine, yours, his, hers, theirs)।\n\nविशेष सावधानी: 'myself' का उपयोग अपना परिचय देने ('Myself Rahul') के लिए नहीं करना चाहिए — हमेशा 'I am Rahul' या 'My name is Rahul' कहें! और 'its' (इसका) व 'it's' (it is) में फ़र्क याद रखें।",
+    "rules": [
+      "Subject Pronouns (before verb): I, you, he, she, it, we, they → 'She and I completed the task' (NOT 'Me and her').",
+      "Object Pronouns (after verb or preposition): me, you, him, her, it, us, them → 'He told me and her' (NOT 'He told I').",
+      "Possessive Adjectives (MUST be followed by a noun): my, your, his, her, its, our, their → 'This is my notebook.'",
+      "Possessive Pronouns (NO noun after them, NO apostrophe!): mine, yours, his, hers, ours, theirs → 'This notebook is mine.' (NEVER 'your's' or 'mine book').",
+      "Homophone Check: its = possession ('The dog wagged its tail') vs it's = it is/it has ('It's raining'). | their = belonging to them vs there = place vs they're = they are.",
+      "Reflexive Pronouns (myself, yourself, himself, herself, itself, ourselves, themselves): use ONLY when subject and object are the same person ('I taught myself Excel') or for emphasis ('The CEO herself replied')."
+    ],
+    "examples": [
+      "Rahul and I prepared this presentation together. (राहुल और मैंने यह प्रेज़ेंटेशन साथ मिलकर तैयार की। — Subject position = 'I', politeness puts yourself second)",
+      "Please share the notes with Priya and me after the call. (कृपया कॉल के बाद प्रिया और मुझे नोट्स भेज दें। — preposition 'with' के बाद Object pronoun 'me')",
+      "That blue umbrella is hers, not mine. (वह नीला छाता उसका है, मेरा नहीं। — Possessive pronouns stand alone)",
+      "The company updated its leave policy last month. (कंपनी ने पिछले महीने अपनी छुट्टी नीति अपडेट की। — 'its' without apostrophe)",
+      "It's already 9 PM; let's continue tomorrow morning. (पहले ही रात के 9 बज चुके हैं; कल सुबह जारी रखते हैं। — 'It's' = It is)",
+      "They accidentally locked themselves out of the flat. (वे गलती से खुद को फ्लैट के बाहर लॉक कर बैठे। — reflexive pronoun)",
+      "Hello, I am Ananya from the Accounts team. (नमस्ते, मैं अकाउंट्स टीम से अनन्या हूँ। — 'Myself Ananya' से बचें)"
+    ],
+    "commonMistakes": [
+      "❌ Myself Vikas from Delhi. → ✅ I am Vikas from Delhi. / My name is Vikas. (Why: Reflexive 'myself' cannot serve as a grammatical subject.)",
+      "❌ Between you and I, the plan needs work. → ✅ Between you and me, the plan needs work. (Why: Prepositions like 'between', 'with', 'for' take object pronouns.)",
+      "❌ The phone lost it's charger. → ✅ The phone lost its charger. (Why: 'its' shows possession; 'it's' always expands to 'it is' or 'it has'.)",
+      "❌ This seat is your's. → ✅ This seat is yours. (Why: Possessive pronouns never take an apostrophe.)",
+      "❌ Everyone should submit their own forms — wait: ✅ That's actually accepted! And avoid 'his/her' confusion by keeping pronouns consistent."
+    ],
+    "dailyApplications": [
+      "Self-Introductions in Interviews: Always open with 'I am...' or 'My name is...' instead of 'Myself...'.",
+      "Polite Emails & Messages: Nail 'your / you're', 'its / it's', and 'their / there' so messages look sharp.",
+      "Clear Credit in Team Updates: 'Arjun and I shipped the feature' instead of 'Me and Arjun'.",
+      "Clarifying Ownership Quickly: 'That charger is ours; yours is on the desk.'"
+    ],
+    "exercisePrompt": "Choose the correct word:\n1) ___ (Its / It's) important that the team meets ___ (its / it's) deadline.\n2) The manager invited Neha and ___ (I / me) to the workshop.\n3) Rewrite professionally: 'Myself Deepak, working in Noida.'",
+    "exerciseAnswer": "1) It's (= It is) important that the team meets its (possessive) deadline.\n2) me (object after verb 'invited'; trick: drop 'Neha and' → 'invited me').\n3) 'I am Deepak, and I work in Noida.'",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b06_countable_uncountable",
+    "chapterOrder": 6,
+    "topic": "Countable & Uncountable Nouns",
+    "level": "beginner",
+    "englishExplanation": "English divides nouns into **countable** items you can count one by one (one book, two chairs, three emails) and **uncountable** (mass/abstract) nouns viewed as a whole mass or idea (water, rice, sugar, advice, information, feedback, luggage, furniture, news, traffic, equipment). Understanding which group a noun belongs to controls whether you use a/an, plural -s, many/much, few/little, and is/are.\n\nA huge number of English uncountable nouns sound countable in Hindi or Indian conversation (e.g., 'एक सलाह', 'बहुत सी जानकारियाँ', 'दो फर्नीचर') — so speakers wrongly say 'advices', 'informations', 'furnitures', or 'luggages'. Always keep them singular and count them using **measure phrases** like 'a piece of advice', 'two pieces of luggage', or 'some useful feedback'.",
+    "hindiExplanation": "अंग्रेज़ी संज्ञाओं (nouns) को दो भागों में बाँटती है: Countable (जिन्हें 1, 2, 3 गिन सकते हैं: book, chair, message) और Uncountable (जिन्हें अलग-अलग नहीं गिन सकते: water, milk, rice, advice, information, feedback, luggage, furniture, traffic, news, equipment)।\n\nहिन्दी में हम 'कई जानकारियाँ' या 'दो सलाह' बोलते हैं, इसलिए अंग्रेज़ी में गलती से 'informations', 'advices', 'luggages' बोल देते हैं। अंग्रेज़ी में ये हमेशा singular रहते हैं और 'is' लेते हैं। गिनना हो तो 'a piece of' या 'an item of' जोड़ें!",
+    "rules": [
+      "Uncountable Nouns take NO 'a/an', NO plural '-s', and always use a SINGULAR verb: 'The information is accurate' (NOT 'informations are').",
+      "High-Trap Uncountables: advice, information, feedback, news, furniture, luggage/baggage, equipment, traffic, work, homework, research, progress, knowledge, electricity, weather.",
+      "Counting Uncountables: use unit phrases — 'a piece of advice', 'two pieces of luggage', 'a glass of water', 'a cup of chai', 'a slice of bread', 'a lot of homework'.",
+      "Quantifiers Split: Countable = many, a few, few, fewer, several, a number of. Uncountable = much, a little, little, less, an amount of. BOTH = some, any, a lot of, lots of, plenty of, enough.",
+      "Nuance: 'a few / a little' = positive ('a little time' = enough to help). 'few / little' = negative ('little time' = almost none left).",
+      "Note: 'news' ends in -s but is SINGULAR uncountable: 'No news is good news.'"
+    ],
+    "examples": [
+      "Could you give me some practical advice on preparing for interviews? (क्या आप मुझे इंटरव्यू की तैयारी पर कुछ व्यावहारिक सलाह दे सकते हैं? — NO 'advices')",
+      "We checked in two pieces of luggage at the airport counter. (हमने एयरपोर्ट काउंटर पर दो बैग/सामान चेक-इन किए। — NOT 'two luggages')",
+      "How much traffic is there on the highway this evening? (आज शाम हाईवे पर कितना ट्रैफ़िक है? — uncountable → 'much', 'is')",
+      "How many messages did you receive during the webinar? (वेबिनार के दौरान आपको कितने संदेश मिले? — countable → 'many')",
+      "She has a few strong ideas, but very little time to test them. (उसके पास कुछ अच्छे विचार हैं, पर उन्हें परखने के लिए बहुत कम समय है।)",
+      "The latest news about the monsoon is encouraging for farmers. (मानसून की ताज़ा खबर किसानों के लिए उत्साहजनक है। — 'news' is singular)",
+      "We bought three items of furniture for the new office. (हमने नए ऑफिस के लिए फर्नीचर की तीन चीज़ें खरीदीं।)"
+    ],
+    "commonMistakes": [
+      "❌ Thanks for your valuable advices and feedbacks. → ✅ Thanks for your valuable advice and feedback. (Why: Both nouns are uncountable in English.)",
+      "❌ I have many works to finish today. → ✅ I have a lot of work (or many tasks) to finish today. (Why: 'work' as effort/duty is uncountable; 'task' is countable.)",
+      "❌ She shared useful informations. → ✅ She shared useful information (or several useful pieces of information).",
+      "❌ Less people attended the session. → ✅ Fewer people attended the session. (Why: Use 'fewer' for countable people, 'less' for uncountable amounts like water/time.)",
+      "❌ These luggages are very heavy. → ✅ This luggage is very heavy. / These bags are very heavy."
+    ],
+    "dailyApplications": [
+      "Emails & Performance Reviews: Always write 'helpful feedback', 'useful information', 'good progress' — never plural.",
+      "Travel & Airports: Say 'two pieces of luggage' or 'two suitcases' cleanly.",
+      "Meetings & Planning: Choose 'fewer delays / fewer errors' vs 'less time / less budget' accurately.",
+      "Daily Shopping & Cooking: Practice 'two packets of milk', 'a kilo of rice', 'a loaf of bread'."
+    ],
+    "exercisePrompt": "Fix the error in each sentence:\n1) He gave me two good advices before the exam.\n2) How much emails are waiting in your inbox?\n3) The equipments in the lab are very expensive.",
+    "exerciseAnswer": "1) 'He gave me two good pieces of advice before the exam.'\n2) 'How many emails are waiting in your inbox?' ('emails' is countable).\n3) 'The equipment in the lab is very expensive.' ('equipment' is uncountable and takes 'is').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b07_future_will_going_to",
+    "chapterOrder": 7,
+    "topic": "Future Forms: Will vs Going To",
+    "level": "beginner",
+    "englishExplanation": "English does not have a single future verb form — instead it uses different structures depending on **how planned or certain** the future action is! Knowing when to pick **will** vs **going to** vs **Present Continuous** immediately separates confident speakers from textbook beginners.\n\nUse **will** for spontaneous decisions made *right at the moment of speaking*, promises, offers, refusals, and opinion-based predictions. Use **going to** for intentions and plans you *already decided before speaking*, and for predictions backed by visible evidence right in front of you. Use **Present Continuous** for fixed diary arrangements with a set time/place.",
+    "hindiExplanation": "अंग्रेज़ी में भविष्य बताने के लिए हर बार 'will' नहीं लगाया जाता! चुनाव इस बात पर निर्भर करता है कि प्लान *अभी-अभी तय हुआ है* या *पहले से तय है*।\n\n• **Will**: बोलते समय तुरंत लिया गया फैसला ('दरवाज़े पर कोई है — I'll open it!'), वादा, मदद की पेशकश, या अनुमान।\n• **Going to**: पहले से मन में तय इरादा/प्लान ('I am going to start gym next month'), या आँखों के सामने दिख रहे सबूत पर आधारित अनुमान ('Look at those dark clouds — it's going to rain!')।\n• **Present Continuous**: टिकट/टाइम के साथ पक्का appointment ('I am meeting the doctor at 5 PM').",
+    "rules": [
+      "WILL (Spontaneous Decision / Offer / Promise): Subject + will ('ll) + V1. Example: 'Your bag looks heavy — I'll carry it.'",
+      "GOING TO (Prior Plan / Intention): Subject + am/is/are + going to + V1. Example: 'We are going to renovate the kitchen next month.'",
+      "Evidence Prediction vs Opinion Prediction: Dark clouds visible → 'It is going to rain.' Personal belief → 'I think India will win the match.'",
+      "Negative & Question: won't (will not) + V1 | Will + subject + V1? || isn't/aren't going to + V1 | Are you going to + V1?",
+      "Time-Clause Trap: After 'when, before, after, if, as soon as, until', use PRESENT SIMPLE (NOT 'will'!) even when talking about the future: 'I will call you when I reach home' (NOT 'when I will reach')."
+    ],
+    "examples": [
+      "Oh, I forgot my wallet! I'll pay you back via UPI tonight. (अरे, मैं पर्स भूल गया! मैं आज रात UPI से लौटा दूँगा। — तुरंत फैसला और वादा)",
+      "We are going to launch the Hindi version of our app next quarter. (हम अगली तिमाही में अपने ऐप का हिन्दी वर्ज़न लॉन्च करने जा रहे हैं। — पहले से तय योजना)",
+      "Look at that traffic jam — we are going to be late! (उस ट्रैफ़िक जाम को देखो — हम देर से पहुँचने वाले हैं! — सामने दिखता सबूत)",
+      "I think renewable energy will power most offices by 2035. (मेरा मानना है कि 2035 तक ज़्यादातर ऑफिस नवीकरणीय ऊर्जा से चलेंगे। — राय/भविष्यवाणी)",
+      "Call me as soon as you reach the station. (स्टेशन पहुँचते ही मुझे कॉल करना। — 'as soon as' के बाद Present Simple)",
+      "Don't worry, I won't tell anyone about your surprise plan. (चिंता मत करो, मैं तुम्हारे सरप्राइज़ प्लान के बारे में किसी को नहीं बताऊँगा।)",
+      "Are you going to attend the workshop this Saturday? (क्या आप इस शनिवार की वर्कशॉप में शामिल होने वाले हैं?)"
+    ],
+    "commonMistakes": [
+      "❌ I will call you when I will reach Mumbai. → ✅ I will call you when I reach Mumbai. (Why: Never put 'will' inside a 'when/if/before/after' time clause.)",
+      "❌ Look at the black sky; it will rain. → ✅ Look at the black sky; it is going to rain. (Why: Strong visible present evidence favors 'going to'.)",
+      "❌ Wait, I am going to answer the phone. (sudden reaction) → ✅ Wait, I'll answer the phone. (Why: Instant decisions made on the spot use 'will'.)",
+      "❌ I will going to study tonight. → ✅ I am going to study tonight. (Why: Never mix 'will' and 'going to' together.)"
+    ],
+    "dailyApplications": [
+      "Work Commitments: Promise deadlines crisply with 'I will send the deck by 5 PM.'",
+      "Project Roadmaps: Discuss pre-decided goals with 'We are going to migrate two modules this sprint.'",
+      "Natural Instant Replies: Offer help gracefully with 'I'll check that right away' or 'I'll share the link.'",
+      "Conditional Scheduling: Nail 'Once you approve it, I'll publish it' without double 'will'."
+    ],
+    "exercisePrompt": "Pick the best option:\n1) The doorbell is ringing! — Okay, I ___ (am going to / will) get it.\n2) We already saved the money, so we ___ (are going to / will) buy a scooter next month.\n3) Fix the error: 'Please text me after the meeting will end.'",
+    "exerciseAnswer": "1) will (instant decision made at the moment of speaking).\n2) are going to (plan decided before speaking).\n3) 'Please text me after the meeting ends.' (use Present Simple after 'after').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_b08_question_formation",
+    "chapterOrder": 8,
+    "topic": "Forming Clear Questions",
+    "level": "beginner",
+    "englishExplanation": "Asking clear, grammatically accurate questions is half of fluent conversation. In English statements the subject comes before the verb ('You live in Indore'). To form almost every question, English flips the order using the **Q-A-S-M formula**: **Question word + Auxiliary (helping verb) + Subject + Main verb** ('Where do you live?').\n\nTwo major exceptions make learners trip up: (1) **Subject questions** where 'Who' or 'What' *is* the subject take NO do/does/did ('Who called you?' — NOT 'Who did call you?'), and (2) **Indirect polite questions** embedded inside sentences like 'Could you tell me...' flip BACK to normal statement order ('Could you tell me where the station is?' — NOT 'where is the station').",
+    "hindiExplanation": "सही प्रश्न पूछना बातचीत की आधी कला है। हिन्दी में अक्सर सिर्फ 'क्या' जोड़ने या आवाज़ ऊँची करने से सवाल बन जाता है, लेकिन अंग्रेज़ी में **शब्दों का क्रम (word order)** बदलना ज़रूरी होता है!\n\nसुविधाजनक सूत्र **Q-A-S-M**: Question word (What/Where/Why/When/How) + Auxiliary (do/does/did/is/are/can/will) + Subject + Main verb।\nदो ज़रूरी अपवाद: (1) जब 'Who/What' खुद कर्ता हो ('Who called you?' — इसमें 'did' नहीं लगता)। (2) जब सवाल विनम्र वाक्य के अंदर छिपा हो ('Could you tell me where the bank is?' — अंत में 'is' आएगा, 'where is the bank' नहीं)।",
+    "rules": [
+      "Q-A-S-M Order: Wh-word + Helping Verb + Subject + Main Verb → 'When does the bus leave?' | 'How long have you lived here?'",
+      "Yes/No Questions: Helping Verb + Subject + Main Verb → 'Are you coming?' | 'Do they accept UPI?' | 'Did she confirm?'",
+      "No Auxiliary in Statement? Add do / does / did! ('You work here' → 'Do you work here?').",
+      "Subject Questions (Who/What = doer): NO do/does/did → 'Who broke the vase?' vs Object question: 'Whom/Who did you invite?'",
+      "Indirect / Polite Questions: Normal statement order after the opener → 'Could you tell me what time the train arrives?' (NOT 'what time does the train arrive?').",
+      "Question Tags: Positive statement → negative tag; negative statement → positive tag ('You are from Surat, aren't you?' | 'She doesn't eat meat, does she?'). Avoid universal 'no?' at the end!"
+    ],
+    "examples": [
+      "What time does the interview start tomorrow? (कल इंटरव्यू कितने बजे शुरू होगा? — Q-A-S-M क्रम)",
+      "Could you tell me where the nearest metro gate is? (क्या आप मुझे बता सकते हैं कि नज़दीकी मेट्रो गेट कहाँ है? — indirect polite order)",
+      "Who sent this document to the client? (क्लाइंट को यह दस्तावेज़ किसने भेजा? — Subject question, no 'did')",
+      "Why didn't you join yesterday's call? (आप कल की कॉल में क्यों नहीं जुड़े? — negative question)",
+      "How long does it take to reach the airport? (एयरपोर्ट पहुँचने में कितना समय लगता है?)",
+      "You received my confirmation email, didn't you? (आपको मेरा कन्फर्मेशन ईमेल मिल गया, है न? — सही question tag)",
+      "Whose laptop is plugged in near the window? (खिड़की के पास किसका लैपटॉप चार्ज पर लगा है?)"
+    ],
+    "commonMistakes": [
+      "❌ Why you are late today? → ✅ Why are you late today? (Why: Auxiliary 'are' must come BEFORE subject 'you'.)",
+      "❌ Can you tell me where is the washroom? → ✅ Can you tell me where the washroom is? (Why: Indirect questions revert to statement word order.)",
+      "❌ Who did tell you this news? → ✅ Who told you this news? (Why: 'Who' is the subject here, so omit 'did'.)",
+      "❌ You are coming tomorrow, no? → ✅ You are coming tomorrow, aren't you? (Why: Use proper matching question tags in formal/clear English.)",
+      "❌ What means this word? → ✅ What does this word mean? (Why: Insert 'does' and keep 'mean' in base form.)"
+    ],
+    "dailyApplications": [
+      "Polite Requests to Strangers/Colleagues: Use indirect openers ('Do you know when...', 'Could you tell me how...').",
+      "Job Interviews: Ask crisp closing questions ('How do you measure success in the first 90 days?').",
+      "Customer Support & Banking: Clarify clearly ('Does this account charge a maintenance fee?').",
+      "Replacing 'no?' / 'isn't it?' Habit: Practice matching tags ('isn't it?', 'don't you?', 'didn't they?')."
+    ],
+    "exercisePrompt": "Rewrite all 3 cleanly:\n1) 'Where you bought that jacket?'\n2) 'Could you tell me when does the bank open?'\n3) Add the right tag: 'She speaks Marathi fluently, ___?'",
+    "exerciseAnswer": "1) 'Where did you buy that jacket?' (add 'did' + base form 'buy').\n2) 'Could you tell me when the bank opens?' (indirect question uses statement word order).\n3) doesn't she? (positive Present Simple verb 'speaks' → negative tag 'doesn't she?').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i01_present_perfect",
+    "chapterOrder": 9,
+    "topic": "Present Perfect vs Past Simple",
+    "level": "intermediate",
+    "englishExplanation": "Choosing between **Present Perfect** (`have/has + V3`) and **Past Simple** (`V2`) is the #1 test of intermediate English fluency. Both talk about the past, but they answer completely different mental questions:\n\n• **Present Perfect** builds a **bridge to the present**. Use it for (1) life experiences without saying *when* ('I have visited Kerala'), (2) recent actions with a visible result right now ('I have lost my keys' — so I can't enter now), (3) unfinished periods ('today', 'this week', 'so far'), and (4) situations that started in the past and **continue today** ('I have worked here since 2022').\n• **Past Simple** closes the door on a **finished past moment** ('yesterday', 'last month', 'in 2022', 'two hours ago'). The instant you mention a finished timestamp, switch immediately to Past Simple!",
+    "hindiExplanation": "Intermediate अंग्रेज़ी का सबसे महत्वपूर्ण अंतर है **Present Perfect** (`have/has + V3`) और **Past Simple** (`V2`)। दोनों भूतकाल से जुड़े हैं, पर उनका संदेश अलग है:\n\n• **Present Perfect**: जब काम का संबंध *आज/अभी* से हो — अनुभव ('मैं केरल गया हूँ'), हाल ही में हुआ काम जिसका असर अभी है ('मैंने चाबी खो दी है — अभी घर में नहीं घुस सकता'), या वह स्थिति जो पहले शुरू हुई और *अभी भी चल रही है* ('मैं 2022 से यहाँ काम कर रहा हूँ' → 'I have worked here since 2022')।\n• **Past Simple**: जैसे ही कोई *बीता हुआ तय समय* (yesterday, last year, in 2020) वाक्य में आए, तुरंत Past Simple लगाएँ — कभी 'I have met him yesterday' न कहें!",
+    "rules": [
+      "Present Perfect Formula: I/You/We/They + have + V3 | He/She/It + has + V3. (Negative: haven't/hasn't + V3).",
+      "NEVER mix Present Perfect with finished time words (yesterday, last week, ago, in 2019, when I was young). Always use Past Simple there!",
+      "Since vs For: 'since' + starting point (since 2021, since Monday, since morning) | 'for' + duration (for 3 years, for two hours, for a long time).",
+      "Been vs Gone: 'She has been to Goa' = visited and returned. 'She has gone to Goa' = still there right now.",
+      "Already / Yet / Just: 'already' in positives (earlier than expected), 'just' for moments ago, 'yet' at the end of negatives and questions ('Have you finished yet?').",
+      "Use Past Simple to follow up with details after opening with Present Perfect: 'I have tried South Indian filter coffee. I had it in Chennai last year.'"
+    ],
+    "examples": [
+      "I have completed the draft, so you can review it right now. (मैंने ड्राफ्ट पूरा कर लिया है, अब आप इसे देख सकते हैं। — अभी के लिए परिणाम)",
+      "I completed the draft yesterday afternoon. (मैंने कल दोपहर ड्राफ्ट पूरा किया था। — तय बीता समय = Past Simple)",
+      "We have lived in Ahmedabad for six years. (हम छह साल से अहमदाबाद में रह रहे हैं। — duration = 'for')",
+      "She has worked in this hospital since April 2022. (वह अप्रैल 2022 से इस अस्पताल में काम कर रही है। — starting point = 'since')",
+      "Have you ever spoken at a public event? — Yes, I spoke at my college fest in 2023. (सामान्य अनुभव = Present Perfect; तय साल = Past Simple)",
+      "The delivery hasn't arrived yet. (डिलीवरी अभी तक नहीं आई है। — negative + 'yet')",
+      "Rahul has been to Ladakh twice, so he knows the routes well. (राहुल दो बार लद्दाख होकर आ चुका है। — 'been' = गया और लौट आया)"
+    ],
+    "commonMistakes": [
+      "❌ I have graduated in 2021. → ✅ I graduated in 2021. (Why: 'in 2021' is a finished timestamp; cannot use Present Perfect.)",
+      "❌ I am working here since 2020. → ✅ I have worked / have been working here since 2020. (Why: Actions starting in the past and continuing now require Perfect tense.)",
+      "❌ Did you finish the report yet? (formal British) / Better: ✅ Have you finished the report yet? (Standard neutral form for unfinished 'today/yet'.)",
+      "❌ I have lived here since five years. → ✅ I have lived here for five years. (Why: 'five years' is a duration, not a starting point.)",
+      "❌ He has gone to Mumbai three times in his life. → ✅ He has been to Mumbai three times. (Use 'been' for completed visits.)"
+    ],
+    "dailyApplications": [
+      "Job Interviews: Open with experience ('I have managed cross-functional teams'), then tell the specific story in Past Simple ('In 2024, I launched...').",
+      "Status Emails: 'I have attached the revised invoice' / 'We haven't received approval yet.'",
+      "Tracking Tenure Clearly: Always pair 'since' with a year/date and 'for' with a count of years/months.",
+      "Customer Updates: Distinguish 'It has been shipped' (current status) from 'It shipped at 2 PM' (exact time)."
+    ],
+    "exercisePrompt": "Choose the right tense and preposition:\n1) I ___ (have met / met) him at a conference last December.\n2) They have known each other ___ (since / for) ten years.\n3) Fix the error: 'She has sent the parcel two hours ago.'",
+    "exerciseAnswer": "1) met ('last December' is a finished past time).\n2) for ('ten years' is a duration, not a starting point).\n3) 'She sent the parcel two hours ago.' ('ago' always forces Past Simple).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i02_prepositions_time_place",
+    "chapterOrder": 10,
+    "topic": "Prepositions: At, On, In",
+    "level": "intermediate",
+    "englishExplanation": "The trio **at, on, in** works like a **camera zoom lens** moving from the broadest container to the sharpest pinpoint — and amazingly, the **same visual logic works for both TIME and PLACE**!\n\n• **IN (Broad / Enclosed):** large spans of time (years, months, centuries, seasons, morning/afternoon/evening) and enclosed 3D spaces (cities, countries, rooms, cars, boxes).\n• **ON (Medium / Surface):** specific calendar dates, days of the week, and flat 2D surfaces (tables, walls, floors, streets, screens, plus large public transit you can walk inside like buses, trains, flights!).\n• **AT (Pinpoint / Exact Point):** exact clock times, meal times, night/noon/midnight, and specific addresses, events, or coordinates (at the gate, at the desk, at the meeting).",
+    "hindiExplanation": "**At, On, In** को हिन्दी के 'पर / में' से सीधे अनुवाद करके नहीं सीखा जा सकता। इन्हें एक **ज़ूम कैमरे** की तरह समझिए — सबसे बड़े घेरे से सबसे सटीक बिंदु तक!\n\n• **IN (बड़ा / बंद जगह):** महीने, साल, मौसम (in July, in 2026, in winter) और शहर/देश/कमरा/कार (in India, in Jaipur, in the car)।\n• **ON (तारीख / सतह):** दिन, तारीख (on Monday, on 15th August) और सतह/सड़क/ट्रेन/बस (on the table, on MG Road, on the train)।\n• **AT (सटीक बिंदु):** घड़ी का समय (at 7:30 AM, at night) और खास पॉइंट/गेट/पता (at the gate, at the station, at home)।",
+    "rules": [
+      "TIME — IN: years (in 2026), months (in October), seasons (in monsoon), decades, parts of day (in the morning/afternoon/evening), and 'how soon' (in ten minutes).",
+      "TIME — ON: days (on Friday), dates (on 26 January), specific day + part of day (on Monday morning), special named days (on Diwali day, on my birthday).",
+      "TIME — AT: exact times (at 9:15 AM), at noon, at midnight, at night, at lunchtime, at the moment.",
+      "PLACE — IN: countries, states, cities, rooms, bags, books, cars/taxis ('in a cab').",
+      "PLACE — ON: surfaces (on the wall/floor/screen), floors of buildings (on the 3rd floor), roads (on Ring Road), buses/trains/planes/ships ('on the metro').",
+      "PLACE — AT: exact spots/buildings as functions (at the airport, at the desk, at work, at school, at home, at the traffic signal).",
+      "Zero Preposition Rule: NEVER put at/on/in before 'last, next, this, every, today, tomorrow, yesterday': 'See you next Monday' (NOT 'on next Monday')."
+    ],
+    "examples": [
+      "The webinar begins at 7:00 PM on Friday, 14th August, in the evening. (वेबिनार शुक्रवार 14 अगस्त को शाम 7:00 बजे शुरू होगा। — तीनों का क्रम देखें!)",
+      "I met him on the metro while traveling in Bengaluru. (बेंगलुरु में सफ़र करते समय मैं उससे मेट्रो में मिला। — 'on the metro', 'in Bengaluru')",
+      "The office is on the fourth floor, right at the end of the corridor. (ऑफिस चौथी मंज़िल पर, गलियारे के ठीक अंत में है।)",
+      "Our flight lands in Delhi at midnight. (हमारी फ्लाइट आधी रात को दिल्ली में उतरती है।)",
+      "Let's discuss the budget next Tuesday instead of today. (चलो बजट पर आज के बजाय अगले मंगलवार चर्चा करते हैं। — 'next' के साथ 'on' नहीं)",
+      "She keeps her passport in a locked drawer at home. (वह अपना पासपोर्ट घर पर एक बंद दराज में रखती है।)",
+      "I will reach your office in fifteen minutes. (मैं पंद्रह मिनट के अंदर आपके ऑफिस पहुँच जाऊँगा। — 'in' = elapsed duration from now)"
+    ],
+    "commonMistakes": [
+      "❌ I will meet you on tomorrow / in last week. → ✅ I will meet you tomorrow / last week. (Why: Never use prepositions before today/tomorrow/last/next/every.)",
+      "❌ I was sitting in the bus. → ✅ I was sitting on the bus. (Standard idiom: 'on' for bus/train/plane/metro; 'in' for car/taxi/auto.)",
+      "❌ Call me on 6 PM. → ✅ Call me at 6 PM. (Why: Exact clock times always take 'at'.)",
+      "❌ She lives at Mumbai. → ✅ She lives in Mumbai. (Why: Large cities and states use 'in'; exact points/small venues use 'at'.)",
+      "❌ In Monday morning, we have a review. → ✅ On Monday morning, we have a review. (Whenever a day name appears, 'on' wins!)"
+    ],
+    "dailyApplications": [
+      "Calendar Invites & Scheduling: 'Let's sync on Thursday at 3:30 PM on Zoom / in Room B.'",
+      "Sharing Addresses Clearly: 'House 12, on MG Road, in Pune — wait at the main gate.'",
+      "Delivery & ETA Texts: 'Arriving in 10 minutes' vs 'At the lobby.'",
+      "Public Transit Updates: 'On the train', 'In a cab', 'At Platform 4.'"
+    ],
+    "exercisePrompt": "Fill in at, on, in, or Ø:\n1) The train departs ___ 6:45 AM ___ Tuesday morning.\n2) My wallet is ___ the desk ___ my room.\n3) We are traveling to Shimla ___ next month.",
+    "exerciseAnswer": "1) at 6:45 AM on Tuesday morning.\n2) on the desk in my room.\n3) Ø next month (no preposition before 'next').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i03_subject_verb_agreement",
+    "chapterOrder": 11,
+    "topic": "Subject-Verb Agreement",
+    "level": "intermediate",
+    "englishExplanation": "Subject-Verb Agreement means the verb MUST match the **true grammatical subject** — not the nearest noun sitting next to it! In long professional sentences, writers often get distracted by phrases stuck between the subject and verb (like 'of the employees', 'along with the manager', or 'in both cities') and accidentally pick the wrong verb form.\n\nMastering six tricky patterns — indefinite pronouns (*everyone, each, neither*), interrupting phrases (*as well as*), collective nouns (*team, committee*), *either...or / neither...nor* proximity rules, *there is/are*, and singular measurements/money — removes 95% of agreement errors from emails, essays, and competitive exams.",
+    "hindiExplanation": "Subject-Verb Agreement का अर्थ है कि क्रिया (verb) हमेशा **असली मुख्य कर्ता (true subject)** के अनुसार होनी चाहिए — न कि उसके बगल में लिखे किसी अन्य शब्द के अनुसार!\n\nज़्यादातर गलतियाँ तब होती हैं जब कर्ता और verb के बीच लंबा phrase आ जाता है, जैसे 'The **quality** of these apples **is** good' (यहाँ subject 'apples' नहीं बल्कि 'quality' है!)। साथ ही 'everyone, everybody, each, either, neither' हमेशा **singular verb (is/has/V-s)** लेते हैं।",
+    "rules": [
+      "Ignore Interrupting Phrases: Find the core subject! 'The list of items IS ready' (subject = list, NOT items). Phrases like 'along with', 'together with', 'as well as', 'in addition to' DO NOT make a singular subject plural!",
+      "Indefinite Pronouns = SINGULAR: everyone, everybody, someone, anyone, nobody, each, every, either, neither → 'Everyone HAS a ticket' (NOT 'have').",
+      "Compound Subjects: 'A and B' takes PLURAL ('Tea and coffee are served'). Exception: one combined unit ('Bread and butter is my breakfast').",
+      "Either...or / Neither...nor Proximity Rule: Verb agrees with the CLOSEST subject → 'Neither the manager nor the interns ARE available.' / 'Neither the interns nor the manager IS available.'",
+      "'A number of' vs 'The number of': 'A number of students ARE absent' (plural = several). 'The number of errors IS low' (singular = the count).",
+      "Time, Distance & Money as One Unit = SINGULAR: 'Five lakh rupees IS a big amount.' | 'Ten kilometers IS a long walk.'"
+    ],
+    "examples": [
+      "The quality of these phone cameras has improved dramatically. (इन फ़ोन कैमरों की गुणवत्ता काफ़ी बेहतर हुई है। — subject = 'quality')",
+      "Everyone in both departments wants a flexible schedule. (दोनों विभागों में हर कोई लचीला शेड्यूल चाहता है। — 'everyone' = singular)",
+      "The CEO, along with her advisors, is attending the summit. (सीईओ अपने सलाहकारों के साथ सम्मेलन में भाग ले रही हैं। — 'along with' does not pluralize)",
+      "Neither the cables nor the adapter is working properly. (न तो केबल और न ही एडॉप्टर ठीक से काम कर रहा है। — closest subject = 'adapter')",
+      "A number of applicants have already submitted their portfolios. (कई आवेदकों ने पहले ही अपने पोर्टफोलियो जमा कर दिए हैं।)",
+      "The number of active users has doubled this year. (सक्रिय उपयोगकर्ताओं की संख्या इस साल दोगुनी हो गई है।)",
+      "Two hours is enough time to finish this module. (इस मॉड्यूल को पूरा करने के लिए दो घंटे पर्याप्त समय हैं।)"
+    ],
+    "commonMistakes": [
+      "❌ Each of the candidates have submitted a resume. → ✅ Each of the candidates has submitted a resume. (Why: Subject is 'Each', always singular.)",
+      "❌ One of my friend live in Goa. → ✅ One of my friends lives in Goa. (Why: 'One of' + PLURAL noun + SINGULAR verb!)",
+      "❌ The manager as well as the interns are on leave. → ✅ The manager as well as the interns is on leave.",
+      "❌ There is many reasons to stay calm. → ✅ There are many reasons to stay calm. (Why: Real subject after 'there' is plural 'reasons'.)",
+      "❌ Neither of the two options are ideal. → ✅ Neither of the two options is ideal."
+    ],
+    "dailyApplications": [
+      "Formal Reports & Presentations: Keep 'the total of...', 'each of...', and 'one of the...' grammatically airtight.",
+      "Competitive Exams (SSC, Bank, CAT, IELTS): Agreement is among the top 3 tested error-spotting rules.",
+      "Team Emails: Write 'The team is aligned' (acting together) and 'Everyone has received the link' crisply.",
+      "Budget & Timeline Reviews: 'Fifty thousand rupees is approved' / 'Three weeks is tight.'"
+    ],
+    "exercisePrompt": "Pick the correct verb:\n1) One of the servers ___ (is / are) offline right now.\n2) Neither the captain nor the players ___ (was / were) late.\n3) The number of complaints ___ (has / have) dropped sharply.",
+    "exerciseAnswer": "1) is (subject is 'One', not 'servers').\n2) were (verb agrees with the closer plural subject 'players').\n3) has ('The number of' refers to a single count → singular).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i04_modal_verbs",
+    "chapterOrder": 12,
+    "topic": "Modals: Can, Could, Should, Must",
+    "level": "intermediate",
+    "englishExplanation": "Modal verbs (`can, could, may, might, should, ought to, must, have to, would`) add **attitude, politeness, possibility, advice, or obligation** to a main verb. They are essential for sounding respectful and tactful at work — saying 'Send me the file' sounds blunt, while 'Could you send me the file?' sounds calm and professional.\n\nNotice two golden mechanical rules: modals NEVER change form for he/she/it (no '-s'), and they are ALWAYS followed directly by a bare base verb (NO 'to'!). Even subtler: compare **must not** (strictly forbidden!) with **do not have to** (optional — no obligation!). Confusing these two can change the entire meaning of a policy or instruction.",
+    "hindiExplanation": "Modal verbs (`can, could, may, might, should, must, have to, would`) मुख्य क्रिया के साथ **सभ्यता, संभावना, सलाह, अनुमति या अनिवार्यता** का भाव जोड़ती हैं। ऑफिस और रोज़ की बातचीत में विनम्र और स्पष्ट दिखने के लिए modals बेहद ज़रूरी हैं।\n\nदो पक्के नियम: (1) modals के साथ कभी '-s' नहीं लगता ('He cans' ❌)। (2) modals के तुरंत बाद हमेशा bare V1 आता है ('must to go' ❌, 'must go' ✅)। और खास अंतर याद रखें: **must not** = सख्त मना है; **don't have to** = ज़रूरी नहीं है (आपकी मर्ज़ी)।",
+    "rules": [
+      "Core Structure: Subject + Modal + V1 (bare infinitive, NO 'to', NO '-s', NO '-ed'). Exception phrase: 'have to' and 'ought to' include 'to'.",
+      "Politeness Ladder (Requests): 'Give me...' (blunt) → 'Can you...?' (casual) → 'Could you...?' (polite professional) → 'Would you mind + V-ing...?' (very polite).",
+      "Permission & Possibility: 'may' (formal permission / 40% chance), 'might' (smaller chance ~25%), 'could' (past ability OR polite suggestion/possibility).",
+      "Advice: 'should' / 'ought to' (good recommendation). Past regret: 'should have + V3' ('I should have backed up the file').",
+      "Obligation vs Prohibition: 'must' (internal/strong rule) vs 'have to' (external rule). CRITICAL: 'must not' = FORBIDDEN! 'don't have to' = NOT NECESSARY (optional).",
+      "Deduction: 'must be' = almost certainly true ('You must be tired after that trip'). 'can't be' = almost certainly impossible."
+    ],
+    "examples": [
+      "Could you please review this draft before 4 PM? (क्या आप कृपया शाम 4 बजे से पहले इस ड्राफ्ट की समीक्षा कर सकते हैं? — विनम्र ऑफिस अनुरोध)",
+      "Passengers must not stand near the open metro doors. (यात्रियों को खुले मेट्रो दरवाज़ों के पास बिल्कुल नहीं खड़ा होना चाहिए। — सख्त मनाही)",
+      "You don't have to print the ticket; a PDF on your phone works. (आपको टिकट प्रिंट करने की ज़रूरत नहीं है; फ़ोन पर PDF चल जाएगा। — वैकल्पिक)",
+      "We might face a brief delay if the rain gets heavier. (अगर बारिश तेज़ हुई तो थोड़ी देरी हो सकती है। — कम/मध्यम संभावना)",
+      "You should drink more water during peak summer heat. (तेज़ गर्मी में आपको अधिक पानी पीना चाहिए। — सलाह)",
+      "He should have informed the team before leaving early. (जल्दी निकलने से पहले उसे टीम को सूचित कर देना चाहिए था। — अतीत की सीख)",
+      "Would you mind lowering your volume slightly? (क्या आप कृपया आवाज़ थोड़ी धीमी करेंगे? — 'would you mind' + V-ing)"
+    ],
+    "commonMistakes": [
+      "❌ She must to submit the form today. → ✅ She must submit the form today. (Why: Never put 'to' after pure modals like must/can/should/could.)",
+      "❌ He cans speak three languages. → ✅ He can speak three languages. (Why: Modals never take '-s' for third-person singular.)",
+      "❌ You mustn't come if you are tired. (meaning optional) → ✅ You don't have to come if you are tired. (Why: 'mustn't' sounds like you are forbidding them!)",
+      "❌ Could you able to help me? → ✅ Could you help me? / Will you be able to help me? (Never combine 'can/could' with 'be able to'.)",
+      "❌ I should studied harder. → ✅ I should have studied harder. (Past advice/regret uses 'should have + V3'.)"
+    ],
+    "dailyApplications": [
+      "Polite Workplace Requests: Replace 'Send ASAP' with 'Could you share this when you have a moment?'",
+      "Clear Policies & Rules: Use 'must not' for safety bans and 'don't have to' for optional steps.",
+      "Diplomatic Disagreement: 'That might not scale well' sounds calmer than 'That will fail.'",
+      "Retrospectives & Coaching: 'We should have tested that edge case earlier.'"
+    ],
+    "exercisePrompt": "Choose the right modal expression:\n1) Entry is free, so you ___ (mustn't / don't have to) buy a pass.\n2) You ___ (must / should) wear a seatbelt — it is mandatory by law.\n3) Fix the error: 'He can to drive a car very safely.'",
+    "exerciseAnswer": "1) don't have to (no obligation, it's free).\n2) must (strong legal obligation).\n3) 'He can drive a car very safely.' (remove 'to' after modal 'can').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i05_active_passive_voice",
+    "chapterOrder": 13,
+    "topic": "Active vs Passive Voice",
+    "level": "intermediate",
+    "englishExplanation": "Voice controls what takes center stage in a sentence. In **Active Voice**, the *doer* leads ('The engineer fixed the bug'). In **Passive Voice**, the *receiver/action* leads ('The bug was fixed this morning') — either because the doer is unknown, obvious, less important, or deliberately diplomatic.\n\nGreat writers prefer **Active Voice** most of the time because it is shorter, clearer, and owns responsibility. Switch to **Passive Voice** strategically for formal news, scientific processes, legal notices, and tactful error reports ('A mistake was made in the invoice' sounds less blaming than 'You messed up the invoice').",
+    "hindiExplanation": "Active और Passive Voice वाक्य का मुख्य केंद्र (focus) बदलते हैं। **Active Voice** में काम करने वाला (doer) आगे रहता है ('इंजीनियर ने बग ठीक किया')। **Passive Voice** में काम या उस वस्तु पर ज़ोर होता है जिस पर काम हुआ ('बग सुबह ठीक कर दिया गया')।\n\nहमेशा याद रखें: हर Passive वाक्य की पहचान है **`be` का सही रूप (is/am/are/was/were/been/being) + क्रिया का तीसरा रूप (V3)**! जब काम करने वाला अज्ञात हो, स्पष्ट हो, या आप किसी पर सीधा दोष न लगाना चाहें, तब Passive बहुत काम आता है।",
+    "rules": [
+      "Core Passive Formula: Object becomes Subject + form of BE + V3 (past participle) + [optional: by + agent].",
+      "Tense Map: Present Simple → am/is/are + V3 | Past Simple → was/were + V3 | Present Continuous → am/is/are + being + V3 | Present Perfect → has/have + been + V3 | Future/Modals → will/can/must + be + V3.",
+      "Only TRANSITIVE verbs (verbs with an object like 'write, build, send') can become passive! Intransitive verbs ('happen, arrive, sleep, die, occur') have NO passive form ('It was happened' ❌).",
+      "Drop 'by someone/by people' when obvious or unimportant: 'My phone was stolen' (NOT 'by someone').",
+      "Use Active for crisp leadership & emails; use Passive for processes, science, news, and diplomatic feedback."
+    ],
+    "examples": [
+      "Active: Our team deploys updates every Friday. → Passive: Updates are deployed every Friday. (अपडेट हर शुक्रवार को जारी किए जाते हैं। — प्रक्रिया पर ज़ोर)",
+      "The road near the bridge is being repaired this week. (इस हफ्ते पुल के पास वाली सड़क की मरम्मत हो रही है। — Continuous passive: is being + V3)",
+      "Three new metro stations have been inaugurated in the city. (शहर में तीन नए मेट्रो स्टेशनों का उद्घाटन किया गया है। — Present Perfect passive)",
+      "Your refund will be processed within five working days. (आपका रिफंड पाँच कार्यदिवसों में प्रोसेस हो जाएगा। — Modal/Future passive)",
+      "Rice is grown across the coastal plains of India. (भारत के तटीय मैदानों में चावल उगाया जाता है। — सामान्य तथ्य)",
+      "A minor error was noticed in the February invoice. (फ़रवरी के बिल में एक छोटी त्रुटि देखी गई। — विनम्र/निष्पक्ष भाषा)",
+      "All records must be verified before approval. (मंज़ूरी से पहले सभी रिकॉर्ड सत्यापित किए जाने चाहिए।)"
+    ],
+    "commonMistakes": [
+      "❌ The accident was happened yesterday. → ✅ The accident happened yesterday. (Why: 'happen' is intransitive; it can never be passive.)",
+      "❌ The report was send on Monday. → ✅ The report was sent on Monday. (Why: Passive ALWAYS requires V3 past participle, not V1.)",
+      "❌ The bridge is building now. → ✅ The bridge is being built now. (Why: Bridges don't build themselves! Use continuous passive 'is being + V3'.)",
+      "❌ Overusing Passive in resumes: 'Tasks were done by me.' → ✅ 'I automated weekly billing reports, saving 6 hours/week.' (Active verbs show ownership.)"
+    ],
+    "dailyApplications": [
+      "Customer Support & Banking: 'Your request has been logged and will be resolved shortly.'",
+      "Scientific & Technical Writing: 'The sample was heated to 80°C for ten minutes.'",
+      "Polite Conflict Handling: 'The deadline was missed' lowers blame while focusing on the fix.",
+      "News Reading & Exams: Converting Active ↔ Passive accurately sharpens tense control."
+    ],
+    "exercisePrompt": "Convert to Passive Voice (or fix the error):\n1) Active: 'The technician repaired the AC yesterday.' → Passive?\n2) Active: 'They are painting the classroom right now.' → Passive?\n3) Fix the error: 'The meeting was cancelled by nobody know why / What was happened?'",
+    "exerciseAnswer": "1) 'The AC was repaired (by the technician) yesterday.'\n2) 'The classroom is being painted right now.' (continuous passive = is being + V3).\n3) 'What happened?' ('happen' cannot be used in passive voice).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i06_gerunds_infinitives",
+    "chapterOrder": 14,
+    "topic": "Gerunds (V-ing) vs Infinitives (to + V)",
+    "level": "intermediate",
+    "englishExplanation": "When two verbs sit side by side in English, the **first verb dictates the shape of the second**: either a **gerund** (`V-ing`, acting like a noun/activity) or a **full infinitive** (`to + V1`, often pointing toward a goal, decision, or future action). Unfortunately, Hindi uses '-ना' for both ('पढ़ना पसंद है / पढ़ना चाहता हूँ'), so learners have to group English verbs deliberately.\n\nEven more interesting: a handful of common verbs (`remember, stop, forget, try`) **change their entire meaning** depending on whether you follow them with `-ing` or `to + V`! For example, 'I stopped smoking' means I quit the habit forever; 'I stopped to smoke' means I paused walking in order to have a cigarette.",
+    "hindiExplanation": "जब एक ही वाक्य में दो क्रियाएँ (verbs) आती हैं, तो पहली क्रिया तय करती है कि दूसरी क्रिया **Gerund (V-ing)** बनेगी या **Infinitive (to + V1)**। हिन्दी में दोनों में '-ना' लगता है, इसलिए यह अंतर जानबूझकर सीखना पड़ता है।\n\nगोल्डन ट्रिक: किसी भी **preposition (in, on, at, of, for, about, without, before, after)** के तुरंत बाद अगर क्रिया आए तो **99% समय V-ing** ही लगेगा ('interested in learning', 'thank you for helping')! साथ ही `remember, forget, stop, try` के बाद रूप बदलने पर मतलब ही बदल जाता है।",
+    "rules": [
+      "Always GERUND (V-ing) after: enjoy, avoid, finish, mind, suggest, recommend, keep, practice, consider, admit, deny, quit, risk, spend time.",
+      "Always INFINITIVE (to + V1) after: want, need, decide, plan, hope, promise, refuse, agree, offer, learn, manage, afford, expect, choose, fail.",
+      "Golden Preposition Rule: After ANY preposition (of, in, on, at, for, about, without, instead of, look forward to) → ALWAYS V-ing! Note: 'to' in 'look forward to' and 'used to (accustomed)' is a PREPOSITION → 'I look forward to meeting you.'",
+      "Gerund as Subject: Activities at the start of a sentence take V-ing + singular verb ('Learning consistently builds fluency').",
+      "Meaning-Changing Pairs: 'stop doing' (quit habit) vs 'stop to do' (pause in order to do). | 'remember doing' (recall past memory) vs 'remember to do' (don't forget future task). | 'try doing' (experiment) vs 'try to do' (make effort).",
+      "To give PURPOSE ('in order to'), always use 'to + V1' — never 'for + V-ing' ('I came to learn' NOT 'for learning' ❌)."
+    ],
+    "examples": [
+      "She suggested taking a short break before the final review. (उसने अंतिम समीक्षा से पहले छोटा ब्रेक लेने का सुझाव दिया। — suggest + V-ing)",
+      "We decided to postpone the outdoor event due to rain. (हमने बारिश के कारण बाहरी कार्यक्रम टालने का फैसला किया। — decide + to + V1)",
+      "I look forward to hearing from you soon. (मैं जल्द ही आपसे जवाब मिलने की प्रतीक्षा कर रहा हूँ। — 'to' यहाँ preposition है → V-ing!)",
+      "Please remember to lock the balcony door before sleeping. (सोने से पहले बालकनी का दरवाज़ा बंद करना याद रखना। — future task = to + V1)",
+      "I clearly remember locking the door ten minutes ago. (मुझे साफ़ याद है कि मैंने दस मिनट पहले दरवाज़ा बंद किया था। — past memory = V-ing)",
+      "He stopped to drink water halfway through the run. (वह दौड़ के बीच में पानी पीने के लिए रुका। — pause in order to)",
+      "Speaking daily without fear improves confidence faster than memorizing rules. (बिना डर रोज़ बोलना नियम रटने से तेज़ी से आत्मविश्वास बढ़ाता है।)"
+    ],
+    "commonMistakes": [
+      "❌ I look forward to meet you next week. → ✅ I look forward to meeting you next week. (Top business-email mistake! 'to' is a preposition here.)",
+      "❌ I went to the library for studying. → ✅ I went to the library to study. (Why: Express personal purpose using 'to + V1', not 'for + V-ing'.)",
+      "❌ He suggested me to apply early. → ✅ He suggested applying early. / He suggested that I apply early. ('suggest' never takes 'person + to + V1'.)",
+      "❌ I enjoy to travel by train. → ✅ I enjoy traveling by train. ('enjoy' is always followed by V-ing.)",
+      "❌ She is used to wake up early. → ✅ She is used to waking up early. ('be used to' = accustomed to + V-ing.)"
+    ],
+    "dailyApplications": [
+      "Professional Email Sign-offs: Close accurately with 'I look forward to working with you / hearing from you.'",
+      "Explaining Goals Clearly: 'I joined this team to build reliable products' (purpose = to + V1).",
+      "Giving Suggestions Politely: 'I recommend double-checking the numbers' (recommend + V-ing).",
+      "Daily Reminders vs Memories: Sharply distinguish 'Don't forget to send' vs 'I forgot sending it.'"
+    ],
+    "exercisePrompt": "Choose V-ing or to + V1:\n1) He promised ___ (calling / to call) before 8 PM.\n2) Thank you for ___ (helping / to help) with the setup.\n3) I look forward to ___ (receive / receiving) your feedback.",
+    "exerciseAnswer": "1) to call ('promise' + to + V1).\n2) helping (preposition 'for' + V-ing).\n3) receiving ('to' inside 'look forward to' is a preposition → V-ing).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i07_comparatives_superlatives",
+    "chapterOrder": 15,
+    "topic": "Comparatives & Superlatives",
+    "level": "intermediate",
+    "englishExplanation": "Comparatives compare **two** things ('faster than', 'more reliable than'), while Superlatives single out the **extreme in a group of three or more** ('the fastest', 'the most reliable'). The core rule depends on **syllable length**, plus a small set of irregular adjectives you simply memorize.\n\nBeyond the basics, intermediate speakers unlock precision using **modifiers** (`much/far/slightly + comparative`), **equal comparisons** (`as + base adjective + as`), and **proportional trends** (`The more you practice, the faster you improve`). Never double up `-er` with `more` or `-est` with `most`!",
+    "hindiExplanation": "दो चीज़ों की तुलना के लिए **Comparative** (`faster than`, `more useful than`) और तीन या ज़्यादा में सबसे ऊपर/नीचे दिखाने के लिए **Superlative** (`the fastest`, `the most useful`) का उपयोग होता है।\n\nदो सबसे आम गलतियाँ: (1) कभी **double comparison** न करें ('more better' या 'most fastest' ❌)। (2) **'than'** और **'then'** में फ़र्क रखें — तुलना में हमेशा **'than'** आता है! बराबरी दिखाने के लिए `as + मूल शब्द + as` का उपयोग करें।",
+    "rules": [
+      "Short Adjectives (1 syllable, or 2 ending in -y): add -er / -est (fast → faster → the fastest; easy → easier → the easiest; big → bigger → the biggest).",
+      "Long Adjectives (2+ syllables like useful, reliable, expensive, confident): use more / the most (more reliable → the most reliable).",
+      "Key Irregulars: good → better → the best | bad → worse → the worst | far → farther/further → the farthest/furthest | little → less → the least | many/much → more → the most.",
+      "NEVER Double-Compare: ❌ more easier, ❌ more better, ❌ the most smartest.",
+      "Equal Comparisons: as + base adjective + as ('This phone is as fast as that one'). Negative: not as/so + adjective + as.",
+      "Proportional Structure: 'The + comparative..., the + comparative...' → 'The clearer your goal, the stronger your focus.'",
+      "Always include 'THE' before superlatives and 'THAN' after comparatives (never 'then'!)."
+    ],
+    "examples": [
+      "This route is slightly longer than the highway, but far less crowded. (यह रास्ता हाईवे से थोड़ा लंबा है, पर काफ़ी कम भीड़ वाला है। — modifiers 'slightly' & 'far')",
+      "She is the most organized coordinator on our team. (वह हमारी टीम की सबसे व्यवस्थित कोऑर्डिनेटर है।)",
+      "The more consistently you read, the wider your vocabulary becomes. (आप जितनी निरंतरता से पढ़ेंगे, आपकी शब्दावली उतनी ही विस्तृत होगी।)",
+      "Today's weather is not as humid as yesterday's. (आज का मौसम कल जितना उमस भरा नहीं है। — equal comparison)",
+      "Choosing accuracy is better than rushing carelessly. (जल्दबाज़ी से बेहतर है सटीकता चुनना। — 'than', not 'then')",
+      "Of all the apps we tested, this one is the easiest to learn. (हमने जितने भी ऐप टेस्ट किए, उनमें यह सीखने में सबसे आसान है।)",
+      "His second interview went much worse than he expected. (उसका दूसरा इंटरव्यू उसकी उम्मीद से काफ़ी खराब रहा।)"
+    ],
+    "commonMistakes": [
+      "❌ This phone is more better than the old one. → ✅ This phone is much better than the old one. (Why: Never combine 'more' with an irregular comparative like 'better'.)",
+      "❌ Mumbai is bigger then Pune. → ✅ Mumbai is bigger than Pune. (Why: 'then' refers to time/sequence; 'than' is for comparison.)",
+      "❌ He is smartest student in class. → ✅ He is the smartest student in class. (Why: Superlatives normally require 'the'.)",
+      "❌ She is as taller as her sister. → ✅ She is as tall as her sister. (Why: Inside 'as...as', always keep the base adjective.)",
+      "❌ This is the most best moment. → ✅ This is the best moment."
+    ],
+    "dailyApplications": [
+      "Product & Vendor Evaluations: Compare pricing, speed, and reliability with nuance ('far more scalable', 'slightly costlier').",
+      "Interview Insights: Compare solutions smoothly using 'compared to', 'more efficient than', 'the most practical'.",
+      "Describing Growth & Progress: 'The earlier we test, the fewer bugs reach users.'",
+      "Casual Recommendations: 'This cafe is as good as the expensive one down the road.'"
+    ],
+    "exercisePrompt": "Correct or fill in each sentence:\n1) This explanation is ___ (more clear / clearer / more clearer) than the last one.\n2) Fix: 'He runs as faster as a professional athlete.'\n3) Combine using 'The + comp..., the + comp...': 'You practice more. You speak smoothly.'",
+    "exerciseAnswer": "1) clearer (one-syllable adjective 'clear' takes -er; never 'more clearer').\n2) 'He runs as fast as a professional athlete.' (base form inside 'as...as').\n3) 'The more you practice, the more smoothly you speak.'",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_i08_reported_speech",
+    "chapterOrder": 16,
+    "topic": "Direct & Indirect (Reported) Speech",
+    "level": "intermediate",
+    "englishExplanation": "Reported (Indirect) speech lets you accurately pass on what someone else said, asked, or requested without putting quotation marks around their exact words. When the reporting verb is in the past (`said, told, asked`), three things typically shift: **pronouns**, **verb tenses (one step back — backshift)**, and **time/place words** (`today → that day`, `tomorrow → the next day`, `here → there`).\n\nTwo high-value distinctions elevate your accuracy: (1) **`say` vs `tell`**: you `tell someone` something, you `say` something (to someone) — never say 'He told that...'; and (2) **universal truths stay in Present** even after past reporting verbs ('The teacher said that water boils at 100°C').",
+    "hindiExplanation": "Reported (Indirect) Speech से हम किसी दूसरे की कही हुई बात अपने शब्दों में आगे पहुँचाते हैं। जब reporting verb भूतकाल में हो (`said, told, asked`), तो तीन चीज़ें बदलती हैं: **सर्वनाम (pronouns)**, **tense एक कदम पीछे (backshift)**, और **समय/स्थान के शब्द** (`today → that day`, `tomorrow → the next day`, `here → there`)।\n\nखास अंतर: **`tell` के बाद किसी व्यक्ति का नाम/सर्वनाम होना ज़रूरी है** ('He told *me* that...'), जबकि **`say` के बाद सीधे बात आ सकती है** ('He said that...')। 'He told that...' ❌ कहना आम गलती है!",
+    "rules": [
+      "Backshift (when reporting verb is PAST): Present Simple → Past Simple | Present Continuous → Past Continuous | Past Simple / Present Perfect → Past Perfect (had + V3) | will → would | can → could | may → might.",
+      "Say vs Tell: SAY (+ to person) + that... ('She said to me that...'). TELL + person + that... ('She told me that...'). NEVER 'told to me' or 'told that' without a person!",
+      "Time & Place Shifts: now → then | today → that day | yesterday → the previous day / the day before | tomorrow → the next day / the following day | this → that | here → there.",
+      "Reported Questions: Use statement word order (NO do/does/did!) + 'if/whether' for yes/no questions → 'He asked if I lived in Delhi' (NOT 'if did I live').",
+      "Reported Commands & Requests: reporting verb (told/asked/advised/reminded) + person + to + V1 ('She asked me to wait'). Negative: 'not to + V1'.",
+      "No Backshift Exception: Skip tense shift for facts still true today or universal truths ('She said she lives in Jaipur' — still true!)."
+    ],
+    "examples": [
+      "Direct: \"I will send the contract tomorrow.\" → Indirect: He said that he would send the contract the next day. (will → would, tomorrow → the next day)",
+      "Direct: \"Are you joining the call?\" → Indirect: Priya asked whether I was joining the call. (statement order + whether)",
+      "Direct: \"Please don't share this password.\" → Indirect: IT advised us not to share that password. (negative request → not to + V1)",
+      "Direct: \"We have finished testing.\" → Indirect: The team told me that they had finished testing. (Present Perfect → Past Perfect)",
+      "She said (that) she couldn't attend due to travel. (can't → couldn't)",
+      "Our teacher explained that light travels faster than sound. (वैज्ञानिक सत्य — tense नहीं बदला)",
+      "He asked me where the conference hall was. (NO 'was the conference hall')"
+    ],
+    "commonMistakes": [
+      "❌ He told that he is busy. → ✅ He told me that he was busy. / He said that he was busy. (Why: 'told' requires a listener/object.)",
+      "❌ She said me the truth. → ✅ She told me the truth. / She said the truth to me.",
+      "❌ He asked me where did I work. → ✅ He asked me where I worked. (Why: Reported questions drop 'do/does/did' and use statement order.)",
+      "❌ She told me to not worry. → ✅ She told me not to worry. (Standard placement: 'not' BEFORE 'to'.)",
+      "❌ He said he will call me yesterday. → ✅ He said he would call me the next day."
+    ],
+    "dailyApplications": [
+      "Summarizing Meetings for Absent Colleagues: 'Ankita mentioned that the launch would move to Tuesday.'",
+      "Client Follow-ups & Handovers: Pass on requests cleanly ('The client asked us to revise slide 4').",
+      "Reporting Conversations Without Misquoting: Nail tense backshift and time expressions accurately.",
+      "Interview Storytelling: Quote mentors/managers crisply without clunky 'he told like...' fillers."
+    ],
+    "exercisePrompt": "Convert to Indirect Speech:\n1) Direct: Rohan said to me, \"I am working on the budget today.\"\n2) Direct: \"Did you lock the office?\" she asked.\n3) Fix: 'My friend told that he can help me tomorrow.'",
+    "exerciseAnswer": "1) 'Rohan told me that he was working on the budget that day.'\n2) 'She asked if/whether I had locked the office.'\n3) 'My friend told me that he could help me the next day.' (add 'me', shift 'can' → 'could', 'tomorrow' → 'the next day').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a01_conditionals",
+    "chapterOrder": 17,
+    "topic": "Zero, First, Second & Third Conditionals",
+    "level": "advanced",
+    "englishExplanation": "Conditionals (`If X, then Y`) express cause-and-effect, real planning, hypothetical imagination, and hindsight reflection. Choosing the right conditional tells your listener **how real or impossible** you think the situation is — a hallmark of sharp, nuanced, executive-level English.\n\nNotice the exact probability ladder across the four core types:\n• **Zero (100% always true):** science, rules, automatic habits.\n• **First (real & likely future):** actual plans, negotiations, warnings.\n• **Second (unreal / imaginary present or unlikely future):** brainstorming, advice, polite wishes.\n• **Third (impossible changed past):** lessons learned, regrets, post-mortems.\nPlus advanced speakers combine them into **Mixed Conditionals** to link a past choice to a present result!",
+    "hindiExplanation": "Conditionals (`If...`) यह दर्शाते हैं कि कोई शर्त कितनी *वास्तविक, संभावित, काल्पनिक या अतीत की* है। सही conditional चुनते ही आपकी अंग्रेज़ी सटीक और परिपक्व हो जाती है।\n\nचारों प्रकार की सीढ़ी:\n• **Zero (100% सत्य):** `If + V1, V1` (अगर बर्फ को गर्म करो, तो वह पिघल जाती है)।\n• **First (संभावित भविष्य):** `If + V1, will + V1` (अगर बारिश हुई, तो हम रुक जाएँगे)।\n• **Second (काल्पनिक वर्तमान):** `If + V2/were, would + V1` (अगर मेरे पास ज़्यादा समय होता, तो मैं गिटार सीखता)।\n• **Third (बीते समय का पछतावा/सबक):** `If + had + V3, would have + V3` (अगर हमने पहले टेस्ट किया होता, तो बग रुक जाता)।\nसबसे बड़ा नियम: **'If' वाले हिस्से में कभी 'would' या 'will' मत लगाओ!**",
+    "rules": [
+      "Zero Conditional (Always true): If + Present Simple, Present Simple. ('If you heat water to 100°C, it boils.')",
+      "First Conditional (Real future): If + Present Simple, will/can/may + V1. ('If we leave now, we'll catch the metro.')",
+      "Second Conditional (Hypothetical present/future): If + Past Simple (use 'were' for I/he/she/it formally), would/could/might + V1. ('If I were you, I would negotiate politely.')",
+      "Third Conditional (Unchangeable past): If + had + V3, would/could/might + have + V3. ('If we had left earlier, we wouldn't have missed the flight.')",
+      "Mixed Conditional (Past decision → Present result): 'If I had accepted that offer in 2022, I would be living in Singapore now.'",
+      "Ironclad Rule: NEVER put 'will' or 'would' directly inside the standard IF-clause! (❌ 'If I would have known...' → ✅ 'If I had known...')."
+    ],
+    "examples": [
+      "If you miss three consecutive payments, the account incurs a penalty. (Zero — नियम/परिणाम)",
+      "If the client signs off by Friday, we will start development on Monday. (First — वास्तविक कार्य-योजना)",
+      "If I were leading this project, I would simplify the onboarding flow first. (Second — काल्पनिक सलाह; 'were' formal choice)",
+      "If we had validated the input earlier, the outage would never have occurred. (Third — पिछली घटना का विश्लेषण)",
+      "Had I known about the traffic diversion, I would have taken the metro. (Formal inverted Third Conditional — 'If I had' → 'Had I')",
+      "If she had slept well last night, she wouldn't feel so exhausted right now. (Mixed — past cause → present result)",
+      "Unless you save a backup, you risk losing your edits. ('unless' = 'if not')"
+    ],
+    "commonMistakes": [
+      "❌ If I would have studied harder, I would pass. → ✅ If I had studied harder, I would have passed. (Why: Never put 'would have' inside the 'if' clause!)",
+      "❌ If it will rain, we will cancel the picnic. → ✅ If it rains, we will cancel the picnic.",
+      "❌ If I was you, I would take the course. → ✅ If I were you, I would take the course. (Formal subjunctive 'were' for hypothetical 'if I/he/she'.)",
+      "❌ Unless you don't hurry, you'll be late. → ✅ Unless you hurry, you'll be late. ('unless' already means 'if not', so avoid double negative!)"
+    ],
+    "dailyApplications": [
+      "Risk Planning & Negotiations: First Conditional maps real contingencies cleanly.",
+      "Diplomatic Advice: 'If I were in your position, I'd pause before deciding' softens advice wonderfully.",
+      "Post-Mortems & Root-Cause Reviews: Third Conditional analyzes missed steps constructively.",
+      "Strategic Essays & Debates: Mixed Conditionals show long-term consequences of past policies."
+    ],
+    "exercisePrompt": "Fix or complete all 3 sentences:\n1) If we ___ (had backed / would have backed) up the data, we wouldn't have lost it.\n2) Fix: 'If I will see him tomorrow, I will tell him.'\n3) Complete (Second Conditional): 'If our team ___ (have) more budget, we ___ (hire) a designer.'",
+    "exerciseAnswer": "1) had backed (Third Conditional: If + had + V3).\n2) 'If I see him tomorrow, I will tell him.'\n3) 'If our team had more budget, we would hire a designer.'",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a02_relative_clauses",
+    "chapterOrder": 18,
+    "topic": "Defining & Non-Defining Relative Clauses",
+    "level": "advanced",
+    "englishExplanation": "Relative clauses (`who, whom, whose, which, that, where, when`) let you merge choppy short sentences into crisp, connected prose. The single most subtle distinction in advanced punctuation is **defining (restrictive)** vs **non-defining (non-restrictive)** clauses — and one tiny pair of commas can completely change the factual meaning of a sentence!\n\nCompare: (1) 'My brother who lives in Pune is a doctor' (NO commas → implies I have multiple brothers, and this identifies the one in Pune). (2) 'My brother, who lives in Pune, is a doctor' (WITH commas → I only have one brother; living in Pune is just bonus information). Note also that **`that` is strictly forbidden inside comma-enclosed non-defining clauses**.",
+    "hindiExplanation": "Relative clauses (`who, whom, whose, which, that, where, when`) दो छोटे वाक्यों को मिलाकर परिपक्व और प्रवाहपूर्ण अंग्रेज़ी बनाते हैं।\n\nदो प्रकार को ध्यान से समझें:\n• **Defining (आवश्यक पहचान — कोई comma नहीं):** इसके बिना पता नहीं चलेगा हम *किस* की बात कर रहे हैं। इसमें `who/which/that` सब चल सकते हैं।\n• **Non-defining (अतिरिक्त जानकारी — दोनों तरफ comma):** हटाने पर भी मुख्य अर्थ पूरा रहता है। इसमें **`that` लगाना सख्त मना है** — केवल `who` या `which` ही लगेगा!",
+    "rules": [
+      "Pronoun Choice: who (people, subject), whom (people, formal object/after preposition), whose (possession — works for people AND things!), which (things/animals), that (people or things in DEFINING clauses only), where (places), when (times).",
+      "Defining Clause (essential, NO commas): 'The laptop that crashed yesterday is back in service.' You can omit the pronoun ONLY when it is the object: 'The book (that) you lent me is great.'",
+      "Non-Defining Clause (extra info, MANDATORY commas): 'ISRO, which was founded in 1969, launched Chandrayaan-3.' NEVER use 'that' here!",
+      "Preposition Placement: Casual: 'The team that I worked with.' Formal: 'The team with which I worked.' / 'The mentor to whom I wrote.'",
+      "Sentence-Level 'which': ', which' can refer back to an ENTIRE preceding clause ('He replied within five minutes, which surprised everyone'). Never use 'that' for this!"
+    ],
+    "examples": [
+      "The engineer who designed this bridge won a national award. (Defining — कोई comma नहीं, बताता है कौन-सा इंजीनियर)",
+      "Bengaluru, which is known as India's Silicon Valley, has a large startup ecosystem. (Non-defining — commas अनिवार्य, 'that' नहीं)",
+      "I spoke with the client whose order was delayed by customs. (possession → 'whose')",
+      "She declined the second offer, which surprised her colleagues. (', which' refers to the entire decision before it)",
+      "This is the conference hall where we held last year's summit. (place → 'where')",
+      "The colleague with whom I collaborated moved to Hyderabad. (formal 'with whom')",
+      "Employees who complete the safety module earn a verified certificate. (defining — identifies which employees)"
+    ],
+    "commonMistakes": [
+      "❌ Jaipur, that is called the Pink City, attracts millions of tourists. → ✅ Jaipur, which is called the Pink City, attracts millions of tourists. (Never use 'that' inside non-defining commas!)",
+      "❌ The candidate who I interviewed her was impressive. → ✅ The candidate whom/who I interviewed was impressive. (Do NOT repeat 'her' — 'who' already stands for her!)",
+      "❌ The office which I work is near the metro. → ✅ The office where I work (or 'in which I work') is near the metro.",
+      "❌ My father, that retired last year, teaches music. → ✅ My father, who retired last year, teaches music."
+    ],
+    "dailyApplications": [
+      "Executive Summaries & Articles: Combine short facts smoothly without repeating nouns.",
+      "Precision Legal/Policy Writing: Commas around a clause can alter legal scope drastically.",
+      "Formal Letters & Speeches: Use 'whose', 'in which', and 'to whom' cleanly.",
+      "Editing Essays: Check every ', that' in your draft — it should almost always be ', which'!"
+    ],
+    "exercisePrompt": "Fix the error or choose correctly:\n1) 'My laptop, that I bought in 2022, still runs fast.'\n2) 'The mentor who I met him yesterday gave great advice.'\n3) Combine using 'whose': 'I know a founder. Her startup serves rural clinics.'",
+    "exerciseAnswer": "1) 'My laptop, which I bought in 2022, still runs fast.' (use 'which' in non-defining clauses with commas).\n2) 'The mentor whom/who I met yesterday gave great advice.' (delete duplicate 'him').\n3) 'I know a founder whose startup serves rural clinics.'",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a03_discourse_markers",
+    "chapterOrder": 19,
+    "topic": "Discourse Markers & Connectors",
+    "level": "advanced",
+    "englishExplanation": "Discourse markers are the **signposts of persuasive writing and speaking**. They signal whether your next sentence is adding evidence (`moreover, furthermore`), showing contrast (`however, nevertheless, whereas, although`), proving cause-and-effect (`therefore, consequently, owing to`), or summarizing (`ultimately, in short`).\n\nThe biggest structural error advanced learners make is confusing **grammar categories**: **conjunctions** (`although, because, while, whereas`) join two clauses inside ONE sentence, **prepositions** (`despite, in spite of, because of, due to`) take a NOUN or V-ing (never a full clause!), and **conjunctive adverbs** (`however, therefore, moreover`) link TWO separate sentences (with a period or semicolon before and a comma after!).",
+    "hindiExplanation": "Discourse markers आपकी भाषा को छोटे-छोटे टूटे वाक्यों से उठाकर एक सुगठित, प्रभावशाली तर्क में बदल देते हैं।\n\nतीन व्याकरणिक समूहों को कभी आपस में न मिलाएँ:\n• **Conjunctions (Clause जोड़ने वाले):** `although, though, because, whereas` → पूरा वाक्य (Subject + Verb) लेते हैं।\n• **Prepositions (Noun / V-ing लेने वाले):** `despite, in spite of, because of, due to` → इनके बाद सीधे noun या V-ing आता है (कभी पूरा Subject + Verb नहीं!)।\n• **Adverbs (नया वाक्य शुरू करने वाले):** `however, therefore, moreover, nevertheless` → पहले full stop (.) या semicolon (;) और बाद में comma (,) ज़रूरी है!",
+    "rules": [
+      "Contrast — Conjunction (+ Subject + Verb): 'Although/Even though it rained heavily, the match continued.' (NEVER pair 'although' with 'but' in the same sentence!)",
+      "Contrast — Preposition (+ Noun / V-ing): 'Despite the heavy rain, the match continued.' (NEVER 'Despite of' ❌ — 'in spite of' has 'of', 'despite' does NOT!).",
+      "Contrast — Adverb (new sentence): 'The plan looked risky; however, early pilots succeeded.'",
+      "Cause & Effect: 'because/since/as' + clause | 'due to / owing to / because of' + noun | 'therefore / consequently / thus' (start new clause after ; or .).",
+      "Addition & Comparison: furthermore, moreover, in addition, likewise, similarly, on the other hand, whereas (direct contrast between two subjects).",
+      "Comma-Splice Trap: ❌ 'We tested twice, however the bug remained.' → ✅ 'We tested twice; however, the bug remained.' OR 'We tested twice. However, the bug remained.'"
+    ],
+    "examples": [
+      "Although the budget was tight, the team delivered a reliable product. (हालांकि बजट सीमित था, टीम ने एक विश्वसनीय उत्पाद तैयार किया। — 'but' नहीं!)",
+      "Despite facing heavy traffic, she reached the venue ten minutes early. (भारी ट्रैफ़िक का सामना करने के बावजूद वह दस मिनट पहले पहुँच गई। — 'despite' + V-ing)",
+      "The rollout was delayed; consequently, training shifted to next Monday. (रोलआउट टल गया; परिणामस्वरूप प्रशिक्षण अगले सोमवार को खिसक गया।)",
+      "North India sees sharp winter fog, whereas coastal cities stay mild. (उत्तर भारत में घना कोहरा पड़ता है, जबकि तटीय शहर हल्के रहते हैं।)",
+      "Owing to scheduled maintenance, online banking will pause at midnight. (निर्धारित रखरखाव के कारण ऑनलाइन बैंकिंग आधी रात को रुकेगी।)",
+      "Nevertheless, early adoption data looks promising across smaller towns. (फिर भी, छोटे शहरों में शुरुआती अपनाने के आँकड़े उत्साहजनक दिखते हैं।)",
+      "We missed the first deadline; however, the revised milestone was met early. (सही semicolon + comma विराम-चिह्न)"
+    ],
+    "commonMistakes": [
+      "❌ Although he worked hard, but he didn't qualify. → ✅ Although he worked hard, he didn't qualify. (Why: Never pair 'although' with 'but' — pick only ONE.)",
+      "❌ Despite of being tired, she finished the deck. → ✅ Despite being tired (OR In spite of being tired), she finished the deck.",
+      "❌ Because of it rained, the flight was delayed. → ✅ Because it rained / Because of the rain, the flight was delayed.",
+      "❌ The price rose, however demand remained high. → ✅ The price rose; however, demand remained high. (Avoid comma splices with 'however/therefore'.)",
+      "❌ 'Because' used after 'due to' carelessly: keep 'due to' before noun phrases only."
+    ],
+    "dailyApplications": [
+      "IELTS/CAT Essays & Debates: Score higher on coherence by pairing contrast, cause, and addition markers cleanly.",
+      "Executive Emails & Memos: Open bad news diplomatically with 'Due to...', 'However,...', 'Consequently,...'.",
+      "Group Discussions (GDs): Pivot smoothly using 'On the other hand', 'Nevertheless', 'While I agree that...'.",
+      "Clean Punctuation: Semicolon + however + comma instantly signals polished prose."
+    ],
+    "exercisePrompt": "Fix all 3 sentences:\n1) 'Although the app is free, but many users upgrade.'\n2) 'Despite of the delay, the passengers stayed calm.'\n3) 'Power failed for an hour, therefore the upload stopped.'",
+    "exerciseAnswer": "1) 'Although the app is free, many users upgrade.' (remove 'but').\n2) 'Despite the delay, the passengers stayed calm.' (remove 'of').\n3) 'Power failed for an hour; therefore, the upload stopped.' (use semicolon or full stop + comma).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a04_inversion_emphasis",
+    "chapterOrder": 20,
+    "topic": "Negative Inversion for Emphasis",
+    "level": "advanced",
+    "englishExplanation": "When you open a sentence with a **negative or restrictive adverb** (`Never, Rarely, Seldom, Hardly, Scarcely, Little, Not only, Under no circumstances, Only when`), English flips the subject and helping verb into **question order** — even though it is a statement! This technique, called **negative inversion**, lends unmistakable authority, drama, and polish to speeches, journalism, and formal writing.\n\nUse inversion sparingly — one or two well-placed inverted sentences in an essay or keynote create maximum punch without sounding stiff or theatrical.",
+    "hindiExplanation": "जब आप किसी वाक्य की शुरुआत **नकारात्मक या सीमित करने वाले शब्द** (`Never, Rarely, Seldom, Hardly, Little, Not only, Under no circumstances, Only after`) से करते हैं, तो ज़ोर (emphasis) देने के लिए वाक्य का क्रम **प्रश्न जैसा (helping verb + subject)** हो जाता है — भले ही अंत में full stop हो!\n\nसामान्य वाक्य: 'We have never seen such growth.'\nInverted वाक्य: '**Never have we seen** such growth.'\nयह नियम भाषण, लेखन, और प्रतियोगी परीक्षाओं (error spotting) में बेहद महत्वपूर्ण है।",
+    "rules": [
+      "Core Pattern: Negative/Restrictive Opener + Auxiliary (do/does/did/have/had/will/can/should) + Subject + Main Verb.",
+      "No Auxiliary? Insert do/does/did! Normal: 'He rarely misses a meeting.' → Inverted: 'Rarely DOES he miss a meeting.'",
+      "Classic Correlative Pairs: 'Not only... but also...' | 'Hardly/Scarcely had X when Y' | 'No sooner had X THAN Y' (Watch 'than' vs 'when'!).",
+      "Strong Warnings: 'Under no circumstances should you share your OTP.' | 'At no time did the team lose focus.'",
+      "Delayed Inversion ('Only after / Only when / Only by'): Flip the MAIN clause, NOT the 'only' clause! → 'Only after the audit ended DID we release the funds.'",
+      "Conditional Inversion (formal): 'Were I you...' (= If I were you), 'Had we known...' (= If we had known), 'Should you need help...' (= If you should need help)."
+    ],
+    "examples": [
+      "Never have I witnessed such calm teamwork during a crisis. (संकट में मैंने इतना शांत टीमवर्क कभी नहीं देखा।)",
+      "Not only did she solve the issue, but she also documented the fix. (उसने न केवल समस्या सुलझाई बल्कि समाधान का दस्तावेज़ भी बनाया।)",
+      "No sooner had the train stopped than passengers rushed toward the gate. (ट्रेन के रुकते ही यात्री गेट की ओर दौड़ पड़े। — 'no sooner... than')",
+      "Hardly had I stepped outside when the monsoon shower began. (मैं मुश्किल से बाहर निकला ही था कि बारिश शुरू हो गई। — 'hardly... when')",
+      "Rarely does a project finish ahead of schedule without clear planning. (सटीक योजना के बिना शायद ही कोई प्रोजेक्ट समय से पहले पूरा हो।)",
+      "Under no circumstances should confidential records be emailed externally. (किसी भी परिस्थिति में गोपनीय रिकॉर्ड बाहर ईमेल नहीं किए जाने चाहिए।)",
+      "Only after testing the backup did we upgrade the production server. (बैकअप जाँचने के बाद ही हमने मुख्य सर्वर अपग्रेड किया।)"
+    ],
+    "commonMistakes": [
+      "❌ Never I have seen such dedication. → ✅ Never have I seen such dedication. (Forgot to invert auxiliary + subject.)",
+      "❌ No sooner had he arrived when the power went out. → ✅ No sooner had he arrived than the power went out. (Pair 'no sooner' with 'THAN', and 'hardly/scarcely' with 'WHEN'.)",
+      "❌ Only when did he finish the task, he relaxed. → ✅ Only when he finished the task did he relax. (Invert the MAIN clause, never the 'when' clause!)",
+      "❌ Rarely he speaks during debates. → ✅ Rarely does he speak during debates. (Insert 'does' when no auxiliary is present.)"
+    ],
+    "dailyApplications": [
+      "Formal Warnings & Security Policies: 'Under no circumstances should passwords be shared.'",
+      "Speeches & Presentations: Highlight achievements with 'Not only did we hit the target, but...'.",
+      "Competitive Exams (SSC/CAT/Bank): 'No sooner... than' and 'Hardly... when' are classic exam favorites.",
+      "Polite Formal Emails: 'Should you require further details, please let me know.'"
+    ],
+    "exercisePrompt": "Rewrite with Negative Inversion:\n1) 'We rarely see such discipline in first-year teams.' → Start with 'Rarely...'\n2) Fix: 'No sooner had the meeting ended when everyone left.'\n3) Fix: 'Little she knew about the surprise.'",
+    "exerciseAnswer": "1) 'Rarely do we see such discipline in first-year teams.'\n2) 'No sooner had the meeting ended than everyone left.' ('no sooner... than').\n3) 'Little did she know about the surprise.'",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a05_subjunctive_mood",
+    "chapterOrder": 21,
+    "topic": "The Formal Subjunctive Mood",
+    "level": "advanced",
+    "englishExplanation": "The English **subjunctive mood** expresses urgency, formal recommendations, requirements, demands, or wishes contrary to reality. In formal **mandative** clauses (`recommend, demand, insist, suggest, request, require, essential, vital, imperative + that`), English drops all tense endings and '-s' — forcing the **pure base verb** (`be`, `submit`, `attend`, `not be`) for every subject, including *he/she/it*!\n\nIt also survives in **unreal wishes** (`I wish I were...`, `He acted as if he were...`) and timeless fixed expressions (`Be that as it may`, `If need be`, `Far be it from me`). Learning this tiny nuance immediately gives legal, policy, and executive prose unmistakable precision.",
+    "hindiExplanation": "Formal **Subjunctive Mood** का प्रयोग महत्वपूर्ण सुझाव, माँग, अनिवार्यता और अवास्तविक इच्छाओं के लिए होता है। जब `recommend, suggest, insist, demand, essential, vital, imperative` के बाद **`that`** आए, तो verb हमेशा अपने **मूल रूप (bare base form: be, go, submit, not be)** में रहती है — चाहे कर्ता *he/she/it* ही क्यों न हो!\n\nउदाहरण: 'The committee recommended that he **submit** (न कि submits/submitted) the report.'\nसाथ ही काल्पनिक इच्छाओं ('I wish I **were**...') में भी 'were' का प्रयोग औपचारिक रूप से शुद्ध माना जाता है।",
+    "rules": [
+      "Mandative Trigger Verbs: suggest, recommend, insist, demand, request, require, propose, urge, ask, advise (+ that + subject + BASE VERB).",
+      "Mandative Trigger Adjectives: essential, vital, imperative, critical, crucial, important, necessary (+ that + subject + BASE VERB).",
+      "Passive Mandative: Use 'be + V3' → 'The board demanded that the audit be completed by Friday.'",
+      "Negative Mandative: Put 'not' directly before base verb (NO 'don't/doesn't'!) → 'It is crucial that he not miss the hearing.'",
+      "Note on Regional Style: American English strongly prefers bare subjunctive ('that she attend'); British English also accepts 'should' ('that she should attend'). Both are right!",
+      "Wishes & Unreal 'as if': 'I wish she were here' (present unreal) | 'I wish I had saved more' (past regret)."
+    ],
+    "examples": [
+      "The committee recommended that every branch submit its report by Monday. (समिति ने सिफारिश की कि हर शाखा सोमवार तक अपनी रिपोर्ट जमा करे। — base verb 'submit')",
+      "It is essential that the patient be monitored overnight. (यह आवश्यक है कि रोगी की रात भर निगरानी की जाए। — passive 'be + V3')",
+      "She insisted that he not delay the filing any further. (उसने ज़ोर दिया कि वह दाखिल करने में और देरी न करे। — 'not' + base verb, NO 'doesn't')",
+      "I wish I were more fluent during impromptu interviews. (काश मैं अचानक होने वाले इंटरव्यू में और अधिक सहज होता। — present unreal wish)",
+      "The regulation requires that a backup generator remain active at all times. (नियम के अनुसार बैकअप जनरेटर हमेशा सक्रिय रहना चाहिए।)",
+      "He walked into the room as though he were the keynote speaker. (वह कमरे में ऐसे आया मानो मुख्य वक्ता वही हो।)",
+      "If need be, we can schedule a follow-up session on Saturday. (ज़रूरत पड़े तो हम शनिवार को फ़ॉलो-अप सत्र रख सकते हैं। — fixed idiom)"
+    ],
+    "commonMistakes": [
+      "❌ The doctor suggested that he takes rest. → ✅ The doctor suggested that he take rest (or 'should take rest').",
+      "❌ It is vital that the form is signed today. → ✅ It is vital that the form be signed today.",
+      "❌ They urged that she doesn't resign. → ✅ They urged that she not resign. (Never insert 'doesn't/don't' inside mandative subjunctive.)",
+      "❌ I wish I have more patience. → ✅ I wish I had more patience. (Present wishes shift back to Past Simple / 'were'.)",
+      "❌ He suggested me to go early. → ✅ He suggested that I go early. / He suggested going early."
+    ],
+    "dailyApplications": [
+      "Policy & Compliance Writing: 'It is mandatory that all records be retained for seven years.'",
+      "Board & Project Recommendations: 'I recommend that the team pilot Option B first.'",
+      "Diplomatic Suggestions: Express firm recommendations calmly without sounding bossy.",
+      "High-Level English Exams (GMAT, GRE, TOEFL, IELTS Band 8+): Subjunctive phrasing is a standout marker."
+    ],
+    "exercisePrompt": "Choose the formal subjunctive form:\n1) The judge ordered that the witness ___ (is / be / was) present.\n2) It is crucial that every member ___ (signs / sign / signed) the waiver.\n3) Fix: 'I wish I didn't miss the train yesterday.'",
+    "exerciseAnswer": "1) be ('ordered that...' takes base form 'be').\n2) sign ('crucial that...' takes base verb 'sign').\n3) 'I wish I hadn't missed the train yesterday.' (past regret uses Past Perfect 'hadn't + V3').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a06_participle_clauses",
+    "chapterOrder": 22,
+    "topic": "Participle Clauses & Dangling Modifiers",
+    "level": "advanced",
+    "englishExplanation": "Participle clauses (`V-ing`, `V3`, or `Having + V3`) compress two long clauses into one sleek, fast-flowing sentence — widely used in high-quality journalism, case studies, and executive memos.\n\nThe ONE non-negotiable safety rule is **subject matching**: the unstated doer of the opening participle phrase **must be the exact same subject** right after the comma! When they don't match, you create a funny **dangling modifier** like *'Walking down the street, the trees looked green'* (Wait — were the *trees* walking down the street?!). Always check immediately after the comma to confirm *who* is doing the opening action.",
+    "hindiExplanation": "Participle clauses (`V-ing`, `V3`, `Having + V3`) दो बड़े वाक्यों को जोड़कर संक्षिप्त, धारदार और साहित्यिक बनाते हैं।\n\nसबसे ज़रूरी सुरक्षा नियम: **Opening phrase का काम करने वाला व्यक्ति वही होना चाहिए जो comma के ठीक बाद लिखा गया हो!**\nगलत: '*Walking down the road, a temple appeared.*' (क्या मंदिर पैदल चल रहा था? ❌)\nसही: '*Walking down the road, **we** saw a temple.*' ✅",
+    "rules": [
+      "Present Participle (V-ing = Active, simultaneous or immediate cause): 'Feeling exhausted, she turned off her laptop.'",
+      "Past Participle (V3 = Passive meaning): 'Built in the 17th century, the fort still attracts visitors.'",
+      "Perfect Participle (Having + V3 = earlier completed action before the main verb): 'Having verified the figures, the CFO signed the filing.'",
+      "Negative Participle: Place 'Not' right at the front → 'Not knowing the route, we opened the map.'",
+      "Dangling Modifier Check: Ask 'WHO is doing the opening verb?' The answer MUST appear right after the comma!",
+      "If two different subjects exist, keep an explicit subject (absolute construction or standard adverb clause): 'Since the rain stopped, we resumed play.'"
+    ],
+    "examples": [
+      "Having reviewed every feedback note, the team redesigned the checkout screen. (हर फीडबैक की समीक्षा करने के बाद, टीम ने चेकआउट स्क्रीन दोबारा डिज़ाइन की। — क्रम स्पष्ट)",
+      "Encouraged by steady demand, the bakery opened a second outlet. (निरंतर माँग से प्रोत्साहित होकर बेकरी ने दूसरा आउटलेट खोला। — passive V3)",
+      "Sitting near the window, Rohan watched the monsoon clouds gather. (खिड़की के पास बैठकर रोहन ने मानसून के बादल घिरते देखे।)",
+      "Not wanting to interrupt the speaker, she jotted her question down. (वक्ता को बीच में न टोकने की इच्छा से उसने अपना प्रश्न लिख लिया।)",
+      "Driven by lower panel prices, rooftop solar adoption rose sharply. (पैनल की कम कीमतों के कारण रूफटॉप सोलर अपनाना तेज़ी से बढ़ा।)",
+      "Having finished his internship, Aman accepted a full-time engineering role. (इंटर्नशिप पूरी करने के बाद अमन ने फुल-टाइम रोल स्वीकार किया।)",
+      "Correct fix: Instead of 'Driving to work, the phone rang', write 'Driving to work, I heard my phone ring.'"
+    ],
+    "commonMistakes": [
+      "❌ Walking into the office, the AC felt refreshing. → ✅ Walking into the office, I felt the refreshing AC. (The AC wasn't walking!)",
+      "❌ Built cheaply, the residents complained about the roof. → ✅ Built cheaply, the roof prompted complaints from residents. (Or: Because the roof was built cheaply, residents complained.)",
+      "❌ Finishing dinner, I went to bed. (when there's a clear gap) → Better: ✅ Having finished dinner, I cleaned up and went to bed.",
+      "❌ Not having checked the address, the courier missed the house. (OK if courier didn't check — verify logic carefully!)"
+    ],
+    "dailyApplications": [
+      "Case Studies & Resume Bullets: 'Leading a team of five, I cut onboarding time by 30%.'",
+      "Crisp Report Summaries: Replace repetitive 'Because we..., we...' with elegant 'Having analyzed...'",
+      "Proofreading Check: Always scan the word right after an opening comma phrase.",
+      "Storytelling Pace: Speed up narrative flow by merging back-to-back steps cleanly."
+    ],
+    "exercisePrompt": "Fix the dangling modifier in each sentence:\n1) 'Running to catch the bus, my keys fell out.'\n2) 'Written clearly, the manager approved the memo.'\n3) Combine using 'Having + V3': 'She saved enough money. Then she bought her first bike.'",
+    "exerciseAnswer": "1) 'Running to catch the bus, I dropped my keys.' ('I' was running, not the keys).\n2) 'Written clearly, the memo won the manager's approval.' ('memo' was written, not the manager).\n3) 'Having saved enough money, she bought her first bike.'",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a07_parallel_structure",
+    "chapterOrder": 23,
+    "topic": "Parallel Structure in Lists & Writing",
+    "level": "advanced",
+    "englishExplanation": "Parallel structure (parallelism) means expressing items of equal importance in the **exact same grammatical pattern** — all nouns, all `V-ing` gerunds, all `to + V` infinitives, or all matching clauses. When your brain reads a rhythm like *'She enjoys reading, writing, and **to swim**'*, the last item jars like a flat note in music!\n\nParallelism isn't just grammar polish — it is one of the strongest tools in **resumes, pitch decks, speeches, and exam writing**. Iconic lines like *'I came, I saw, I conquered'* stick in human memory specifically because every piece shares identical grammatical symmetry.",
+    "hindiExplanation": "Parallel Structure का मतलब है कि एक सूची या तुलना में सभी तत्व **एक ही व्याकरणिक पैटर्न** में हों — सब nouns हों, सब `V-ing` हों, या सब `to + V` हों!\n\nगलत (लड़खड़ाती लय): 'She likes **reading**, **writing**, and **to swim**.' ❌\nसही (संतुलित लय): 'She likes **reading**, **writing**, and **swimming**.' ✅\nयह नियम Resume के बुलेट पॉइंट, प्रेज़ेंटेशन स्लाइड, और GMAT/CAT/IELTS लेखन को तुरंत प्रोफेशनल बना देता है।",
+    "rules": [
+      "Lists & Series: Match every item's part of speech → 'The app is fast, secure, and affordable' (3 adjectives, NOT 'fast, secure, and saves money').",
+      "Paired Correlative Conjunctions: Whatever follows the FIRST half MUST match the SECOND half! (`not only... but also`, `either... or`, `neither... nor`, `both... and`).",
+      "Comparisons ('than' / 'as'): Compare apples to apples → 'Writing a script is harder than **editing** one' (NOT 'than to edit').",
+      "Resume Bullet Consistency: Start every bullet in one role with the SAME verb form ('Led...', 'Designed...', 'Reduced...' — never mix 'Led', 'Managing', and 'Responsible for').",
+      "Prepositions & Articles: Either repeat the article/preposition before every item ('to read, to write, and to reflect') OR place it once before all ('to read, write, and reflect') — never halfway!"
+    ],
+    "examples": [
+      "The workshop teaches learners to listen carefully, speak clearly, and write concisely. (तीन समान infinitives — स्पष्ट लय)",
+      "Success requires not only steady effort but also honest self-reflection. ('not only' + noun phrase = 'but also' + noun phrase)",
+      "The policy aims to reduce paperwork, improve transparency, and speed up approvals. (3 parallel verb phrases)",
+      "Neither rushing through lessons nor skipping practice builds lasting fluency. (2 parallel V-ing phrases)",
+      "I prefer traveling by overnight train to driving through traffic. (V-ing compared to V-ing)",
+      "She was praised for her patience, her accuracy, and her calm leadership. (3 matching noun phrases)",
+      "The new dashboard tracks daily active users, retention rates, and revenue trends. (3 matching plural nouns)"
+    ],
+    "commonMistakes": [
+      "❌ He likes hiking, cycling, and to cook. → ✅ He likes hiking, cycling, and cooking.",
+      "❌ She is not only a talented coder but also manages teams well. → ✅ She not only writes clean code but also manages teams well. (OR: She is not only a talented coder but also a skilled manager.)",
+      "❌ The course promised clarity, practical drills, and to boost confidence. → ✅ The course promised clarity, practical drills, and greater confidence.",
+      "❌ Either you can call support or sending an email. → ✅ You can either call support or send an email."
+    ],
+    "dailyApplications": [
+      "Resumes & LinkedIn Profiles: Parallel action verbs instantly make achievements scannable and authoritative.",
+      "Slide Decks & One-Pagers: Keep bullet lists identical in structure (all nouns or all imperatives).",
+      "Speeches & Storytelling: Balanced triads make key messages unforgettable.",
+      "Proofreading Emails: Read lists aloud — your ear catches broken symmetry right away."
+    ],
+    "exercisePrompt": "Fix the broken parallelism in each sentence:\n1) 'My hobbies are reading novels, painting landscapes, and to travel.'\n2) 'The role demands patience, clarity, and that you communicate well.'\n3) 'He is both a sharp strategist and works hard.'",
+    "exerciseAnswer": "1) 'My hobbies are reading novels, painting landscapes, and traveling.'\n2) 'The role demands patience, clarity, and strong communication.'\n3) 'He is both a sharp strategist and a hard worker.' (or 'He both plans sharply and works hard.').",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  },
+  {
+    "id": "g_a08_cleft_sentences",
+    "chapterOrder": 24,
+    "topic": "Cleft Sentences & Strategic Focus",
+    "level": "advanced",
+    "englishExplanation": "A **cleft sentence** splits one simple sentence into two parts so you can shine a **bright spotlight** on the exact piece of information you want your listener to remember — *who* did it, *when* it happened, *why* it matters, or *what* really solved the problem.\n\nInstead of flatly saying 'The backup saved our data yesterday', you can spotlight the **actor** (`It was the backup that saved our data`), the **time** (`It was yesterday that we caught the error`), or the **takeaway** (`What saved our data was the automated backup`). Used intentionally in debates, interviews, and leadership talks, cleft structures guide the audience's attention effortlessly.",
+    "hindiExplanation": "**Cleft Sentences** एक साधारण वाक्य को दो हिस्सों में बाँटकर उस *एक खास जानकारी* पर स्पॉटलाइट डालते हैं जिस पर आप श्रोता का सबसे ज़्यादा ध्यान चाहते हैं।\n\nसामान्य वाक्य: 'हमारी अनुशासित दिनचर्या ने नतीजा बदला।'\n• **It-cleft:** '**It was our disciplined routine that** changed the result.'\n• **Wh-cleft (Pseudo-cleft):** '**What changed the result was** our disciplined routine.'\nयह तकनीक बहस, प्रेज़ेंटेशन और इंटरव्यू में आपकी बात को बेहद स्पष्ट और प्रभावशाली बना देती है।",
+    "rules": [
+      "It-Cleft Formula: It + is/was + [FOCUSED ELEMENT] + that/who + rest of sentence. (Can spotlight subject, object, time, or reason — NOT normally a verb alone!)",
+      "Wh-Cleft (Pseudo-Cleft) Formula: What + subject + verb + is/was + [FOCUSED ELEMENT]. ('What we need right now is patience.')",
+      "Singular 'IS/WAS' Rule: Even if the focused element is plural, keep 'It is/was' singular: 'It was **the interns** who caught the typo' (NOT 'They were the interns').",
+      "All-Cleft for Emphasis: 'All I asked for was a clear timeline.' ('all' = the only thing).",
+      "Reason/Place Clefts: 'The reason (why) we paused was budget clarity.' | 'The place where we met was Kolkata.'",
+      "Verb Spotlight with 'do': 'What she did was simplify the entire process.'"
+    ],
+    "examples": [
+      "It was her calm preparation that won over the interview panel. (उसकी शांत तैयारी ने ही इंटरव्यू पैनल का दिल जीता। — focus on cause)",
+      "What matters most in early careers is consistent skill-building. (करियर की शुरुआत में सबसे ज़्यादा मायने निरंतर कौशल-विकास रखता है। — Wh-cleft)",
+      "It wasn't the budget that delayed the project; it was unclear ownership. (प्रोजेक्ट में देरी बजट की वजह से नहीं, अस्पष्ट ज़िम्मेदारी से हुई। — contrast spotlight)",
+      "All we need is two hours of uninterrupted focus every morning. (हमें बस हर सुबह दो घंटे का निर्बाध फोकस चाहिए।)",
+      "It was in 2023 that Chandrayaan-3 landed near the Moon's south pole. (2023 में ही चंद्रयान-3 चंद्रमा के दक्षिणी ध्रुव के पास उतरा था। — focus on year)",
+      "What he did was break the big goal into weekly checkpoints. (उसने यह किया कि बड़े लक्ष्य को साप्ताहिक पड़ावों में बाँट दिया।)",
+      "The reason the report felt confusing was the missing executive summary. (रिपोर्ट उलझी हुई लगने का कारण मुख्य सारांश का न होना था।)"
+    ],
+    "commonMistakes": [
+      "❌ It were the volunteers who cleaned the park. → ✅ It was the volunteers who cleaned the park. (Always keep 'It is/was' singular!)",
+      "❌ What I need it is quiet time. → ✅ What I need is quiet time. (Do NOT insert a stray 'it' before 'is'.)",
+      "❌ It was yesterday when — better formal style: ✅ It was yesterday that we finalized the terms. (Use 'that' rather than 'when' in standard It-clefts.)",
+      "❌ Overusing clefts in every line makes writing wordy — save them for your key thesis, correction, or takeaway!"
+    ],
+    "dailyApplications": [
+      "Correcting Misunderstandings Calmly: 'It wasn't the price that worried clients; it was delivery speed.'",
+      "Keynotes & Pitch Decks: Land your thesis line memorably with 'What truly sets us apart is...'.",
+      "Interviews: Answer 'Why did you leave?' or 'What helped you succeed?' with crisp focus.",
+      "Setting Priorities Clearly: 'All I need before Friday is your sign-off on slide 2.'"
+    ],
+    "exercisePrompt": "Transform using Cleft Sentences:\n1) Spotlight 'consistency' using What...: 'Consistency builds confidence.'\n2) Spotlight 'my sister' using It was...: 'My sister fixed the Wi-Fi.'\n3) Fix: 'It were the students who organized the drive.'",
+    "exerciseAnswer": "1) 'What builds confidence is consistency.'\n2) 'It was my sister who fixed the Wi-Fi.'\n3) 'It was the students who organized the drive.' ('It was' stays singular).",
+    "status": "approved",
+    "publishDate": "2026-01-01",
+    "version": 2
+  }
+]

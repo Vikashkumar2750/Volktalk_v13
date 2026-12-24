@@ -102,22 +102,62 @@ export function closeDrawer() {
 
 // --- Live In-Browser Jitsi Audio Room Stage ---
 const DEFAULT_COMMUNITY_JITSI = "https://meet.ffmuc.net";
+const IFRAME_BLOCKED_HOSTS = new Set(["meet.ffmuc.net", "meet.jit.si", "8x8.vc"]);
 const loadedExternalScripts = new Map();
 
-function loadJitsiExternalApi(serverUrl) {
+function buildJitsiHash(displayName) {
+  const entries = [
+    ["config.startAudioOnly", "true"],
+    ["config.startWithAudioMuted", "true"],
+    ["config.startWithVideoMuted", "true"],
+    ["config.prejoinPageEnabled", "false"],
+    ["config.disableDeepLinking", "true"],
+    ["config.enableWelcomePage", "false"],
+    ["config.enableClosePage", "false"],
+    ["interfaceConfig.MOBILE_APP_PROMO", "false"],
+    ["interfaceConfig.SHOW_JITSI_WATERMARK", "false"],
+    ["userInfo.displayName", JSON.stringify(String(displayName || "BIG BOSS"))],
+  ];
+  return entries.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+}
+
+function loadJitsiExternalApi(serverUrl, timeoutMs = 10000) {
   const origin = new URL(serverUrl).origin;
   if (loadedExternalScripts.has(origin)) {
     return loadedExternalScripts.get(origin);
   }
   const promise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      script.remove();
+      loadedExternalScripts.delete(origin);
+      reject(new Error(`Timed out loading ${origin}/external_api.js`));
+    }, timeoutMs);
+
     script.src = `${origin}/external_api.js`;
     script.async = true;
     script.onload = () => {
-      if (window.JitsiMeetExternalAPI) resolve(window.JitsiMeetExternalAPI);
-      else reject(new Error("JitsiMeetExternalAPI unavailable after script load."));
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (window.JitsiMeetExternalAPI) {
+        resolve(window.JitsiMeetExternalAPI);
+      } else {
+        loadedExternalScripts.delete(origin);
+        reject(new Error("JitsiMeetExternalAPI unavailable after script load."));
+      }
     };
-    script.onerror = () => reject(new Error(`Could not load ${origin}/external_api.js`));
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      script.remove();
+      loadedExternalScripts.delete(origin);
+      reject(new Error(`Could not load ${origin}/external_api.js`));
+    };
     document.head.appendChild(script);
   });
   loadedExternalScripts.set(origin, promise);
@@ -131,13 +171,27 @@ export function createRoomStageController({
   onTriggerTakeover,
   onReleaseTakeover,
   onMuteAll,
+  onStageChange,
 }) {
   let apiInstance = null;
+  let popupWindow = null;
   let activeRoom = null;
   let isMuted = true;
   let activeJoinUrl = "";
+  let activeConferenceName = "";
+  let activeServerUrl = DEFAULT_COMMUNITY_JITSI;
+  let activeJwtToken = "";
+  let activeDisplayName = "BIG BOSS";
+  let activeStealth = false;
+  let activeServerModeLabel = "FFMuc Community";
+  let activeApiWarning = "";
+  let enteredAtMs = 0;
   let expanded = false;
   let minimized = false;
+
+  function notifyStageChange() {
+    try { onStageChange?.(activeRoom?.id || ""); } catch (_) {}
+  }
 
   function setControlsVisible() {
     const stage = $("roomStage");
@@ -150,16 +204,153 @@ export function createRoomStageController({
     $("stageMuteBtn").className = `btn btn-sm ${isMuted ? "btn-gold" : "btn-teal"}`;
   }
 
-  function leaveRoom() {
+  function openRoomPopup() {
+    if (!activeJoinUrl) return false;
+    const winName = `voktalk_room_${activeConferenceName || "stage"}`.replace(/[^a-zA-Z0-9_]/g, "_");
+    const popup = window.open(
+      activeJoinUrl,
+      winName,
+      "popup=yes,width=480,height=720,resizable=yes,scrollbars=yes"
+    );
+    if (popup) {
+      popupWindow = popup;
+      try { popup.focus(); } catch (_) {}
+      return true;
+    }
+    showToast("Browser blocked the popup window — click Open in New Tab.", true);
+    return false;
+  }
+
+  function copyJoinUrl() {
+    if (!activeJoinUrl) return;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(activeJoinUrl)
+        .then(() => showToast("Room join link copied."))
+        .catch(() => showToast("Could not copy automatically — use Open Tab.", true));
+    } else {
+      showToast("Copy unavailable in this browser context.", true);
+    }
+  }
+
+  function renderExternalPanel(reasonTitle, reasonDetail = "", showTryEmbed = false) {
+    const mount = $("stageEmbedMount");
+    if (!mount) return;
+    mount.innerHTML = `
+      <div class="stage-placeholder" style="place-items:center;padding:14px;">
+        <div style="max-width:360px;">
+          <strong style="display:block;margin-bottom:6px;color:var(--text);">${esc(reasonTitle)}</strong>
+          <div class="small muted">${esc(reasonDetail)}</div>
+          ${activeApiWarning ? `<div class="small mt-8" style="color:var(--gold);">${esc(activeApiWarning)}</div>` : ""}
+          <div class="mono small mt-8" style="color:var(--teal);word-break:break-all;">${esc(activeConferenceName)}</div>
+          <div class="flex-wrap mt-12" style="justify-content:center;gap:6px;">
+            <button id="stageInlinePopupBtn" class="btn btn-gold btn-sm" type="button">Join Audio Popup</button>
+            <a class="btn btn-teal btn-sm" href="${esc(activeJoinUrl)}" target="_blank" rel="noopener noreferrer">Open in New Tab</a>
+            <button id="stageInlineCopyBtn" class="btn btn-sm" type="button">Copy Link</button>
+            ${showTryEmbed ? `<button id="stageInlineRetryEmbedBtn" class="btn btn-ghost btn-sm" type="button">Try Embed</button>` : ""}
+          </div>
+        </div>
+      </div>
+    `;
+    $("stageInlinePopupBtn")?.addEventListener("click", openRoomPopup);
+    $("stageInlineCopyBtn")?.addEventListener("click", copyJoinUrl);
+    $("stageInlineRetryEmbedBtn")?.addEventListener("click", () => {
+      mountJitsiIframe();
+    });
+  }
+
+  async function mountJitsiIframe() {
+    const mount = $("stageEmbedMount");
+    if (!mount || !activeRoom) return;
+    const safeDomain = new URL(activeServerUrl).host;
+    mount.innerHTML = `<div class="stage-placeholder">Loading live audio bridge from ${esc(safeDomain)}…</div>`;
+    try {
+      const ExternalAPI = await loadJitsiExternalApi(activeServerUrl);
+      if (!activeRoom) return;
+      mount.innerHTML = "";
+      enteredAtMs = Date.now();
+      apiInstance = new ExternalAPI(safeDomain, {
+        roomName: activeConferenceName,
+        parentNode: mount,
+        width: "100%",
+        height: "100%",
+        ...(activeJwtToken ? { jwt: activeJwtToken } : {}),
+        userInfo: { displayName: activeDisplayName },
+        configOverwrite: {
+          startAudioOnly: true,
+          startWithAudioMuted: true,
+          startWithVideoMuted: true,
+          prejoinPageEnabled: false,
+          disableDeepLinking: true,
+          enableNoisyMicDetection: true,
+          enableWelcomePage: false,
+          enableClosePage: false,
+        },
+        interfaceConfigOverwrite: {
+          MOBILE_APP_PROMO: false,
+          SHOW_JITSI_WATERMARK: false,
+          SHOW_WATERMARK_FOR_GUESTS: false,
+          TOOLBAR_BUTTONS: ["microphone", "hangup", "tileview", "settings", "desktop"],
+        },
+      });
+
+      const iframeEl = mount.querySelector("iframe");
+      if (iframeEl) {
+        iframeEl.setAttribute(
+          "allow",
+          "microphone; camera; autoplay; display-capture; clipboard-write; speaker-selection; fullscreen"
+        );
+      }
+
+      apiInstance.addListener("audioMuteStatusChanged", (evt) => {
+        isMuted = Boolean(evt?.muted);
+        setControlsVisible();
+      });
+      apiInstance.addListener("readyToClose", () => {
+        const elapsedMs = Date.now() - enteredAtMs;
+        if (elapsedMs < 4000) {
+          if (apiInstance) {
+            try { apiInstance.dispose(); } catch (_) {}
+            apiInstance = null;
+          }
+          renderExternalPanel(
+            "Embedded audio frame closed immediately.",
+            `${safeDomain} rejected or closed the in-page iframe. Use the Audio Popup window below to join the live room right away.`,
+            true
+          );
+          showToast(`${safeDomain} blocked in-page embed — use Join Audio Popup.`, true);
+          return;
+        }
+        leaveRoom();
+      });
+      showToast(`Joined ${activeRoom.title || activeConferenceName} (${activeStealth ? "Stealth, muted" : "Muted until you unmute"}).`);
+    } catch (err) {
+      renderExternalPanel(
+        "In-page Jitsi embed unavailable.",
+        err?.message || `Unable to embed ${safeDomain}. Open the live room in a Popup window or new tab.`,
+        true
+      );
+      showToast(`Could not embed ${safeDomain} — use Join Audio Popup.`, true);
+    }
+  }
+
+  function leaveRoom({ closePopup = true } = {}) {
     if (apiInstance) {
       try { apiInstance.dispose(); } catch (_) {}
       apiInstance = null;
     }
+    if (closePopup && popupWindow && !popupWindow.closed) {
+      try { popupWindow.close(); } catch (_) {}
+    }
+    popupWindow = null;
     const mount = $("stageEmbedMount");
     if (mount) mount.innerHTML = "";
     activeRoom = null;
     activeJoinUrl = "";
+    activeConferenceName = "";
+    activeJwtToken = "";
+    activeApiWarning = "";
     $("roomStage").classList.add("hidden");
+    notifyStageChange();
     showToast("Left live audio room stage.");
   }
 
@@ -171,6 +362,8 @@ export function createRoomStageController({
     }
 
     activeRoom = room;
+    activeStealth = Boolean(stealth);
+    activeApiWarning = "";
     isMuted = true; // Join muted first for zero feedback / clean stealth
     minimized = false;
 
@@ -183,6 +376,7 @@ export function createRoomStageController({
     $("stageServerPill").className = "pill pill-muted";
     mount.innerHTML = `<div class="stage-placeholder">Preparing secure audio session…</div>`;
     setControlsVisible();
+    notifyStageChange();
 
     const roomCodeSlug = String(room.roomCode || room.id || "room")
       .trim()
@@ -193,6 +387,7 @@ export function createRoomStageController({
 
     let serverUrl = DEFAULT_COMMUNITY_JITSI;
     let jwtToken = "";
+    let serverMode = "community_fallback";
     let serverModeLabel = "FFMuc Community";
     let arrivalAlreadyTriggered = false;
 
@@ -219,18 +414,21 @@ export function createRoomStageController({
         if (entryResp.ok) {
           const data = await entryResp.json();
           const validServer = safeHttpUrl(data.serverUrl);
-          if (validServer) serverUrl = validServer;
-          if (data.conferenceName) conferenceName = String(data.conferenceName);
+          if (validServer) serverUrl = validServer.replace(/\/+$/, "");
+          if (data.conferenceName) conferenceName = String(data.conferenceName).trim().replace(/^\/+/, "");
+          if (data.serverMode) serverMode = String(data.serverMode);
           if (data.token) {
             jwtToken = String(data.token);
             serverModeLabel = `JWT · ${new URL(serverUrl).hostname}`;
           } else {
-            serverModeLabel = data.serverMode === "community_fallback" ? "FFMuc Community" : serverModeLabel;
+            serverModeLabel = serverMode === "community_fallback" ? "FFMuc Community" : new URL(serverUrl).hostname;
           }
           arrivalAlreadyTriggered = Boolean(data.arrivalTriggered);
+        } else {
+          activeApiWarning = `Token API returned HTTP ${entryResp.status}; using direct room URL.`;
         }
       } catch (_) {
-        // Fallback below if /api/admin/room-entry is unreachable on legacy backend
+        activeApiWarning = "Token API unreachable; using direct community room URL.";
       }
     }
 
@@ -238,81 +436,49 @@ export function createRoomStageController({
       try { await onTriggerArrival(room.id); } catch (_) {}
     }
 
-    const safeDomain = new URL(serverUrl).host;
-    const hashParams = new URLSearchParams({
-      "config.startAudioOnly": "true",
-      "config.startWithAudioMuted": "true",
-      "config.startWithVideoMuted": "true",
-      "config.prejoinPageEnabled": "false",
-      "config.disableDeepLinking": "true",
-      "userInfo.displayName": displayName,
-    });
-    activeJoinUrl = `${serverUrl}/${encodeURIComponent(conferenceName)}${jwtToken ? `?jwt=${encodeURIComponent(jwtToken)}` : ""}#${hashParams.toString()}`;
+    const cleanServerBase = String(serverUrl || DEFAULT_COMMUNITY_JITSI).trim().replace(/\/+$/, "");
+    const cleanConference = String(conferenceName || "vdaa-room-lobby").trim().replace(/^\/+/, "");
+    activeConferenceName = cleanConference;
+    activeServerUrl = cleanServerBase;
+    activeJwtToken = jwtToken;
+    activeDisplayName = displayName;
+    activeServerModeLabel = serverModeLabel;
+    activeJoinUrl = `${cleanServerBase}/${encodeURIComponent(cleanConference)}${jwtToken ? `?jwt=${encodeURIComponent(jwtToken)}` : ""}#${buildJitsiHash(displayName)}`;
 
-    $("stageServerPill").textContent = serverModeLabel;
+    const host = new URL(cleanServerBase).hostname.toLowerCase();
+    const isIframeBlockedHost = IFRAME_BLOCKED_HOSTS.has(host) || serverMode === "community_fallback";
+
+    $("stageServerPill").textContent = activeServerModeLabel;
     $("stageServerPill").className = jwtToken ? "pill pill-success" : "pill pill-gold";
 
-    try {
-      const ExternalAPI = await loadJitsiExternalApi(serverUrl);
-      mount.innerHTML = "";
-      apiInstance = new ExternalAPI(safeDomain, {
-        roomName: conferenceName,
-        parentNode: mount,
-        width: "100%",
-        height: "100%",
-        ...(jwtToken ? { jwt: jwtToken } : {}),
-        userInfo: { displayName },
-        configOverwrite: {
-          startAudioOnly: true,
-          startWithAudioMuted: true,
-          startWithVideoMuted: true,
-          prejoinPageEnabled: false,
-          disableDeepLinking: true,
-          enableNoisyMicDetection: true,
-          enableWelcomePage: false,
-          enableClosePage: false,
-        },
-        interfaceConfigOverwrite: {
-          MOBILE_APP_PROMO: false,
-          SHOW_JITSI_WATERMARK: false,
-          SHOW_WATERMARK_FOR_GUESTS: false,
-          TOOLBAR_BUTTONS: ["microphone", "hangup", "tileview", "settings", "desktop"],
-        },
-      });
-
-      apiInstance.addListener("audioMuteStatusChanged", (evt) => {
-        isMuted = Boolean(evt?.muted);
-        setControlsVisible();
-      });
-      apiInstance.addListener("readyToClose", () => {
-        leaveRoom();
-      });
-      showToast(`Joined ${room.title || conferenceName} (${stealth ? "Stealth, muted" : "Muted until you unmute"}).`);
-    } catch (err) {
-      // Safe iframe fallback when external_api.js is blocked by CSP/adblock
-      mount.innerHTML = `
-        <div class="stage-placeholder">
-          <div>
-            <strong>Embedded Jitsi script blocked by browser/network.</strong>
-            <div class="small muted mt-8">${esc(err?.message || "Unable to load external_api.js")}</div>
-            <div class="flex-wrap mt-12" style="justify-content:center;">
-              <a class="btn btn-gold btn-sm" href="${esc(activeJoinUrl)}" target="_blank" rel="noopener noreferrer">Open Room in New Tab</a>
-            </div>
-          </div>
-        </div>
-      `;
+    // Public community Jitsi servers (meet.ffmuc.net / meet.jit.si) send X-Frame-Options: SAMEORIGIN
+    // which blocks cross-origin iframe embeds inside *.vercel.app. Open a clean Audio Popup instead
+    // while keeping BIG BOSS live controls docked right here.
+    if (isIframeBlockedHost) {
+      renderExternalPanel(
+        "Direct Audio Window Required",
+        `${host} blocks in-page iframes (X-Frame-Options: SAMEORIGIN). Click "Join Audio Popup" to enter the exact live room right beside these controls. Deploy your Oracle self-hosted Jitsi server for embedded audio.`,
+        true
+      );
+      showToast(`Room ready on ${host} — click Join Audio Popup to enter live.`);
+      return;
     }
+
+    await mountJitsiIframe();
   }
 
   function bindStageEvents() {
     $("stageMuteBtn")?.addEventListener("click", () => {
       if (apiInstance) {
         apiInstance.executeCommand("toggleAudio");
+      } else if (popupWindow && !popupWindow.closed) {
+        popupWindow.focus();
+        showToast("Toggle your microphone inside the live Audio Popup window.");
       } else {
-        showToast("Use Open Tab if audio bridge could not embed.", true);
+        showToast("Click Join Audio Popup to connect your mic.", true);
       }
     });
-    $("stageLeaveBtn")?.addEventListener("click", leaveRoom);
+    $("stageLeaveBtn")?.addEventListener("click", () => leaveRoom({ closePopup: true }));
     $("stageExpandBtn")?.addEventListener("click", () => {
       expanded = !expanded;
       minimized = false;
@@ -322,6 +488,7 @@ export function createRoomStageController({
       minimized = !minimized;
       setControlsVisible();
     });
+    $("stagePopupBtn")?.addEventListener("click", openRoomPopup);
     $("stageOpenTabBtn")?.addEventListener("click", () => {
       if (activeJoinUrl) {
         window.open(activeJoinUrl, "_blank", "noopener,noreferrer");
@@ -345,6 +512,7 @@ export function createRoomStageController({
     bindStageEvents,
     enterRoom,
     leaveRoom,
+    openRoomPopup,
     getActiveRoomId: () => activeRoom?.id || "",
   };
 }

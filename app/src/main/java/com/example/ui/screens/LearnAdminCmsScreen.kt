@@ -161,9 +161,9 @@ private fun AdminOverviewTab(
         item {
             Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = VdaaSurface)) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Seed Verified Starter Batch", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Seed Verified Master Pack (4,204 Items)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(
-                        "Uploads the verified Batch 0 starter library (vocabulary, grammar, intellectual topics, Sanatan wisdom with authentic sources, and quiz questions) into Firestore.",
+                        "Uploads the deep v3 verified bilingual Master Pack (1,000 vocabulary words, 24 English-teacher grammar chapters, 24 researched intellectual essays, 24 authentic Sanatan lessons, 3,120 balanced MCQs incl. Synonyms & Antonyms, and 12 verified sources) in safe 400-doc batches. Every item stays editable from both Android and Web Super Admin.",
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextMuted
                     )
@@ -174,7 +174,7 @@ private fun AdminOverviewTab(
                         modifier = Modifier.testTag("learn_admin_seed_btn")
                     ) {
                         if (state.isAdminBusy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        else Text("Seed / Refresh Starter Batch")
+                        else Text("Seed / Refresh Master Pack (4,204)")
                     }
                 }
             }

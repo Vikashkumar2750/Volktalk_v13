@@ -160,6 +160,8 @@ data class LearnUserProfile(
     val completedGrammarIds: List<String> = emptyList(),
     val completedIntellectualIds: List<String> = emptyList(),
     val completedSanatanIds: List<String> = emptyList(),
+    val completedTestIds: List<String> = emptyList(),
+    val testScores: Map<String, Int> = emptyMap(),
     val bookmarkedIds: List<String> = emptyList(),
     val weakWordIds: List<String> = emptyList(),
     val revisionQueueIds: List<String> = emptyList(),
@@ -172,6 +174,25 @@ data class LearnUserProfile(
 
     val averageScorePercent: Int
         get() = if (totalTestsAttempted <= 0) 0 else totalScorePercentSum / totalTestsAttempted
+}
+
+data class LearnTestDefinition(
+    val id: String,
+    val category: String,
+    val testNumber: Int,
+    val title: String,
+    val subtitle: String,
+    val questions: List<LearnQuestion>
+)
+
+sealed interface LearnDetailTarget {
+    data class VocabWord(val word: LearnVocabWord) : LearnDetailTarget
+    data object VocabTrack : LearnDetailTarget
+    data class GrammarChapter(val lesson: LearnGrammarLesson) : LearnDetailTarget
+    data class IntellectualEssay(val topic: LearnIntellectualTopic) : LearnDetailTarget
+    data class SanatanStudy(val lesson: LearnSanatanLesson) : LearnDetailTarget
+    data object SynonymsTrack : LearnDetailTarget
+    data object AntonymsTrack : LearnDetailTarget
 }
 
 data class LearnDailyAssignment(
@@ -246,12 +267,17 @@ data class BulkImportResult(
 )
 
 object LearnContentTargets {
-    const val VOCAB_WORDS = 2_000
-    const val GRAMMAR_LESSONS = 150
-    const val INTELLECTUAL_TOPICS = 365
-    const val SANATAN_LESSONS = 365
-    const val VOCAB_QUESTIONS = 5_000
-    const val GRAMMAR_QUESTIONS = 3_000
-    const val GK_QUESTIONS = 3_000
-    const val SANATAN_QUESTIONS = 2_000
+    const val VOCAB_WORDS = 1_000
+    const val GRAMMAR_LESSONS = 24
+    const val INTELLECTUAL_TOPICS = 24
+    const val SANATAN_LESSONS = 24
+    const val VOCAB_QUESTIONS = 1_000
+    const val GRAMMAR_QUESTIONS = 700
+    const val GK_QUESTIONS = 360
+    const val SANATAN_QUESTIONS = 360
+    const val SYNONYMS_QUESTIONS = 350
+    const val ANTONYMS_QUESTIONS = 350
+    const val GRAMMAR_TEST_COUNT = 70
+    const val VOCAB_TEST_COUNT = 100
+    const val FIXED_TEST_SIZE = 10
 }

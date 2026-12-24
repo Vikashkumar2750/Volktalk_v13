@@ -9,14 +9,16 @@ import {
 } from "./admin-core.js";
 
 const TARGETS = [
-  { key: "vocab", label: "English Vocabulary", col: "learn_vocab_words", target: 2000 },
-  { key: "grammar", label: "Grammar Lessons", col: "learn_grammar_lessons", target: 150 },
-  { key: "intellectual", label: "Intellectual Topics", col: "learn_intellectual_topics", target: 365 },
-  { key: "sanatan", label: "Sanatan Wisdom", col: "learn_sanatan_lessons", target: 365 },
-  { key: "q_vocab", label: "Vocab Test Questions", col: "learn_questions", qCat: "vocab", target: 5000 },
-  { key: "q_grammar", label: "Grammar Questions", col: "learn_questions", qCat: "grammar", target: 3000 },
-  { key: "q_gk", label: "GK Questions", col: "learn_questions", qCat: "gk", target: 3000 },
-  { key: "q_sanatan", label: "Sanatan Questions", col: "learn_questions", qCat: "sanatan", target: 2000 },
+  { key: "vocab", label: "English Vocabulary", col: "learn_vocab_words", target: 1000 },
+  { key: "grammar", label: "Grammar Lessons", col: "learn_grammar_lessons", target: 24 },
+  { key: "intellectual", label: "Intellectual Topics", col: "learn_intellectual_topics", target: 24 },
+  { key: "sanatan", label: "Sanatan Wisdom", col: "learn_sanatan_lessons", target: 24 },
+  { key: "q_vocab", label: "Vocab Test Questions", col: "learn_questions", qCat: "vocab", target: 1000 },
+  { key: "q_grammar", label: "Grammar Questions", col: "learn_questions", qCat: "grammar", target: 700 },
+  { key: "q_gk", label: "GK Questions", col: "learn_questions", qCat: "gk", target: 360 },
+  { key: "q_sanatan", label: "Sanatan Questions", col: "learn_questions", qCat: "sanatan", target: 360 },
+  { key: "q_synonyms", label: "Synonyms Questions", col: "learn_questions", qCat: "synonyms", target: 350 },
+  { key: "q_antonyms", label: "Antonyms Questions", col: "learn_questions", qCat: "antonyms", target: 350 },
 ];
 
 const COLLECTIONS = {
@@ -105,6 +107,7 @@ function subtitleOf(entityKey, item) {
 export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) {
   let loaded = false;
   let activeEntity = "vocab";
+  let visibleLimit = 120;
   let cache = {
     vocab: [],
     grammar: [],
@@ -114,6 +117,16 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
     versions: [],
   };
   let pendingBulk = null;
+  let seeding = false;
+
+  const SEED_MANIFEST = [
+    { file: "vocab.json", col: "learn_vocab_words", label: "Vocabulary" },
+    { file: "grammar.json", col: "learn_grammar_lessons", label: "Grammar" },
+    { file: "intellectual.json", col: "learn_intellectual_topics", label: "Intellectual" },
+    { file: "sanatan.json", col: "learn_sanatan_lessons", label: "Sanatan" },
+    { file: "questions.json", col: "learn_questions", label: "Questions" },
+    { file: "sources.json", col: "learn_sources", label: "Sources", isSource: true },
+  ];
 
   async function writeVersionSnapshot(entityKey, entityId, versionNumber, summary, snapshotObj) {
     const user = getUser();
@@ -139,11 +152,11 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
     }
     try {
       const [vocabSnap, gramSnap, intSnap, sanSnap, qSnap, verSnap] = await Promise.all([
-        fs.getDocs(fs.query(fs.collection(db, "learn_vocab_words"), fs.limit(500))),
-        fs.getDocs(fs.query(fs.collection(db, "learn_grammar_lessons"), fs.limit(500))),
-        fs.getDocs(fs.query(fs.collection(db, "learn_intellectual_topics"), fs.limit(500))),
-        fs.getDocs(fs.query(fs.collection(db, "learn_sanatan_lessons"), fs.limit(500))),
-        fs.getDocs(fs.query(fs.collection(db, "learn_questions"), fs.limit(1000))),
+        fs.getDocs(fs.query(fs.collection(db, "learn_vocab_words"), fs.limit(2500))),
+        fs.getDocs(fs.query(fs.collection(db, "learn_grammar_lessons"), fs.limit(1000))),
+        fs.getDocs(fs.query(fs.collection(db, "learn_intellectual_topics"), fs.limit(1000))),
+        fs.getDocs(fs.query(fs.collection(db, "learn_sanatan_lessons"), fs.limit(1000))),
+        fs.getDocs(fs.query(fs.collection(db, "learn_questions"), fs.limit(6000))),
         fs.getDocs(fs.query(fs.collection(db, "learn_content_versions"), fs.orderBy("createdAt", "desc"), fs.limit(40))),
       ]);
       cache.vocab = vocabSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -210,20 +223,29 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
     const q = ($("learnSearchInput")?.value || "").trim().toLowerCase();
     const levelFilter = $("learnLevelFilter")?.value || "all";
     const statusFilter = $("learnStatusFilter")?.value || "all";
+    const qCatFilter = $("learnQCatFilter")?.value || "all";
+    const qCatSelect = $("learnQCatFilter");
+    if (qCatSelect) qCatSelect.classList.toggle("hidden", activeEntity !== "questions");
 
     const list = (cache[activeEntity] || []).filter((item) => {
+      if (activeEntity === "questions" && qCatFilter !== "all" && (item.category || "").toLowerCase() !== qCatFilter) return false;
       if (levelFilter !== "all" && item.level !== levelFilter) return false;
       if (statusFilter !== "all" && item.status !== statusFilter) return false;
       if (!q) return true;
       return JSON.stringify(item).toLowerCase().includes(q);
     });
 
+    const visible = list.slice(0, visibleLimit);
+    const remaining = Math.max(0, list.length - visible.length);
+
     if ($("learnCountPill")) {
-      $("learnCountPill").textContent = `${list.length} shown`;
+      $("learnCountPill").textContent = remaining > 0
+        ? `${visible.length} of ${list.length} shown`
+        : `${list.length} shown`;
     }
 
     if (!list.length) {
-      root.innerHTML = `<div class="empty-box">No ${esc(COLLECTIONS[activeEntity].label)} match the current filter. Add an item or use Bulk CSV/JSON Upload.</div>`;
+      root.innerHTML = `<div class="empty-box">No ${esc(COLLECTIONS[activeEntity].label)} match the current filter. Click "Seed Master Pack (4,204)", add an entry, or use Bulk CSV/JSON Upload.</div>`;
       return;
     }
 
@@ -240,7 +262,7 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
             </tr>
           </thead>
           <tbody>
-            ${list.slice(0, 120).map((item) => `
+            ${visible.map((item) => `
               <tr>
                 <td>
                   <strong>${esc(titleOf(activeEntity, item))}</strong>
@@ -263,7 +285,13 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
           </tbody>
         </table>
       </div>
+      ${remaining > 0 ? `<div class="flex-wrap mt-12" style="justify-content:center;"><button id="learnShowMoreBtn" class="btn btn-sm" type="button">Show More (${remaining} remaining)</button></div>` : ""}
     `;
+
+    $("learnShowMoreBtn")?.addEventListener("click", () => {
+      visibleLimit += 120;
+      renderList();
+    });
 
     root.querySelectorAll("button[data-learn-edit]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -415,6 +443,7 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
         <div class="field"><label for="lfRules">Rules (one per line)</label><textarea id="lfRules">${esc((d.rules || []).join("\n"))}</textarea></div>
         <div class="field"><label for="lfExamples">Examples (one per line)</label><textarea id="lfExamples">${esc((d.examples || []).join("\n"))}</textarea></div>
         <div class="field"><label for="lfMistakes">Common Mistakes (one per line)</label><textarea id="lfMistakes">${esc((d.commonMistakes || []).join("\n"))}</textarea></div>
+        <div class="field"><label for="lfDaily">Daily Applications (one per line)</label><textarea id="lfDaily">${esc((d.dailyApplications || []).join("\n"))}</textarea></div>
         <div class="form-grid">
           <div class="field"><label for="lfExP">Exercise Prompt</label><input id="lfExP" value="${esc(d.exercisePrompt)}" /></div>
           <div class="field"><label for="lfExA">Exercise Answer</label><input id="lfExA" value="${esc(d.exerciseAnswer)}" /></div>
@@ -447,6 +476,7 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
         <div class="field"><label for="lfSkt">Original Sanskrit Verse</label><textarea id="lfSkt">${esc(d.originalSanskrit)}</textarea></div>
         <div class="field"><label for="lfHi">Hindi Meaning *</label><textarea id="lfHi" required>${esc(d.hindiMeaning)}</textarea></div>
         <div class="field"><label for="lfEn">English Explanation *</label><textarea id="lfEn" required>${esc(d.englishExplanation)}</textarea></div>
+        <div class="field"><label for="lfNote">Modern Commentary / Reflection Note</label><textarea id="lfNote">${esc(d.commentaryNote)}</textarea></div>
         <div class="field"><label for="lfApp">Practical Daily Application</label><textarea id="lfApp">${esc(d.practicalApplication)}</textarea></div>
         <div class="field"><label for="lfTakeaways">Takeaways (one per line)</label><textarea id="lfTakeaways">${esc((d.takeaways || []).join("\n"))}</textarea></div>
         <div class="field"><label for="lfEd">Verified Source Edition</label><input id="lfEd" value="${esc(d.sourceEdition)}" /></div>
@@ -464,6 +494,8 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
             <option value="grammar" ${d.category === "grammar" ? "selected" : ""}>Grammar</option>
             <option value="gk" ${d.category === "gk" ? "selected" : ""}>GK / Intellectual</option>
             <option value="sanatan" ${d.category === "sanatan" ? "selected" : ""}>Sanatan</option>
+            <option value="synonyms" ${d.category === "synonyms" ? "selected" : ""}>Synonyms</option>
+            <option value="antonyms" ${d.category === "antonyms" ? "selected" : ""}>Antonyms</option>
           </select>
         </div>
         <div class="field"><label for="lfQtype">Question Type</label><input id="lfQtype" value="${esc(d.questionType || "meaning")}" /></div>
@@ -541,7 +573,7 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
             rules: splitLines($("lfRules").value),
             examples: splitLines($("lfExamples").value),
             commonMistakes: splitLines($("lfMistakes").value),
-            dailyApplications: existingItem?.dailyApplications || [],
+            dailyApplications: $("lfDaily") ? splitLines($("lfDaily").value) : (existingItem?.dailyApplications || []),
             exercisePrompt: $("lfExP").value.trim(),
             exerciseAnswer: $("lfExA").value.trim(),
           };
@@ -569,11 +601,11 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
             originalSanskrit: $("lfSkt").value.trim(),
             hindiMeaning: $("lfHi").value.trim(),
             englishExplanation: $("lfEn").value.trim(),
-            commentaryNote: existingItem?.commentaryNote || "",
+            commentaryNote: $("lfNote") ? $("lfNote").value.trim() : (existingItem?.commentaryNote || ""),
             practicalApplication: $("lfApp").value.trim(),
             takeaways: splitLines($("lfTakeaways").value),
             sourceEdition: $("lfEd").value.trim(),
-            verified: true,
+            verified: existingItem?.verified !== false,
             questions: existingItem?.questions || [],
           };
         } else {
@@ -787,18 +819,88 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
     return { items, errors, duplicates };
   }
 
+  async function seedMasterPack() {
+    if (seeding) return;
+    const db = getDb();
+    const user = getUser();
+    if (!db || !user) {
+      showToast("Sign in as an authorized Super Admin first.", true);
+      return;
+    }
+    if (!confirm("Seed or refresh all 4,204 deep v3 verified Learn & Grow records (1,000 vocab, 24 grammar chapters, 24 intellectual essays, 24 Sanatan lessons, 3,120 balanced MCQs incl. Synonyms & Antonyms, 12 sources) into Firestore using merge mode?\n\nExisting edits on other IDs stay untouched.")) {
+      return;
+    }
+    const btn = $("learnSeedBtn");
+    const origLabel = btn ? btn.textContent : "";
+    seeding = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Loading pack…";
+    }
+    try {
+      const adminEmail = (user.email || "").trim().toLowerCase();
+      const writes = [];
+      const counts = {};
+      for (const entry of SEED_MANIFEST) {
+        const res = await fetch(`/learn-seed/${entry.file}`, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`Could not fetch /learn-seed/${entry.file} (HTTP ${res.status}). Redeploy Vercel to serve the latest seed pack.`);
+        }
+        const items = await res.json();
+        if (!Array.isArray(items)) {
+          throw new Error(`Invalid seed JSON format in ${entry.file}.`);
+        }
+        counts[entry.label] = items.length;
+        for (const item of items) {
+          if (!item || !item.id) continue;
+          const payload = entry.isSource
+            ? { ...item, updatedBy: adminEmail, updatedAt: fs.serverTimestamp() }
+            : { ...item, updatedAt: fs.serverTimestamp() };
+          writes.push({ col: entry.col, id: String(item.id), payload });
+        }
+      }
+      const chunkSize = 400;
+      const totalChunks = Math.ceil(writes.length / chunkSize);
+      for (let i = 0; i < writes.length; i += chunkSize) {
+        const chunkIdx = Math.floor(i / chunkSize) + 1;
+        if (btn) btn.textContent = `Seeding ${chunkIdx}/${totalChunks}…`;
+        const batch = fs.writeBatch(db);
+        writes.slice(i, i + chunkSize).forEach((w) => {
+          batch.set(fs.doc(db, w.col, w.id), w.payload, { merge: true });
+        });
+        await batch.commit();
+      }
+      const summary = `Seeded ${writes.length} deep v3 verified records (${Object.entries(counts).map(([k, v]) => `${k}:${v}`).join(", ")})`;
+      await writeVersionSnapshot("master_pack", `batch_${Date.now()}`, 3, summary, counts);
+      await writeAuditLog("learn_seed_master_pack", "", "learn_master_pack", summary);
+      showToast(`Seeded ${writes.length} verified v3 Learn & Grow items live!`);
+      await refreshAll();
+    } catch (err) {
+      showToast(err.message || "Master Pack seed failed", true);
+    } finally {
+      seeding = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origLabel || "Seed Master Pack (4,204)";
+      }
+    }
+  }
+
   function bindEvents() {
+    $("learnSeedBtn")?.addEventListener("click", seedMasterPack);
     $("learnRefreshBtn")?.addEventListener("click", refreshAll);
     $("learnAddBtn")?.addEventListener("click", () => openEditorDrawer(activeEntity, null));
-    $("learnSearchInput")?.addEventListener("input", renderList);
-    $("learnLevelFilter")?.addEventListener("change", renderList);
-    $("learnStatusFilter")?.addEventListener("change", renderList);
+    $("learnSearchInput")?.addEventListener("input", () => { visibleLimit = 120; renderList(); });
+    $("learnQCatFilter")?.addEventListener("change", () => { visibleLimit = 120; renderList(); });
+    $("learnLevelFilter")?.addEventListener("change", () => { visibleLimit = 120; renderList(); });
+    $("learnStatusFilter")?.addEventListener("change", () => { visibleLimit = 120; renderList(); });
 
     document.querySelectorAll("[data-learn-entity]").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-learn-entity]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeEntity = btn.dataset.learnEntity;
+        visibleLimit = 120;
         if ($("learnBulkEntity")) $("learnBulkEntity").value = activeEntity;
         renderList();
       });

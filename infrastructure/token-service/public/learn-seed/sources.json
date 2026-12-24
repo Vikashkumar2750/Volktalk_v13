@@ -1,0 +1,86 @@
+[
+  {
+    "id": "src_gita",
+    "title": "Shrimad Bhagavad Gita",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Traditional Sanskrit Text (Gita Press reference)",
+    "notes": "Verified chapter and verse citations only; Sanskrit text separated from Hindi meaning and practical English reflection."
+  },
+  {
+    "id": "src_yoga_sutras",
+    "title": "Patanjali Yoga Sutras",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Classical Samadhi, Sadhana & Vibhuti Pada",
+    "notes": "Focus on discipline, focus, equanimity, and mindful speech."
+  },
+  {
+    "id": "src_isha",
+    "title": "Isha Upanishad",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Shukla Yajurveda Samhita Tradition",
+    "notes": "Opening mantras on stewardship, balance, and detachment."
+  },
+  {
+    "id": "src_katha",
+    "title": "Katha Upanishad",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Krishna Yajurveda Tradition",
+    "notes": "Dialogue of Nachiketa and Yama on discrimination and steady resolve."
+  },
+  {
+    "id": "src_taittiriya",
+    "title": "Taittiriya Upanishad",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Shiksha Valli Convocation Teaching",
+    "notes": "Classic ethical teachings on truth, duty, gratitude, and lifelong learning."
+  },
+  {
+    "id": "src_mundaka",
+    "title": "Mundaka Upanishad",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Atharvaveda Tradition",
+    "notes": "Known for 'Satyameva Jayate' and distinction between higher and lower knowledge."
+  },
+  {
+    "id": "src_vidura_niti",
+    "title": "Vidura Niti (Mahabharata Udyoga Parva)",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Critical Edition / Traditional Mahabharata",
+    "notes": "Practical ethics on leadership, self-control, wise friendship, and calm speech."
+  },
+  {
+    "id": "src_chanakya_hitopadesha",
+    "title": "Hitopadesha & Classical Niti Traditions",
+    "category": "Sanatan Wisdom",
+    "authorOrEdition": "Narayana Pandita / Classical Sanskrit Compilations",
+    "notes": "Prose concepts summarized clearly without unverified verse attribution."
+  },
+  {
+    "id": "src_ncert",
+    "title": "NCERT Core Textbooks",
+    "category": "Intellectual Learning",
+    "authorOrEdition": "History, Science, Economics & Civics Foundations",
+    "notes": "Standard school-level verified reference for India and world fundamentals."
+  },
+  {
+    "id": "src_rbi_npci",
+    "title": "RBI & NPCI Public Educational Resources",
+    "category": "Intellectual Learning",
+    "authorOrEdition": "Reserve Bank of India Financial Literacy / NPCI",
+    "notes": "Reference for UPI, inflation, compounding, and digital banking safety."
+  },
+  {
+    "id": "src_isro",
+    "title": "ISRO Public Mission Archives",
+    "category": "Intellectual Learning",
+    "authorOrEdition": "Indian Space Research Organisation",
+    "notes": "Chandrayaan, Mangalyaan, Aditya-L1, and NavIC educational summaries."
+  },
+  {
+    "id": "src_oxford_grammar",
+    "title": "Standard English Usage & Grammar References",
+    "category": "Grammar Academy",
+    "authorOrEdition": "Modern Practical English Grammar",
+    "notes": "Structured chapters tailored for Indian learners with Hindi explanations."
+  }
+]
