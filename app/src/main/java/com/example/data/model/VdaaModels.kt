@@ -412,6 +412,22 @@ data class VoiceRoom(
         }
     }
 
+    /**
+     * Whether [uid] may be connected to this room's audio, including the silent connection made
+     * behind the preview screen. Mirrors the server-side checks in RoomRepository.joinRoomById so
+     * nobody receives a locked or full room's audio before they are allowed in.
+     */
+    fun canUserConnectAudio(uid: String, isSafetyAdmin: Boolean = false, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (uid.isBlank() || roomCode.isBlank()) return false
+        if (status == "closed" || status == "suspended") return false
+        if (isSafetyAdmin || uid == ownerId) return true
+        if (uid in bannedUids || isTempBanned(uid, nowMs)) return false
+        val isMember = uid in memberUids
+        if (!isMember && memberUids.size >= VdaaProgression.MAX_ROOM_MEMBERS) return false
+        return canUserEnterRoom(uid, nowMs = nowMs) ||
+            (isMember && effectiveLockMode != LOCK_MODE_FULL)
+    }
+
     fun computeAverageSeatDurationSeconds(
         activeSeats: List<RoomSeat>,
         nowMs: Long = System.currentTimeMillis()

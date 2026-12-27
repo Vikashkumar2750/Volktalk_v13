@@ -354,24 +354,6 @@ class MainActivity : AppCompatActivity(), JitsiMeetActivityInterface {
         } catch (_: Throwable) {
         }
 
-        // Pre-warm audio/Jitsi server DNS + TLS handshake on app start so room & call joins connect faster
-        Thread {
-            try {
-                val targetUrl = com.example.data.jitsi.JitsiConfigStore.latestResolvedConfig.serverUrl
-                    .ifBlank { com.example.data.jitsi.JitsiServerConfig.DEFAULT_COMMUNITY_URL }
-                val conn = (java.net.URL(targetUrl).openConnection() as java.net.HttpURLConnection).apply {
-                    requestMethod = "HEAD"
-                    connectTimeout = 4000
-                    readTimeout = 4000
-                    instanceFollowRedirects = true
-                }
-                conn.connect()
-                conn.responseCode
-                conn.disconnect()
-            } catch (_: Throwable) {
-            }
-        }.start()
-
         val rootContainer = FrameLayout(this)
         val jitsiContainer = PassThroughJitsiContainer(this)
         try {
@@ -1509,22 +1491,17 @@ private fun AuthenticatedVdaaShell(
     }
 
     fun preconnectRoomCode(code: String, stealth: Boolean) {
-        val canConnectNow = activeRoomId == null && activeCall == null && !showFullScreenPrivateCall
-        if (canConnectNow) {
-            mainActivity?.let { act -> runCatching { JitsiMeetActivityDelegate.onHostResume(act) } }
+        val loadedRoom = homeVm.findLoadedRoomByCode(code)
+        if (loadedRoom != null) {
+            preconnectTappedRoom(loadedRoom, stealth, jwtOnly = false)
+        } else {
+            sharedRoomPreconnector.prefetchJwtByCode(
+                roomCode = code,
+                profile = myProfile,
+                config = jitsiConfig,
+                isStealthMode = stealth
+            )
         }
-        val hasMicPerm = androidx.core.content.ContextCompat.checkSelfPermission(
-            hostContext,
-            Manifest.permission.RECORD_AUDIO
-        ) == PackageManager.PERMISSION_GRANTED
-        sharedRoomPreconnector.prefetchAndConnectByCode(
-            roomCode = code,
-            profile = myProfile,
-            config = jitsiConfig,
-            isStealthMode = stealth,
-            canConnectBridgeNow = canConnectNow,
-            hasAudioPermission = hasMicPerm
-        )
     }
 
     fun openOrSwitchRoom(targetRoomId: String, stealth: Boolean) {
