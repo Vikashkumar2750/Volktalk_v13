@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import com.example.data.security.DeviceIntegrityGuard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -105,7 +104,7 @@ import com.example.data.model.VdaaProgression
 import com.example.data.model.VoiceRoom
 import com.example.data.notifications.RoomReminderScheduler
 import com.example.data.notifications.ScheduledRoomReminder
-import kotlinx.coroutines.launch
+import com.example.data.security.DeviceIntegrityGuard
 import com.example.ui.components.AdMobAnchoredBanner
 import com.example.ui.components.AdMobInFeedNativeCard
 import com.example.ui.components.AvatarBubble
@@ -126,12 +125,16 @@ import com.example.ui.components.VdaaStudioCard
 import com.example.ui.components.rememberVdaaShimmerBrush
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
+import com.example.ui.theme.VdaaInk
+import com.example.ui.theme.VdaaInkSurface
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -141,6 +144,7 @@ import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.viewmodel.HomeDiscoverViewModel
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 private data class HomeFriendPreview(
     val userId: String,
@@ -526,14 +530,14 @@ fun HomeDiscoverScreen(
                                     BadgedBox(
                                         badge = {
                                             if (unreadNotifications > 0) {
-                                                Badge(containerColor = VdaaAccent, contentColor = Color.White) {
+                                                Badge(containerColor = VdaaAccent, contentColor = VdaaOnAccent) {
                                                     Text(unreadNotifications.coerceAtMost(99).toString())
                                                 }
                                             }
                                         }
                                     ) {
                                         Surface(
-                                            shape = RoundedCornerShape(999.dp),
+                                            shape = VdaaCorners.pill,
                                             color = VdaaSurface,
                                             border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.55f)),
                                             modifier = Modifier.size(38.dp)
@@ -552,7 +556,7 @@ fun HomeDiscoverScreen(
                                 if (currentProfile != null) {
                                     Surface(
                                         color = VdaaSurface,
-                                        shape = RoundedCornerShape(999.dp),
+                                        shape = VdaaCorners.pill,
                                         border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.55f)),
                                         modifier = Modifier
                                             .clickable(onClick = onNavigateToProfile)
@@ -600,7 +604,7 @@ fun HomeDiscoverScreen(
                             val isSuspended = currentProfile.accountStatus == "suspended"
                             Surface(
                                 color = if (isSuspended) VdaaErrorContainer else VdaaGold.copy(alpha = 0.14f),
-                                shape = RoundedCornerShape(16.dp),
+                                shape = VdaaCorners.large,
                                 border = BorderStroke(0.75.dp, if (isSuspended) VdaaError.copy(alpha = 0.6f) else VdaaGold.copy(alpha = 0.5f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -624,7 +628,7 @@ fun HomeDiscoverScreen(
                         item(key = "discover_room_banned_banner") {
                             Surface(
                                 color = VdaaErrorContainer,
-                                shape = RoundedCornerShape(16.dp),
+                                shape = VdaaCorners.large,
                                 border = BorderStroke(0.75.dp, VdaaError.copy(alpha = 0.6f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1004,11 +1008,11 @@ private fun HomeLivePulseCard(
         1f
     }
 
-    val containerBg = if (isDark) Color(0xFF3D3D3D) else VdaaSurface
+    val containerBg = if (isDark) VdaaInkSurface else VdaaSurface
     val gradientStops = if (isDark) {
         listOf(
-            Color(0xFF333333).copy(alpha = 0.90f),
-            Color(0xFF3D3D3D).copy(alpha = 0.94f)
+            VdaaInk.copy(alpha = 0.90f),
+            VdaaInkSurface.copy(alpha = 0.94f)
         )
     } else {
         listOf(
@@ -1022,7 +1026,7 @@ private fun HomeLivePulseCard(
     val trackBg = if (isDark) Color.White.copy(alpha = 0.14f) else VdaaOutline.copy(alpha = 0.35f)
 
     Card(
-        shape = RoundedCornerShape(22.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = containerBg),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 3.dp),
         border = BorderStroke(0.75.dp, if (isDark) VdaaTeal.copy(alpha = 0.35f) else VdaaOutline.copy(alpha = 0.72f)),
@@ -1037,7 +1041,7 @@ private fun HomeLivePulseCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize()
-                    .clip(RoundedCornerShape(22.dp)),
+                    .clip(VdaaCorners.extraLarge),
                 alpha = if (isDark) 0.24f else 0.08f
             )
             Column(
@@ -1055,10 +1059,10 @@ private fun HomeLivePulseCard(
                     VdaaLiveBadge("VOKTALK LIVE PULSE", VdaaTeal)
                     Surface(
                         color = wellBg,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.45f)),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(VdaaCorners.pill)
                             .clickable(onClick = onOpenProfile)
                             .testTag("home_pulse_streak_pill")
                     ) {
@@ -1126,7 +1130,7 @@ private fun HomeLivePulseCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onOpenProfile)
                         .background(wellBg)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1155,7 +1159,7 @@ private fun HomeLivePulseCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
-                            .clip(RoundedCornerShape(999.dp)),
+                            .clip(VdaaCorners.pill),
                         color = VdaaTeal,
                         trackColor = trackBg,
                         strokeCap = StrokeCap.Round
@@ -1178,10 +1182,10 @@ private fun PulseMetricChip(
 ) {
     Surface(
         color = if (isDark) Color.White.copy(alpha = 0.06f) else VdaaSurfaceElevated.copy(alpha = 0.90f),
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(0.75.dp, accent.copy(alpha = if (isDark) 0.30f else 0.40f)),
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(VdaaCorners.large)
             .clickable(onClick = onClick)
     ) {
         Column(
@@ -1226,7 +1230,7 @@ private fun HomeFriendQuickCard(
 ) {
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         shadowElevation = if (isDark) 0.dp else 2.dp,
         border = BorderStroke(
             0.75.dp,
@@ -1281,12 +1285,12 @@ private fun HomeFriendQuickCard(
             ) {
                 Surface(
                     color = VdaaTeal.copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.45f)),
                     modifier = Modifier
                         .weight(1f)
                         .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onCall)
                         .testTag("home_friend_call_${friend.userId}")
                 ) {
@@ -1301,12 +1305,12 @@ private fun HomeFriendQuickCard(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier
                         .weight(1f)
                         .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onChat)
                         .testTag("home_friend_chat_${friend.userId}")
                 ) {
@@ -1336,11 +1340,11 @@ private fun HomeShortcutTile(
 ) {
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         shadowElevation = if (isDark) 0.dp else 2.dp,
         border = BorderStroke(0.75.dp, accentColor.copy(alpha = if (isDark) 0.30f else 0.40f)),
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(VdaaCorners.extraLarge)
             .clickable(onClick = onClick)
     ) {
         Row(
@@ -1352,7 +1356,7 @@ private fun HomeShortcutTile(
         ) {
             Surface(
                 color = accentColor.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 modifier = Modifier.size(40.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -1395,13 +1399,13 @@ private fun HomeTrendingSpotlightCard(
     onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
         border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = if (isDark) 0.50f else 0.72f)),
         modifier = Modifier
             .width(236.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(VdaaCorners.extraLarge)
             .clickable(onClick = onClick)
             .testTag("home_trending_room_${room.id}")
     ) {
@@ -1425,8 +1429,8 @@ private fun HomeTrendingSpotlightCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        color = Color(0xFF333333).copy(alpha = 0.78f),
-                        shape = RoundedCornerShape(999.dp)
+                        color = VdaaInk.copy(alpha = 0.78f),
+                        shape = VdaaCorners.pill
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1448,8 +1452,8 @@ private fun HomeTrendingSpotlightCard(
                         }
                     }
                     Surface(
-                        color = Color(0xFF333333).copy(alpha = 0.78f),
-                        shape = RoundedCornerShape(999.dp)
+                        color = VdaaInk.copy(alpha = 0.78f),
+                        shape = VdaaCorners.pill
                     ) {
                         Text(
                             text = room.category.ifBlank { "Live" },
@@ -1666,7 +1670,7 @@ internal fun JoinByCodeDialog(
             Button(
                 onClick = { onJoin(code, stealthEntry) },
                 enabled = !isBusy && code.trim().length >= 4,
-                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier.testTag("confirm_join_code_button")
             ) {
@@ -1749,7 +1753,7 @@ internal fun CreateRoomDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(8.dp)
-                            .clip(RoundedCornerShape(50)),
+                            .clip(VdaaCorners.pill),
                         color = VdaaGold,
                         trackColor = VdaaSurfaceElevated
                     )
@@ -1822,7 +1826,7 @@ internal fun CreateRoomDialog(
                 Button(
                     onClick = { onCreate(title, description, selectedCategory, visibility, selectedThemeId) },
                     enabled = !isBusy && title.trim().length >= 3,
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("confirm_create_room_button")
                 ) {
@@ -1889,7 +1893,7 @@ private fun HomeUpcomingRemindersStrip(
                 )
                 Surface(
                     color = VdaaGold.copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.45f))
                 ) {
                     Text(
@@ -1913,7 +1917,7 @@ private fun HomeUpcomingRemindersStrip(
                 }
                 Surface(
                     color = VdaaSurface,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.large,
                     border = BorderStroke(0.85.dp, VdaaGold.copy(alpha = 0.35f)),
                     modifier = Modifier
                         .width(236.dp)
@@ -1930,7 +1934,7 @@ private fun HomeUpcomingRemindersStrip(
                         ) {
                             Surface(
                                 color = VdaaGold.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(999.dp)
+                                shape = VdaaCorners.pill
                             ) {
                                 Text(
                                     text = countdownLabel,
@@ -1981,7 +1985,7 @@ private fun HomeUpcomingRemindersStrip(
                                 containerColor = VdaaTeal,
                                 contentColor = VdaaMidnightDeep
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2005,7 +2009,7 @@ private fun HomeUpcomingRemindersStrip(
 @Composable
 private fun LearnAndGrowHomeCard(onClick: () -> Unit) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.35f)),
         modifier = Modifier
@@ -2026,7 +2030,7 @@ private fun LearnAndGrowHomeCard(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = VdaaCorners.medium,
                 color = VdaaTeal.copy(alpha = 0.18f),
                 modifier = Modifier.size(46.dp)
             ) {

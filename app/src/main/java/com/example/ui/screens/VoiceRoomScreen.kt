@@ -190,13 +190,17 @@ import com.example.ui.components.VdaaWindowLayout
 import com.example.ui.components.classifyVdaaWindowLayout
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
 import com.example.ui.theme.VdaaGreen
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -701,7 +705,7 @@ fun VoiceRoomScreen(
             ) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = VdaaCorners.extraLarge,
                     modifier = Modifier.testTag("room_unavailable_card")
                 ) {
                     Column(
@@ -827,7 +831,7 @@ fun VoiceRoomScreen(
                 Surface(
                     color = VdaaGold.copy(alpha = 0.16f),
                     border = BorderStroke(1.dp, VdaaGold),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp)
@@ -863,7 +867,7 @@ fun VoiceRoomScreen(
                 Surface(
                     color = VdaaGold.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp)
@@ -902,7 +906,7 @@ fun VoiceRoomScreen(
                 Surface(
                     color = VdaaErrorContainer,
                     border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.6f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp)
@@ -939,7 +943,7 @@ fun VoiceRoomScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = VdaaCorners.medium
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -964,7 +968,7 @@ fun VoiceRoomScreen(
                 Surface(
                     color = VdaaGold.copy(alpha = 0.24f),
                     border = BorderStroke(1.5.dp, VdaaGold),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp)
@@ -1010,7 +1014,7 @@ fun VoiceRoomScreen(
                 Surface(
                     color = VdaaAccent.copy(alpha = 0.16f),
                     border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.7f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 3.dp)
@@ -1048,7 +1052,7 @@ fun VoiceRoomScreen(
                 Surface(
                     color = VdaaGold.copy(alpha = 0.18f),
                     border = BorderStroke(1.dp, VdaaGold),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp)
@@ -1292,7 +1296,7 @@ fun VoiceRoomScreen(
                                     item {
                                         Surface(
                                             color = VdaaSurface.copy(alpha = 0.58f),
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = VdaaCorners.medium,
                                             border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.35f)),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
@@ -2022,7 +2026,7 @@ fun VoiceRoomScreen(
         ) {
             Surface(
                 color = VdaaSurface.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(999.dp),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(1.dp, activeTheme.accentColor.copy(alpha = 0.75f)),
                 modifier = Modifier.testTag("room_hardware_volume_hud")
             ) {
@@ -2081,7 +2085,7 @@ fun VoiceRoomScreen(
                             showClearChatConfirmDialog = false
                             viewModel.clearRoomChatLocally()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                         modifier = Modifier.testTag("confirm_room_clear_chat_btn")
                     ) {
                         Text("Clear for Me", fontWeight = FontWeight.Bold)
@@ -2133,7 +2137,7 @@ fun VoiceRoomScreen(
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isMutedOrBlocked) VdaaTeal else VdaaError,
-                                contentColor = if (isMutedOrBlocked) VdaaMidnightDeep else Color.White
+                                contentColor = if (isMutedOrBlocked) VdaaMidnightDeep else VdaaOnError
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2220,7 +2224,7 @@ internal fun RoomHeaderBar(
     val activeTheme = RoomThemeCatalog.resolve(room.backgroundThemeId)
     val isDark = LocalVdaaDarkTheme.current
     Surface(
-        color = if (isDark) Color(0xFF333333).copy(alpha = 0.92f) else VdaaSurface.copy(alpha = 0.96f),
+        color = if (isDark) VdaaInk.copy(alpha = 0.92f) else VdaaSurface.copy(alpha = 0.96f),
         border = BorderStroke(0.5.dp, if (isDark) VdaaOutline.copy(alpha = 0.38f) else VdaaOutline.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -2271,7 +2275,7 @@ internal fun RoomHeaderBar(
                         Text(
                             text = "Room ID = ${room.roomCode}",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.5.sp,
+                                fontSize = 12.sp,
                                 lineHeight = 13.sp,
                                 fontFeatureSettings = "tnum"
                             ),
@@ -2288,12 +2292,12 @@ internal fun RoomHeaderBar(
                             }
                             Surface(
                                 color = VdaaGold.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.45f))
                             ) {
                                 Text(
                                     text = lockBadgeLabel,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 11.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 11.sp),
                                     color = VdaaGold,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
@@ -2306,7 +2310,7 @@ internal fun RoomHeaderBar(
             // Eye Button: View all users present in the room
             Surface(
                 color = VdaaTeal.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(999.dp),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.38f)),
                 modifier = Modifier
                     .height(32.dp)
@@ -2326,7 +2330,7 @@ internal fun RoomHeaderBar(
                     )
                     Text(
                         text = "$presentUsersCount",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                         color = VdaaTextPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
@@ -2381,7 +2385,7 @@ private fun SafetyAdminBar(
     Surface(
         color = VdaaGold.copy(alpha = 0.11f),
         border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.48f)),
-        shape = RoundedCornerShape(10.dp),
+        shape = VdaaCorners.medium,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 2.dp)
@@ -2408,7 +2412,7 @@ private fun SafetyAdminBar(
                     )
                     Text(
                         text = if (takeoverActive) "LIVE" else if (isStealthMode) "GHOST" else "BOSS",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = if (takeoverActive) VdaaError else VdaaGold,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -2417,7 +2421,7 @@ private fun SafetyAdminBar(
             item {
                 Surface(
                     color = if (takeoverActive) VdaaError else VdaaGold,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = VdaaCorners.small,
                     modifier = Modifier
                         .clickable(onClick = onToggleTakeover)
                         .testTag("admin_takeover_btn")
@@ -2430,13 +2434,13 @@ private fun SafetyAdminBar(
                         Icon(
                             imageVector = if (takeoverActive) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                             contentDescription = null,
-                            tint = if (takeoverActive) Color.White else VdaaMidnightDeep,
+                            tint = if (takeoverActive) VdaaOnError else VdaaMidnightDeep,
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
                             text = if (takeoverActive) "Release" else "Takeover",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
-                            color = if (takeoverActive) Color.White else VdaaMidnightDeep,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                            color = if (takeoverActive) VdaaOnError else VdaaMidnightDeep,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -2445,7 +2449,7 @@ private fun SafetyAdminBar(
             item {
                 Surface(
                     color = if (isStealthMode) VdaaAccent.copy(alpha = 0.25f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = VdaaCorners.small,
                     border = BorderStroke(0.75.dp, if (isStealthMode) VdaaAccent else VdaaOutline.copy(alpha = 0.5f)),
                     modifier = Modifier
                         .clickable(onClick = onToggleStealth)
@@ -2464,7 +2468,7 @@ private fun SafetyAdminBar(
                         )
                         Text(
                             text = if (isStealthMode) "Ghost ON" else "Go Ghost",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = if (isStealthMode) VdaaAccent else VdaaTextPrimary,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -2474,7 +2478,7 @@ private fun SafetyAdminBar(
             item {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = VdaaCorners.small,
                     border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .clickable(onClick = onPlayArrival)
@@ -2493,7 +2497,7 @@ private fun SafetyAdminBar(
                         )
                         Text(
                             text = "Boss SFX",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = VdaaGold,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -2503,7 +2507,7 @@ private fun SafetyAdminBar(
             item {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = VdaaCorners.small,
                     border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .clickable(onClick = if (announcementLocked && !takeoverActive) onEndAnnounce else onAnnounce)
@@ -2511,7 +2515,7 @@ private fun SafetyAdminBar(
                 ) {
                     Text(
                         text = if (announcementLocked && !takeoverActive) "End Cast" else "Voice Cast",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = VdaaTeal,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2521,7 +2525,7 @@ private fun SafetyAdminBar(
             item {
                 Surface(
                     color = VdaaErrorContainer,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = VdaaCorners.small,
                     border = BorderStroke(0.75.dp, VdaaError.copy(alpha = 0.6f)),
                     modifier = Modifier
                         .clickable(onClick = onCloseRoom)
@@ -2529,7 +2533,7 @@ private fun SafetyAdminBar(
                 ) {
                     Text(
                         text = "Close Room",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = VdaaError,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2613,7 +2617,7 @@ internal fun TenSpeakerStage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 28.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(VdaaCorners.small)
                         .clickable(onClick = onToggleCollapsed)
                         .padding(horizontal = 4.dp, vertical = 2.dp)
                         .testTag("room_stage_collapse_btn"),
@@ -2633,7 +2637,7 @@ internal fun TenSpeakerStage(
                         Text(
                             text = "STAGE · ${occupiedSeats.size}/10",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 letterSpacing = 0.6.sp,
                                 fontFeatureSettings = "tnum"
                             ),
@@ -2643,7 +2647,7 @@ internal fun TenSpeakerStage(
                         if (speakingSeatsCount > 0) {
                             Surface(
                                 color = VdaaGreen.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(0.75.dp, VdaaGreen.copy(alpha = 0.45f))
                             ) {
                                 Text(
@@ -2662,7 +2666,7 @@ internal fun TenSpeakerStage(
                     ) {
                         Text(
                             text = if (isCollapsed) "Expand" else "Collapse",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = accentColor,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -2864,7 +2868,7 @@ private fun RoomQuickActionStrip(
             Surface(
                 onClick = onOpenGames,
                 color = if (room.hasActiveGame) VdaaGold.copy(alpha = 0.22f) else VdaaSurfaceElevated.copy(alpha = 0.9f),
-                shape = RoundedCornerShape(50),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(
                     1.dp,
                     if (room.hasActiveGame) VdaaGold.copy(alpha = 0.78f) else VdaaTeal.copy(alpha = 0.5f)
@@ -2886,7 +2890,7 @@ private fun RoomQuickActionStrip(
                     )
                     Text(
                         text = "Games",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = if (room.hasActiveGame) VdaaGold else VdaaTextPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -2900,7 +2904,7 @@ private fun RoomQuickActionStrip(
                 Surface(
                     onClick = onOpenYouTubeQueue,
                     color = if (youtubeQueueCount > 0) VdaaTeal.copy(alpha = 0.2f) else VdaaSurfaceElevated.copy(alpha = 0.9f),
-                    shape = RoundedCornerShape(50),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                     modifier = Modifier
                         .height(34.dp)
@@ -2913,7 +2917,7 @@ private fun RoomQuickActionStrip(
                     ) {
                         Text(
                             text = if (youtubeQueueCount > 0) "🎵 $youtubeQueueCount" else "🎵 Queue",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                             color = VdaaTeal,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -2928,7 +2932,7 @@ private fun RoomQuickActionStrip(
                 Surface(
                     onClick = onToggleRaiseHand,
                     color = if (isMyHandRaised) VdaaGold.copy(alpha = 0.24f) else VdaaSurfaceElevated.copy(alpha = 0.9f),
-                    shape = RoundedCornerShape(50),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(
                         1.dp,
                         if (isMyHandRaised) VdaaGold.copy(alpha = 0.85f) else VdaaOutline.copy(alpha = 0.5f)
@@ -2944,7 +2948,7 @@ private fun RoomQuickActionStrip(
                     ) {
                         Text(
                             text = if (isMyHandRaised) "✋ Raised" else "✋ Hand",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = if (isMyHandRaised) VdaaGold else VdaaTextPrimary,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -2958,7 +2962,7 @@ private fun RoomQuickActionStrip(
                 Surface(
                     onClick = onOpenWaitlist,
                     color = VdaaGold.copy(alpha = 0.22f),
-                    shape = RoundedCornerShape(50),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.8f)),
                     modifier = Modifier
                         .height(34.dp)
@@ -2970,7 +2974,7 @@ private fun RoomQuickActionStrip(
                     ) {
                         Text(
                             text = "✋ $handRaisesCount",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, fontFeatureSettings = "tnum"),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                             color = VdaaGold,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -3006,7 +3010,7 @@ private fun RoomQuickActionStrip(
                 Surface(
                     onClick = onOpenInbox,
                     color = VdaaSurfaceElevated.copy(alpha = 0.9f),
-                    shape = RoundedCornerShape(50),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(
                         1.dp,
                         if (unreadInboxCount > 0) VdaaGold.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.5f)
@@ -3023,7 +3027,7 @@ private fun RoomQuickActionStrip(
                         BadgedBox(
                             badge = {
                                 if (unreadInboxCount > 0) {
-                                    Badge(containerColor = VdaaAccent, contentColor = Color.White) {
+                                    Badge(containerColor = VdaaAccent, contentColor = VdaaOnAccent) {
                                         Text(unreadInboxCount.coerceAtMost(99).toString())
                                     }
                                 }
@@ -3038,7 +3042,7 @@ private fun RoomQuickActionStrip(
                         }
                         Text(
                             text = "Inbox",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = VdaaTextPrimary,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -3052,7 +3056,7 @@ private fun RoomQuickActionStrip(
             Surface(
                 onClick = onOpenClearChat,
                 color = VdaaSurfaceElevated.copy(alpha = 0.9f),
-                shape = RoundedCornerShape(50),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
@@ -3072,7 +3076,7 @@ private fun RoomQuickActionStrip(
                     )
                     Text(
                         text = "Clear Chat",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = VdaaTextPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -3092,7 +3096,7 @@ private fun RoomQuickActionStrip(
         items(VdaaCatalog.quickEmojis, key = { "quick_$it" }) { emoji ->
             Surface(
                 color = VdaaSurface.copy(alpha = 0.88f),
-                shape = RoundedCornerShape(999.dp),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.4f)),
                 modifier = Modifier
                     .height(34.dp)
@@ -3255,7 +3259,7 @@ private fun SpeakerSeatNode(
                                 MicPrecedence.labelForPermission(seat.micPermission)
                             },
                             tint = when {
-                                isActivelySpeaking -> Color.White
+                                isActivelySpeaking -> VdaaMidnightDeep
                                 seat.canSpeak -> VdaaTeal
                                 else -> VdaaError
                             },
@@ -3288,7 +3292,7 @@ private fun SpeakerSeatNode(
                 if (seat.voteCount > 0) {
                     Surface(
                         color = VdaaError,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.9f)),
                         modifier = Modifier
                             .align(Alignment.TopStart)
@@ -3300,7 +3304,7 @@ private fun SpeakerSeatNode(
                                 fontSize = if (compactMode) 8.sp else 9.sp,
                                 fontFeatureSettings = "tnum"
                             ),
-                            color = Color.White,
+                            color = VdaaOnError,
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
                             softWrap = false,
@@ -3385,7 +3389,7 @@ internal fun RoomChatBubble(
     }
     Surface(
         color = bubbleBg,
-        shape = RoundedCornerShape(10.dp),
+        shape = VdaaCorners.medium,
         border = bubbleBorder,
         modifier = if (onSenderClick != null) Modifier.clickable(onClick = onSenderClick) else Modifier
     ) {
@@ -3398,7 +3402,7 @@ internal fun RoomChatBubble(
             if (!isSystem) {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(6.dp)
+                    shape = VdaaCorners.small
                 ) {
                     Text(
                         text = "L${message.senderLevel}",
@@ -3412,7 +3416,7 @@ internal fun RoomChatBubble(
                 roleBadge?.let { (roleLabel, roleColor) ->
                     Surface(
                         color = roleColor.copy(alpha = 0.18f),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = VdaaCorners.small,
                         border = BorderStroke(1.dp, roleColor.copy(alpha = 0.5f))
                     ) {
                         Text(
@@ -3493,7 +3497,7 @@ internal fun RoomMentionSuggestionBar(
                 Surface(
                     onClick = { onSelectHandle(handle) },
                     color = VdaaTeal.copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                     modifier = Modifier.testTag("mention_suggestion_$uid")
                 ) {
@@ -3613,7 +3617,7 @@ internal fun RoomControlDock(
                         else -> VdaaErrorContainer
                     }
                     val micIconTint = when {
-                        isMyMicSpeaking -> Color.White
+                        isMyMicSpeaking -> VdaaMidnightDeep
                         mySeat.canSpeak -> VdaaMidnightDeep
                         pushToTalkEnabled -> VdaaGold
                         else -> VdaaError
@@ -3732,7 +3736,7 @@ internal fun RoomControlDock(
                         if (chatDraft.isNotBlank()) onSendChat()
                     }
                 ),
-                shape = RoundedCornerShape(24.dp),
+                shape = VdaaCorners.extraLarge,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = VdaaSurface,
                     unfocusedContainerColor = VdaaSurface,

@@ -60,7 +60,9 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
@@ -678,7 +680,7 @@ fun InboxGifPicker(
                     Surface(
                         onClick = onPickDeviceGif,
                         color = VdaaTeal.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                         modifier = Modifier.testTag("inbox_pick_device_gif_btn")
                     ) {
@@ -775,7 +777,7 @@ fun InboxGifPicker(
                         }
                     }
                 ),
-                shape = RoundedCornerShape(14.dp),
+                shape = VdaaCorners.medium,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = VdaaMidnightDeep,
                     unfocusedContainerColor = VdaaMidnightDeep
@@ -799,7 +801,7 @@ fun InboxGifPicker(
                             query = ""
                         },
                         color = if (selected) VdaaAccent.copy(alpha = 0.22f) else VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(
                             1.dp,
                             if (selected) VdaaAccent else VdaaOutline.copy(alpha = 0.4f)
@@ -850,7 +852,7 @@ fun InboxGifPicker(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaMidnightDeep)
                                 .clickable { onSelectGifUrl(gif.url, gif.title) }
                                 .testTag("inbox_gif_item_${gif.id}")
@@ -863,7 +865,7 @@ fun InboxGifPicker(
                                 modifier = Modifier.fillMaxSize()
                             )
                             Surface(
-                                color = Color(0xFF333333).copy(alpha = 0.72f),
+                                color = VdaaInk.copy(alpha = 0.72f),
                                 shape = RoundedCornerShape(topEnd = 8.dp),
                                 modifier = Modifier.align(Alignment.BottomStart)
                             ) {
@@ -879,7 +881,7 @@ fun InboxGifPicker(
                             }
                             Surface(
                                 color = VdaaGold.copy(alpha = 0.9f),
-                                shape = RoundedCornerShape(6.dp),
+                                shape = VdaaCorners.small,
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(5.dp)

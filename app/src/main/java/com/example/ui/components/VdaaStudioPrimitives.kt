@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material3.Button
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -62,6 +62,7 @@ import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
+import com.example.ui.theme.vdaaReadableOn
 
 /**
  * Container-based responsive layout classes matching Material 3 adaptive breakpoints.
@@ -98,7 +99,7 @@ object VdaaMotion {
 fun VdaaStudioCard(
     modifier: Modifier = Modifier,
     accentBorder: Color? = null,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = VdaaCorners.extraLarge,
     containerColor: Color = VdaaSurface,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -139,7 +140,7 @@ fun rememberVdaaShimmerBrush(): Brush {
 @Composable
 fun VdaaShimmerBox(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(10.dp),
+    shape: Shape = VdaaCorners.medium,
     brush: Brush = rememberVdaaShimmerBrush()
 ) {
     Box(
@@ -173,7 +174,7 @@ fun VdaaFeedSkeletonList(
                 ) {
                     VdaaShimmerBox(
                         brush = shimmer,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier.size(48.dp)
                     )
                     Column(
@@ -195,7 +196,7 @@ fun VdaaFeedSkeletonList(
                     }
                     VdaaShimmerBox(
                         brush = shimmer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .width(58.dp)
                             .height(34.dp)
@@ -227,7 +228,7 @@ fun VdaaEmptyStateCard(
         ) {
             Surface(
                 color = accentColor.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(16.dp),
+                shape = VdaaCorners.large,
                 border = BorderStroke(0.75.dp, accentColor.copy(alpha = 0.35f)),
                 modifier = Modifier.size(48.dp)
             ) {
@@ -257,10 +258,10 @@ fun VdaaEmptyStateCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 Button(
                     onClick = onAction,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accentColor,
-                        contentColor = Color.White
+                        contentColor = vdaaReadableOn(accentColor)
                     ),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                     modifier = Modifier
@@ -311,7 +312,7 @@ fun VdaaSectionHeader(
             if (!badgeText.isNullOrBlank()) {
                 Surface(
                     color = badgeColor.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(0.75.dp, badgeColor.copy(alpha = 0.40f))
                 ) {
                     Text(

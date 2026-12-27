@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CompareArrows
@@ -62,6 +61,7 @@ import com.example.data.learn.LearnIntellectualTopic
 import com.example.data.learn.LearnSanatanLesson
 import com.example.data.learn.LearnVocabWord
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
@@ -85,7 +85,7 @@ internal fun CollapsibleDescriptionCard(
     var expanded by remember(target) { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(22.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(
             width = 1.dp,
@@ -198,7 +198,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
 
     if (lesson.hindiExplanation.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaSurfaceElevated,
             border = BorderStroke(0.5.dp, VdaaTeal.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
@@ -212,7 +212,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
 
     if (lesson.rules.isNotEmpty()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaMidnightDeep,
             border = BorderStroke(0.8.dp, VdaaAccent.copy(alpha = 0.38f)),
             modifier = Modifier.fillMaxWidth()
@@ -239,7 +239,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
             TeacherStepBadge(step = "Step 4", title = "Worked Bilingual Examples (${lesson.examples.size})", color = VdaaTeal)
             lesson.examples.forEachIndexed { idx, ex ->
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     color = VdaaSurfaceElevated,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -256,7 +256,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
 
     if (lesson.commonMistakes.isNotEmpty()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaGold.copy(alpha = 0.1f),
             border = BorderStroke(0.6.dp, VdaaGold.copy(alpha = 0.42f)),
             modifier = Modifier.fillMaxWidth()
@@ -301,7 +301,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
 
     if (lesson.exercisePrompt.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaMidnightDeep,
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
             modifier = Modifier.fillMaxWidth()
@@ -339,7 +339,7 @@ private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
 
     if (topic.facts.isNotEmpty()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaMidnightDeep,
             border = BorderStroke(0.6.dp, VdaaTeal.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
@@ -358,7 +358,7 @@ private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
 
     if (topic.practicalApplication.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaSurfaceElevated,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -398,7 +398,7 @@ private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
 private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
     if (lesson.originalSanskrit.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaGold.copy(alpha = 0.12f),
             border = BorderStroke(0.8.dp, VdaaGold.copy(alpha = 0.48f)),
             modifier = Modifier.fillMaxWidth()
@@ -416,7 +416,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
 
     if (lesson.hindiMeaning.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaSurfaceElevated,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -432,7 +432,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
 
     if (lesson.commentaryNote.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaMidnightDeep,
             border = BorderStroke(0.6.dp, VdaaGold.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
@@ -462,7 +462,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
 
     if (lesson.practicalApplication.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             color = VdaaSurfaceElevated,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -522,7 +522,7 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
 
     // Hindi meaning stays hidden until explicitly revealed.
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         color = VdaaSurfaceElevated,
         border = BorderStroke(0.6.dp, VdaaTeal.copy(alpha = 0.4f)),
         modifier = Modifier.fillMaxWidth()
@@ -575,7 +575,7 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (word.synonyms.isNotEmpty()) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     color = VdaaTeal.copy(alpha = 0.1f),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -587,7 +587,7 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
             }
             if (word.antonyms.isNotEmpty()) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     color = VdaaError.copy(alpha = 0.1f),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -602,7 +602,7 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
 
     if (word.commonMistake.isNotBlank()) {
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = VdaaCorners.medium,
             color = VdaaGold.copy(alpha = 0.12f),
             border = BorderStroke(0.5.dp, VdaaGold.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
@@ -702,7 +702,7 @@ private fun TeacherStepBadge(step: String, title: String, color: Color) {
 @Composable
 private fun GuidePairCard(title: String, accent: Color, bullets: List<String>) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = VdaaCorners.medium,
         color = VdaaMidnightDeep,
         border = BorderStroke(0.6.dp, accent.copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth()

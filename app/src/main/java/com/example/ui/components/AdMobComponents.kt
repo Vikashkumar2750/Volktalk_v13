@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.ads.AdManager
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
@@ -166,7 +166,7 @@ fun AdMobCompactBanner(
     if (adLoaded) {
         androidx.compose.material3.Surface(
             color = VdaaSurface.copy(alpha = 0.88f),
-            shape = RoundedCornerShape(10.dp),
+            shape = VdaaCorners.medium,
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.30f)),
             modifier = modifier
                 .fillMaxWidth()
@@ -247,7 +247,7 @@ fun AdMobInFeedNativeCard(
     val darkBadgeText = VdaaMidnightDeep.toArgb()
 
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
         modifier = modifier

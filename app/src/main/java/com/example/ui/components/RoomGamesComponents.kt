@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
@@ -70,10 +69,12 @@ import com.example.data.model.RoomSeat
 import com.example.data.model.VoiceRoom
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -81,8 +82,8 @@ import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /**
  * Compact, clean, closable & locally minimizable Active Game Stage Card.
@@ -136,7 +137,7 @@ fun RoomActiveGameStageCard(
 
     Surface(
         color = if (isDark) VdaaSurface.copy(alpha = 0.94f) else VdaaSurface,
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(1.dp, modeAccent.copy(alpha = 0.55f)),
         modifier = modifier
             .fillMaxWidth()
@@ -224,12 +225,12 @@ fun RoomActiveGameStageCard(
             ) {
                 Surface(
                     color = modeAccent.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(0.75.dp, modeAccent.copy(alpha = 0.6f))
                 ) {
                     Text(
                         text = "${gameType.badgeEmoji} ${gameType.displayName.uppercase()}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = modeAccent,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
@@ -267,7 +268,7 @@ fun RoomActiveGameStageCard(
                 if (gameType == RoomGameType.RAPID_FIRE && activeGame.timerEndsAtEpochMs > 0L) {
                     Surface(
                         color = if (remainingSec <= 5L) VdaaError.copy(alpha = 0.2f) else VdaaMidnightDeep.copy(alpha = 0.7f),
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(
                             0.75.dp,
                             if (remainingSec <= 5L) VdaaError else VdaaGold.copy(alpha = 0.55f)
@@ -287,7 +288,7 @@ fun RoomActiveGameStageCard(
                             Text(
                                 text = if (remainingSec > 0L) "${remainingSec}s" else "TIME!",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontFeatureSettings = "tnum"
                                 ),
                                 color = if (remainingSec <= 5L) VdaaError else VdaaGold,
@@ -362,7 +363,7 @@ fun RoomActiveGameStageCard(
                             OutlinedButton(
                                 onClick = { onRapidFireScoreNext(false) },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
                                 modifier = Modifier
                                     .weight(0.85f)
@@ -390,7 +391,7 @@ fun RoomActiveGameStageCard(
                                     contentColor = VdaaMidnightDeep
                                 ),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 modifier = Modifier
                                     .weight(1.25f)
                                     .height(32.dp)
@@ -412,7 +413,7 @@ fun RoomActiveGameStageCard(
                             OutlinedButton(
                                 onClick = onRapidFireSpinNextSeat,
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.7f)),
                                 modifier = Modifier
                                     .weight(0.9f)
@@ -438,7 +439,7 @@ fun RoomActiveGameStageCard(
                     } else {
                         Text(
                             text = "Answer fast before the timer hits 0s! Host tracks +1 score live.",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = VdaaTextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -461,7 +462,7 @@ fun RoomActiveGameStageCard(
                                     contentColor = VdaaMidnightDeep
                                 ),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(32.dp)
@@ -478,10 +479,10 @@ fun RoomActiveGameStageCard(
                                 onClick = { onTruthDareChoose("dare") },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = VdaaAccent,
-                                    contentColor = Color.White
+                                    contentColor = VdaaOnAccent
                                 ),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(32.dp)
@@ -497,7 +498,7 @@ fun RoomActiveGameStageCard(
                             OutlinedButton(
                                 onClick = { onTruthDareChoose("surprise") },
                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.7f)),
                                 modifier = Modifier
                                     .weight(0.95f)
@@ -516,7 +517,7 @@ fun RoomActiveGameStageCard(
                                 OutlinedButton(
                                     onClick = onTruthDareSpinMic,
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = VdaaCorners.small,
                                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.7f)),
                                     modifier = Modifier
                                         .height(32.dp)
@@ -534,7 +535,7 @@ fun RoomActiveGameStageCard(
                     } else {
                         Text(
                             text = "Listening to ${activeGame.targetUserName.ifBlank { "speaker" }}'s voice turn · Drop reactions in chat!",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = VdaaTextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -560,7 +561,7 @@ fun RoomActiveGameStageCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
-                                .clip(RoundedCornerShape(999.dp))
+                                .clip(VdaaCorners.pill)
                                 .background(VdaaAccent.copy(alpha = 0.65f))
                         ) {
                             Box(
@@ -581,7 +582,7 @@ fun RoomActiveGameStageCard(
                             OutlinedButton(
                                 onClick = { onDebateVote("A") },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 border = BorderStroke(
                                     width = if (myVote == "A") 1.5.dp else 1.dp,
                                     color = if (myVote == "A") VdaaTeal else VdaaTeal.copy(alpha = 0.45f)
@@ -596,7 +597,7 @@ fun RoomActiveGameStageCard(
                             ) {
                                 Text(
                                     text = "$labelA · $pctA% ($votesA)",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                     color = if (myVote == "A") VdaaTeal else VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -606,7 +607,7 @@ fun RoomActiveGameStageCard(
                             OutlinedButton(
                                 onClick = { onDebateVote("B") },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = VdaaCorners.small,
                                 border = BorderStroke(
                                     width = if (myVote == "B") 1.5.dp else 1.dp,
                                     color = if (myVote == "B") VdaaAccent else VdaaAccent.copy(alpha = 0.45f)
@@ -621,7 +622,7 @@ fun RoomActiveGameStageCard(
                             ) {
                                 Text(
                                     text = "$labelB · $pctB% ($votesB)",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                     color = if (myVote == "B") VdaaAccent else VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
@@ -710,7 +711,7 @@ fun RoomGamesPickerSheet(
                 }
                 Surface(
                     color = VdaaGold.copy(alpha = 0.16f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f))
                 ) {
                     Row(
@@ -737,7 +738,7 @@ fun RoomGamesPickerSheet(
             if (!canManageGames) {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -860,7 +861,7 @@ fun RoomGamesPickerSheet(
                             onDismiss()
                         },
                         border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.7f)),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp)
@@ -898,7 +899,7 @@ private fun GameModePickerCard(
 ) {
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(14.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
         modifier = Modifier
             .fillMaxWidth()
@@ -937,11 +938,11 @@ private fun GameModePickerCard(
                     )
                     Surface(
                         color = accentColor.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(6.dp)
+                        shape = VdaaCorners.small
                     ) {
                         Text(
                             text = badge,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = accentColor,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -950,7 +951,7 @@ private fun GameModePickerCard(
                 }
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = VdaaTextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -959,7 +960,7 @@ private fun GameModePickerCard(
             }
             Surface(
                 color = accentColor,
-                shape = RoundedCornerShape(10.dp)
+                shape = VdaaCorners.medium
             ) {
                 Text(
                     text = "Play",

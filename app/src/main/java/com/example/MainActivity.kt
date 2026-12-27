@@ -7,15 +7,14 @@ import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -46,7 +45,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Explore
@@ -96,6 +94,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -111,7 +110,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.ads.AdManager
-import com.example.ui.theme.VdaaSurface
 import com.example.data.audio.CallPreferencesStore
 import com.example.data.audio.VdaaVoiceCallService
 import com.example.data.audio.VdaaWebRtcAudioManager
@@ -126,6 +124,7 @@ import com.example.data.jitsi.JitsiConnectionWarmer
 import com.example.data.jitsi.JitsiRoomPreconnector
 import com.example.data.jitsi.JitsiSessionPhase
 import com.example.data.jitsi.JitsiTokenFetcher
+import com.example.data.learn.LearnRepository
 import com.example.data.model.CallSession
 import com.example.data.model.FriendPresenceTransition
 import com.example.data.model.VoiceRoom
@@ -139,6 +138,7 @@ import com.example.data.security.DeviceIntegrityGuard
 import com.example.data.theme.ThemePreferencesStore
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.FloatingMiniRoomBar
+import com.example.ui.components.PassThroughJitsiContainer
 import com.example.ui.components.ScreenShareBlackFrameMonitor
 import com.example.ui.components.ShareRoomToFriendsDialog
 import com.example.ui.components.ShareablePrivateBrowserOverlay
@@ -148,9 +148,8 @@ import com.example.ui.components.VdaaMotion
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CallEndedSummaryData
 import com.example.ui.screens.CallEndedSummaryScreen
-import com.example.data.learn.LearnRepository
-import com.example.ui.screens.LearnAndGrowScreen
 import com.example.ui.screens.HomeDiscoverScreen
+import com.example.ui.screens.LearnAndGrowScreen
 import com.example.ui.screens.NameSetupScreen
 import com.example.ui.screens.PrivateCallStage
 import com.example.ui.screens.PrivateFriendCallScreen
@@ -160,11 +159,14 @@ import com.example.ui.screens.RoomLobbyScreen
 import com.example.ui.screens.SocialInboxScreen
 import com.example.ui.screens.VoiceRoomScreen
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTalkTheme
 import com.example.ui.theme.VdaaTeal
@@ -185,13 +187,12 @@ import com.facebook.react.modules.core.PermissionListener
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import java.net.URL
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.example.ui.components.PassThroughJitsiContainer
-import java.net.URL
 import org.jitsi.meet.sdk.JitsiMeet
 import org.jitsi.meet.sdk.JitsiMeetActivityDelegate
 import org.jitsi.meet.sdk.JitsiMeetActivityInterface
@@ -588,7 +589,7 @@ private fun CloneBlockedScreen(reason: String) {
     ) {
         Surface(
             color = VdaaSurface,
-            shape = RoundedCornerShape(24.dp),
+            shape = VdaaCorners.extraLarge,
             border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.7f)),
             modifier = Modifier
                 .fillMaxWidth()
@@ -2263,7 +2264,7 @@ private fun VdaaNavTabIcon(
         tabIndex == 3 && pendingRequestCount > 0 -> {
             BadgedBox(
                 badge = {
-                    Badge(containerColor = VdaaAccent, contentColor = Color.White) {
+                    Badge(containerColor = VdaaAccent, contentColor = VdaaOnAccent) {
                         Text(pendingRequestCount.coerceAtMost(99).toString())
                     }
                 }
@@ -2287,7 +2288,7 @@ internal fun IncomingCallBanner(
 
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(1.dp, VdaaGold),
         shadowElevation = 8.dp,
         modifier = modifier
@@ -2383,7 +2384,7 @@ internal fun IncomingFriendMessageBanner(
 ) {
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.75f)),
         shadowElevation = 8.dp,
         modifier = modifier

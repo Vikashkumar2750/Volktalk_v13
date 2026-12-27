@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Groups
@@ -42,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -52,9 +50,11 @@ import androidx.compose.ui.unit.dp
 import com.example.data.ads.AdManager
 import com.example.ui.components.AdMobCompactBanner
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTeal
@@ -122,7 +122,7 @@ fun CallEndedSummaryScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = VdaaCorners.extraLarge,
             colors = CardDefaults.cardColors(containerColor = VdaaSurface),
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
             modifier = Modifier
@@ -181,7 +181,7 @@ fun CallEndedSummaryScreen(
 
                 Surface(
                     color = VdaaMidnightDeep,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.large,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -239,9 +239,9 @@ fun CallEndedSummaryScreen(
                     onClick = onBackToLobby,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        contentColor = VdaaOnAccent
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp)

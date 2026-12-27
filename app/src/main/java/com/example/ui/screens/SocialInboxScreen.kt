@@ -18,16 +18,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +27,9 @@ import androidx.compose.foundation.content.ReceiveContentListener
 import androidx.compose.foundation.content.consume
 import androidx.compose.foundation.content.contentReceiver
 import androidx.compose.foundation.content.hasMediaType
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -95,7 +88,6 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GifBox
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Hd
 import androidx.compose.material.icons.rounded.Image
@@ -146,9 +138,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -156,10 +152,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.audio.InboxVoiceNoteHelper
 import com.example.data.audio.InboxVoiceNoteManager
@@ -170,7 +168,6 @@ import com.example.data.model.PrivateMessage
 import com.example.data.model.TypingStatus
 import com.example.data.model.UserProfile
 import com.example.data.model.VoiceRoom
-import kotlinx.coroutines.launch
 import com.example.ui.components.AnimatedGifMedia
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.InboxFriendProfileScreen
@@ -191,11 +188,17 @@ import com.example.ui.components.VdaaStudioCard
 import com.example.ui.components.WaitingForPeerSharedTvPanel
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaAccentContainer
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
+import com.example.ui.theme.VdaaInk
+import com.example.ui.theme.VdaaInkDeep
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -207,6 +210,8 @@ import com.example.ui.viewmodel.SocialInboxViewModel
 import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 @Composable
 fun SocialInboxScreen(
@@ -456,7 +461,7 @@ fun SocialInboxScreen(
                         FilterChip(
                             selected = selected,
                             onClick = { selectedTab = idx },
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             label = {
                                 Text(
                                     text = label,
@@ -468,7 +473,7 @@ fun SocialInboxScreen(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = VdaaAccent,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = VdaaOnAccent,
                                 containerColor = VdaaSurface,
                                 labelColor = VdaaTextSecondary
                             ),
@@ -593,7 +598,7 @@ fun SocialInboxScreen(
                                                                 Icon(
                                                                     imageVector = Icons.Rounded.DoneAll,
                                                                     contentDescription = if (lastReadByPeer) "Read" else "Delivered",
-                                                                    tint = if (lastReadByPeer) ReadReceiptBlue else VdaaTextMuted,
+                                                                    tint = if (lastReadByPeer) ReadReceiptTint else VdaaTextMuted,
                                                                     modifier = Modifier
                                                                         .size(15.dp)
                                                                         .testTag("conversation_tick_${conv.id}")
@@ -1026,7 +1031,7 @@ internal fun FriendRowCard(
                 if (isOnline) {
                     Surface(
                         color = VdaaGreen.copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(0.75.dp, VdaaGreen.copy(alpha = 0.45f))
                     ) {
                         Text(
@@ -1052,7 +1057,7 @@ internal fun FriendRowCard(
             ) {
                 Button(
                     onClick = onMessage,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = onTeal),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     modifier = Modifier
@@ -1131,7 +1136,7 @@ private fun EmptySocialState(
     )
 }
 
-private val ReadReceiptBlue = Color(0xFF38BDF8)
+private val ReadReceiptTint: Color get() = VdaaAccent
 
 @Composable
 internal fun MessageReadReceiptTick(
@@ -1143,7 +1148,7 @@ internal fun MessageReadReceiptTick(
 ) {
     val icon = if (isDelivered || isRead) Icons.Rounded.DoneAll else Icons.Rounded.Done
     val tint = when {
-        isRead -> ReadReceiptBlue
+        isRead -> ReadReceiptTint
         else -> unseenTint
     }
     val label = when {
@@ -1161,11 +1166,11 @@ internal fun MessageReadReceiptTick(
     )
 }
 
-private val SentBubbleVeryLightPink = Color(0xFFEFF6FF)
-private val SentBubbleVeryLightPinkBorder = Color(0xFFBFDBFE)
-private val SentBubbleDarkInk = Color(0xFF0F172A)
-private val SentBubbleMetaInk = Color(0xFF3B5A80)
-private val SentBubbleLinkInk = Color(0xFF1D4ED8)
+private val SentBubble: Color get() = VdaaAccentContainer
+private val SentBubbleBorder: Color get() = VdaaAccent.copy(alpha = 0.35f)
+private val SentBubbleInk: Color get() = VdaaTextPrimary
+private val SentBubbleMetaInk: Color get() = VdaaTextSecondary
+private val SentBubbleLinkInk: Color get() = VdaaAccent
 
 private fun Context.findActivity(): Activity? {
     var ctx = this
@@ -1664,7 +1669,7 @@ internal fun PrivateChatThreadView(
                     Surface(
                         color = VdaaGold.copy(alpha = 0.14f),
                         border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.6f)),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1709,7 +1714,7 @@ internal fun PrivateChatThreadView(
                                     contentColor = VdaaMidnightDeep
                                 ),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier.testTag("gif_approve_btn")
                             ) {
                                 Text("Approve", fontWeight = FontWeight.Bold)
@@ -1721,7 +1726,7 @@ internal fun PrivateChatThreadView(
                     Surface(
                         color = VdaaSurfaceElevated,
                         border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1812,7 +1817,7 @@ internal fun PrivateChatThreadView(
                             ) {
                                 Surface(
                                     color = VdaaGold.copy(alpha = 0.14f),
-                                    shape = RoundedCornerShape(999.dp),
+                                    shape = VdaaCorners.pill,
                                     border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
                                     modifier = Modifier.testTag("screenshot_alert_pill_${msg.id}")
                                 ) {
@@ -1855,7 +1860,7 @@ internal fun PrivateChatThreadView(
                             ) {
                                 Surface(
                                     color = VdaaSurfaceElevated,
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = VdaaCorners.medium,
                                     border = BorderStroke(1.dp, callAccent.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .widthIn(max = 290.dp)
@@ -1952,10 +1957,10 @@ internal fun PrivateChatThreadView(
                                 ) {
                                 if (msg.deletedForEveryone) {
                                     Surface(
-                                        color = if (mine) SentBubbleVeryLightPink.copy(alpha = 0.65f) else VdaaSurfaceElevated.copy(alpha = 0.72f),
+                                        color = if (mine) SentBubble.copy(alpha = 0.65f) else VdaaSurfaceElevated.copy(alpha = 0.72f),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (mine) SentBubbleVeryLightPinkBorder.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.35f)
+                                            if (mine) SentBubbleBorder.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.35f)
                                         ),
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
@@ -2017,8 +2022,8 @@ internal fun PrivateChatThreadView(
                                         }
                                     }
                                     Surface(
-                                        color = if (mine) SentBubbleVeryLightPink else VdaaSurfaceElevated,
-                                        border = if (mine) BorderStroke(1.dp, SentBubbleVeryLightPinkBorder) else null,
+                                        color = if (mine) SentBubble else VdaaSurfaceElevated,
+                                        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else null,
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -2042,13 +2047,13 @@ internal fun PrivateChatThreadView(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .heightIn(min = 120.dp, max = 240.dp)
-                                                        .clip(RoundedCornerShape(12.dp))
+                                                        .clip(VdaaCorners.medium)
                                                 )
                                             } else {
                                                 Text(
                                                     text = "Photo unavailable",
                                                     style = MaterialTheme.typography.bodySmall,
-                                                    color = if (mine) SentBubbleDarkInk else VdaaTextSecondary,
+                                                    color = if (mine) SentBubbleInk else VdaaTextSecondary,
                                                     modifier = Modifier.padding(8.dp)
                                                 )
                                             }
@@ -2057,7 +2062,7 @@ internal fun PrivateChatThreadView(
                                                 LinkifiedMessageText(
                                                     text = msg.content,
                                                     style = MaterialTheme.typography.bodyMedium,
-                                                    color = if (mine) SentBubbleDarkInk else VdaaTextPrimary,
+                                                    color = if (mine) SentBubbleInk else VdaaTextPrimary,
                                                     linkColor = if (mine) SentBubbleLinkInk else VdaaTeal,
                                                     modifier = Modifier.padding(horizontal = 6.dp)
                                                 )
@@ -2087,8 +2092,8 @@ internal fun PrivateChatThreadView(
                                 } else if (msg.messageType == "gif" && (msg.gifUrl.isNotBlank() || msg.imageDataBase64.isNotBlank())) {
                                     var gifAspectRatio by remember(msg.id) { mutableStateOf<Float?>(null) }
                                     Surface(
-                                        color = if (mine) SentBubbleVeryLightPink else VdaaSurfaceElevated,
-                                        border = if (mine) BorderStroke(1.dp, SentBubbleVeryLightPinkBorder) else null,
+                                        color = if (mine) SentBubble else VdaaSurfaceElevated,
+                                        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else null,
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -2114,7 +2119,7 @@ internal fun PrivateChatThreadView(
                                                             Modifier.heightIn(min = 100.dp, max = 260.dp)
                                                         }
                                                     )
-                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .clip(VdaaCorners.medium)
                                                     .background(VdaaMidnightDeep)
                                             ) {
                                                 AnimatedGifMedia(
@@ -2137,7 +2142,7 @@ internal fun PrivateChatThreadView(
                                                 )
                                                 Surface(
                                                     color = VdaaGold.copy(alpha = 0.92f),
-                                                    shape = RoundedCornerShape(6.dp),
+                                                    shape = VdaaCorners.small,
                                                     modifier = Modifier
                                                         .align(Alignment.TopStart)
                                                         .padding(6.dp)
@@ -2156,7 +2161,7 @@ internal fun PrivateChatThreadView(
                                                 LinkifiedMessageText(
                                                     text = msg.content,
                                                     style = MaterialTheme.typography.bodyMedium,
-                                                    color = if (mine) SentBubbleDarkInk else VdaaTextPrimary,
+                                                    color = if (mine) SentBubbleInk else VdaaTextPrimary,
                                                     linkColor = if (mine) SentBubbleLinkInk else VdaaTeal,
                                                     modifier = Modifier.padding(horizontal = 6.dp)
                                                 )
@@ -2207,8 +2212,8 @@ internal fun PrivateChatThreadView(
                                     }
                                 } else {
                                     Surface(
-                                        color = if (mine) SentBubbleVeryLightPink else VdaaSurfaceElevated,
-                                        border = if (mine) BorderStroke(1.dp, SentBubbleVeryLightPinkBorder) else null,
+                                        color = if (mine) SentBubble else VdaaSurfaceElevated,
+                                        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else null,
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -2230,7 +2235,7 @@ internal fun PrivateChatThreadView(
                                                 val replyBody = msg.content.substring(firstNewline + 1)
                                                 Surface(
                                                     color = if (mine) Color(0x14000000) else VdaaMidnightDeep.copy(alpha = 0.72f),
-                                                    shape = RoundedCornerShape(8.dp),
+                                                    shape = VdaaCorners.small,
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .padding(bottom = 5.dp)
@@ -2259,14 +2264,14 @@ internal fun PrivateChatThreadView(
                                                 LinkifiedMessageText(
                                                     text = replyBody,
                                                     style = MaterialTheme.typography.bodyMedium,
-                                                    color = if (mine) SentBubbleDarkInk else VdaaTextPrimary,
+                                                    color = if (mine) SentBubbleInk else VdaaTextPrimary,
                                                     linkColor = if (mine) SentBubbleLinkInk else VdaaTeal
                                                 )
                                             } else {
                                                 LinkifiedMessageText(
                                                     text = msg.content,
                                                     style = MaterialTheme.typography.bodyMedium,
-                                                    color = if (mine) SentBubbleDarkInk else VdaaTextPrimary,
+                                                    color = if (mine) SentBubbleInk else VdaaTextPrimary,
                                                     linkColor = if (mine) SentBubbleLinkInk else VdaaTeal
                                                 )
                                             }
@@ -2304,7 +2309,7 @@ internal fun PrivateChatThreadView(
                 Surface(
                     color = VdaaError.copy(alpha = 0.12f),
                     border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2326,7 +2331,7 @@ internal fun PrivateChatThreadView(
                 Surface(
                     color = VdaaSurfaceElevated,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2356,7 +2361,7 @@ internal fun PrivateChatThreadView(
                 Surface(
                     color = VdaaGold.copy(alpha = 0.12f),
                     border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2377,7 +2382,7 @@ internal fun PrivateChatThreadView(
                         1.dp,
                         if (isUnfollowLimitReached) VdaaError.copy(alpha = 0.45f) else VdaaAccent.copy(alpha = 0.45f)
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2429,7 +2434,7 @@ internal fun PrivateChatThreadView(
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                         .testTag("chat_share_active_room_bar"),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = VdaaCorners.medium
                 ) {
                     Row(
                         modifier = Modifier
@@ -2467,7 +2472,7 @@ internal fun PrivateChatThreadView(
                                 containerColor = VdaaTeal,
                                 contentColor = VdaaMidnightDeep
                             ),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = VdaaCorners.medium,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             modifier = Modifier.testTag("chat_share_room_now_btn")
                         ) {
@@ -2495,7 +2500,7 @@ internal fun PrivateChatThreadView(
                 Surface(
                     color = VdaaSurfaceElevated,
                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2556,7 +2561,7 @@ internal fun PrivateChatThreadView(
                         if (isRecordingVoice) {
                             Surface(
                                 color = if (isSlidingToCancelVoice) VdaaError.copy(alpha = 0.18f) else VdaaSurface,
-                                shape = RoundedCornerShape(24.dp),
+                                shape = VdaaCorners.extraLarge,
                                 border = BorderStroke(
                                     width = 1.5.dp,
                                     color = if (isSlidingToCancelVoice) VdaaError else VdaaError.copy(alpha = 0.7f)
@@ -2598,7 +2603,7 @@ internal fun PrivateChatThreadView(
                                                 modifier = Modifier
                                                     .width(3.dp)
                                                     .height(hDp)
-                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .clip(VdaaCorners.pill)
                                                     .background(if (isSlidingToCancelVoice) VdaaError else VdaaTeal)
                                             )
                                         }
@@ -2617,7 +2622,7 @@ internal fun PrivateChatThreadView(
                         } else {
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(24.dp),
+                                shape = VdaaCorners.extraLarge,
                                 border = BorderStroke(
                                     width = if (isComposerFocused) 1.5.dp else 1.dp,
                                     color = if (isComposerFocused) VdaaAccent else VdaaOutline
@@ -2739,10 +2744,10 @@ internal fun PrivateChatThreadView(
                                 onClick = { submitDraft() },
                                 modifier = Modifier
                                     .size(48.dp)
-                                    .background(VdaaAccent, RoundedCornerShape(50))
+                                    .background(VdaaAccent, VdaaCorners.pill)
                                     .testTag("private_message_send_btn")
                             ) {
-                                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "Send", tint = Color.White)
+                                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "Send", tint = VdaaOnAccent)
                             }
                         } else {
                             // Long-Press Mic Button: hold to record voice message, release to send, slide left to cancel
@@ -2861,7 +2866,7 @@ internal fun PrivateChatThreadView(
                                 Icon(
                                     imageVector = if (isRecordingVoice && isSlidingToCancelVoice) Icons.Rounded.Close else Icons.Rounded.Mic,
                                     contentDescription = "Hold to record voice message",
-                                    tint = if (isRecordingVoice && !isSlidingToCancelVoice) VdaaMidnightDeep else Color.White,
+                                    tint = if (isRecordingVoice && !isSlidingToCancelVoice) VdaaMidnightDeep else VdaaOnAccent,
                                     modifier = Modifier.size(if (isRecordingVoice) 26.dp else 22.dp)
                                 )
                             }
@@ -2941,11 +2946,11 @@ internal fun PrivateChatThreadView(
                         }
                         Surface(
                             color = if (sendImageAsHd) VdaaTeal.copy(alpha = 0.22f) else VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, if (sendImageAsHd) VdaaTeal else VdaaOutline),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
-                                .clip(RoundedCornerShape(999.dp))
+                                .clip(VdaaCorners.pill)
                                 .clickable { sendImageAsHd = !sendImageAsHd }
                                 .testTag("image_preview_hd_toggle")
                         ) {
@@ -2984,7 +2989,7 @@ internal fun PrivateChatThreadView(
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(VdaaCorners.large)
                         )
                     }
 
@@ -3020,7 +3025,7 @@ internal fun PrivateChatThreadView(
                                     onValueChange = { if (it.length <= 200) pendingImageCaption = it },
                                     placeholder = { Text("Add a caption...", color = VdaaTextMuted) },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(24.dp),
+                                    shape = VdaaCorners.extraLarge,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = VdaaTextPrimary,
                                         unfocusedTextColor = VdaaTextPrimary,
@@ -3115,7 +3120,7 @@ internal fun PrivateChatThreadView(
                                 showGifApprovalDialog = false
                                 onRequestGifApproval()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                             modifier = Modifier.testTag("dialog_gif_request_btn")
                         ) {
                             Text("Request GIFs", fontWeight = FontWeight.Bold)
@@ -3291,7 +3296,7 @@ internal fun PrivateChatThreadView(
                         onDeleteMessageForEveryone(target, target.id == messages.lastOrNull()?.id)
                         deleteConfirmTarget = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaError, contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = VdaaError, contentColor = VdaaOnError),
                     modifier = Modifier.testTag("confirm_delete_for_everyone_btn")
                 ) {
                     Text("Delete for Everyone", fontWeight = FontWeight.Bold)
@@ -3336,7 +3341,7 @@ internal fun PrivateChatThreadView(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF333333).copy(alpha = 0.96f))
+                    .background(VdaaInk.copy(alpha = 0.96f))
                     .clickable { fullscreenImageBase64 = null }
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
@@ -3356,7 +3361,7 @@ internal fun PrivateChatThreadView(
                         .padding(top = 24.dp)
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF2B2B2B).copy(alpha = 0.78f))
+                        .background(VdaaInkDeep.copy(alpha = 0.78f))
                 ) {
                     Icon(Icons.Rounded.Close, contentDescription = "Close photo", tint = Color.White)
                 }
@@ -3387,7 +3392,7 @@ internal fun PrivateChatThreadView(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF333333).copy(alpha = 0.96f))
+                    .background(VdaaInk.copy(alpha = 0.96f))
                     .clickable { fullscreenGifMedia = null }
                     .padding(16.dp),
                 contentAlignment = Alignment.Center
@@ -3406,7 +3411,7 @@ internal fun PrivateChatThreadView(
                         .padding(top = 24.dp)
                         .size(48.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF2B2B2B).copy(alpha = 0.78f))
+                        .background(VdaaInkDeep.copy(alpha = 0.78f))
                 ) {
                     Icon(Icons.Rounded.Close, contentDescription = "Close GIF", tint = Color.White)
                 }
@@ -3426,7 +3431,7 @@ internal fun RoomInviteMessageCard(
     val theme = RoomThemeCatalog.resolve(message.roomThemeId)
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             width = 1.dp,
             color = if (mine) theme.accentColor.copy(alpha = 0.65f) else VdaaTeal.copy(alpha = 0.55f)
@@ -3456,7 +3461,7 @@ internal fun RoomInviteMessageCard(
                             Brush.verticalGradient(
                                 listOf(
                                     Color.Transparent,
-                                    Color(0xFF333333).copy(alpha = 0.88f)
+                                    VdaaInk.copy(alpha = 0.88f)
                                 )
                             )
                         )
@@ -3473,7 +3478,7 @@ internal fun RoomInviteMessageCard(
                     if (message.roomCategory.isNotBlank()) {
                         Surface(
                             color = VdaaMidnightDeep.copy(alpha = 0.75f),
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, theme.accentColor.copy(alpha = 0.45f))
                         ) {
                             Text(
@@ -3524,41 +3529,18 @@ internal fun RoomInviteMessageCard(
                 }
                 Button(
                     onClick = onJoinRoom,
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(0.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                    shape = VdaaCorners.pill,
+                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(42.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("join_shared_room_${message.id}")
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.horizontalGradient(listOf(VdaaAccent, theme.accentColor)),
-                                RoundedCornerShape(12.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.GraphicEq,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "Join Room",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    Text(
+                        text = "Join room",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
@@ -3616,8 +3598,8 @@ private fun InboxVoiceNoteBubble(
     }
 
     Surface(
-        color = if (mine) SentBubbleVeryLightPink else VdaaSurfaceElevated,
-        border = if (mine) BorderStroke(1.dp, SentBubbleVeryLightPinkBorder) else BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
+        color = if (mine) SentBubble else VdaaSurfaceElevated,
+        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
         shape = RoundedCornerShape(
             topStart = 16.dp,
             topEnd = 16.dp,
@@ -3647,7 +3629,7 @@ private fun InboxVoiceNoteBubble(
                     Icon(
                         imageVector = if (isPlayingThis) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (isPlayingThis) "Pause voice message" else "Play voice message",
-                        tint = if (mine) Color.White else VdaaMidnightDeep,
+                        tint = if (mine) VdaaOnAccent else VdaaMidnightDeep,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -3670,7 +3652,7 @@ private fun InboxVoiceNoteBubble(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(h)
-                                    .clip(RoundedCornerShape(999.dp))
+                                    .clip(VdaaCorners.pill)
                                     .background(
                                         when {
                                             active && mine -> VdaaAccent
@@ -3701,7 +3683,7 @@ private fun InboxVoiceNoteBubble(
                             Text(
                                 text = displayTime,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (mine) SentBubbleDarkInk else VdaaTextPrimary,
+                                color = if (mine) SentBubbleInk else VdaaTextPrimary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }

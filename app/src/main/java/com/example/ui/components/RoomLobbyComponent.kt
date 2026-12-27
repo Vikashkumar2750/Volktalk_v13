@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Lock
@@ -75,6 +74,7 @@ import com.example.data.model.RoomSeat
 import com.example.data.model.UserProfile
 import com.example.data.model.VoiceRoom
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
@@ -518,7 +518,7 @@ private fun PreviewPeopleTabs(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .background(if (isSelected) VdaaSurfaceElevated else Color.Transparent)
                     .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(index) })
                     .testTag(tag)
@@ -587,7 +587,7 @@ private fun PreviewActionBar(
             PreviewMicRow(joinMuted = joinMuted, micLevel = micLevel, onToggle = onToggleJoinMuted)
 
             val needsChoice = stage == PreviewAudioStage.SLOW || stage == PreviewAudioStage.FAILED
-            VdaaGradientButton(
+            VdaaPrimaryButton(
                 text = when {
                     isJoining -> "Entering..."
                     needsChoice -> "Try again"
@@ -598,6 +598,7 @@ private fun PreviewActionBar(
                 },
                 onClick = if (needsChoice) onRetryAudio else onJoinCall,
                 enabled = !isJoining && stage != PreviewAudioStage.LOCKED,
+                tonal = stage == PreviewAudioStage.CONNECTING,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
@@ -625,7 +626,7 @@ private fun PreviewMicRow(joinMuted: Boolean, micLevel: () -> Float, onToggle: (
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(VdaaCorners.large)
             .background(VdaaSurface)
             .toggleable(value = !joinMuted, role = Role.Switch, onValueChange = { onToggle() })
             .testTag("room_lobby_mic_toggle")
@@ -692,7 +693,7 @@ private fun LobbyStaffRow(entry: LobbyStaffEntry) {
     }
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             width = 1.dp,
             color = if (entry.isOnline) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.3f)
@@ -748,7 +749,7 @@ private fun LobbyStaffRow(entry: LobbyStaffEntry) {
             }
             Surface(
                 color = roleColor.copy(alpha = 0.16f),
-                shape = RoundedCornerShape(8.dp),
+                shape = VdaaCorners.small,
                 border = BorderStroke(1.dp, roleColor.copy(alpha = 0.45f))
             ) {
                 Text(
@@ -778,7 +779,7 @@ private fun LobbyParticipantRow(participant: LobbyParticipantPreview) {
 
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             width = 1.dp,
             color = if (participant.isSpeaking) VdaaTeal.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.35f)
@@ -841,7 +842,7 @@ private fun LobbyParticipantRow(participant: LobbyParticipantPreview) {
 
             Surface(
                 color = roleColor.copy(alpha = 0.16f),
-                shape = RoundedCornerShape(8.dp),
+                shape = VdaaCorners.small,
                 border = BorderStroke(1.dp, roleColor.copy(alpha = 0.45f))
             ) {
                 Text(
