@@ -13,7 +13,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -73,6 +71,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DailyCheckInOutcome
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurface
@@ -310,9 +309,8 @@ fun DailyRewardCelebrationOverlay(
 
             // Celebration Card
             Card(
-                shape = RoundedCornerShape(26.dp),
+                shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.5.dp, VdaaGold.copy(alpha = 0.85f)),
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .widthIn(max = 380.dp)
@@ -361,8 +359,7 @@ fun DailyRewardCelebrationOverlay(
                     // Streak pill
                     Surface(
                         color = VdaaGold.copy(alpha = 0.18f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.7f))
+                        shape = VdaaCorners.pill,
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -395,8 +392,7 @@ fun DailyRewardCelebrationOverlay(
                     // Animated XP & Virtual Coins Gain Banner
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+                        shape = VdaaCorners.large,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -471,8 +467,7 @@ fun DailyRewardCelebrationOverlay(
                     if (outcome.reward.milestoneCoins > 0L) {
                         Surface(
                             color = VdaaAccent.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, VdaaAccent),
+                            shape = VdaaCorners.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -517,7 +512,7 @@ fun DailyRewardCelebrationOverlay(
                             containerColor = VdaaGold,
                             contentColor = VdaaMidnightDeep
                         ),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.pill,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)

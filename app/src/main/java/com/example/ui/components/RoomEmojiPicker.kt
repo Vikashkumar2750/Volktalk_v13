@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.VdaaCatalog
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
@@ -100,7 +101,7 @@ fun RoomEmojiPicker(
                     )
                     Surface(
                         color = if (tapToSendDirectly) VdaaAccent.copy(alpha = 0.2f) else VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(50),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(
                             1.dp,
                             if (tapToSendDirectly) VdaaAccent else VdaaOutline.copy(alpha = 0.45f)
@@ -142,7 +143,7 @@ fun RoomEmojiPicker(
                     val selected = category.id == activeCategory.id
                     Surface(
                         color = if (selected) VdaaAccent.copy(alpha = 0.2f) else VdaaMidnightDeep,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         border = BorderStroke(
                             1.dp,
                             if (selected) VdaaAccent else VdaaOutline.copy(alpha = 0.35f)
@@ -184,7 +185,7 @@ fun RoomEmojiPicker(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(VdaaCorners.medium)
                             .background(Color.Transparent)
                             .clickable {
                                 if (tapToSendDirectly) {

@@ -100,9 +100,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -138,12 +135,17 @@ import com.example.data.youtube.YouTubeRoomService
 import com.example.data.youtube.YouTubeSearchResult
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
+import com.example.ui.theme.VdaaInk
+import com.example.ui.theme.VdaaInkDeep
+import com.example.ui.theme.VdaaInkSurface
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -151,6 +153,9 @@ import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 // Platform accent containment: YouTube crimson restricted strictly to 16-20dp icon/pill badge.
 private val YouTubeBrandBadgeRed = Color(0xFFDC2626)
@@ -227,7 +232,7 @@ fun RoomYouTubeStage(
 
     Surface(
         color = surfaceBg,
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(
             0.75.dp,
             if (isLiveKeyboardMini) accentColor.copy(alpha = 0.45f)
@@ -302,7 +307,7 @@ fun RoomYouTubeStage(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(containerHeight)
-                        .background(if (isLiveKeyboardMini) Color(0xFF333333) else Color(0xFF2B2B2B))
+                        .background(if (isLiveKeyboardMini) VdaaInk else VdaaInkDeep)
                 ) {
                     val viewportModifier = Modifier
                         .align(Alignment.CenterStart)
@@ -314,7 +319,7 @@ fun RoomYouTubeStage(
 
                     Box(
                         modifier = viewportModifier
-                            .background(Color(0xFF2B2B2B))
+                            .background(VdaaInkDeep)
                             .testTag("room_youtube_viewport_16_9"),
                         contentAlignment = Alignment.Center
                     ) {
@@ -499,10 +504,10 @@ fun RoomYouTubeStage(
                                 if (canControlYouTube) {
                                     Button(
                                         onClick = onOpenPicker,
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = VdaaCorners.medium,
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = VdaaAccent,
-                                            contentColor = Color.White
+                                            contentColor = VdaaOnAccent
                                         ),
                                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                         modifier = Modifier
@@ -530,7 +535,7 @@ fun RoomYouTubeStage(
                     if (!isLiveKeyboardMini) {
                         Surface(
                             color = Color(0xCC090D16),
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                             modifier = Modifier
                                 .align(Alignment.TopStart)
@@ -564,8 +569,8 @@ fun RoomYouTubeStage(
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        Color(0xFF3D3D3D),
-                                        Color(0xFF333333)
+                                        VdaaInkSurface,
+                                        VdaaInk
                                     )
                                 )
                             )
@@ -607,7 +612,7 @@ fun RoomYouTubeStage(
                                 } else {
                                     "Only Room Owner or Admin seated on Seat #1 can control songs."
                                 },
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                 color = Color(0xFF94A3B8),
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
@@ -616,10 +621,10 @@ fun RoomYouTubeStage(
                             if (canControlYouTube) {
                                 Button(
                                     onClick = onOpenPicker,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = VdaaCorners.small,
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = VdaaAccent,
-                                        contentColor = Color.White
+                                        contentColor = VdaaOnAccent
                                     ),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     modifier = Modifier
@@ -665,7 +670,7 @@ fun RoomYouTubeStage(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = if (room.youtubePlaying) "YouTube · Live / Playing" else "YouTube · Paused",
-                                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
@@ -682,7 +687,7 @@ fun RoomYouTubeStage(
                                             }
                                         },
                                         style = MaterialTheme.typography.labelSmall.copy(
-                                            fontSize = 10.sp,
+                                            fontSize = 12.sp,
                                             fontFeatureSettings = "tnum"
                                         ),
                                         color = Color(0xFFA8B6CC),
@@ -703,7 +708,7 @@ fun RoomYouTubeStage(
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(3.dp)
-                                        .clip(RoundedCornerShape(999.dp))
+                                        .clip(VdaaCorners.pill)
                                 )
                                 if (canControlYouTube) {
                                     IconButton(
@@ -789,7 +794,7 @@ fun RoomYouTubeStage(
                 ) {
                     Surface(
                         color = YouTubeBrandBadgeRed.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = VdaaCorners.small,
                         modifier = Modifier.size(22.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -804,7 +809,7 @@ fun RoomYouTubeStage(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = room.youtubeVideoTitle.ifBlank { "YouTube Audio" },
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.5.sp),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                             color = VdaaTextPrimary,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
@@ -816,7 +821,7 @@ fun RoomYouTubeStage(
                             } else {
                                 "Paused · Tap to expand video"
                             },
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                             color = if (room.youtubePlaying) VdaaTeal else VdaaTextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -835,7 +840,7 @@ fun RoomYouTubeStage(
                                 Icons.AutoMirrored.Rounded.VolumeUp
                             },
                             contentDescription = if (localMuted) "Unmute YouTube" else "Mute YouTube",
-                            tint = if (localMuted) VdaaError else VdaaTeal,
+                            tint = if (localMuted) VdaaError else VdaaAccent,
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -925,7 +930,7 @@ fun RoomYouTubeStage(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(if (isDark) Color(0xFF333333) else VdaaSurfaceElevated)
+                        .background(if (isDark) VdaaInk else VdaaSurfaceElevated)
                         .padding(horizontal = 6.dp, vertical = 1.dp)
                         .testTag("youtube_timeline_seek_bar"),
                     verticalAlignment = Alignment.CenterVertically,
@@ -949,7 +954,7 @@ fun RoomYouTubeStage(
 
                     Text(
                         text = formatYouTubeTimestamp(displayedSec),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                         color = VdaaTextPrimary,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
@@ -991,14 +996,14 @@ fun RoomYouTubeStage(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(3.dp)
-                                .clip(RoundedCornerShape(999.dp))
+                                .clip(VdaaCorners.pill)
                                 .testTag("youtube_readonly_progress_bar")
                         )
                     }
 
                     Text(
                         text = if (totalDurationSec > 0L) formatYouTubeTimestamp(totalDurationSec) else "--:--",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                         color = VdaaTextSecondary,
                         maxLines = 1
                     )
@@ -1057,7 +1062,7 @@ fun RoomYouTubeStage(
                         } else {
                             "YouTube Watch Together"
                         },
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp, lineHeight = 14.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
                         color = VdaaTextPrimary,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -1079,7 +1084,7 @@ fun RoomYouTubeStage(
                         } else {
                             "Owner/Admin on Seat #1 only"
                         },
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 12.sp),
                         color = VdaaTextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1114,7 +1119,7 @@ fun RoomYouTubeStage(
                                 Icons.AutoMirrored.Rounded.VolumeUp
                             },
                             contentDescription = if (localMuted) "Unmute YouTube audio" else "Mute YouTube audio",
-                            tint = if (localMuted) VdaaError else VdaaTeal,
+                            tint = if (localMuted) VdaaError else VdaaAccent,
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -1213,7 +1218,7 @@ fun RoomYouTubeStage(
                             onClick = onOpenPicker,
                             border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.65f)),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                            shape = RoundedCornerShape(7.dp),
+                            shape = VdaaCorners.small,
                             modifier = Modifier
                                 .height(28.dp)
                                 .testTag("youtube_pick_video_bar_btn")
@@ -1227,7 +1232,7 @@ fun RoomYouTubeStage(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Play Video",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                 color = VdaaAccent,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1257,12 +1262,12 @@ fun RoomYouTubeStage(
                     Icon(
                         imageVector = Icons.Rounded.MusicNote,
                         contentDescription = "Song volume",
-                        tint = if (localMuted) VdaaTextMuted else VdaaTeal,
+                        tint = if (localMuted) VdaaTextMuted else VdaaAccent,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = "Song",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                         color = VdaaTextSecondary,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
@@ -1272,8 +1277,8 @@ fun RoomYouTubeStage(
                         onValueChange = { next -> onVolumeChange(next) },
                         valueRange = 0f..1f,
                         colors = SliderDefaults.colors(
-                            thumbColor = if (localMuted) VdaaTextMuted else VdaaTeal,
-                            activeTrackColor = if (localMuted) VdaaTextMuted else VdaaTeal,
+                            thumbColor = if (localMuted) VdaaTextMuted else VdaaAccent,
+                            activeTrackColor = if (localMuted) VdaaTextMuted else VdaaAccent,
                             inactiveTrackColor = VdaaOutline.copy(alpha = 0.45f)
                         ),
                         modifier = Modifier
@@ -1283,14 +1288,14 @@ fun RoomYouTubeStage(
                     )
                     Text(
                         text = "$volumePercent%",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontFeatureSettings = "tnum"),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"),
                         color = if (localMuted) VdaaTextMuted else VdaaTextPrimary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                     Surface(
                         onClick = onToggleBoost,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         color = if (boostEnabled && !localMuted) {
                             VdaaGold.copy(alpha = 0.18f)
                         } else {
@@ -1315,7 +1320,7 @@ fun RoomYouTubeStage(
                             )
                             Text(
                                 text = if (boostEnabled) "Boost" else "Normal",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                                 color = if (boostEnabled && !localMuted) VdaaGold else VdaaTextSecondary,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1
@@ -1644,7 +1649,7 @@ fun RoomYouTubePickerDialog(
                             ) {
                                 Surface(
                                     color = YouTubeBrandBadgeRed.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = VdaaCorners.small,
                                     modifier = Modifier.size(28.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -1788,9 +1793,9 @@ fun RoomYouTubePickerDialog(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = VdaaTeal.copy(alpha = 0.2f),
-                            selectedLabelColor = VdaaTeal,
-                            selectedLeadingIconColor = VdaaTeal
+                            selectedContainerColor = VdaaAccent.copy(alpha = 0.2f),
+                            selectedLabelColor = VdaaAccent,
+                            selectedLeadingIconColor = VdaaAccent
                         ),
                         modifier = Modifier
                             .weight(1.1f)
@@ -1828,7 +1833,7 @@ fun RoomYouTubePickerDialog(
                                     if (searchQuery.isNotBlank()) onSubmitSearch(searchQuery)
                                 }
                             ),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = VdaaCorners.medium,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("youtube_search_input")
@@ -1836,10 +1841,10 @@ fun RoomYouTubePickerDialog(
                         Button(
                             onClick = { onSubmitSearch(searchQuery) },
                             enabled = searchQuery.trim().isNotEmpty() && !isSearching,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = VdaaCorners.medium,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = VdaaAccent,
-                                contentColor = Color.White
+                                contentColor = VdaaOnAccent
                             ),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
                             modifier = Modifier
@@ -1862,7 +1867,7 @@ fun RoomYouTubePickerDialog(
                         items(quickQueries) { suggestion ->
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                                 modifier = Modifier.clickable {
                                     onSearchQueryChange(suggestion)
@@ -1895,7 +1900,7 @@ fun RoomYouTubePickerDialog(
                         searchError != null -> {
                             Surface(
                                 color = VdaaErrorContainer,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.45f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1917,7 +1922,7 @@ fun RoomYouTubePickerDialog(
                                         )
                                         Surface(
                                             color = VdaaError.copy(alpha = 0.16f),
-                                            shape = RoundedCornerShape(999.dp)
+                                            shape = VdaaCorners.pill
                                         ) {
                                             val isSafetyBlock = searchError.contains("blocked", ignoreCase = true)
                                             Text(
@@ -1939,9 +1944,9 @@ fun RoomYouTubePickerDialog(
                                             onClick = { onSubmitSearch(searchQuery) },
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = VdaaAccent,
-                                                contentColor = Color.White
+                                                contentColor = VdaaOnAccent
                                             ),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = VdaaCorners.small,
                                             modifier = Modifier.testTag("youtube_search_retry_btn")
                                         ) {
                                             Icon(
@@ -1954,7 +1959,7 @@ fun RoomYouTubePickerDialog(
                                         }
                                         OutlinedButton(
                                             onClick = { activeTab = 1 },
-                                            shape = RoundedCornerShape(8.dp)
+                                            shape = VdaaCorners.small
                                         ) {
                                             Text("Paste Link Instead", color = VdaaTextPrimary)
                                         }
@@ -1967,7 +1972,7 @@ fun RoomYouTubePickerDialog(
                         searchResults.isEmpty() -> {
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = VdaaCorners.medium,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -2014,7 +2019,7 @@ fun RoomYouTubePickerDialog(
                                     )
                                     OutlinedButton(
                                         onClick = { activeTab = 1 },
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = VdaaCorners.medium,
                                         modifier = Modifier.testTag("youtube_empty_switch_to_link_btn")
                                     ) {
                                         Icon(
@@ -2069,7 +2074,7 @@ fun RoomYouTubePickerDialog(
                     // Tab 1: Paste Direct YouTube Video Link
                     Surface(
                         color = VdaaSurface,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -2112,7 +2117,7 @@ fun RoomYouTubePickerDialog(
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("youtube_link_input")
@@ -2121,7 +2126,7 @@ fun RoomYouTubePickerDialog(
                             if (extractedPreviewId != null) {
                                 Surface(
                                     color = VdaaMidnightDeep,
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = VdaaCorners.medium,
                                     border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.45f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -2137,8 +2142,8 @@ fun RoomYouTubePickerDialog(
                                             modifier = Modifier
                                                 .width(96.dp)
                                                 .aspectRatio(16f / 9f)
-                                                .clip(RoundedCornerShape(8.dp))
-                                                .background(Color(0xFF2B2B2B))
+                                                .clip(VdaaCorners.small)
+                                                .background(VdaaInkDeep)
                                         )
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
@@ -2166,7 +2171,7 @@ fun RoomYouTubePickerDialog(
                             if (linkError != null) {
                                 Surface(
                                     color = VdaaErrorContainer,
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = VdaaCorners.medium,
                                     border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.45f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -2206,10 +2211,10 @@ fun RoomYouTubePickerDialog(
                                     }
                                 },
                                 enabled = extractedPreviewId != null && !isResolvingLink,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = VdaaCorners.medium,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (canControlYouTube) VdaaAccent else VdaaTeal,
-                                    contentColor = if (canControlYouTube) Color.White else VdaaMidnightDeep
+                                    containerColor = VdaaAccent,
+                                    contentColor = VdaaOnAccent
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -2219,7 +2224,7 @@ fun RoomYouTubePickerDialog(
                                 if (isResolvingLink) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(18.dp),
-                                        color = if (canControlYouTube) Color.White else VdaaMidnightDeep,
+                                        color = VdaaOnAccent,
                                         strokeWidth = 2.dp
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -2245,7 +2250,7 @@ fun RoomYouTubePickerDialog(
                     if (queueItems.isEmpty()) {
                         Surface(
                             color = VdaaSurface,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2259,7 +2264,7 @@ fun RoomYouTubePickerDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.QueueMusic,
                                     contentDescription = null,
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(34.dp)
                                 )
                                 Text(
@@ -2276,7 +2281,7 @@ fun RoomYouTubePickerDialog(
                                 )
                                 OutlinedButton(
                                     onClick = { activeTab = 0 },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier.testTag("youtube_queue_suggest_cta_btn")
                                 ) {
                                     Icon(
@@ -2306,7 +2311,7 @@ fun RoomYouTubePickerDialog(
                                 val canDelete = canControlYouTube || (currentUserId.isNotBlank() && qItem.requestedByUid == currentUserId)
                                 Surface(
                                     color = if (isApproved) VdaaTeal.copy(alpha = 0.08f) else VdaaSurface,
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     border = BorderStroke(
                                         1.dp,
                                         if (isApproved) VdaaTeal.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.4f)
@@ -2331,8 +2336,8 @@ fun RoomYouTubePickerDialog(
                                                 modifier = Modifier
                                                     .width(88.dp)
                                                     .aspectRatio(16f / 9f)
-                                                    .clip(RoundedCornerShape(8.dp))
-                                                    .background(Color(0xFF2B2B2B))
+                                                    .clip(VdaaCorners.small)
+                                                    .background(VdaaInkDeep)
                                             )
                                             Column(
                                                 modifier = Modifier.weight(1f),
@@ -2365,7 +2370,7 @@ fun RoomYouTubePickerDialog(
                                             Surface(
                                                 onClick = { onToggleQueueUpvote?.invoke(qItem.id) },
                                                 color = if (hasUpvoted) VdaaGold.copy(alpha = 0.2f) else VdaaMidnightDeep,
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = VdaaCorners.medium,
                                                 border = BorderStroke(
                                                     1.dp,
                                                     if (hasUpvoted) VdaaGold.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.45f)
@@ -2406,10 +2411,10 @@ fun RoomYouTubePickerDialog(
                                                         },
                                                         colors = ButtonDefaults.buttonColors(
                                                             containerColor = VdaaAccent,
-                                                            contentColor = Color.White
+                                                            contentColor = VdaaOnAccent
                                                         ),
                                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                                        shape = RoundedCornerShape(8.dp),
+                                                        shape = VdaaCorners.small,
                                                         modifier = Modifier
                                                             .height(34.dp)
                                                             .testTag("youtube_queue_play_${qItem.id}")
@@ -2427,7 +2432,7 @@ fun RoomYouTubePickerDialog(
                                                             onClick = { onApproveQueueItem?.invoke(qItem.id) },
                                                             border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.7f)),
                                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                                            shape = RoundedCornerShape(8.dp),
+                                                            shape = VdaaCorners.small,
                                                             modifier = Modifier
                                                                 .height(34.dp)
                                                                 .testTag("youtube_queue_approve_${qItem.id}")
@@ -2482,7 +2487,7 @@ private fun YouTubeResultCard(
 ) {
     Surface(
         color = if (isCurrentlyPlaying) VdaaAccent.copy(alpha = 0.12f) else VdaaSurface,
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(
             1.dp,
             if (isCurrentlyPlaying) VdaaAccent else VdaaOutline.copy(alpha = 0.4f)
@@ -2503,8 +2508,8 @@ private fun YouTubeResultCard(
                 modifier = Modifier
                     .width(108.dp)
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF2B2B2B))
+                    .clip(VdaaCorners.small)
+                    .background(VdaaInkDeep)
             ) {
                 AsyncImage(
                     model = item.thumbnailUrl,
@@ -2553,7 +2558,7 @@ private fun YouTubeResultCard(
                 if (isCurrentlyPlaying) {
                     Surface(
                         color = VdaaGreen.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(999.dp)
+                        shape = VdaaCorners.pill
                     ) {
                         Text(
                             text = "NOW ON STAGE",
@@ -2569,7 +2574,7 @@ private fun YouTubeResultCard(
             if (canPlayDirect && onAddToQueue != null) {
                 Surface(
                     onClick = onAddToQueue,
-                    color = VdaaTeal.copy(alpha = 0.14f),
+                    color = VdaaAccent.copy(alpha = 0.14f),
                     shape = CircleShape,
                     modifier = Modifier
                         .size(34.dp)
@@ -2579,14 +2584,14 @@ private fun YouTubeResultCard(
                         Icon(
                             imageVector = Icons.Rounded.QueueMusic,
                             contentDescription = "Add ${item.title} to queue",
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
             Surface(
-                color = if (canPlayDirect) VdaaAccent.copy(alpha = 0.14f) else VdaaTeal.copy(alpha = 0.16f),
+                color = VdaaAccent.copy(alpha = 0.14f),
                 shape = CircleShape,
                 modifier = Modifier.size(36.dp)
             ) {
@@ -2594,7 +2599,7 @@ private fun YouTubeResultCard(
                     Icon(
                         imageVector = if (canPlayDirect) Icons.Rounded.PlayArrow else Icons.Rounded.Add,
                         contentDescription = if (canPlayDirect) "Play ${item.title}" else "Suggest ${item.title}",
-                        tint = if (canPlayDirect) VdaaAccent else VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -2625,7 +2630,7 @@ private fun YouTubeSearchSkeletonList(modifier: Modifier = Modifier) {
         items(5) {
             Surface(
                 color = VdaaSurface,
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -2640,7 +2645,7 @@ private fun YouTubeSearchSkeletonList(modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .width(116.dp)
                             .aspectRatio(16f / 9f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(VdaaCorners.small)
                             .background(VdaaOutline.copy(alpha = alpha))
                     )
                     Column(

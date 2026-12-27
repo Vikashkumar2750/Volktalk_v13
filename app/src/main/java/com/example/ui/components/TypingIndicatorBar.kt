@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.TypingStatus
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextSecondary
@@ -91,7 +91,7 @@ fun TypingIndicatorBar(
         ) {
             Surface(
                 color = VdaaSurface.copy(alpha = 0.84f),
-                shape = RoundedCornerShape(999.dp)
+                shape = VdaaCorners.pill
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -121,7 +121,7 @@ fun TypingIndicatorBar(
                     Text(
                         text = typingLabel,
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontStyle = FontStyle.Italic
                         ),
                         color = VdaaTextSecondary,

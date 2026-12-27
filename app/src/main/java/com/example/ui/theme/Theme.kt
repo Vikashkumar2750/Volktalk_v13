@@ -1,7 +1,6 @@
 package com.example.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -12,7 +11,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
 val LocalVdaaDarkTheme = compositionLocalOf { true }
@@ -25,8 +23,8 @@ private fun buildDarkColorScheme(p: VdaaPalette) = darkColorScheme(
     onPrimaryContainer = p.textPrimary,
     secondary = p.teal,
     onSecondary = p.midnightDeep,
-    secondaryContainer = p.tealContainer,
-    onSecondaryContainer = p.teal,
+    secondaryContainer = p.accentContainer,
+    onSecondaryContainer = p.accent,
     tertiary = p.gold,
     onTertiary = p.midnightDeep,
     tertiaryContainer = p.goldContainer,
@@ -44,7 +42,7 @@ private fun buildDarkColorScheme(p: VdaaPalette) = darkColorScheme(
     outline = p.outline,
     outlineVariant = p.outline.copy(alpha = 0.5f),
     error = p.error,
-    onError = Color.White,
+    onError = p.onError,
     errorContainer = p.errorContainer,
     onErrorContainer = p.error
 )
@@ -56,8 +54,8 @@ private fun buildLightColorScheme(p: VdaaPalette) = lightColorScheme(
     onPrimaryContainer = p.accent,
     secondary = p.teal,
     onSecondary = Color.White,
-    secondaryContainer = p.tealContainer,
-    onSecondaryContainer = p.teal,
+    secondaryContainer = p.accentContainer,
+    onSecondaryContainer = p.accent,
     tertiary = p.gold,
     onTertiary = Color.White,
     tertiaryContainer = p.goldContainer,
@@ -75,7 +73,7 @@ private fun buildLightColorScheme(p: VdaaPalette) = lightColorScheme(
     outline = p.outline,
     outlineVariant = p.outline.copy(alpha = 0.65f),
     error = p.error,
-    onError = Color.White,
+    onError = p.onError,
     errorContainer = p.errorContainer,
     onErrorContainer = p.error
 )
@@ -84,10 +82,11 @@ private val VdaaDarkColorScheme = buildDarkColorScheme(VdaaDarkPalette)
 private val VdaaLightColorScheme = buildLightColorScheme(VdaaLightPalette)
 
 private val VdaaShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(26.dp)
+    extraSmall = VdaaCorners.small,
+    small = VdaaCorners.small,
+    medium = VdaaCorners.medium,
+    large = VdaaCorners.large,
+    extraLarge = VdaaCorners.extraLarge
 )
 
 @Composable

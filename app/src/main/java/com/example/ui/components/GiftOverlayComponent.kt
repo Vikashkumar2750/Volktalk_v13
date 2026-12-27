@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
@@ -62,7 +61,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.example.data.model.GiftItem
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaInk
+import com.example.ui.theme.VdaaInkSurface
+import com.example.ui.theme.VdaaLiveOnInk
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTeal
@@ -149,10 +152,10 @@ fun GiftOverlayComponent(
 
             // Always use a deep cinematic dark scrim regardless of app Light/Dark mode so
             // animated Canvas particles pop and overlay typography maintains WCAG AAA contrast.
-            val stageScrimDark = Color(0xFF333333)
-            val stageCardSurface = Color(0xFF3D3D3D)
-            val stageAccent = if (giftEvent.gift.isFree) Color(0xFF2DD4BF) else Color(0xFFFBBF24)
-            val stageAccentText = if (giftEvent.gift.isFree) Color(0xFF5EEAD4) else Color(0xFFFDE68A)
+            val stageScrimDark = VdaaInk
+            val stageCardSurface = VdaaInkSurface
+            val stageAccent = if (giftEvent.gift.isFree) VdaaLiveOnInk else Color(0xFFFBBF24)
+            val stageAccentText = if (giftEvent.gift.isFree) VdaaLiveOnInk else Color(0xFFFDE68A)
 
             Box(
                 modifier = Modifier
@@ -216,7 +219,7 @@ fun GiftOverlayComponent(
                 ) {
                     Surface(
                         color = stageCardSurface.copy(alpha = 0.94f),
-                        shape = RoundedCornerShape(50),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.4.dp, stageAccent)
                     ) {
                         Row(
@@ -270,7 +273,7 @@ fun GiftOverlayComponent(
 
                     Surface(
                         color = stageCardSurface.copy(alpha = 0.92f),
-                        shape = RoundedCornerShape(20.dp),
+                        shape = VdaaCorners.extraLarge,
                         border = BorderStroke(1.dp, stageAccent.copy(alpha = 0.55f))
                     ) {
                         Column(
@@ -303,7 +306,7 @@ fun GiftOverlayComponent(
 
                     Surface(
                         color = stageCardSurface.copy(alpha = 0.96f),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(1.2.dp, stageAccent.copy(alpha = 0.85f))
                     ) {
                         Text(

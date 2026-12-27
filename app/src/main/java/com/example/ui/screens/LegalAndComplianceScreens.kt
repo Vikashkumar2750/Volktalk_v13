@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -53,15 +51,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
-import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
@@ -70,7 +69,7 @@ fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
     LegalDocumentFullScreenDialog(
         title = "Privacy Policy",
         icon = Icons.Rounded.Policy,
-        iconTint = VdaaTeal,
+        iconTint = VdaaAccent,
         testTag = "privacy_policy_dialog",
         onDismiss = onDismiss
     ) {
@@ -257,9 +256,8 @@ fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
 
         LegalSectionHeading("Apache License, Version 2.0 (Full Text)")
         Surface(
-            color = VdaaMidnightDeep,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
+            color = VdaaSurfaceElevated,
+            shape = VdaaCorners.medium,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -292,8 +290,7 @@ fun DeleteAccountDialog(
     ) {
         Surface(
             color = VdaaErrorContainer,
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.65f)),
+            shape = VdaaCorners.large,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -329,7 +326,7 @@ fun DeleteAccountDialog(
             Text(
                 text = "Signed in as: $userEmail",
                 style = MaterialTheme.typography.labelMedium,
-                color = VdaaTeal
+                color = VdaaAccent
             )
         }
 
@@ -364,9 +361,9 @@ fun DeleteAccountDialog(
             enabled = canConfirm,
             colors = ButtonDefaults.buttonColors(
                 containerColor = VdaaError,
-                contentColor = Color.White
+                contentColor = VdaaOnError
             ),
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.pill,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -374,7 +371,7 @@ fun DeleteAccountDialog(
         ) {
             if (isDeleting) {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = VdaaOnError,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(18.dp)
                 )
@@ -390,7 +387,7 @@ fun DeleteAccountDialog(
         OutlinedButton(
             onClick = onDismiss,
             enabled = !isDeleting,
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.pill,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
@@ -473,7 +470,7 @@ private fun LegalSectionHeading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        color = VdaaTeal,
+        color = VdaaAccent,
         fontWeight = FontWeight.Bold
     )
 }

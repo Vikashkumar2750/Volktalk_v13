@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,9 +27,9 @@ import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SelfImprovement
@@ -68,8 +67,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,10 +77,13 @@ import com.example.data.learn.LearnDetailTarget
 import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
 import com.example.data.learn.LearnQuestionTiming
+import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -356,7 +356,7 @@ private fun EmptyLearnLibraryState(
                 colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
                 modifier = Modifier.testTag("learn_seed_starter_btn")
             ) {
-                if (isBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                if (isBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = VdaaOnAccent)
                 else Text("Seed Master Pack (4,204)")
             }
             Spacer(Modifier.height(10.dp))
@@ -400,14 +400,12 @@ private fun TodaySection(
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.28f))
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.horizontalGradient(listOf(VdaaAccent.copy(alpha = 0.14f), VdaaTeal.copy(alpha = 0.08f))))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -424,7 +422,7 @@ private fun TodaySection(
                                 color = VdaaTextMuted
                             )
                         }
-                        Surface(shape = RoundedCornerShape(12.dp), color = VdaaGold.copy(alpha = 0.18f)) {
+                        Surface(shape = VdaaCorners.medium, color = VdaaGold.copy(alpha = 0.18f)) {
                             Text(
                                 text = "🔥 ${state.profile.dailyStreak}d streak",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -440,28 +438,28 @@ private fun TodaySection(
                     val todayQs = state.profile.effectiveTodayQuestionsAnswered(todayIso)
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        LearnMetricPill("Learned", "${state.profile.learnedWordIds.size}", VdaaAccent, Modifier.weight(1f))
-                        LearnMetricPill("Today", "$completedToday/${todayWords.size}", VdaaTeal, Modifier.weight(1f))
-                        LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaGold, Modifier.weight(1f))
+                        LearnMetricPill("Learned", "${state.profile.learnedWordIds.size}", VdaaTextPrimary, Modifier.weight(1f))
+                        LearnMetricPill("Today", "$completedToday/${todayWords.size}", VdaaTextPrimary, Modifier.weight(1f))
+                        LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaTextPrimary, Modifier.weight(1f))
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         LearnMetricPill(
                             "Today's Time",
                             LearnQuestionTiming.formatDuration(todayStudySec),
-                            VdaaTeal,
+                            VdaaTextPrimary,
                             Modifier.weight(1f)
                         )
                         LearnMetricPill(
                             "Qs Today",
                             "$todayQs",
-                            VdaaAccent,
+                            VdaaTextPrimary,
                             Modifier.weight(1f)
                         )
                         LearnMetricPill(
                             "Accuracy",
                             "${state.profile.overallAccuracyPercent}%",
-                            VdaaGold,
+                            VdaaTextPrimary,
                             Modifier.weight(1f)
                         )
                     }
@@ -479,9 +477,8 @@ private fun TodaySection(
             val (catKey, nextLvl) = upgradeSuggestion
             item {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = VdaaTeal.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                    shape = VdaaCorners.large,
+                    color = VdaaAccent.copy(alpha = 0.14f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -491,13 +488,13 @@ private fun TodaySection(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = VdaaTeal)
+                        Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = VdaaAccent)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Ready to level up ${catKey.label}!",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = VdaaTeal
+                                color = VdaaAccent
                             )
                             Text(
                                 text = "High auto-tracked accuracy detected. Move to ${nextLvl.label}?",
@@ -507,7 +504,7 @@ private fun TodaySection(
                         }
                         Button(
                             onClick = { viewModel.setCategoryLevel(catKey, nextLvl) },
-                            colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier.testTag("learn_accept_level_upgrade_${catKey.wire}")
                         ) {
@@ -539,9 +536,8 @@ private fun TodaySection(
                 }
                 if (resumeTarget != null) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         color = VdaaSurface,
-                        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.4f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { viewModel.openLearnDetail(resumeTarget) }
@@ -594,9 +590,8 @@ private fun TodaySection(
         if ((assignment?.vocabShortageCount ?: 0) > 0) {
             item {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     color = VdaaGold.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f))
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -658,7 +653,7 @@ private fun TodaySection(
                     badge = "Intellectual Learning · 360 MCQs",
                     title = todayIntel.title,
                     subtitle = todayIntel.explanation,
-                    accentColor = VdaaTeal,
+                    accentColor = VdaaAccent,
                     onLearn = { viewModel.openLearnDetail(LearnDetailTarget.IntellectualEssay(todayIntel)) }
                 )
             }
@@ -726,9 +721,8 @@ private fun GrammarSection(
     ) {
         item {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = VdaaCorners.large,
                 color = VdaaSurface,
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
