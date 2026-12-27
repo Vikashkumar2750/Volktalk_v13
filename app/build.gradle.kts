@@ -24,6 +24,7 @@ android {
 
   androidResources {
     localeFilters += listOf("en", "hi")
+    ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:*_fr.mp3:*_frCA.mp3:recording*.mp3:liveStreaming*.mp3:e2ee*.mp3"
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -110,7 +111,8 @@ android {
         "META-INF/INDEX.LIST",
         "META-INF/io.netty.versions.properties",
         "kotlin-tooling-metadata.json",
-        "DebugProbesKt.bin"
+        "DebugProbesKt.bin",
+        "com/dropbox/core/trusted-certs.raw"
       )
     }
   }

@@ -131,6 +131,10 @@ class RandomCallViewModel(
     private var lastKnownCallAudioPermission: Boolean = true
     private var trackedPendingId: String? = null
     private var trackedPendingStartMs: Long = 0L
+    private var startMatchingJob: Job? = null
+    private var cancelMatchingJob: Job? = null
+    private val _isRandomSearchActive = MutableStateFlow(false)
+    val isRandomSearchActive: StateFlow<Boolean> = _isRandomSearchActive.asStateFlow()
     @Volatile
     private var userInitiatedRandomSearchThisSession: Boolean = false
     private var cleanedStaleColdLaunchQueue: Boolean = false
@@ -326,7 +330,8 @@ class RandomCallViewModel(
                 val sessions: List<CallSession>,
                 val prefs: CallAudioPreferences,
                 val dialingTarget: OutgoingDirectCallTarget?,
-                val acceptingId: String?
+                val acceptingId: String?,
+                val searchActive: Boolean
             )
             val sessionInputs = combine(
                 queueEntry,
@@ -335,14 +340,17 @@ class RandomCallViewModel(
                 outgoingDirectCallTarget,
                 _acceptingSessionId
             ) { queue, sessions, prefs, dialingTarget, acceptingId ->
-                CallToneInputs(queue, sessions, prefs, dialingTarget, acceptingId)
+                CallToneInputs(queue, sessions, prefs, dialingTarget, acceptingId, _isRandomSearchActive.value)
+            }
+            val sessionInputsWithSearch = combine(sessionInputs, _isRandomSearchActive) { base, searchActive ->
+                base.copy(searchActive = searchActive)
             }
             combine(
-                sessionInputs,
+                sessionInputsWithSearch,
                 jitsiState.map { it.phase }.distinctUntilChanged()
-            ) { inputs, jitsiPhase ->
+            ) { inputs, _ ->
                 val rawActive = inputs.sessions.firstOrNull { it.status == "active" }
-                // Only play connecting/call tones for an active call owned by this session
+                // Only consider an active call owned by this session
                 val ownedActive = rawActive?.takeIf {
                     activeSessionId == it.id || acceptingSessionId == it.id || inputs.acceptingId == it.id
                 }
@@ -353,14 +361,16 @@ class RandomCallViewModel(
                 if (inputs.dialingTarget != null && (rawActive != null || freshPending != null)) {
                     _outgoingDirectCallTarget.value = null
                 }
-                val isSearching = userInitiatedRandomSearchThisSession && inputs.queue?.status == "waiting"
+                if (rawActive != null || freshPending != null) {
+                    userInitiatedRandomSearchThisSession = false
+                    _isRandomSearchActive.value = false
+                }
+                val isSearching = inputs.searchActive && inputs.queue?.status == "waiting"
                 val callingEnabled = inputs.prefs.soundsEnabled && inputs.prefs.callingSoundEnabled
                 val receivingEnabled = inputs.prefs.soundsEnabled && inputs.prefs.receivingToneEnabled
-                val isAudioConnecting = jitsiPhase != JitsiSessionPhase.CONNECTED
-                // If user just tapped Accept and Jitsi is still connecting before Firestore marks active,
-                // immediately switch from ringtone to the gentle connecting sound.
+                // Connecting / searching use a smooth visual loader instead of looping beep tones.
                 if (ownedActive == null && inputs.acceptingId != null) {
-                    if (isAudioConnecting && callingEnabled) CallToneMode.CONNECTING else CallToneMode.NONE
+                    CallToneMode.NONE
                 } else {
                     VoiceAudioEngine.resolveCallToneMode(
                         isSearchingRandom = isSearching,
@@ -370,25 +380,25 @@ class RandomCallViewModel(
                         callingSoundEnabled = callingEnabled,
                         receivingToneEnabled = receivingEnabled,
                         isDialingDirectCall = inputs.dialingTarget != null,
-                        isAudioConnecting = isAudioConnecting
+                        isAudioConnecting = false
                     )
                 }
             }
                 .distinctUntilChanged()
                 .collectLatest { toneMode ->
-                    // Never interfere with VoiceRoomViewModel's connecting tone when RandomCallViewModel owns no call/queue
+                    // Never interfere with VoiceRoomViewModel's audio when RandomCallViewModel owns no call/queue
                     val hasPendingOrDialing = _outgoingDirectCallTarget.value != null ||
                         callSessions.value.any { it.status == "pending" && !isPendingCallExpired(it) }
                     val ownsAnyCallFlow = activeSessionId != null ||
                         acceptingSessionId != null ||
                         hasPendingOrDialing ||
-                        (userInitiatedRandomSearchThisSession && queueEntry.value?.status == "waiting")
+                        _isRandomSearchActive.value
                     // Mark silent pre-connect active BEFORE starting ringtone/ringback so VoiceAudioEngine
                     // never switches AudioManager.mode to MODE_NORMAL / STREAM_RING and stalls WebRTC HAL.
                     if (hasPendingOrDialing && activeSessionId == null && acceptingSessionId == null) {
                         audioEngine.setSilentPreconnectActive(true)
                     }
-                    if (toneMode != CallToneMode.NONE || ownsAnyCallFlow) {
+                    if (toneMode != CallToneMode.NONE || ownsAnyCallFlow || audioEngine.activeCallToneMode.value != CallToneMode.NONE) {
                         audioEngine.updateCallTone(viewModelScope, toneMode)
                     }
                 }
@@ -455,9 +465,9 @@ class RandomCallViewModel(
         // Solves simultaneous-tap races (both users entering queue at the exact same moment)
         // and gracefully widens language matching after 3.5s so two waiting users always connect.
         viewModelScope.launch {
-            combine(queueEntry, callSessions) { queue, sessions ->
+            combine(queueEntry, callSessions, _isRandomSearchActive) { queue, sessions, searchActive ->
                 val hasActiveOrPending = sessions.any { it.status == "active" || it.status == "pending" }
-                if (queue?.status == "waiting" && !hasActiveOrPending) queue else null
+                if (searchActive && queue?.status == "waiting" && !hasActiveOrPending) queue else null
             }
                 .distinctUntilChanged { old, new -> old?.userId == new?.userId && old?.language == new?.language }
                 .collectLatest { activeQueue ->
@@ -466,18 +476,20 @@ class RandomCallViewModel(
                     val queueLang = activeQueue.language.ifBlank { _selectedLanguage.value }
                     val queueInterests = activeQueue.interests.ifEmpty { _selectedInterests.value.toList() }
 
-                    // 1. Live snapshot listener on match_queue for instant <500ms matching when another user arrives
+                    // 1. Live snapshot listener on match_queue for instant <300ms matching when another user arrives
                     val snapshotJob = launch {
                         socialRepo.observeWaitingQueue().collectLatest { waitingUsers ->
+                            if (!userInitiatedRandomSearchThisSession || !_isRandomSearchActive.value) return@collectLatest
                             val others = waitingUsers.filter { it.userId.isNotBlank() && it.userId != currentUserId }
                             if (others.isEmpty()) return@collectLatest
                             val waitedMs = System.currentTimeMillis() - enteredAtMs
-                            val allowAnyLang = waitedMs >= 2_500L
-                            // Deterministic tie-breaker: higher UID claims immediately, lower UID backs off 250ms
+                            val allowAnyLang = waitedMs >= 1_500L
+                            // Deterministic tie-breaker: higher UID claims immediately, lower UID backs off 100ms
                             val iAmInitiator = others.any { currentUserId > it.userId }
                             if (!iAmInitiator) {
-                                delay(250L)
+                                delay(100L)
                             }
+                            if (!userInitiatedRandomSearchThisSession || !_isRandomSearchActive.value) return@collectLatest
                             val profile = profileRepo.resolveOrFallbackProfile(myProfile.value) ?: return@collectLatest
                             val blockedSet = blocks.value.map { it.blockedUserId }.toSet()
                             socialRepo.tryMatchWaitingCandidate(
@@ -490,14 +502,14 @@ class RandomCallViewModel(
                         }
                     }
 
-                    // 2. Lightweight periodic fallback loop (widens language filter after 2.5s if still waiting)
+                    // 2. Lightweight periodic fallback loop (widens language filter after 1.5s if still waiting)
                     try {
-                        while (isActive) {
-                            delay(1_200L)
+                        while (isActive && userInitiatedRandomSearchThisSession && _isRandomSearchActive.value) {
+                            delay(700L)
                             val hasCallNow = callSessions.value.any { it.status == "active" || it.status == "pending" }
-                            if (hasCallNow || queueEntry.value?.status != "waiting") break
+                            if (hasCallNow || !userInitiatedRandomSearchThisSession || queueEntry.value?.status != "waiting") break
                             val profile = profileRepo.resolveOrFallbackProfile(myProfile.value) ?: continue
-                            val allowAnyLang = (System.currentTimeMillis() - enteredAtMs) >= 2_500L
+                            val allowAnyLang = (System.currentTimeMillis() - enteredAtMs) >= 1_500L
                             val blockedSet = blocks.value.map { it.blockedUserId }.toSet()
                             val matchResult = socialRepo.tryMatchWaitingCandidate(
                                 profile = profile,
@@ -647,23 +659,32 @@ class RandomCallViewModel(
     fun startMatching() {
         if (isRandomCallBlockedByRoom(_isInActiveRoom.value)) {
             userInitiatedRandomSearchThisSession = false
+            _isRandomSearchActive.value = false
             _feedback.value = "Exit your current voice room first before starting a random call."
             return
         }
-        // Mark random matchmaking explicitly initiated by user in this session
+        // Cancel any previous in-flight start/cancel race cleanly before starting a fresh search
+        cancelMatchingJob?.cancel()
+        cancelMatchingJob = null
+        startMatchingJob?.cancel()
         userInitiatedRandomSearchThisSession = true
-        // Immediately warm Jitsi DNS/TLS + lock connected earphone/audio route on tap
+        _isRandomSearchActive.value = true
+        // Immediately warm Jitsi DNS/TLS + lock connected earphone/audio route on tap (no beep!)
+        audioEngine.stopCallTone()
         prewarmForCall()
         audioEngine.prepareVoiceAudioRouting()
-        viewModelScope.launch {
+        startMatchingJob = viewModelScope.launch {
             val profile = profileRepo.resolveOrFallbackProfile(myProfile.value)
+            if (!isActive || !userInitiatedRandomSearchThisSession) return@launch
             if (profile == null) {
                 userInitiatedRandomSearchThisSession = false
+                _isRandomSearchActive.value = false
                 _feedback.value = "Please sign in to start calling."
                 return@launch
             }
             if (profile.accountStatus == "suspended" || profile.accountStatus == "restricted") {
                 userInitiatedRandomSearchThisSession = false
+                _isRandomSearchActive.value = false
                 _feedback.value = "Account ${profile.accountStatus}: random 1-to-1 calling is disabled."
                 return@launch
             }
@@ -675,20 +696,38 @@ class RandomCallViewModel(
                 cachedBlockedIds = blockedSet
             )
                 .onSuccess { callId ->
-                    _feedback.value = if (callId != null) "Match found! Confirm to connect." else "Entered matchmaking queue..."
+                    if (!userInitiatedRandomSearchThisSession || !_isRandomSearchActive.value) {
+                        // User cancelled right as queue write finished — remove entry immediately!
+                        socialRepo.cancelRandomQueue()
+                        return@onSuccess
+                    }
+                    if (callId != null) {
+                        userInitiatedRandomSearchThisSession = false
+                        _isRandomSearchActive.value = false
+                        _feedback.value = "Match found! Confirm to connect."
+                    } else {
+                        _feedback.value = "Searching for a match..."
+                    }
                 }
-                .onFailure {
+                .onFailure { err ->
+                    if (err is CancellationException) return@onFailure
                     userInitiatedRandomSearchThisSession = false
-                    _feedback.value = it.message ?: "Could not enter queue"
+                    _isRandomSearchActive.value = false
+                    _feedback.value = err.message ?: "Could not enter queue"
                 }
         }
     }
 
     fun cancelMatching() {
         userInitiatedRandomSearchThisSession = false
-        viewModelScope.launch {
+        _isRandomSearchActive.value = false
+        startMatchingJob?.cancel()
+        startMatchingJob = null
+        audioEngine.stopCallTone()
+        cancelMatchingJob?.cancel()
+        cancelMatchingJob = viewModelScope.launch {
             socialRepo.cancelRandomQueue()
-                .onSuccess { _feedback.value = "Left matchmaking queue." }
+                .onSuccess { _feedback.value = "Search cancelled." }
                 .onFailure { _feedback.value = it.message }
         }
     }
@@ -1631,6 +1670,8 @@ class RandomCallViewModel(
 
     override fun onCleared() {
         super.onCleared()
+        startMatchingJob?.cancel()
+        cancelMatchingJob?.cancel()
         callJoinJob?.cancel()
         callGiftsJob?.cancel()
         timerJob?.cancel()
@@ -1640,7 +1681,7 @@ class RandomCallViewModel(
         audioEngine.stopMicMonitor()
         jitsiBridge.leaveConference()
         audioEngine.resetAudioRouting()
-        if (queueEntry.value?.status == "waiting") {
+        if (queueEntry.value?.status == "waiting" || _isRandomSearchActive.value) {
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                 socialRepo.cancelRandomQueue()
             }

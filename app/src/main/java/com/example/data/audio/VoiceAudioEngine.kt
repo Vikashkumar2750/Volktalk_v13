@@ -311,10 +311,10 @@ class VoiceAudioEngine(context: Context) {
             isDialingDirectCall: Boolean = false,
             isAudioConnecting: Boolean = false
         ): CallToneMode {
-            // During an active call: play soft connecting tone ONLY while audio is still connecting;
-            // once connected (isAudioConnecting == false), stop all tones immediately.
+            // During an active call: stay silent (UI shows smooth connecting loader) so no
+            // synthesized beep competes with WebRTC audio handshake.
             if (activeCall != null) {
-                return if (isAudioConnecting && callingSoundEnabled) CallToneMode.CONNECTING else CallToneMode.NONE
+                return CallToneMode.NONE
             }
             if (pendingCall != null && pendingCall.status == "pending") {
                 val isIncomingForMe = pendingCall.hasPendingActionFor(currentUserId)
@@ -327,8 +327,9 @@ class VoiceAudioEngine(context: Context) {
             if (isDialingDirectCall) {
                 return if (callingSoundEnabled) CallToneMode.OUTGOING_RINGBACK else CallToneMode.NONE
             }
+            // Random call searching uses a clean visual loader instead of a repeating beep tone.
             if (isSearchingRandom) {
-                return if (callingSoundEnabled) CallToneMode.RANDOM_SEARCHING else CallToneMode.NONE
+                return CallToneMode.NONE
             }
             return CallToneMode.NONE
         }
@@ -2272,33 +2273,9 @@ class VoiceAudioEngine(context: Context) {
     }
 
     private suspend fun loopRandomSearchingBackgroundSound() {
-        requestCallToneAudioFocus()
-        val sampleRate = 22050
-        // Warm, clearly audible ambient searching pulse (G4 + D5 + G5 shimmer) for 0.90s every 2.05s
-        val durationSec = 0.90
-        val totalSamples = (sampleRate * durationSec).toInt()
-        val pcm = ShortArray(totalSamples)
-        for (i in 0 until totalSamples) {
-            val t = i.toDouble() / sampleRate
-            val env = sin(Math.PI * i.toDouble() / totalSamples)
-            val wave = 0.55 * sin(2.0 * Math.PI * 392.0 * t) +
-                0.30 * sin(2.0 * Math.PI * 587.33 * t) +
-                0.15 * sin(2.0 * Math.PI * 783.99 * t)
-            pcm[i] = (wave * 17500.0 * env)
-                .toInt()
-                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                .toShort()
-        }
-        while (kotlinx.coroutines.currentCoroutineContext().let { it[Job]?.isActive == true }) {
-            playCallToneBuffer(
-                pcm = pcm,
-                sampleRate = sampleRate,
-                usage = AudioAttributes.USAGE_MEDIA,
-                contentType = AudioAttributes.CONTENT_TYPE_MUSIC,
-                durationMs = (durationSec * 1000).toLong()
-            )
-            delay(1150L)
-        }
+        // Intentionally silent: random matchmaking uses a smooth animated visual loader
+        // instead of a repeating synthesized beep (avoids AudioFocus churn before WebRTC joins).
+        return
     }
 
     private suspend fun loopOutgoingRingbackTone() {
@@ -2454,48 +2431,9 @@ class VoiceAudioEngine(context: Context) {
      * establishes audio cleanly in parallel and cancels this sound the millisecond audio connects.
      */
     private suspend fun loopConnectingTone() {
-        val sampleRate = 22050
-        val notes = listOf(
-            523.25 to 0.14, // C5
-            0.0 to 0.06,    // brief breath
-            659.25 to 0.22  // E5
-        )
-        val totalSec = notes.sumOf { it.second }
-        val totalSamples = (sampleRate * totalSec).toInt().coerceAtLeast(100)
-        val pcm = ShortArray(totalSamples)
-        var cursor = 0
-        for ((freq, durSec) in notes) {
-            val seg = (sampleRate * durSec).toInt().coerceAtLeast(1)
-            for (i in 0 until seg) {
-                val idx = cursor + i
-                if (idx >= totalSamples) break
-                if (freq <= 0.0) {
-                    pcm[idx] = 0
-                    continue
-                }
-                val t = i.toDouble() / sampleRate
-                val fadeIn = (i / 280.0).coerceAtMost(1.0)
-                val fadeOut = ((seg - i) / 480.0).coerceIn(0.0, 1.0)
-                val env = fadeIn * fadeOut
-                val wave = 0.78 * sin(2.0 * Math.PI * freq * t) +
-                    0.22 * sin(2.0 * Math.PI * (freq * 2.0) * t)
-                pcm[idx] = (wave * 17500.0 * env)
-                    .toInt()
-                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                    .toShort()
-            }
-            cursor += seg
-        }
-        while (kotlinx.coroutines.currentCoroutineContext().let { it[Job]?.isActive == true }) {
-            playCallToneBuffer(
-                pcm = pcm,
-                sampleRate = sampleRate,
-                usage = AudioAttributes.USAGE_MEDIA,
-                contentType = AudioAttributes.CONTENT_TYPE_SONIFICATION,
-                durationMs = (totalSec * 1000).toLong()
-            )
-            delay(850L)
-        }
+        // Intentionally silent: connecting calls show an inline spinner loader so nothing
+        // interrupts or delays WebRTC's initial VOICE_COMMUNICATION audio handshake.
+        return
     }
 
     private suspend fun playCallToneBuffer(

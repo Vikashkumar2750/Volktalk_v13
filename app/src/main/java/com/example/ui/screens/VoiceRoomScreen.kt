@@ -285,10 +285,28 @@ fun VoiceRoomScreen(
         }
     }
 
+    val incomingFollowBackRequestUids by viewModel.incomingFollowBackRequestUids.collectAsStateWithLifecycle()
     val friendIds = remember(friendships, currentUserId) {
         friendships.filter { it.isMutualFollow() }
             .map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }
             .toSet()
+    }
+    val followingIds = remember(friendships, sentFriendRequestUids, currentUserId) {
+        val oneSidedFollowing = friendships
+            .filter { !it.isMutualFollow() && it.isFollowingFor(currentUserId) }
+            .map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }
+            .toSet()
+        (sentFriendRequestUids + oneSidedFollowing) - friendIds
+    }
+    val incomingFollowBackIds = remember(friendships, incomingFollowBackRequestUids, currentUserId) {
+        val oneSidedFollowers = friendships
+            .filter {
+                val peerId = if (it.user1Id == currentUserId) it.user2Id else it.user1Id
+                !it.isMutualFollow() && !it.isFollowingFor(currentUserId) && it.isFollowingFor(peerId)
+            }
+            .map { if (it.user1Id == currentUserId) it.user2Id else it.user1Id }
+            .toSet()
+        (incomingFollowBackRequestUids + oneSidedFollowers) - friendIds - followingIds
     }
 
     var hasAudioPermission by remember {
@@ -1679,6 +1697,8 @@ fun VoiceRoomScreen(
             isSafetyAdmin = viewModel.isSafetyAdmin,
             roomLockFeatureEnabled = platformSettings.roomLockEnabledForOwners,
             friendIds = friendIds,
+            followingIds = followingIds,
+            incomingFollowBackIds = incomingFollowBackIds,
             onlineUserIds = onlineMemberUids,
             onOpenSettings = {
                 showInfoDialog = false

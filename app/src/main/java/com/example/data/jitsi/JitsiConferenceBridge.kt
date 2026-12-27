@@ -1658,21 +1658,15 @@ class JitsiConferenceBridge(context: Context) {
                 .setConfigOverride("enableIceRestart", true)
                 .setConfigOverride("p2p", p2pDisabledConfig)
 
+            // Do NOT pass ArrayList<Bundle> to setConfigOverride("iceServers", ...):
+            // jitsi-meet-sdk 11.6.3 stores it via Bundle.putParcelableArrayList, which crashes
+            // React Native 0.77.2 Arguments.fromBundle() with "Unsupported type: ArrayList".
+            // Self-hosted Jitsi/Prosody natively delivers TURN/STUN credentials over XMPP (XEP-0215).
             if (currentIceServers.isNotEmpty()) {
-                val iceBundles = ArrayList<Bundle>()
-                currentIceServers.forEach { ice ->
-                    val b = Bundle().apply {
-                        if (ice.urls.size == 1) {
-                            putString("urls", ice.urls.first())
-                        } else {
-                            putStringArray("urls", ice.urls.toTypedArray())
-                        }
-                        if (ice.username.isNotBlank()) putString("username", ice.username)
-                        if (ice.credential.isNotBlank()) putString("credential", ice.credential)
-                    }
-                    iceBundles.add(b)
-                }
-                builder.setConfigOverride("iceServers", iceBundles)
+                Log.i(
+                    TAG,
+                    "Skipping RN iceServers override (${currentIceServers.size} entries); using server XEP-0215 TURN/STUN"
+                )
             }
 
             if (cleanJwt.isNotBlank()) {

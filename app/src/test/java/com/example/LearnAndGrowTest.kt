@@ -5,6 +5,7 @@ import com.example.data.learn.LearnCategoryKey
 import com.example.data.learn.LearnContentPackLoader
 import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
+import com.example.data.learn.LearnQuestionTiming
 import com.example.data.learn.LearnStarterLibrary
 import com.example.data.learn.LearnUserProfile
 import org.junit.Assert.assertEquals
@@ -193,14 +194,76 @@ class LearnAndGrowTest {
         assertEquals(780, spread[2])
         assertEquals(780, spread[3])
 
-        // Fixed 10-question test builder verification
+        // Fixed 10-question test builder verification & non-overlapping question IDs
         val grammarTests = LearnDistributionEngine.buildCategoryTests("grammar", pack.questions)
         assertEquals(70, grammarTests.size)
         assertTrue(grammarTests.all { it.questions.size == 10 })
-        assertEquals(100, LearnDistributionEngine.buildCategoryTests("vocab", pack.questions).size)
-        assertEquals(36, LearnDistributionEngine.buildCategoryTests("gk", pack.questions).size)
-        assertEquals(36, LearnDistributionEngine.buildCategoryTests("sanatan", pack.questions).size)
-        assertEquals(35, LearnDistributionEngine.buildCategoryTests("synonyms", pack.questions).size)
-        assertEquals(35, LearnDistributionEngine.buildCategoryTests("antonyms", pack.questions).size)
+        val expectedCounts = mapOf(
+            "grammar" to 70,
+            "vocab" to 100,
+            "gk" to 36,
+            "sanatan" to 36,
+            "synonyms" to 35,
+            "antonyms" to 35
+        )
+        expectedCounts.forEach { (cat, count) ->
+            val tests = LearnDistributionEngine.buildCategoryTests(cat, pack.questions)
+            assertEquals("Wrong test count for $cat", count, tests.size)
+            val allTestQIds = tests.flatMap { t -> t.questions.map { it.id } }
+            assertEquals("Duplicate Q across tests in $cat", allTestQIds.size, allTestQIds.distinct().size)
+            assertTrue("All tests must require 60% pass in $cat", tests.all { it.passingPercent == 60 })
+        }
+
+        // Hindi language coverage rules for GK, Sanatan, Synonyms, and Antonyms
+        val gkQuestions = pack.questions.filter { it.category == "gk" }
+        assertTrue("All 360 GK prompts must be Hindi", gkQuestions.all { devanagari.containsMatchIn(it.prompt) })
+        assertTrue("All 360 GK explanations must be Hindi", gkQuestions.all { devanagari.containsMatchIn(it.explanation) })
+        val gkAllHindiOpts = gkQuestions.count { q -> q.options.all { devanagari.containsMatchIn(it) } }
+        assertTrue("Expected >=340 all-Hindi GK option sets, got $gkAllHindiOpts", gkAllHindiOpts >= 340)
+
+        val sanQuestions = pack.questions.filter { it.category == "sanatan" }
+        assertTrue("All 360 Sanatan prompts must be Hindi", sanQuestions.all { devanagari.containsMatchIn(it.prompt) })
+        assertTrue("All 360 Sanatan explanations must be Hindi", sanQuestions.all { devanagari.containsMatchIn(it.explanation) })
+        val sanAllHindiOpts = sanQuestions.count { q -> q.options.all { devanagari.containsMatchIn(it) } }
+        assertTrue("Expected >=355 all-Hindi Sanatan option sets, got $sanAllHindiOpts", sanAllHindiOpts >= 355)
+
+        val synQuestions = pack.questions.filter { it.category == "synonyms" }
+        assertTrue("All 350 Synonym prompts must be Hindi", synQuestions.all { devanagari.containsMatchIn(it.prompt) })
+        assertTrue("All 350 Synonym explanations must be Hindi", synQuestions.all { devanagari.containsMatchIn(it.explanation) })
+
+        val antQuestions = pack.questions.filter { it.category == "antonyms" }
+        assertTrue("All 350 Antonym prompts must be Hindi", antQuestions.all { devanagari.containsMatchIn(it.prompt) })
+        assertTrue("All 350 Antonym explanations must be Hindi", antQuestions.all { devanagari.containsMatchIn(it.explanation) })
+    }
+
+    @Test
+    fun learnTimingAndAutoTrackingHelpers_computeAccurateStats() {
+        assertEquals(60, LearnQuestionTiming.PASSING_PERCENT)
+        assertEquals(20, LearnQuestionTiming.secondsFor("vocab", "beginner"))
+        assertEquals(24, LearnQuestionTiming.secondsFor("grammar", "beginner"))
+        assertEquals(30, LearnQuestionTiming.secondsFor("gk", "intermediate"))
+        assertEquals(38, LearnQuestionTiming.secondsFor("sanatan", "advanced"))
+        assertEquals("1m 05s", LearnQuestionTiming.formatDuration(65))
+        assertEquals("45s", LearnQuestionTiming.formatDuration(45))
+        assertEquals("01:05", LearnQuestionTiming.formatClock(65))
+
+        val profile = LearnUserProfile(
+            userId = "u_auto",
+            todayStudyDate = "2026-12-23",
+            todayStudySeconds = 125,
+            todayQuestionsAnswered = 14,
+            totalQuestionsAnswered = 25,
+            totalQuestionsCorrect = 22,
+            categoryAttempted = mapOf("grammar" to 25, "gk" to 10),
+            categoryCorrect = mapOf("grammar" to 22, "gk" to 9)
+        )
+        assertEquals(88, profile.overallAccuracyPercent)
+        assertEquals(88, profile.accuracyFor("grammar"))
+        assertEquals(LearnLevel.INTERMEDIATE, profile.suggestedLevelUpgrade(LearnCategoryKey.GRAMMAR))
+        assertEquals(null, profile.suggestedLevelUpgrade(LearnCategoryKey.INTELLECTUAL))
+        assertEquals(125, profile.effectiveTodayStudySeconds("2026-12-23"))
+        assertEquals(0, profile.effectiveTodayStudySeconds("2026-12-24"))
+        assertEquals(14, profile.effectiveTodayQuestionsAnswered("2026-12-23"))
+        assertEquals(0, profile.effectiveTodayQuestionsAnswered("2026-12-24"))
     }
 }

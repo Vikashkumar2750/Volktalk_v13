@@ -25,6 +25,7 @@ import com.example.data.games.MidnightMysteryStatus
 import com.example.data.games.RoomGameType
 import com.example.data.games.RoomGamesEngine
 import com.example.data.games.VelvetLoungeEngine
+import com.example.data.model.FriendRequest
 import com.example.data.model.GiftItem
 import com.example.data.model.MicPrecedence
 import com.example.data.model.PartnerBond
@@ -133,8 +134,36 @@ class VoiceRoomViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
+    private val roomFriendRequestsState: StateFlow<List<FriendRequest>> = socialRepo.observeFriendRequests(currentUserId)
+        .catch { error ->
+            val firestoreError = generateSequence(error) { it.cause }
+                .filterIsInstance<FirebaseFirestoreException>().firstOrNull()
+            if (firestoreError == null && error is CancellationException) throw error
+            emit(emptyList())
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     private val _optimisticSentRequestUids = MutableStateFlow<Set<String>>(emptySet())
-    val sentFriendRequestUids: StateFlow<Set<String>> = _optimisticSentRequestUids
+    val sentFriendRequestUids: StateFlow<Set<String>> = combine(
+        _optimisticSentRequestUids,
+        roomFriendRequestsState
+    ) { optimistic, requests ->
+        val pendingOutgoing = requests
+            .filter { it.senderId == currentUserId && it.status == "pending" }
+            .map { it.receiverId }
+            .toSet()
+        (optimistic + pendingOutgoing).filter { it.isNotBlank() && it != currentUserId }.toSet()
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    val incomingFollowBackRequestUids: StateFlow<Set<String>> = roomFriendRequestsState
+        .map { requests ->
+            requests
+                .filter { it.receiverId == currentUserId && it.status == "pending" }
+                .map { it.senderId }
+                .filter { it.isNotBlank() && it != currentUserId }
+                .toSet()
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     private val _ghostMutedUids = MutableStateFlow<Set<String>>(emptySet())
     val ghostMutedUids: StateFlow<Set<String>> = combine(
@@ -2762,20 +2791,32 @@ class VoiceRoomViewModel(
     }
 
     fun sendFriendRequest(targetId: String, targetName: String) {
-        if (targetId.isBlank() || targetId in _optimisticSentRequestUids.value) return
+        if (targetId.isBlank() || targetId == currentUserId) return
+        val incomingReq = roomFriendRequestsState.value.firstOrNull {
+            it.senderId == targetId && it.receiverId == currentUserId && it.status == "pending"
+        }
+        if (incomingReq != null) {
+            viewModelScope.launch {
+                socialRepo.respondFriendRequest(incomingReq, accept = true)
+                    .onSuccess { showInfo("You and $targetName are now Friends ✓") }
+                    .onFailure { showError(it.message ?: "Could not follow back") }
+            }
+            return
+        }
+        if (targetId in sentFriendRequestUids.value) return
         _optimisticSentRequestUids.value = _optimisticSentRequestUids.value + targetId
         viewModelScope.launch {
             val profile = profileRepo.resolveOrFallbackProfile(myProfile.value)
             if (profile == null) {
                 _optimisticSentRequestUids.value = _optimisticSentRequestUids.value - targetId
-                showError("Please sign in with Google to add friends.")
+                showError("Please sign in with Google to follow users.")
                 return@launch
             }
             socialRepo.sendFriendRequest(profile, targetId, targetName, "same_room")
-                .onSuccess { showInfo("Friend request sent to $targetName") }
+                .onSuccess { showInfo("Following $targetName · Follow back request sent") }
                 .onFailure {
                     _optimisticSentRequestUids.value = _optimisticSentRequestUids.value - targetId
-                    showError(it.message ?: "Could not send friend request")
+                    showError(it.message ?: "Could not follow user")
                 }
         }
     }

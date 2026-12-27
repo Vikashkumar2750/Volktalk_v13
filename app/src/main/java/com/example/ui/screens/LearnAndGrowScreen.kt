@@ -30,11 +30,13 @@ import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -77,8 +79,8 @@ import com.example.data.learn.LearnCategoryKey
 import com.example.data.learn.LearnDetailTarget
 import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
+import com.example.data.learn.LearnQuestionTiming
 import com.example.ui.theme.VdaaAccent
-import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
@@ -87,7 +89,6 @@ import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
-import com.example.ui.viewmodel.ActiveLearnTestState
 import com.example.ui.viewmodel.LearnUiState
 import com.example.ui.viewmodel.LearnViewModel
 
@@ -134,9 +135,26 @@ fun LearnAndGrowScreen(
     state.activeTest?.let { activeTest ->
         LearnActiveTestScreen(
             test = activeTest,
-            allQuestionsAnswered = activeTest.selectedAnswers.size == activeTest.questions.size,
             onSelectOption = { qId, idx -> viewModel.selectTestAnswer(qId, idx) },
+            onTickTimer = viewModel::tickTestTimer,
+            onTimeoutQuestion = viewModel::timeoutCurrentQuestion,
+            onNextQuestion = viewModel::advanceTestQuestion,
             onSubmit = viewModel::submitActiveTest,
+            onRetry = {
+                val fixedId = activeTest.fixedTestId
+                when {
+                    fixedId != null -> {
+                        val cat = activeTest.testType.removePrefix("fixed_")
+                        val def = LearnDistributionEngine
+                            .buildCategoryTests(cat, state.library.questions)
+                            .firstOrNull { it.id == fixedId }
+                        if (def != null) viewModel.startFixedTest(def)
+                        else viewModel.closeActiveTest()
+                    }
+                    activeTest.testType == "grammar_assessment" -> viewModel.startGrammarAssessment()
+                    else -> viewModel.startWeeklyVocabTest()
+                }
+            },
             onClose = viewModel::closeActiveTest,
             modifier = modifier
         )
@@ -323,7 +341,7 @@ private fun EmptyLearnLibraryState(
         Spacer(Modifier.height(8.dp))
         Text(
             text = if (isAdmin) {
-                "Tap below to upload the deep v3 verified bilingual Master Pack (1,000 vocabulary words, 24 English-teacher grammar chapters, 24 researched intellectual essays, 24 verified Sanatan lessons, 3,120 balanced MCQs, and 12 verified sources — 4,204 records) into Firestore."
+                "Tap below to upload the deep v4 verified bilingual Master Pack (1,000 vocabulary words, 24 English-teacher grammar chapters, 24 researched intellectual essays, 24 verified Sanatan lessons, 3,120 balanced Hindi/English MCQs, and 12 verified sources — 4,204 records) into Firestore."
             } else {
                 "Your administrator is preparing today's verified learning library. Please check back shortly."
             },
@@ -369,6 +387,11 @@ private fun TodaySection(
         state.library.sanatanLessons.firstOrNull { it.id == assignment?.sanatanLessonId }
     }
     val completedToday = assignment?.completedWordIds?.size ?: 0
+    val upgradeSuggestion = remember(state.profile) {
+        LearnCategoryKey.entries.firstNotNullOfOrNull { key ->
+            state.profile.suggestedLevelUpgrade(key)?.let { nextLvl -> key to nextLvl }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -412,10 +435,35 @@ private fun TodaySection(
                         }
                     }
 
+                    val todayIso = remember { LearnDistributionEngine.todayIso() }
+                    val todayStudySec = state.profile.effectiveTodayStudySeconds(todayIso)
+                    val todayQs = state.profile.effectiveTodayQuestionsAnswered(todayIso)
+
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         LearnMetricPill("Learned", "${state.profile.learnedWordIds.size}", VdaaAccent, Modifier.weight(1f))
                         LearnMetricPill("Today", "$completedToday/${todayWords.size}", VdaaTeal, Modifier.weight(1f))
                         LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaGold, Modifier.weight(1f))
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LearnMetricPill(
+                            "Today's Time",
+                            LearnQuestionTiming.formatDuration(todayStudySec),
+                            VdaaTeal,
+                            Modifier.weight(1f)
+                        )
+                        LearnMetricPill(
+                            "Qs Today",
+                            "$todayQs",
+                            VdaaAccent,
+                            Modifier.weight(1f)
+                        )
+                        LearnMetricPill(
+                            "Accuracy",
+                            "${state.profile.overallAccuracyPercent}%",
+                            VdaaGold,
+                            Modifier.weight(1f)
+                        )
                     }
 
                     LevelSelectorRow(
@@ -423,6 +471,122 @@ private fun TodaySection(
                         selected = state.profile.levelFor(LearnCategoryKey.VOCAB),
                         onSelect = { viewModel.setCategoryLevel(LearnCategoryKey.VOCAB, it) }
                     )
+                }
+            }
+        }
+
+        if (upgradeSuggestion != null) {
+            val (catKey, nextLvl) = upgradeSuggestion
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = VdaaTeal.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = VdaaTeal)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Ready to level up ${catKey.label}!",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = VdaaTeal
+                            )
+                            Text(
+                                text = "High auto-tracked accuracy detected. Move to ${nextLvl.label}?",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = VdaaTextMuted
+                            )
+                        }
+                        Button(
+                            onClick = { viewModel.setCategoryLevel(catKey, nextLvl) },
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.testTag("learn_accept_level_upgrade_${catKey.wire}")
+                        ) {
+                            Text("Switch", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+
+        if (state.profile.lastOpenedTitle.isNotBlank()) {
+            item {
+                val resumeTarget = remember(state.profile.lastOpenedCategory, state.profile.lastOpenedTopicId, state.library) {
+                    val cat = state.profile.lastOpenedCategory.lowercase()
+                    val id = state.profile.lastOpenedTopicId
+                    when (cat) {
+                        "vocabulary", "vocab" -> state.library.vocabWords.firstOrNull { it.id == id }
+                            ?.let { LearnDetailTarget.VocabWord(it) } ?: LearnDetailTarget.VocabTrack
+                        "grammar" -> state.library.grammarLessons.firstOrNull { it.id == id }
+                            ?.let { LearnDetailTarget.GrammarChapter(it) }
+                        "intellectual", "gk" -> state.library.intellectualTopics.firstOrNull { it.id == id }
+                            ?.let { LearnDetailTarget.IntellectualEssay(it) }
+                        "sanatan", "sanatan wisdom" -> state.library.sanatanLessons.firstOrNull { it.id == id }
+                            ?.let { LearnDetailTarget.SanatanStudy(it) }
+                        "synonyms" -> LearnDetailTarget.SynonymsTrack
+                        "antonyms" -> LearnDetailTarget.AntonymsTrack
+                        else -> null
+                    }
+                }
+                if (resumeTarget != null) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = VdaaSurface,
+                        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.4f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.openLearnDetail(resumeTarget) }
+                            .testTag("learn_continue_learning_card")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = VdaaAccent.copy(alpha = 0.16f),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = "Continue learning", tint = VdaaAccent)
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Continue Learning",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = VdaaAccent,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = state.profile.lastOpenedTitle,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = state.profile.lastOpenedCategory,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = VdaaTextMuted,
+                                    maxLines = 1
+                                )
+                            }
+                            BadgePill("Resume", VdaaAccent)
+                        }
+                    }
                 }
             }
         }
@@ -687,138 +851,6 @@ private fun WisdomSection(
                         isCompleted = lesson.id in state.profile.completedSanatanIds,
                         onLearn = { viewModel.openLearnDetail(LearnDetailTarget.SanatanStudy(lesson)) }
                     )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LearnActiveTestScreen(
-    test: ActiveLearnTestState,
-    allQuestionsAnswered: Boolean,
-    onSelectOption: (String, Int) -> Unit,
-    onSubmit: () -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = VdaaMidnight,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = VdaaMidnightDeep),
-                navigationIcon = {
-                    IconButton(onClick = onClose, modifier = Modifier.testTag("learn_test_back_btn")) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close test")
-                    }
-                },
-                title = { Text(test.title, fontWeight = FontWeight.Bold) }
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (test.shortageNote.isNotBlank()) {
-                item {
-                    Surface(shape = RoundedCornerShape(12.dp), color = VdaaGold.copy(alpha = 0.14f)) {
-                        Text(test.shortageNote, modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = VdaaGold)
-                    }
-                }
-            }
-            if (test.submitted) {
-                item {
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = VdaaTeal.copy(alpha = 0.15f)),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f))
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
-                                text = "Completed ✓  Result: ${test.score}/${test.questions.size} (${test.percentage}%)",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = VdaaTeal
-                            )
-                            Text(
-                                text = if (test.fixedTestId != null) {
-                                    "This test is now marked Completed. Incorrect items were added to your Revision Queue."
-                                } else {
-                                    "Incorrect items were added to your Revision Queue automatically."
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = VdaaTextMuted
-                            )
-                        }
-                    }
-                }
-            }
-            if (test.questions.isNotEmpty()) {
-                item {
-                    val progress = test.selectedAnswers.size.toFloat() / test.questions.size.toFloat()
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)),
-                        color = VdaaAccent
-                    )
-                }
-            }
-            items(test.questions, key = { it.id }) { q ->
-                val picked = test.selectedAnswers[q.id]
-                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = VdaaSurface)) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(q.prompt, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        q.options.forEachIndexed { optIdx, optText ->
-                            val isSelected = picked == optIdx
-                            val isCorrect = test.submitted && optIdx == q.correctOptionIndex
-                            val isWrongPick = test.submitted && isSelected && optIdx != q.correctOptionIndex
-                            val borderColor = when {
-                                isCorrect -> VdaaTeal
-                                isWrongPick -> VdaaError
-                                isSelected -> VdaaAccent
-                                else -> VdaaOutline.copy(alpha = 0.35f)
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isSelected) borderColor.copy(alpha = 0.14f) else VdaaSurfaceElevated,
-                                border = BorderStroke(1.dp, borderColor),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(enabled = !test.submitted) { onSelectOption(q.id, optIdx) }
-                                    .testTag("learn_active_test_${q.id}_opt_$optIdx")
-                            ) {
-                                Text(
-                                    text = "${('A' + optIdx)}. $optText",
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-                        if (test.submitted && q.explanation.isNotBlank()) {
-                            Text(q.explanation, style = MaterialTheme.typography.labelSmall, color = VdaaTeal)
-                        }
-                    }
-                }
-            }
-            if (test.questions.isNotEmpty() && !test.submitted) {
-                item {
-                    Button(
-                        onClick = onSubmit,
-                        enabled = allQuestionsAnswered,
-                        modifier = Modifier.fillMaxWidth().testTag("learn_submit_test_btn")
-                    ) {
-                        Text(if (allQuestionsAnswered) "Submit Test" else "Answer all questions (${test.selectedAnswers.size}/${test.questions.size})")
-                    }
-                }
-            } else if (test.submitted) {
-                item {
-                    Button(onClick = onClose, modifier = Modifier.fillMaxWidth().testTag("learn_test_done_btn")) {
-                        Text("Back to Tests")
-                    }
                 }
             }
         }

@@ -1185,6 +1185,8 @@ fun RoomInfoDialog(
     isSafetyAdmin: Boolean = false,
     roomLockFeatureEnabled: Boolean = false,
     friendIds: Set<String> = emptySet(),
+    followingIds: Set<String> = emptySet(),
+    incomingFollowBackIds: Set<String> = emptySet(),
     onlineUserIds: Set<String>? = null,
     onCopyRoomCode: (String) -> Unit = {},
     onCreateInvite: ((String) -> Unit) -> Unit = {},
@@ -2014,35 +2016,67 @@ fun RoomInfoDialog(
 
                                 if (expandedMemberUid == memberUid && !isSelf) {
                                     val isFriend = memberUid in friendIds
+                                    val isFollowing = memberUid in followingIds
+                                    val isFollowBack = memberUid in incomingFollowBackIds
                                     FlowRow(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        if (isFriend) {
-                                            Surface(
-                                                color = VdaaTeal.copy(alpha = 0.14f),
-                                                shape = RoundedCornerShape(999.dp),
-                                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
-                                                modifier = Modifier.testTag("participant_friends_badge_$memberUid")
-                                            ) {
-                                                Text(
-                                                    text = "Friends ✓",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = VdaaTeal,
-                                                    fontWeight = FontWeight.Bold,
-                                                    maxLines = 1,
-                                                    softWrap = false,
-                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                                )
+                                        when {
+                                            isFriend -> {
+                                                Surface(
+                                                    color = VdaaTeal.copy(alpha = 0.14f),
+                                                    shape = RoundedCornerShape(999.dp),
+                                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                                                    modifier = Modifier.testTag("participant_friends_badge_$memberUid")
+                                                ) {
+                                                    Text(
+                                                        text = "Friends ✓",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = VdaaTeal,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                    )
+                                                }
                                             }
-                                        } else {
-                                            TextButton(
-                                                onClick = { onAddFriend(memberUid, name) },
-                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                                modifier = Modifier.testTag("participant_add_friend_$memberUid")
-                                            ) {
-                                                Text("Add Friend", color = VdaaTeal, maxLines = 1, softWrap = false)
+                                            isFollowing -> {
+                                                Surface(
+                                                    color = VdaaTeal.copy(alpha = 0.10f),
+                                                    shape = RoundedCornerShape(999.dp),
+                                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
+                                                    modifier = Modifier.testTag("participant_following_badge_$memberUid")
+                                                ) {
+                                                    Text(
+                                                        text = "Following",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = VdaaTeal,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                                    )
+                                                }
+                                            }
+                                            isFollowBack -> {
+                                                TextButton(
+                                                    onClick = { onAddFriend(memberUid, name) },
+                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                                    modifier = Modifier.testTag("participant_add_friend_$memberUid")
+                                                ) {
+                                                    Text("Follow Back", color = VdaaGold, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                                }
+                                            }
+                                            else -> {
+                                                TextButton(
+                                                    onClick = { onAddFriend(memberUid, name) },
+                                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                                    modifier = Modifier.testTag("participant_add_friend_$memberUid")
+                                                ) {
+                                                    Text("Follow", color = VdaaTeal, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                                }
                                             }
                                         }
                                         TextButton(

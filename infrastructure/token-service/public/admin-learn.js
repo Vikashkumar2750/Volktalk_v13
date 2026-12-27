@@ -827,7 +827,7 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
       showToast("Sign in as an authorized Super Admin first.", true);
       return;
     }
-    if (!confirm("Seed or refresh all 4,204 deep v3 verified Learn & Grow records (1,000 vocab, 24 grammar chapters, 24 intellectual essays, 24 Sanatan lessons, 3,120 balanced MCQs incl. Synonyms & Antonyms, 12 sources) into Firestore using merge mode?\n\nExisting edits on other IDs stay untouched.")) {
+    if (!confirm("Seed or refresh all 4,204 deep v4 verified Learn & Grow records (1,000 vocab, 24 grammar chapters, 24 intellectual essays, 24 Sanatan lessons, 3,120 balanced Hindi/English MCQs incl. Synonyms & Antonyms, 12 sources) into Firestore using merge mode?\n\nExisting edits on other IDs stay untouched.")) {
       return;
     }
     const btn = $("learnSeedBtn");
@@ -870,10 +870,10 @@ export function createLearnCmsController({ fs, getDb, getUser, writeAuditLog }) 
         });
         await batch.commit();
       }
-      const summary = `Seeded ${writes.length} deep v3 verified records (${Object.entries(counts).map(([k, v]) => `${k}:${v}`).join(", ")})`;
-      await writeVersionSnapshot("master_pack", `batch_${Date.now()}`, 3, summary, counts);
+      const summary = `Seeded ${writes.length} deep v4 verified records (${Object.entries(counts).map(([k, v]) => `${k}:${v}`).join(", ")})`;
+      await writeVersionSnapshot("master_pack", `batch_${Date.now()}`, 4, summary, counts);
       await writeAuditLog("learn_seed_master_pack", "", "learn_master_pack", summary);
-      showToast(`Seeded ${writes.length} verified v3 Learn & Grow items live!`);
+      showToast(`Seeded ${writes.length} verified v4 Learn & Grow items live!`);
       await refreshAll();
     } catch (err) {
       showToast(err.message || "Master Pack seed failed", true);

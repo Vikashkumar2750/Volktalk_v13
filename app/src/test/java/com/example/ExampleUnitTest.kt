@@ -492,9 +492,9 @@ class ExampleUnitTest {
         )
         val connectedCall = incomingCall.copy(calleeAccepted = true, status = "active")
 
-        // 1. Random call searching plays ambient searching sound when callingSoundEnabled = true
+        // 1. Random call searching stays silent (visual loader replaces repeating beep)
         assertEquals(
-            com.example.data.audio.CallToneMode.RANDOM_SEARCHING,
+            com.example.data.audio.CallToneMode.NONE,
             com.example.data.audio.VoiceAudioEngine.resolveCallToneMode(
                 isSearchingRandom = true,
                 pendingCall = null,
@@ -1251,9 +1251,9 @@ class ExampleUnitTest {
             status = "active"
         )
 
-        // 1-to-1 active call still connecting audio -> plays CONNECTING sound
+        // 1-to-1 active call still connecting audio -> stays silent (inline loader replaces beep)
         assertEquals(
-            com.example.data.audio.CallToneMode.CONNECTING,
+            com.example.data.audio.CallToneMode.NONE,
             com.example.data.audio.VoiceAudioEngine.resolveCallToneMode(
                 isSearchingRandom = false,
                 pendingCall = null,

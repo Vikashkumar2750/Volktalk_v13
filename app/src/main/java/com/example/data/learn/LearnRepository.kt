@@ -208,6 +208,18 @@ class LearnRepository(
             "revisionQueueIds" to profile.revisionQueueIds.distinct().takeLast(500),
             "totalTestsAttempted" to profile.totalTestsAttempted,
             "totalScorePercentSum" to profile.totalScorePercentSum,
+            "totalStudySeconds" to profile.totalStudySeconds,
+            "todayStudyDate" to profile.todayStudyDate,
+            "todayStudySeconds" to profile.todayStudySeconds,
+            "totalQuestionsAnswered" to profile.totalQuestionsAnswered,
+            "totalQuestionsCorrect" to profile.totalQuestionsCorrect,
+            "todayQuestionsAnswered" to profile.todayQuestionsAnswered,
+            "categoryAttempted" to profile.categoryAttempted,
+            "categoryCorrect" to profile.categoryCorrect,
+            "lastOpenedCategory" to profile.lastOpenedCategory,
+            "lastOpenedTopicId" to profile.lastOpenedTopicId,
+            "lastOpenedTitle" to profile.lastOpenedTitle,
+            "failedTestIds" to profile.failedTestIds.distinct().takeLast(500),
             "updatedAt" to FieldValue.serverTimestamp()
         )
         userProfilesCol.document(uid).set(data, SetOptions.merge()).await()
@@ -392,8 +404,8 @@ class LearnRepository(
         recordVersionSnapshot(
             entityType = "master_pack",
             entityId = "batch_${System.currentTimeMillis()}",
-            versionNumber = 3,
-            summary = "Seeded ${writes.size} verified v3 Learn & Grow records (vocab=${pack.vocabWords.size}, grammar=${pack.grammarLessons.size}, intel=${pack.intellectualTopics.size}, sanatan=${pack.sanatanLessons.size}, q=${pack.questions.size}, sources=${pack.sources.size})",
+            versionNumber = 4,
+            summary = "Seeded ${writes.size} verified v4 Learn & Grow records (vocab=${pack.vocabWords.size}, grammar=${pack.grammarLessons.size}, intel=${pack.intellectualTopics.size}, sanatan=${pack.sanatanLessons.size}, q=${pack.questions.size}, sources=${pack.sources.size})",
             snapshotText = "${writes.size} records",
             adminEmail = adminEmail
         )
@@ -863,6 +875,16 @@ class LearnRepository(
         rawScores?.forEach { (k, v) ->
             if (k is String && v is Number) scores[k] = v.toInt()
         }
+        val rawCatAttempted = m["categoryAttempted"] as? Map<*, *>
+        val catAttempted = mutableMapOf<String, Int>()
+        rawCatAttempted?.forEach { (k, v) ->
+            if (k is String && v is Number) catAttempted[k] = v.toInt()
+        }
+        val rawCatCorrect = m["categoryCorrect"] as? Map<*, *>
+        val catCorrect = mutableMapOf<String, Int>()
+        rawCatCorrect?.forEach { (k, v) ->
+            if (k is String && v is Number) catCorrect[k] = v.toInt()
+        }
         return LearnUserProfile(
             userId = uid,
             categoryLevels = levels,
@@ -879,6 +901,18 @@ class LearnRepository(
             revisionQueueIds = strList(m, "revisionQueueIds"),
             totalTestsAttempted = (m["totalTestsAttempted"] as? Number)?.toInt() ?: 0,
             totalScorePercentSum = (m["totalScorePercentSum"] as? Number)?.toInt() ?: 0,
+            totalStudySeconds = (m["totalStudySeconds"] as? Number)?.toLong() ?: 0L,
+            todayStudyDate = m["todayStudyDate"] as? String ?: "",
+            todayStudySeconds = (m["todayStudySeconds"] as? Number)?.toInt() ?: 0,
+            totalQuestionsAnswered = (m["totalQuestionsAnswered"] as? Number)?.toInt() ?: 0,
+            totalQuestionsCorrect = (m["totalQuestionsCorrect"] as? Number)?.toInt() ?: 0,
+            todayQuestionsAnswered = (m["todayQuestionsAnswered"] as? Number)?.toInt() ?: 0,
+            categoryAttempted = catAttempted,
+            categoryCorrect = catCorrect,
+            lastOpenedCategory = m["lastOpenedCategory"] as? String ?: "",
+            lastOpenedTopicId = m["lastOpenedTopicId"] as? String ?: "",
+            lastOpenedTitle = m["lastOpenedTitle"] as? String ?: "",
+            failedTestIds = strList(m, "failedTestIds"),
             updatedAt = m["updatedAt"] as? Timestamp
         )
     }

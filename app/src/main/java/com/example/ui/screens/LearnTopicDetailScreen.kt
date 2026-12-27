@@ -4,10 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,14 +19,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -43,6 +49,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -60,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.learn.LearnDetailTarget
 import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnQuestion
+import com.example.data.learn.LearnQuestionTiming
 import com.example.data.learn.LearnTestDefinition
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaError
@@ -73,6 +82,7 @@ import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.viewmodel.LearnUiState
 import com.example.ui.viewmodel.LearnViewModel
+import kotlinx.coroutines.delay
 
 /**
  * Full-screen Learn destination opened whenever a user taps the "Learn" button on any card.
@@ -99,6 +109,7 @@ fun LearnTopicDetailScreen(
         LearnDistributionEngine.buildCategoryTests(meta.category, state.library.questions)
     }
     val completedSet = state.profile.completedTestIds.toSet()
+    val failedSet = state.profile.failedTestIds.toSet()
     val completedTestCount = remember(fixedTests, completedSet) {
         fixedTests.count { it.id in completedSet }
     }
@@ -108,12 +119,63 @@ fun LearnTopicDetailScreen(
     var visibleTestCount by remember(target) { mutableIntStateOf(20) }
     val pickedAnswers = remember(target) { mutableStateMapOf<String, Int>() }
 
+    val trackIdentity = remember(target) {
+        when (target) {
+            is LearnDetailTarget.VocabWord -> Triple("vocab", target.word.id, LearnQuestionTiming.WORD_AUTO_COMPLETE_SEC)
+            is LearnDetailTarget.GrammarChapter -> Triple("grammar", target.lesson.id, LearnQuestionTiming.LESSON_AUTO_COMPLETE_SEC)
+            is LearnDetailTarget.IntellectualEssay -> Triple("intellectual", target.topic.id, LearnQuestionTiming.LESSON_AUTO_COMPLETE_SEC)
+            is LearnDetailTarget.SanatanStudy -> Triple("sanatan", target.lesson.id, LearnQuestionTiming.LESSON_AUTO_COMPLETE_SEC)
+            LearnDetailTarget.VocabTrack -> Triple("vocab", "", 0)
+            LearnDetailTarget.SynonymsTrack -> Triple("synonyms", "", 0)
+            LearnDetailTarget.AntonymsTrack -> Triple("antonyms", "", 0)
+        }
+    }
+    var elapsedStudySec by remember(target) { mutableIntStateOf(0) }
+
     val isTopicMarkedDone = when (target) {
         is LearnDetailTarget.VocabWord -> target.word.id in state.profile.learnedWordIds
         is LearnDetailTarget.GrammarChapter -> target.lesson.id in state.profile.completedGrammarIds
         is LearnDetailTarget.IntellectualEssay -> target.topic.id in state.profile.completedIntellectualIds
         is LearnDetailTarget.SanatanStudy -> target.lesson.id in state.profile.completedSanatanIds
         else -> false
+    }
+
+    LaunchedEffect(target) {
+        viewModel.recordStudyHeartbeat(
+            itemType = trackIdentity.first,
+            itemId = trackIdentity.second,
+            title = meta.title,
+            categoryLabel = meta.eyebrow,
+            deltaSeconds = 0,
+            autoComplete = false
+        )
+        while (true) {
+            delay(1_000L)
+            elapsedStudySec += 1
+            val shouldAutoComplete = trackIdentity.third > 0 && elapsedStudySec >= trackIdentity.third
+            viewModel.recordStudyHeartbeat(
+                itemType = trackIdentity.first,
+                itemId = trackIdentity.second,
+                title = meta.title,
+                categoryLabel = meta.eyebrow,
+                deltaSeconds = 1,
+                autoComplete = shouldAutoComplete
+            )
+        }
+    }
+
+    DisposableEffect(target) {
+        onDispose {
+            viewModel.recordStudyHeartbeat(
+                itemType = trackIdentity.first,
+                itemId = trackIdentity.second,
+                title = meta.title,
+                categoryLabel = meta.eyebrow,
+                deltaSeconds = 0,
+                autoComplete = false,
+                forcePersist = true
+            )
+        }
     }
 
     BackHandler(onBack = onBack)
@@ -224,25 +286,35 @@ fun LearnTopicDetailScreen(
                                 )
                             }
                             if (isTopicMarkedDone) {
-                                BadgePill("Completed ✓", VdaaTeal)
-                            } else if (target is LearnDetailTarget.VocabWord ||
-                                target is LearnDetailTarget.GrammarChapter ||
-                                target is LearnDetailTarget.IntellectualEssay ||
-                                target is LearnDetailTarget.SanatanStudy
-                            ) {
-                                TextButton(
-                                    onClick = {
-                                        when (target) {
-                                            is LearnDetailTarget.VocabWord -> viewModel.markWordLearned(target.word.id)
-                                            is LearnDetailTarget.GrammarChapter -> viewModel.completeGrammarLesson(target.lesson.id)
-                                            is LearnDetailTarget.IntellectualEssay -> viewModel.completeIntellectualTopic(target.topic.id)
-                                            is LearnDetailTarget.SanatanStudy -> viewModel.completeSanatanLesson(target.lesson.id)
-                                            else -> Unit
-                                        }
-                                    },
-                                    modifier = Modifier.testTag("learn_detail_save_progress_btn")
+                                BadgePill("Auto-saved ✓", VdaaTeal)
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = meta.accent.copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, meta.accent.copy(alpha = 0.4f))
                                 ) {
-                                    Text("Mark Studied")
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Timer,
+                                            contentDescription = "Auto-tracking active",
+                                            tint = meta.accent,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Text(
+                                            text = if (trackIdentity.third > 0) {
+                                                "Auto-tracking • ${elapsedStudySec.coerceAtMost(trackIdentity.third)}/${trackIdentity.third}s"
+                                            } else {
+                                                "Auto-tracking • ${LearnQuestionTiming.formatDuration(elapsedStudySec)}"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = meta.accent
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -304,6 +376,7 @@ fun LearnTopicDetailScreen(
                     FixedTestRowCard(
                         testDef = testDef,
                         isCompleted = testDef.id in completedSet,
+                        isFailed = testDef.id in failedSet,
                         lastScore = state.profile.testScores[testDef.id],
                         accentColor = meta.accent,
                         onStart = { viewModel.startFixedTest(testDef) }
@@ -335,7 +408,10 @@ fun LearnTopicDetailScreen(
                     InteractiveMcqCard(
                         question = question,
                         selectedIndex = pickedAnswers[question.id] ?: -1,
-                        onPick = { idx -> pickedAnswers[question.id] = idx },
+                        onPick = { idx ->
+                            pickedAnswers[question.id] = idx
+                            viewModel.recordPracticeAnswer(question, idx)
+                        },
                         onReset = { pickedAnswers.remove(question.id) }
                     )
                 }
@@ -364,16 +440,26 @@ fun LearnTopicDetailScreen(
 private fun FixedTestRowCard(
     testDef: LearnTestDefinition,
     isCompleted: Boolean,
+    isFailed: Boolean,
     lastScore: Int?,
     accentColor: Color,
     onStart: () -> Unit
 ) {
+    val badgeColor = when {
+        isCompleted -> VdaaTeal
+        isFailed -> VdaaGold
+        else -> accentColor
+    }
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isCompleted) VdaaTeal.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.35f)
+            color = when {
+                isCompleted -> VdaaTeal.copy(alpha = 0.55f)
+                isFailed -> VdaaGold.copy(alpha = 0.55f)
+                else -> VdaaOutline.copy(alpha = 0.35f)
+            }
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -389,7 +475,7 @@ private fun FixedTestRowCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = if (isCompleted) VdaaTeal.copy(alpha = 0.16f) else accentColor.copy(alpha = 0.14f),
+                color = badgeColor.copy(alpha = 0.16f),
                 modifier = Modifier.size(44.dp)
             ) {
                 Row(
@@ -397,15 +483,20 @@ private fun FixedTestRowCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    if (isCompleted) {
-                        Icon(
+                    when {
+                        isCompleted -> Icon(
                             Icons.Rounded.CheckCircle,
-                            contentDescription = "Completed",
+                            contentDescription = "Passed",
                             tint = VdaaTeal,
                             modifier = Modifier.size(22.dp)
                         )
-                    } else {
-                        Text(
+                        isFailed -> Icon(
+                            Icons.Rounded.Refresh,
+                            contentDescription = "Retry test",
+                            tint = VdaaGold,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        else -> Text(
                             text = testDef.testNumber.toString().padStart(2, '0'),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
@@ -421,25 +512,36 @@ private fun FixedTestRowCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = if (isCompleted && lastScore != null) {
-                        "Completed · Score $lastScore/${testDef.questions.size}"
-                    } else {
-                        testDef.subtitle
+                    text = when {
+                        isCompleted && lastScore != null -> "Passed ✓ · $lastScore/${testDef.questions.size} · ~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)}"
+                        isFailed && lastScore != null -> "Retry · $lastScore/${testDef.questions.size} (Need ${testDef.passingPercent}%)"
+                        else -> "~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)} · Pass ${testDef.passingPercent}% · ${testDef.questions.size} Qs"
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isCompleted) VdaaTeal else VdaaTextMuted
+                    color = when {
+                        isCompleted -> VdaaTeal
+                        isFailed -> VdaaGold
+                        else -> VdaaTextMuted
+                    }
                 )
             }
-            if (isCompleted) {
-                BadgePill("Completed ✓", VdaaTeal)
-            } else {
-                Button(
+            when {
+                isCompleted -> BadgePill("Passed ✓", VdaaTeal)
+                isFailed -> Button(
+                    onClick = onStart,
+                    colors = ButtonDefaults.buttonColors(containerColor = VdaaGold, contentColor = VdaaMidnightDeep),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    modifier = Modifier.testTag("learn_start_fixed_${testDef.id}")
+                ) {
+                    Text("Retry", fontWeight = FontWeight.Bold)
+                }
+                else -> Button(
                     onClick = onStart,
                     colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("learn_start_fixed_${testDef.id}")
                 ) {
-                    Text("Start")
+                    Text("Start", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -457,7 +559,7 @@ private fun InteractiveMcqCard(
     val isCorrect = selectedIndex == question.correctOptionIndex
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(
             width = 1.dp,
@@ -473,57 +575,96 @@ private fun InteractiveMcqCard(
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                BadgePill(question.level.replaceFirstChar { it.uppercase() }, VdaaAccent)
-                Text(
-                    text = question.questionType.replace("_", " "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = VdaaTextMuted
-                )
-            }
+            LearnQuestionVisualBanner(question = question, compact = true)
+
             Text(
                 text = question.prompt,
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                fontWeight = FontWeight.SemiBold
+                style = mcqPromptStyle(question.prompt),
+                color = MaterialTheme.colorScheme.onSurface
             )
-            question.options.forEachIndexed { idx, optText ->
-                val isPicked = selectedIndex == idx
-                val isRight = answered && idx == question.correctOptionIndex
-                val isWrong = answered && isPicked && idx != question.correctOptionIndex
-                val border = when {
-                    isRight -> VdaaTeal
-                    isWrong -> VdaaError
-                    isPicked -> VdaaAccent
-                    else -> VdaaOutline.copy(alpha = 0.35f)
-                }
-                val bg = when {
-                    isRight -> VdaaTeal.copy(alpha = 0.16f)
-                    isWrong -> VdaaError.copy(alpha = 0.16f)
-                    else -> VdaaSurfaceElevated
-                }
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = bg,
-                    border = BorderStroke(1.dp, border),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = !answered) { onPick(idx) }
-                        .testTag("learn_mcq_${question.id}_opt_$idx")
-                ) {
-                    Text(
-                        text = "${('A' + idx)}. $optText",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                question.options.forEachIndexed { idx, optText ->
+                    val isPicked = selectedIndex == idx
+                    val isRight = answered && idx == question.correctOptionIndex
+                    val isWrong = answered && isPicked && idx != question.correctOptionIndex
+                    val border = when {
+                        isRight -> VdaaTeal
+                        isWrong -> VdaaError
+                        isPicked -> VdaaAccent
+                        else -> VdaaOutline.copy(alpha = 0.38f)
+                    }
+                    val bg = when {
+                        isRight -> VdaaTeal.copy(alpha = 0.16f)
+                        isWrong -> VdaaError.copy(alpha = 0.16f)
+                        else -> VdaaSurfaceElevated
+                    }
+                    val badgeBg = when {
+                        isRight -> VdaaTeal
+                        isWrong -> VdaaError
+                        isPicked -> VdaaAccent
+                        else -> VdaaMidnightDeep
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = bg,
+                        border = BorderStroke(1.dp, border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 52.dp)
+                            .clickable(enabled = !answered) { onPick(idx) }
+                            .testTag("learn_mcq_${question.id}_opt_$idx")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = badgeBg,
+                                border = BorderStroke(1.dp, border.copy(alpha = 0.7f)),
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = ('A' + idx).toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isRight || isWrong || isPicked) Color.White else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                            Text(
+                                text = optText,
+                                style = mcqOptionStyle(optText),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (isRight) {
+                                Icon(
+                                    Icons.Rounded.CheckCircle,
+                                    contentDescription = "Correct option",
+                                    tint = VdaaTeal,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            } else if (isWrong) {
+                                Icon(
+                                    Icons.Rounded.Cancel,
+                                    contentDescription = "Incorrect option",
+                                    tint = VdaaError,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
+
             if (answered) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -531,7 +672,7 @@ private fun InteractiveMcqCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isCorrect) "Correct! ✓" else "Answer: ${('A' + question.correctOptionIndex)}",
+                        text = if (isCorrect) "Correct! ✓" else "सही उत्तर: ${('A' + question.correctOptionIndex)}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (isCorrect) VdaaTeal else VdaaGold
@@ -541,11 +682,18 @@ private fun InteractiveMcqCard(
                     }
                 }
                 if (question.explanation.isNotBlank()) {
-                    Text(
-                        text = question.explanation,
-                        style = MaterialTheme.typography.bodySmall.copy(lineHeight = 19.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = VdaaSurfaceElevated,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = question.explanation,
+                            modifier = Modifier.padding(10.dp),
+                            style = mcqExplanationStyle(question.explanation),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

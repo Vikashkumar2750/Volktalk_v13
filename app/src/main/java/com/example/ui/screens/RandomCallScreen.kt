@@ -68,6 +68,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -166,6 +167,7 @@ fun RandomCallScreen(
     val selectedLanguage by viewModel.selectedLanguage.collectAsStateWithLifecycle()
     val selectedInterests by viewModel.selectedInterests.collectAsStateWithLifecycle()
     val queueEntry by viewModel.queueEntry.collectAsStateWithLifecycle()
+    val isRandomSearchActive by viewModel.isRandomSearchActive.collectAsStateWithLifecycle()
     val callSessions by viewModel.callSessions.collectAsStateWithLifecycle()
     val acceptingCallId by viewModel.acceptingSessionIdFlow.collectAsStateWithLifecycle()
     val callTimer by viewModel.callTimerSeconds.collectAsStateWithLifecycle()
@@ -550,10 +552,10 @@ fun RandomCallScreen(
                             onReject = { viewModel.rejectMatch(pendingCall.id) }
                         )
                     }
-                } else if (queueEntry?.status == "waiting") {
+                } else if (isRandomSearchActive) {
                     item(key = "searching_radar_stage") {
                         SearchingRadarCard(
-                            language = queueEntry?.language ?: selectedLanguage,
+                            language = queueEntry?.language?.takeIf { it.isNotBlank() } ?: selectedLanguage,
                             onCancel = viewModel::cancelMatching
                         )
                     }
@@ -1247,9 +1249,17 @@ internal fun SearchingRadarCard(
                         .clip(CircleShape)
                         .background(VdaaTeal.copy(alpha = 0.10f))
                 )
+                CircularProgressIndicator(
+                    color = VdaaTeal,
+                    trackColor = VdaaTeal.copy(alpha = 0.20f),
+                    strokeWidth = 3.5.dp,
+                    modifier = Modifier
+                        .size(88.dp)
+                        .testTag("searching_random_loader")
+                )
                 Box(
                     modifier = Modifier
-                        .size(72.dp)
+                        .size(68.dp)
                         .scale(innerPulse)
                         .clip(CircleShape)
                         .background(VdaaTeal.copy(alpha = 0.22f)),
@@ -1259,7 +1269,7 @@ internal fun SearchingRadarCard(
                         imageVector = Icons.Rounded.PhoneInTalk,
                         contentDescription = "Searching for match",
                         tint = VdaaTeal,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(32.dp)
                     )
                 }
             }
@@ -1504,12 +1514,26 @@ internal fun ActiveCallStageCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = jitsiState.statusDetail,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (jitsiState.phase == JitsiSessionPhase.ERROR) VdaaError else VdaaTextSecondary
-            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (jitsiState.phase != JitsiSessionPhase.CONNECTED && jitsiState.phase != JitsiSessionPhase.ERROR) {
+                    CircularProgressIndicator(
+                        color = VdaaGold,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier
+                            .size(14.dp)
+                            .testTag("connecting_call_loader")
+                    )
+                }
+                Text(
+                    text = jitsiState.statusDetail,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (jitsiState.phase == JitsiSessionPhase.ERROR) VdaaError else VdaaTextSecondary
+                )
+            }
             if (jitsiState.phase == JitsiSessionPhase.ERROR || jitsiState.phase == JitsiSessionPhase.TERMINATED) {
                 TextButton(
                     onClick = onReconnectJitsi,

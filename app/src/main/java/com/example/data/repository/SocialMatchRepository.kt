@@ -337,6 +337,13 @@ class SocialMatchRepository(
                 return Result.success(matchedCallId)
             }
 
+            if (!kotlinx.coroutines.currentCoroutineContext().let { ctx ->
+                    ctx[kotlinx.coroutines.Job]?.isActive != false
+                }
+            ) {
+                throw CancellationException("Random queue entry cancelled")
+            }
+
             if (queueExists) {
                 queueRef.update(
                     mapOf(
@@ -784,24 +791,40 @@ class SocialMatchRepository(
         return try {
             val existingFriendship = friendshipRef.get().await()
             if (existingFriendship.exists()) {
-                return Result.failure(IllegalStateException("You are already friends with $cleanReceiverName."))
+                val existingUnfollowed = (existingFriendship.get("unfollowedByUids") as? List<*>)
+                    ?.filterIsInstance<String>()
+                    .orEmpty()
+                return if (uid in existingUnfollowed) {
+                    reFollowFriend(pairId)
+                } else {
+                    Result.failure(IllegalStateException("You are already following $cleanReceiverName."))
+                }
             }
             val receiverProfileSnap = db.collection("profiles").document(receiverId).get().await()
             val allowsRequests = receiverProfileSnap.getBoolean("allowFriendRequests") ?: true
             if (!allowsRequests) {
                 return Result.failure(
-                    IllegalStateException("$cleanReceiverName has disabled incoming friend requests.")
+                    IllegalStateException("$cleanReceiverName has disabled incoming follow/friend requests.")
                 )
             }
             val existing = reqRef.get().await()
             if (existing.exists()) {
                 if (existing.getString("status") == "pending") {
-                    val msg = if (existing.getString("receiverId") == uid) {
-                        "$cleanReceiverName already sent you a request. Check your Inbox!"
+                    if (existing.getString("receiverId") == uid) {
+                        val incomingReq = FriendRequest(
+                            id = existing.id,
+                            senderId = existing.getString("senderId").orEmpty(),
+                            senderName = existing.getString("senderName").orEmpty(),
+                            receiverId = uid,
+                            receiverName = cleanSenderName,
+                            source = existing.getString("source").orEmpty(),
+                            status = "pending",
+                            participantIds = listOf(existing.getString("senderId").orEmpty(), uid)
+                        )
+                        return respondFriendRequest(incomingReq, accept = true)
                     } else {
-                        "Friend request already pending."
+                        return Result.failure(IllegalStateException("Already following $cleanReceiverName · waiting for follow back."))
                     }
-                    return Result.failure(IllegalStateException(msg))
                 }
                 // Clear prior accepted/rejected request so fresh creation passes Firestore create rules cleanly
                 reqRef.delete().await()
@@ -827,8 +850,8 @@ class SocialMatchRepository(
                 mapOf(
                     "userId" to receiverId,
                     "type" to "friend_request",
-                    "title" to "New Friend Request",
-                    "body" to "${cleanSenderName.take(40)} sent a request ($source).".take(240),
+                    "title" to "New Follower · Friend Request",
+                    "body" to "${cleanSenderName.take(40)} followed you. Accept / Follow back to become friends!".take(240),
                     "actorId" to uid,
                     "actorName" to cleanSenderName,
                     "read" to false,

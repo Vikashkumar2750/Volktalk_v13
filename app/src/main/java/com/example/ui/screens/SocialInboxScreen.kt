@@ -715,7 +715,7 @@ fun SocialInboxScreen(
                                                                 overflow = TextOverflow.Ellipsis
                                                             )
                                                             Text(
-                                                                text = "${if (isIncoming) "Incoming" else "Sent"} · ${req.source.replace('_', ' ')} · ${req.status}",
+                                                                text = "${if (isIncoming) "Follow back / Accept" else "Following"} · ${req.source.replace('_', ' ')} · ${req.status}",
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = VdaaTextSecondary,
                                                                 maxLines = 1,
@@ -724,7 +724,7 @@ fun SocialInboxScreen(
                                                         }
                                                     }
                                                     if (isIncoming && req.status == "pending") {
-                                                        Row {
+                                                        Row(verticalAlignment = Alignment.CenterVertically) {
                                                             IconButton(
                                                                 onClick = { viewModel.respondToRequest(req, false) },
                                                                 modifier = Modifier
@@ -733,13 +733,13 @@ fun SocialInboxScreen(
                                                             ) {
                                                                 Icon(Icons.Rounded.Close, contentDescription = "Decline", tint = VdaaError)
                                                             }
-                                                            IconButton(
+                                                            TextButton(
                                                                 onClick = { viewModel.respondToRequest(req, true) },
                                                                 modifier = Modifier
                                                                     .minimumInteractiveComponentSize()
                                                                     .testTag("accept_request_${req.id}")
                                                             ) {
-                                                                Icon(Icons.Rounded.Check, contentDescription = "Accept", tint = VdaaTeal)
+                                                                Text("Follow back", color = VdaaTeal, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                                             }
                                                         }
                                                     }

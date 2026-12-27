@@ -268,13 +268,14 @@ object LearnDistributionEngine {
             val padded = num.toString().padStart(2, '0')
             val dominantLevel = chunk.groupingBy { it.level }.eachCount()
                 .maxByOrNull { it.value }?.key ?: "mixed"
+            val estimatedSec = LearnQuestionTiming.totalSecondsFor(chunk)
             val subtitle = when (cat) {
-                "grammar" -> "${dominantLevel.replaceFirstChar { it.uppercase() }} • ${chunk.size} teacher MCQs"
-                "vocab" -> "10-Word Bilingual Drill • ${chunk.size} Qs"
-                "synonyms" -> "Closest Meaning • ${chunk.size} Qs"
-                "antonyms" -> "Opposite Meaning • ${chunk.size} Qs"
-                "sanatan" -> "Scripture & Values • ${chunk.size} Qs"
-                else -> "General Knowledge • ${chunk.size} Qs"
+                "grammar" -> "${dominantLevel.replaceFirstChar { it.uppercase() }} • ${chunk.size} Qs • ${LearnQuestionTiming.formatDuration(estimatedSec)}"
+                "vocab" -> "Bilingual Drill • ${chunk.size} Qs • ${LearnQuestionTiming.formatDuration(estimatedSec)}"
+                "synonyms" -> "हिन्दी प्रश्न • ${chunk.size} Qs • ${LearnQuestionTiming.formatDuration(estimatedSec)}"
+                "antonyms" -> "हिन्दी प्रश्न • ${chunk.size} Qs • ${LearnQuestionTiming.formatDuration(estimatedSec)}"
+                "sanatan" -> "हिन्दी प्रश्न • ${chunk.size} Qs • ${LearnQuestionTiming.formatDuration(estimatedSec)}"
+                else -> "हिन्दी प्रश्न • ${chunk.size} Qs • ${LearnQuestionTiming.formatDuration(estimatedSec)}"
             }
             LearnTestDefinition(
                 id = "test_${cat}_$padded",
@@ -282,7 +283,9 @@ object LearnDistributionEngine {
                 testNumber = num,
                 title = "$label $padded",
                 subtitle = subtitle,
-                questions = chunk
+                questions = chunk,
+                passingPercent = LearnQuestionTiming.PASSING_PERCENT,
+                estimatedSeconds = estimatedSec
             )
         }
     }

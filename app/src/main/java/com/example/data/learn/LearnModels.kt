@@ -167,6 +167,18 @@ data class LearnUserProfile(
     val revisionQueueIds: List<String> = emptyList(),
     val totalTestsAttempted: Int = 0,
     val totalScorePercentSum: Int = 0,
+    val totalStudySeconds: Long = 0L,
+    val todayStudyDate: String = "",
+    val todayStudySeconds: Int = 0,
+    val totalQuestionsAnswered: Int = 0,
+    val totalQuestionsCorrect: Int = 0,
+    val todayQuestionsAnswered: Int = 0,
+    val categoryAttempted: Map<String, Int> = emptyMap(),
+    val categoryCorrect: Map<String, Int> = emptyMap(),
+    val lastOpenedCategory: String = "",
+    val lastOpenedTopicId: String = "",
+    val lastOpenedTitle: String = "",
+    val failedTestIds: List<String> = emptyList(),
     val updatedAt: Timestamp? = null
 ) {
     fun levelFor(category: LearnCategoryKey): LearnLevel =
@@ -174,6 +186,95 @@ data class LearnUserProfile(
 
     val averageScorePercent: Int
         get() = if (totalTestsAttempted <= 0) 0 else totalScorePercentSum / totalTestsAttempted
+
+    val overallAccuracyPercent: Int
+        get() = if (totalQuestionsAnswered <= 0) 0 else (totalQuestionsCorrect * 100) / totalQuestionsAnswered
+
+    fun accuracyFor(categoryKey: String): Int {
+        val total = categoryAttempted[categoryKey] ?: 0
+        if (total <= 0) return 0
+        val ok = categoryCorrect[categoryKey] ?: 0
+        return (ok * 100) / total
+    }
+
+    fun suggestedLevelUpgrade(category: LearnCategoryKey): LearnLevel? {
+        val current = levelFor(category)
+        val statKeys = when (category) {
+            LearnCategoryKey.VOCAB -> listOf("vocab", "synonyms", "antonyms")
+            LearnCategoryKey.GRAMMAR -> listOf("grammar")
+            LearnCategoryKey.INTELLECTUAL -> listOf("gk")
+            LearnCategoryKey.SANATAN -> listOf("sanatan")
+        }
+        val attempted = statKeys.sumOf { categoryAttempted[it] ?: 0 }
+        val correct = statKeys.sumOf { categoryCorrect[it] ?: 0 }
+        val pct = if (attempted <= 0) 0 else (correct * 100) / attempted
+        return when {
+            current == LearnLevel.BEGINNER && attempted >= 20 && pct >= 85 -> LearnLevel.INTERMEDIATE
+            current == LearnLevel.INTERMEDIATE && attempted >= 30 && pct >= 85 -> LearnLevel.ADVANCED
+            else -> null
+        }
+    }
+
+    fun effectiveTodayStudySeconds(todayIso: String): Int =
+        if (todayStudyDate == todayIso) todayStudySeconds else 0
+
+    fun effectiveTodayQuestionsAnswered(todayIso: String): Int =
+        if (todayStudyDate == todayIso) todayQuestionsAnswered else 0
+}
+
+object LearnQuestionTiming {
+    const val PASSING_PERCENT = 60
+    const val WORD_AUTO_COMPLETE_SEC = 15
+    const val LESSON_AUTO_COMPLETE_SEC = 25
+
+    fun secondsFor(category: String, level: String): Int {
+        val lvl = LearnLevel.fromWire(level)
+        return when (category.lowercase()) {
+            "vocab" -> when (lvl) {
+                LearnLevel.BEGINNER -> 20
+                LearnLevel.INTERMEDIATE -> 22
+                LearnLevel.ADVANCED -> 26
+            }
+            "synonyms", "antonyms" -> when (lvl) {
+                LearnLevel.BEGINNER -> 18
+                LearnLevel.INTERMEDIATE -> 20
+                LearnLevel.ADVANCED -> 24
+            }
+            "grammar" -> when (lvl) {
+                LearnLevel.BEGINNER -> 24
+                LearnLevel.INTERMEDIATE -> 28
+                LearnLevel.ADVANCED -> 32
+            }
+            "gk" -> when (lvl) {
+                LearnLevel.BEGINNER -> 26
+                LearnLevel.INTERMEDIATE -> 30
+                LearnLevel.ADVANCED -> 35
+            }
+            "sanatan" -> when (lvl) {
+                LearnLevel.BEGINNER -> 28
+                LearnLevel.INTERMEDIATE -> 32
+                LearnLevel.ADVANCED -> 38
+            }
+            else -> 25
+        }
+    }
+
+    fun totalSecondsFor(questions: List<LearnQuestion>): Int =
+        questions.sumOf { secondsFor(it.category, it.level) }
+
+    fun formatDuration(seconds: Int): String {
+        val safe = seconds.coerceAtLeast(0)
+        val m = safe / 60
+        val s = safe % 60
+        return if (m > 0) "${m}m ${s.toString().padStart(2, '0')}s" else "${s}s"
+    }
+
+    fun formatClock(seconds: Int): String {
+        val safe = seconds.coerceAtLeast(0)
+        val m = safe / 60
+        val s = safe % 60
+        return "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
+    }
 }
 
 data class LearnTestDefinition(
@@ -182,7 +283,9 @@ data class LearnTestDefinition(
     val testNumber: Int,
     val title: String,
     val subtitle: String,
-    val questions: List<LearnQuestion>
+    val questions: List<LearnQuestion>,
+    val passingPercent: Int = LearnQuestionTiming.PASSING_PERCENT,
+    val estimatedSeconds: Int = LearnQuestionTiming.totalSecondsFor(questions)
 )
 
 sealed interface LearnDetailTarget {

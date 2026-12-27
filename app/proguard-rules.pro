@@ -9,15 +9,8 @@
 }
 -keep @com.google.firebase.firestore.IgnoreExtraProperties class * { *; }
 
-# Keep Google Play Services Auth / Jetpack Credential Manager entry points
--keep class androidx.credentials.** { *; }
--keep class com.google.android.libraries.identity.googleid.** { *; }
--keep class com.google.firebase.auth.** { *; }
--keep class com.google.firebase.firestore.** { *; }
--keep class com.google.firebase.remoteconfig.** { *; }
-
-# Keep Google Mobile Ads (AdMob) SDK classes for release R8 builds
--keep class com.google.android.gms.ads.** { *; }
+# Official consumer ProGuard rules are bundled automatically by Firebase, Credentials, AdMob, and Play Billing AARs.
+# Keep only AdMob ClientApi reflection entry point and app model classes above.
 -keep public class com.google.android.gms.ads.internal.ClientApi { *; }
 
 # Keep Jitsi Meet SDK, WebRTC, and React Native JNI / reflection bridge classes
@@ -62,7 +55,6 @@
 -dontwarn okhttp3.**
 -dontwarn okio.**
 
-# Keep Google Play Billing Library classes for release R8 builds
--keep class com.android.billingclient.** { *; }
+# Play Billing Library bundles its own consumer ProGuard rules.
 -dontwarn com.android.billingclient.**
 

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.learn.LearnDetailTarget
 import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
+import com.example.data.learn.LearnQuestionTiming
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
@@ -296,16 +297,65 @@ internal fun TestsAndProgressSection(
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("My Learning Progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Auto-Tracked Learning Progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill("Words", "${state.profile.learnedWordIds.size}", VdaaAccent, Modifier.weight(1f))
                         LearnMetricPill("Grammar", "${state.profile.completedGrammarIds.size}", VdaaTeal, Modifier.weight(1f))
                         LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaGold, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LearnMetricPill(
+                            "Study Time",
+                            LearnQuestionTiming.formatDuration(state.profile.totalStudySeconds.toInt()),
+                            VdaaTeal,
+                            Modifier.weight(1f)
+                        )
+                        LearnMetricPill("Accuracy", "${state.profile.overallAccuracyPercent}%", VdaaGold, Modifier.weight(1f))
+                        LearnMetricPill("Qs Answered", "${state.profile.totalQuestionsAnswered}", VdaaAccent, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill("Intellectual", "${state.profile.completedIntellectualIds.size}", VdaaTeal, Modifier.weight(1f))
                         LearnMetricPill("Sanatan", "${state.profile.completedSanatanIds.size}", VdaaGold, Modifier.weight(1f))
                         LearnMetricPill("Avg Score", "${state.profile.averageScorePercent}%", VdaaAccent, Modifier.weight(1f))
+                    }
+
+                    val catRows = listOf(
+                        Triple("vocab", "Vocabulary", VdaaAccent),
+                        Triple("grammar", "Grammar", VdaaAccent),
+                        Triple("gk", "Intellectual (हिन्दी)", VdaaTeal),
+                        Triple("sanatan", "Sanatan (हिन्दी)", VdaaGold),
+                        Triple("synonyms", "Synonyms (हिन्दी)", VdaaTeal),
+                        Triple("antonyms", "Antonyms (हिन्दी)", VdaaGold)
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        catRows.forEach { (key, label, color) ->
+                            val attempted = state.profile.categoryAttempted[key] ?: 0
+                            val acc = state.profile.accuracyFor(key)
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)
+                                    Text(
+                                        text = if (attempted > 0) "$acc% ($attempted Qs)" else "Not started",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (attempted > 0) color else VdaaTextMuted
+                                    )
+                                }
+                                LinearProgressIndicator(
+                                    progress = { if (attempted > 0) acc / 100f else 0f },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(5.dp)
+                                        .clip(RoundedCornerShape(4.dp)),
+                                    color = color,
+                                    trackColor = VdaaSurfaceElevated
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -389,7 +439,7 @@ internal fun TestsAndProgressSection(
                             text = "${attempt.score}/${attempt.totalQuestions} (${attempt.percentage}%)",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (attempt.percentage >= 70) VdaaTeal else VdaaGold
+                            color = if (attempt.percentage >= LearnQuestionTiming.PASSING_PERCENT) VdaaTeal else VdaaGold
                         )
                     }
                 }
