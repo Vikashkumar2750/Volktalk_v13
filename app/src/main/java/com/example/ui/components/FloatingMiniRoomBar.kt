@@ -56,7 +56,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -127,25 +126,12 @@ fun FloatingMiniRoomBar(
             .padding(horizontal = 10.dp, vertical = 5.dp)
             .testTag("floating_mini_room_bar"),
         shape = VdaaCorners.large,
-        color = if (isDark) VdaaSurface.copy(alpha = 0.96f) else VdaaSurface,
-        border = BorderStroke(
-            0.75.dp,
-            theme.accentColor.copy(alpha = if (isDark) 0.52f else 0.44f)
-        ),
+        color = VdaaSurfaceElevated,
         shadowElevation = if (isDark) 6.dp else 8.dp
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            theme.accentColor.copy(alpha = if (isDark) 0.16f else 0.08f),
-                            VdaaSurface.copy(alpha = if (isDark) 0.94f else 0.98f),
-                            theme.secondaryColor.copy(alpha = if (isDark) 0.10f else 0.06f)
-                        )
-                    )
-                )
         ) {
             Row(
                 modifier = Modifier
@@ -190,7 +176,7 @@ fun FloatingMiniRoomBar(
                             Icons.Rounded.GraphicEq,
                             contentDescription = null,
                             tint = Color.White,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -236,70 +222,57 @@ fun FloatingMiniRoomBar(
                     IconButton(
                         onClick = onToggleMic,
                         modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(if (isMicLive) VdaaTeal.copy(alpha = 0.2f) else VdaaSurfaceElevated)
+                            .size(40.dp)
                             .testTag("mini_room_mic_button")
                     ) {
                         Icon(
                             if (isMicLive) Icons.Rounded.Mic else Icons.Rounded.MicOff,
                             contentDescription = if (isMicLive) "Mute Mic" else "Unmute Mic",
                             tint = if (isMicLive) VdaaTeal else VdaaTextSecondary,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
-                    Spacer(Modifier.width(3.dp))
                 }
 
                 IconButton(
                     onClick = onShareRoom,
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(VdaaAccent.copy(alpha = 0.16f))
+                        .size(40.dp)
                         .testTag("mini_room_share_button")
                 ) {
                     Icon(
                         Icons.Rounded.Share,
                         contentDescription = "Share Room to Friends",
-                        tint = VdaaAccent,
-                        modifier = Modifier.size(16.dp)
+                        tint = VdaaTextSecondary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-
-                Spacer(Modifier.width(3.dp))
 
                 IconButton(
                     onClick = onExpand,
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(VdaaSurfaceElevated)
+                        .size(40.dp)
                         .testTag("mini_room_expand_button")
                 ) {
                     Icon(
                         Icons.Rounded.OpenInFull,
                         contentDescription = "Expand Room",
-                        tint = VdaaTextPrimary,
-                        modifier = Modifier.size(15.dp)
+                        tint = VdaaTextSecondary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-
-                Spacer(Modifier.width(3.dp))
 
                 IconButton(
                     onClick = onLeaveRoom,
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(VdaaError.copy(alpha = 0.16f))
+                        .size(40.dp)
                         .testTag("mini_room_leave_button")
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ExitToApp,
                         contentDescription = "Leave Room",
                         tint = VdaaError,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -445,7 +418,7 @@ fun ShareRoomToFriendsDialog(
                     singleLine = true,
                     shape = VdaaCorners.medium,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = VdaaTeal,
+                        focusedBorderColor = VdaaAccent,
                         unfocusedBorderColor = VdaaOutline
                     ),
                     modifier = Modifier.fillMaxWidth()
@@ -536,7 +509,7 @@ fun ShareRoomToFriendsDialog(
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (isSent) VdaaTeal.copy(alpha = 0.25f) else VdaaAccent,
-                                            disabledContainerColor = VdaaTeal.copy(alpha = 0.22f)
+                                            disabledContainerColor = VdaaAccent.copy(alpha = 0.22f)
                                         ),
                                         modifier = Modifier.testTag("share_room_send_$friendId")
                                     ) {
@@ -568,10 +541,10 @@ fun ShareRoomToFriendsDialog(
                         onOpenInboxWhileStaying()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = VdaaTeal.copy(alpha = 0.18f),
-                        contentColor = VdaaTeal
+                        containerColor = VdaaAccent.copy(alpha = 0.18f),
+                        contentColor = VdaaAccent
                     ),
-                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                    border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.5f)),
                     shape = VdaaCorners.medium,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier

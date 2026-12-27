@@ -318,8 +318,8 @@ fun PresentUsersDialog(
                                                 onOfferSeat(raise.userId, displayName)
                                             },
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = VdaaTeal,
-                                                contentColor = VdaaMidnightDeep
+                                                containerColor = VdaaAccent,
+                                                contentColor = VdaaOnAccent
                                             ),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                             shape = VdaaCorners.small,
@@ -435,7 +435,7 @@ fun PresentUsersDialog(
                                         Text(
                                             text = roleLabel,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (seat.occupantLocked) VdaaGold else VdaaTeal,
+                                            color = if (seat.occupantLocked) VdaaGold else VdaaAccent,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -443,15 +443,15 @@ fun PresentUsersDialog(
                                     if (!isMe) {
                                         if (seat.occupantId in friendIds) {
                                             Surface(
-                                                color = VdaaTeal.copy(alpha = 0.14f),
+                                                color = VdaaAccent.copy(alpha = 0.14f),
                                                 shape = VdaaCorners.pill,
-                                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                                                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.5f)),
                                                 modifier = Modifier.testTag("present_friends_badge_${seat.occupantId}")
                                             ) {
                                                 Text(
                                                     text = "Friends ✓",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = VdaaTeal,
+                                                    color = VdaaAccent,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
                                                     softWrap = false,
@@ -468,7 +468,7 @@ fun PresentUsersDialog(
                                                 Icon(
                                                     imageVector = Icons.Rounded.PersonAdd,
                                                     contentDescription = "Add friend",
-                                                    tint = VdaaTeal,
+                                                    tint = VdaaAccent,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
@@ -505,7 +505,7 @@ fun PresentUsersDialog(
                                                 else -> Icons.Rounded.VolumeUp
                                             },
                                             contentDescription = "User volume",
-                                            tint = if (vol <= 0.01f || isGhostMuted) VdaaError else VdaaTeal,
+                                            tint = if (vol <= 0.01f || isGhostMuted) VdaaError else VdaaAccent,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Slider(
@@ -516,8 +516,8 @@ fun PresentUsersDialog(
                                                 .weight(1f)
                                                 .padding(horizontal = 6.dp),
                                             colors = SliderDefaults.colors(
-                                                thumbColor = VdaaTeal,
-                                                activeTrackColor = VdaaTeal,
+                                                thumbColor = VdaaAccent,
+                                                activeTrackColor = VdaaAccent,
                                                 inactiveTrackColor = VdaaMidnightDeep
                                             )
                                         )
@@ -634,13 +634,13 @@ fun PresentUsersDialog(
                                             contentPadding = PaddingValues(horizontal = 8.dp),
                                             border = BorderStroke(
                                                 1.dp,
-                                                if (isApprovedMember) VdaaGold.copy(alpha = 0.7f) else VdaaTeal.copy(alpha = 0.55f)
+                                                if (isApprovedMember) VdaaGold.copy(alpha = 0.7f) else VdaaAccent.copy(alpha = 0.55f)
                                             )
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Key,
                                                 contentDescription = null,
-                                                tint = if (isApprovedMember) VdaaGold else VdaaTeal,
+                                                tint = if (isApprovedMember) VdaaGold else VdaaAccent,
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Spacer(modifier = Modifier.width(5.dp))
@@ -651,7 +651,7 @@ fun PresentUsersDialog(
                                                     "Make Room Member"
                                                 },
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = if (isApprovedMember) VdaaGold else VdaaTeal,
+                                                color = if (isApprovedMember) VdaaGold else VdaaAccent,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 overflow = TextOverflow.Ellipsis
@@ -673,13 +673,13 @@ fun PresentUsersDialog(
                                         contentPadding = PaddingValues(horizontal = 8.dp),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (isTempAdmin || hasMyAdminVote) VdaaTeal.copy(alpha = 0.7f) else VdaaGold.copy(alpha = 0.55f)
+                                            if (isTempAdmin || hasMyAdminVote) VdaaAccent.copy(alpha = 0.7f) else VdaaGold.copy(alpha = 0.55f)
                                         )
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.AdminPanelSettings,
                                             contentDescription = null,
-                                            tint = if (isTempAdmin || hasMyAdminVote) VdaaTeal else VdaaGold,
+                                            tint = if (isTempAdmin || hasMyAdminVote) VdaaAccent else VdaaGold,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(5.dp))
@@ -690,7 +690,7 @@ fun PresentUsersDialog(
                                                 else -> "Vote for Admin ($adminVoteCount/${VoiceRoom.VOTE_ADMIN_THRESHOLD})"
                                             },
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (isTempAdmin || hasMyAdminVote) VdaaTeal else VdaaGold,
+                                            color = if (isTempAdmin || hasMyAdminVote) VdaaAccent else VdaaGold,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             softWrap = false,
@@ -708,7 +708,7 @@ fun PresentUsersDialog(
                     Text(
                         text = "LISTENERS IN AUDIENCE (${listenerUids.size})",
                         style = MaterialTheme.typography.labelSmall,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -753,7 +753,7 @@ fun PresentUsersDialog(
                             shape = VdaaCorners.medium,
                             border = BorderStroke(
                                 1.dp,
-                                if (isExpanded) VdaaTeal.copy(alpha = 0.65f)
+                                if (isExpanded) VdaaAccent.copy(alpha = 0.65f)
                                 else if (isApprovedMember) VdaaGold.copy(alpha = 0.45f)
                                 else VdaaOutline.copy(alpha = 0.35f)
                             ),
@@ -819,7 +819,7 @@ fun PresentUsersDialog(
                                             OutlinedButton(
                                                 onClick = { onOfferSeat(uid, displayName) },
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
+                                                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.65f)),
                                                 shape = VdaaCorners.medium,
                                                 modifier = Modifier
                                                     .height(34.dp)
@@ -828,14 +828,14 @@ fun PresentUsersDialog(
                                                 Icon(
                                                     imageVector = Icons.Rounded.EventSeat,
                                                     contentDescription = "Offer seat to $displayName",
-                                                    tint = VdaaTeal,
+                                                    tint = VdaaAccent,
                                                     modifier = Modifier.size(14.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
                                                     text = "Offer Seat",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = VdaaTeal,
+                                                    color = VdaaAccent,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
                                                     softWrap = false
@@ -845,15 +845,15 @@ fun PresentUsersDialog(
                                         }
                                         if (uid in friendIds) {
                                             Surface(
-                                                color = VdaaTeal.copy(alpha = 0.14f),
+                                                color = VdaaAccent.copy(alpha = 0.14f),
                                                 shape = VdaaCorners.pill,
-                                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                                                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.5f)),
                                                 modifier = Modifier.testTag("present_friends_badge_$uid")
                                             ) {
                                                 Text(
                                                     text = "Friends ✓",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = VdaaTeal,
+                                                    color = VdaaAccent,
                                                     fontWeight = FontWeight.Bold,
                                                     maxLines = 1,
                                                     softWrap = false,
@@ -870,7 +870,7 @@ fun PresentUsersDialog(
                                                 Icon(
                                                     imageVector = Icons.Rounded.PersonAdd,
                                                     contentDescription = "Add friend",
-                                                    tint = VdaaTeal,
+                                                    tint = VdaaAccent,
                                                     modifier = Modifier.size(18.dp)
                                                 )
                                             }
@@ -895,20 +895,20 @@ fun PresentUsersDialog(
                                                 shape = VdaaCorners.medium,
                                                 border = BorderStroke(
                                                     1.dp,
-                                                    if (isApprovedMember) VdaaGold.copy(alpha = 0.7f) else VdaaTeal.copy(alpha = 0.55f)
+                                                    if (isApprovedMember) VdaaGold.copy(alpha = 0.7f) else VdaaAccent.copy(alpha = 0.55f)
                                                 )
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Rounded.Key,
                                                     contentDescription = null,
-                                                    tint = if (isApprovedMember) VdaaGold else VdaaTeal,
+                                                    tint = if (isApprovedMember) VdaaGold else VdaaAccent,
                                                     modifier = Modifier.size(14.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
                                                     text = if (isApprovedMember) "Revoke Member" else "Give Member Tag",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = if (isApprovedMember) VdaaGold else VdaaTeal,
+                                                    color = if (isApprovedMember) VdaaGold else VdaaAccent,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
@@ -983,13 +983,13 @@ fun PresentUsersDialog(
                                         contentPadding = PaddingValues(horizontal = 8.dp),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (isTempAdmin || hasMyAdminVote) VdaaTeal.copy(alpha = 0.7f) else VdaaGold.copy(alpha = 0.55f)
+                                            if (isTempAdmin || hasMyAdminVote) VdaaAccent.copy(alpha = 0.7f) else VdaaGold.copy(alpha = 0.55f)
                                         )
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.AdminPanelSettings,
                                             contentDescription = null,
-                                            tint = if (isTempAdmin || hasMyAdminVote) VdaaTeal else VdaaGold,
+                                            tint = if (isTempAdmin || hasMyAdminVote) VdaaAccent else VdaaGold,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(modifier = Modifier.width(5.dp))
@@ -1000,7 +1000,7 @@ fun PresentUsersDialog(
                                                 else -> "Vote for Admin ($adminVoteCount/${VoiceRoom.VOTE_ADMIN_THRESHOLD})"
                                             },
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = if (isTempAdmin || hasMyAdminVote) VdaaTeal else VdaaGold,
+                                            color = if (isTempAdmin || hasMyAdminVote) VdaaAccent else VdaaGold,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             softWrap = false,
@@ -1061,7 +1061,7 @@ fun RoomAudioMixerDialog(
                 Text(
                     text = "Active Output: $audioOutputLabel",
                     style = MaterialTheme.typography.labelSmall,
-                    color = VdaaTeal,
+                    color = VdaaAccent,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1097,8 +1097,8 @@ fun RoomAudioMixerDialog(
                                     .testTag("audio_route_earpiece_btn"),
                                 shape = VdaaCorners.medium,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (!speakerphoneOn) VdaaTeal else VdaaSurfaceElevated,
-                                    contentColor = if (!speakerphoneOn) VdaaMidnightDeep else VdaaTextPrimary
+                                    containerColor = if (!speakerphoneOn) VdaaAccent else VdaaSurfaceElevated,
+                                    contentColor = if (!speakerphoneOn) VdaaOnAccent else VdaaTextPrimary
                                 )
                             ) {
                                 Icon(
@@ -1266,8 +1266,8 @@ fun RoomAudioMixerDialog(
                                     onCheckedChange = onToggleAntiFanClarity,
                                     modifier = Modifier.testTag("anti_fan_clarity_switch"),
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = VdaaMidnightDeep,
-                                        checkedTrackColor = VdaaTeal
+                                        checkedThumbColor = VdaaOnAccent,
+                                        checkedTrackColor = VdaaAccent
                                     )
                                 )
                             }
@@ -1299,7 +1299,7 @@ fun RoomAudioMixerDialog(
                                     onCheckedChange = onToggleFarFieldVoiceBoost,
                                     modifier = Modifier.testTag("far_field_voice_boost_switch"),
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = VdaaMidnightDeep,
+                                        checkedThumbColor = VdaaOnAccent,
                                         checkedTrackColor = VdaaGold
                                     )
                                 )
@@ -1332,7 +1332,7 @@ fun RoomAudioMixerDialog(
                                     onCheckedChange = onTogglePushToTalk,
                                     modifier = Modifier.testTag("push_to_talk_switch"),
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = VdaaMidnightDeep,
+                                        checkedThumbColor = VdaaOnAccent,
                                         checkedTrackColor = VdaaAccent
                                     )
                                 )
@@ -1346,7 +1346,7 @@ fun RoomAudioMixerDialog(
                     Text(
                         text = "PER-SPEAKER VOLUME (${otherSpeakers.size})",
                         style = MaterialTheme.typography.labelSmall,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1390,7 +1390,7 @@ fun RoomAudioMixerDialog(
                                             else -> "${(vol * 100).roundToInt()}%"
                                         },
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = if (isGhost || vol <= 0.01f) VdaaError else VdaaTeal,
+                                        color = if (isGhost || vol <= 0.01f) VdaaError else VdaaAccent,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         softWrap = false
@@ -1422,8 +1422,8 @@ fun RoomAudioMixerDialog(
                                         .fillMaxWidth()
                                         .testTag("speaker_volume_slider_${seat.seatNumber}"),
                                     colors = SliderDefaults.colors(
-                                        thumbColor = VdaaTeal,
-                                        activeTrackColor = VdaaTeal,
+                                        thumbColor = VdaaAccent,
+                                        activeTrackColor = VdaaAccent,
                                         inactiveTrackColor = VdaaMidnightDeep
                                     )
                                 )
@@ -1435,7 +1435,7 @@ fun RoomAudioMixerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done", color = VdaaTeal, fontWeight = FontWeight.Bold)
+                Text("Done", color = VdaaAccent, fontWeight = FontWeight.Bold)
             }
         }
     )

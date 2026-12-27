@@ -161,33 +161,19 @@ fun AvatarBubble(
                 label = "speaker_glow_pulse"
             )
             val levelBoost = audioLevel.coerceIn(0f, 1f) * 0.22f
-            val wave1 = waveProgress
-            val wave2 = (waveProgress + 0.33f) % 1f
-            val wave3 = (waveProgress + 0.66f) % 1f
 
-            // Three staggered expanding circular vibration rings around the seat
-            listOf(
-                Triple(wave1, 2.2.dp, 0.90f),
-                Triple(wave2, 1.9.dp, 0.78f),
-                Triple(wave3, 1.5.dp, 0.64f)
-            ).forEach { (phase, strokeWidth, maxAlpha) ->
-                val ringScale = 1.0f + phase * (0.40f + levelBoost)
-                val ringAlpha = ((1f - phase) * maxAlpha).coerceIn(0f, 1f)
-                Box(
-                    modifier = Modifier
-                        .size(size + 6.dp)
-                        .graphicsLayer {
-                            scaleX = ringScale
-                            scaleY = ringScale
-                            alpha = ringAlpha
-                        }
-                        .border(
-                            width = strokeWidth,
-                            color = speakingColor,
-                            shape = CircleShape
-                        )
-                )
-            }
+            // One ring spreading outwards, like the rings on room covers
+            Box(
+                modifier = Modifier
+                    .size(size + 6.dp)
+                    .graphicsLayer {
+                        val ringScale = 1.0f + waveProgress * (0.22f + levelBoost)
+                        scaleX = ringScale
+                        scaleY = ringScale
+                        alpha = (1f - waveProgress) * 0.8f
+                    }
+                    .border(width = 2.dp, color = speakingColor, shape = CircleShape)
+            )
 
             // Soft continuous glowing vibration aura directly hugging the avatar circle
             Box(

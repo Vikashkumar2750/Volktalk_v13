@@ -704,7 +704,7 @@ fun RoomGamesPickerSheet(
                     Text(
                         text = "360+ Hinglish & English prompts · Fresh daily deck at midnight IST",
                         style = MaterialTheme.typography.labelSmall,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -786,8 +786,8 @@ fun RoomGamesPickerSheet(
                                         )
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = VdaaTeal.copy(alpha = 0.22f),
-                                        selectedLabelColor = VdaaTeal
+                                        selectedContainerColor = VdaaAccent.copy(alpha = 0.22f),
+                                        selectedLabelColor = VdaaAccent
                                     ),
                                     modifier = Modifier.testTag("game_picker_seat_${seat.seatNumber}")
                                 )

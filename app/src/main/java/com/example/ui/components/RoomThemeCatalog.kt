@@ -83,8 +83,8 @@ object RoomThemeCatalog {
             id = "midnight_obsidian",
             name = "Obsidian Studio",
             vibeTag = "Classic",
-            accentColor = VdaaTeal,
-            secondaryColor = VdaaAccent,
+            accentColor = VdaaAccent,
+            secondaryColor = VdaaGold,
             drawableRes = null
         ),
         RoomBackgroundTheme(

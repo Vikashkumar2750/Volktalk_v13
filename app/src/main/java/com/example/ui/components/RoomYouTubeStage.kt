@@ -840,7 +840,7 @@ fun RoomYouTubeStage(
                                 Icons.AutoMirrored.Rounded.VolumeUp
                             },
                             contentDescription = if (localMuted) "Unmute YouTube" else "Mute YouTube",
-                            tint = if (localMuted) VdaaError else VdaaTeal,
+                            tint = if (localMuted) VdaaError else VdaaAccent,
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -1119,7 +1119,7 @@ fun RoomYouTubeStage(
                                 Icons.AutoMirrored.Rounded.VolumeUp
                             },
                             contentDescription = if (localMuted) "Unmute YouTube audio" else "Mute YouTube audio",
-                            tint = if (localMuted) VdaaError else VdaaTeal,
+                            tint = if (localMuted) VdaaError else VdaaAccent,
                             modifier = Modifier.size(17.dp)
                         )
                     }
@@ -1262,7 +1262,7 @@ fun RoomYouTubeStage(
                     Icon(
                         imageVector = Icons.Rounded.MusicNote,
                         contentDescription = "Song volume",
-                        tint = if (localMuted) VdaaTextMuted else VdaaTeal,
+                        tint = if (localMuted) VdaaTextMuted else VdaaAccent,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
@@ -1277,8 +1277,8 @@ fun RoomYouTubeStage(
                         onValueChange = { next -> onVolumeChange(next) },
                         valueRange = 0f..1f,
                         colors = SliderDefaults.colors(
-                            thumbColor = if (localMuted) VdaaTextMuted else VdaaTeal,
-                            activeTrackColor = if (localMuted) VdaaTextMuted else VdaaTeal,
+                            thumbColor = if (localMuted) VdaaTextMuted else VdaaAccent,
+                            activeTrackColor = if (localMuted) VdaaTextMuted else VdaaAccent,
                             inactiveTrackColor = VdaaOutline.copy(alpha = 0.45f)
                         ),
                         modifier = Modifier
@@ -1793,9 +1793,9 @@ fun RoomYouTubePickerDialog(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = VdaaTeal.copy(alpha = 0.2f),
-                            selectedLabelColor = VdaaTeal,
-                            selectedLeadingIconColor = VdaaTeal
+                            selectedContainerColor = VdaaAccent.copy(alpha = 0.2f),
+                            selectedLabelColor = VdaaAccent,
+                            selectedLeadingIconColor = VdaaAccent
                         ),
                         modifier = Modifier
                             .weight(1.1f)
@@ -2213,8 +2213,8 @@ fun RoomYouTubePickerDialog(
                                 enabled = extractedPreviewId != null && !isResolvingLink,
                                 shape = VdaaCorners.medium,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (canControlYouTube) VdaaAccent else VdaaTeal,
-                                    contentColor = if (canControlYouTube) VdaaOnAccent else VdaaMidnightDeep
+                                    containerColor = VdaaAccent,
+                                    contentColor = VdaaOnAccent
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -2224,7 +2224,7 @@ fun RoomYouTubePickerDialog(
                                 if (isResolvingLink) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(18.dp),
-                                        color = if (canControlYouTube) VdaaOnAccent else VdaaMidnightDeep,
+                                        color = VdaaOnAccent,
                                         strokeWidth = 2.dp
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -2264,7 +2264,7 @@ fun RoomYouTubePickerDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.QueueMusic,
                                     contentDescription = null,
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(34.dp)
                                 )
                                 Text(
@@ -2574,7 +2574,7 @@ private fun YouTubeResultCard(
             if (canPlayDirect && onAddToQueue != null) {
                 Surface(
                     onClick = onAddToQueue,
-                    color = VdaaTeal.copy(alpha = 0.14f),
+                    color = VdaaAccent.copy(alpha = 0.14f),
                     shape = CircleShape,
                     modifier = Modifier
                         .size(34.dp)
@@ -2584,14 +2584,14 @@ private fun YouTubeResultCard(
                         Icon(
                             imageVector = Icons.Rounded.QueueMusic,
                             contentDescription = "Add ${item.title} to queue",
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
                 }
             }
             Surface(
-                color = if (canPlayDirect) VdaaAccent.copy(alpha = 0.14f) else VdaaTeal.copy(alpha = 0.16f),
+                color = VdaaAccent.copy(alpha = 0.14f),
                 shape = CircleShape,
                 modifier = Modifier.size(36.dp)
             ) {
@@ -2599,7 +2599,7 @@ private fun YouTubeResultCard(
                     Icon(
                         imageVector = if (canPlayDirect) Icons.Rounded.PlayArrow else Icons.Rounded.Add,
                         contentDescription = if (canPlayDirect) "Play ${item.title}" else "Suggest ${item.title}",
-                        tint = if (canPlayDirect) VdaaAccent else VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(20.dp)
                     )
                 }

@@ -211,7 +211,7 @@ fun SeatActionDialog(
                     Text(
                         text = "Level ${seat.occupantLevel} · ${MicPrecedence.labelForPermission(seat.micPermission)}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = VdaaTeal
+                        color = VdaaAccent
                     )
                     if (seat.occupantLocked) {
                         Surface(
@@ -291,8 +291,8 @@ fun SeatActionDialog(
                         onClick = onToggleMyMic,
                         enabled = !lockedMutedByMod,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = VdaaTeal,
-                            contentColor = VdaaMidnightDeep,
+                            containerColor = VdaaAccent,
+                            contentColor = VdaaOnAccent,
                             disabledContainerColor = VdaaSurfaceElevated,
                             disabledContentColor = VdaaError
                         ),
@@ -350,7 +350,7 @@ fun SeatActionDialog(
                                             else -> Icons.Rounded.VolumeUp
                                         },
                                         contentDescription = "Speaker volume",
-                                        tint = if (userVolume <= 0.01f) VdaaError else VdaaTeal,
+                                        tint = if (userVolume <= 0.01f) VdaaError else VdaaAccent,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -380,8 +380,8 @@ fun SeatActionDialog(
                                     .fillMaxWidth()
                                     .testTag("seat_user_volume_slider"),
                                 colors = SliderDefaults.colors(
-                                    thumbColor = VdaaTeal,
-                                    activeTrackColor = VdaaTeal,
+                                    thumbColor = VdaaAccent,
+                                    activeTrackColor = VdaaAccent,
                                     inactiveTrackColor = VdaaMidnightDeep
                                 )
                             )
@@ -478,11 +478,11 @@ fun SeatActionDialog(
                         // Community Vote-to-Admin: 7 votes grants 30-min Temp Admin (1-hour cooldown afterwards)
                         if (!isTargetRoomAdmin || isTargetTempAdmin) {
                             Surface(
-                                color = if (hasMyAdminVote || isTargetTempAdmin) VdaaTeal.copy(alpha = 0.14f) else VdaaSurfaceElevated,
+                                color = if (hasMyAdminVote || isTargetTempAdmin) VdaaAccent.copy(alpha = 0.14f) else VdaaSurfaceElevated,
                                 shape = VdaaCorners.medium,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (hasMyAdminVote || isTargetTempAdmin) VdaaTeal.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.4f)
+                                    if (hasMyAdminVote || isTargetTempAdmin) VdaaAccent.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.4f)
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -494,7 +494,7 @@ fun SeatActionDialog(
                                         onClick = onVoteTempAdmin,
                                         border = BorderStroke(
                                             1.dp,
-                                            if (hasMyAdminVote || isTargetTempAdmin) VdaaTeal else VdaaGold.copy(alpha = 0.75f)
+                                            if (hasMyAdminVote || isTargetTempAdmin) VdaaAccent else VdaaGold.copy(alpha = 0.75f)
                                         ),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                         modifier = Modifier
@@ -504,7 +504,7 @@ fun SeatActionDialog(
                                         Icon(
                                             imageVector = Icons.Rounded.AdminPanelSettings,
                                             contentDescription = null,
-                                            tint = if (hasMyAdminVote || isTargetTempAdmin) VdaaTeal else VdaaGold,
+                                            tint = if (hasMyAdminVote || isTargetTempAdmin) VdaaAccent else VdaaGold,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -514,7 +514,7 @@ fun SeatActionDialog(
                                                 hasMyAdminVote -> "Admin Vote Cast ($adminVoteCount/${VoiceRoom.VOTE_ADMIN_THRESHOLD}) · Undo"
                                                 else -> "Vote for Admin ($adminVoteCount/${VoiceRoom.VOTE_ADMIN_THRESHOLD})"
                                             },
-                                            color = if (hasMyAdminVote || isTargetTempAdmin) VdaaTeal else VdaaTextPrimary,
+                                            color = if (hasMyAdminVote || isTargetTempAdmin) VdaaAccent else VdaaTextPrimary,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             softWrap = false,
@@ -538,9 +538,9 @@ fun SeatActionDialog(
                     ) {
                         if (isAlreadyFriend) {
                             Surface(
-                                color = VdaaTeal.copy(alpha = 0.14f),
+                                color = VdaaAccent.copy(alpha = 0.14f),
                                 shape = VdaaCorners.extraLarge,
-                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+                                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(40.dp)
@@ -550,7 +550,7 @@ fun SeatActionDialog(
                                     Text(
                                         text = "Friends ✓",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         softWrap = false
@@ -588,7 +588,7 @@ fun SeatActionDialog(
                             ) {
                                 Text(
                                     text = "Add Friend",
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -753,8 +753,8 @@ fun SeatActionDialog(
                         Button(
                             onClick = onToggleOccupantLock,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (seat.occupantLocked) VdaaTeal else VdaaGold,
-                                contentColor = VdaaMidnightDeep
+                                containerColor = if (seat.occupantLocked) VdaaAccent else VdaaGold,
+                                contentColor = VdaaOnAccent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -801,7 +801,7 @@ fun SeatActionDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.MicOff,
                                     contentDescription = null,
-                                    tint = if (lockedBySafetyAdmin) VdaaTextMuted else if (isMutedByMod) VdaaTeal else VdaaError,
+                                    tint = if (lockedBySafetyAdmin) VdaaTextMuted else if (isMutedByMod) VdaaAccent else VdaaError,
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -875,7 +875,7 @@ fun SeatActionDialog(
                             Icon(
                                 imageVector = Icons.Rounded.Key,
                                 contentDescription = null,
-                                tint = if (isTargetApprovedMember) VdaaGold else VdaaTeal,
+                                tint = if (isTargetApprovedMember) VdaaGold else VdaaAccent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -885,7 +885,7 @@ fun SeatActionDialog(
                                 } else {
                                     "Make Room Member"
                                 },
-                                color = if (isTargetApprovedMember) VdaaGold else VdaaTeal,
+                                color = if (isTargetApprovedMember) VdaaGold else VdaaAccent,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -899,7 +899,7 @@ fun SeatActionDialog(
                             ) {
                                 Text(
                                     text = if (isTargetRoomAdmin) "Revoke Room Admin" else "Appoint Room Admin",
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -1366,7 +1366,7 @@ fun RoomInfoDialog(
                         Surface(
                             color = VdaaMidnightDeep,
                             shape = VdaaCorners.medium,
-                            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.35f)),
+                            border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1381,7 +1381,7 @@ fun RoomInfoDialog(
                                     Text(
                                         text = room.roomCode,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         softWrap = false
@@ -1400,7 +1400,7 @@ fun RoomInfoDialog(
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
                                         contentDescription = "Copy room code",
-                                        tint = VdaaTeal,
+                                        tint = VdaaAccent,
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
@@ -1426,11 +1426,11 @@ fun RoomInfoDialog(
                                     .fillMaxWidth()
                                     .testTag("create_private_invite_btn")
                             ) {
-                                Icon(Icons.Rounded.Key, contentDescription = null, tint = VdaaTeal, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Key, contentDescription = null, tint = VdaaAccent, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "Create Private Invite (25 uses)",
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -1467,7 +1467,7 @@ fun RoomInfoDialog(
                                             },
                                             modifier = Modifier.testTag("copy_private_invite_btn")
                                         ) {
-                                            Text(if (inviteCopied) "Copied!" else "Copy", color = VdaaTeal)
+                                            Text(if (inviteCopied) "Copied!" else "Copy", color = VdaaAccent)
                                         }
                                     }
                                 }
@@ -1633,7 +1633,7 @@ fun RoomInfoDialog(
                                                     .fillMaxWidth()
                                                     .testTag("room_lock_mode_${VoiceRoom.LOCK_MODE_OPEN}")
                                             ) {
-                                                Text("Reopen Room for All Users", color = VdaaTeal)
+                                                Text("Reopen Room for All Users", color = VdaaAccent)
                                             }
                                         }
                                     }
@@ -1766,7 +1766,7 @@ fun RoomInfoDialog(
                                 if (onOpenOwnerAnalytics != null) {
                                     OutlinedButton(
                                         onClick = onOpenOwnerAnalytics,
-                                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+                                        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .testTag("room_info_owner_analytics_btn")
@@ -1774,13 +1774,13 @@ fun RoomInfoDialog(
                                         Icon(
                                             imageVector = Icons.Rounded.Analytics,
                                             contentDescription = null,
-                                            tint = VdaaTeal,
+                                            tint = VdaaAccent,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "Room Owner Analytics",
-                                            color = VdaaTeal,
+                                            color = VdaaAccent,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -1882,7 +1882,7 @@ fun RoomInfoDialog(
                                             Spacer(modifier = Modifier.width(8.dp))
                                             OutlinedButton(
                                                 onClick = { onRemoveTempBan(bannedUid, bannedName) },
-                                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.7f)),
+                                                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.7f)),
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                 modifier = Modifier
                                                     .height(34.dp)
@@ -1891,7 +1891,7 @@ fun RoomInfoDialog(
                                                 Text(
                                                     text = "Unban",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = VdaaTeal,
+                                                    color = VdaaAccent,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
@@ -1935,7 +1935,7 @@ fun RoomInfoDialog(
                         val isSelf = memberUid == currentUserId
                         val roleBadge = when {
                             isOwner -> "OWNER" to VdaaAccent
-                            isAdmin -> "ADMIN" to VdaaTeal
+                            isAdmin -> "ADMIN" to VdaaAccent
                             else -> "MEMBER" to VdaaGold
                         }
 
@@ -2029,15 +2029,15 @@ fun RoomInfoDialog(
                                         when {
                                             isFriend -> {
                                                 Surface(
-                                                    color = VdaaTeal.copy(alpha = 0.14f),
+                                                    color = VdaaAccent.copy(alpha = 0.14f),
                                                     shape = VdaaCorners.pill,
-                                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                                                    border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.5f)),
                                                     modifier = Modifier.testTag("participant_friends_badge_$memberUid")
                                                 ) {
                                                     Text(
                                                         text = "Friends ✓",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = VdaaTeal,
+                                                        color = VdaaAccent,
                                                         fontWeight = FontWeight.Bold,
                                                         maxLines = 1,
                                                         softWrap = false,
@@ -2047,15 +2047,15 @@ fun RoomInfoDialog(
                                             }
                                             isFollowing -> {
                                                 Surface(
-                                                    color = VdaaTeal.copy(alpha = 0.10f),
+                                                    color = VdaaAccent.copy(alpha = 0.10f),
                                                     shape = VdaaCorners.pill,
-                                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
+                                                    border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.45f)),
                                                     modifier = Modifier.testTag("participant_following_badge_$memberUid")
                                                 ) {
                                                     Text(
                                                         text = "Following",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = VdaaTeal,
+                                                        color = VdaaAccent,
                                                         fontWeight = FontWeight.SemiBold,
                                                         maxLines = 1,
                                                         softWrap = false,
@@ -2078,7 +2078,7 @@ fun RoomInfoDialog(
                                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                                     modifier = Modifier.testTag("participant_add_friend_$memberUid")
                                                 ) {
-                                                    Text("Follow", color = VdaaTeal, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                                    Text("Follow", color = VdaaAccent, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                                                 }
                                             }
                                         }
@@ -2116,7 +2116,7 @@ fun RoomInfoDialog(
                                                 } else {
                                                     "Make Room Member"
                                                 },
-                                                color = if (isApprovedMember) VdaaGold else VdaaTeal,
+                                                color = if (isApprovedMember) VdaaGold else VdaaAccent,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 overflow = TextOverflow.Ellipsis
@@ -2133,7 +2133,7 @@ fun RoomInfoDialog(
                                         ) {
                                             Text(
                                                 text = if (isAdmin) "Revoke Room Admin" else "Appoint Room Admin",
-                                                color = VdaaTeal,
+                                                color = VdaaAccent,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 overflow = TextOverflow.Ellipsis
@@ -2169,7 +2169,7 @@ fun RoomInfoDialog(
                         shape = VdaaCorners.medium,
                         border = BorderStroke(
                             1.dp,
-                            if (activeReminderEpochMs != null) VdaaTeal.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.35f)
+                            if (activeReminderEpochMs != null) VdaaAccent.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.35f)
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2186,7 +2186,7 @@ fun RoomInfoDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.Alarm,
                                     contentDescription = null,
-                                    tint = if (activeReminderEpochMs != null) VdaaTeal else VdaaGold,
+                                    tint = if (activeReminderEpochMs != null) VdaaAccent else VdaaGold,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
@@ -2204,7 +2204,7 @@ fun RoomInfoDialog(
                                             "Get a local notification to jump back into this room"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = if (activeReminderEpochMs != null) VdaaTeal else VdaaTextSecondary
+                                        color = if (activeReminderEpochMs != null) VdaaAccent else VdaaTextSecondary
                                     )
                                 }
                                 if (activeReminderEpochMs != null && onCancelRoomReminder != null) {
@@ -2322,7 +2322,7 @@ fun RoomSettingsDialog(
                     shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
-                        if (autoWipeChatMinutes > 0L) VdaaTeal.copy(alpha = 0.6f) else VdaaOutline.copy(alpha = 0.35f)
+                        if (autoWipeChatMinutes > 0L) VdaaAccent.copy(alpha = 0.6f) else VdaaOutline.copy(alpha = 0.35f)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -2337,7 +2337,7 @@ fun RoomSettingsDialog(
                             Icon(
                                 imageVector = Icons.Rounded.AutoDelete,
                                 contentDescription = null,
-                                tint = if (autoWipeChatMinutes > 0L) VdaaTeal else VdaaTextMuted,
+                                tint = if (autoWipeChatMinutes > 0L) VdaaAccent else VdaaTextMuted,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
@@ -2554,7 +2554,7 @@ fun JitsiDebugLogsDialog(
                         Text(
                             text = "Phase: ${jitsiState.phase.name} · Quality: ${jitsiState.connectionQuality}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = VdaaTeal,
+                            color = VdaaAccent,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
@@ -2649,7 +2649,7 @@ fun JitsiDebugLogsDialog(
                     enabled = logs.isNotEmpty(),
                     modifier = Modifier.testTag("copy_jitsi_logs_btn")
                 ) {
-                    Text(if (copied) "Copied" else "Copy", color = VdaaTeal)
+                    Text(if (copied) "Copied" else "Copy", color = VdaaAccent)
                 }
                 TextButton(
                     onClick = onClearLogs,
