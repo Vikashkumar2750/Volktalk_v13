@@ -71,6 +71,7 @@ import com.example.data.learn.LearnQuestion
 import com.example.data.learn.LearnQuestionTiming
 import com.example.data.learn.LearnTestDefinition
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
@@ -80,6 +81,7 @@ import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
+import com.example.ui.theme.vdaaReadableOn
 import com.example.ui.viewmodel.LearnUiState
 import com.example.ui.viewmodel.LearnViewModel
 import kotlinx.coroutines.delay
@@ -259,7 +261,7 @@ fun LearnTopicDetailScreen(
                     completedTestCount.toFloat() / fixedTests.size.toFloat()
                 } else 0f
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.large,
                     color = VdaaSurface,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
@@ -289,7 +291,7 @@ fun LearnTopicDetailScreen(
                                 BadgePill("Auto-saved ✓", VdaaTeal)
                             } else {
                                 Surface(
-                                    shape = RoundedCornerShape(999.dp),
+                                    shape = VdaaCorners.pill,
                                     color = meta.accent.copy(alpha = 0.14f),
                                     border = BorderStroke(1.dp, meta.accent.copy(alpha = 0.4f))
                                 ) {
@@ -451,7 +453,7 @@ private fun FixedTestRowCard(
         else -> accentColor
     }
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(
             width = 1.dp,
@@ -474,7 +476,7 @@ private fun FixedTestRowCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 color = badgeColor.copy(alpha = 0.16f),
                 modifier = Modifier.size(44.dp)
             ) {
@@ -559,7 +561,7 @@ private fun InteractiveMcqCard(
     val isCorrect = selectedIndex == question.correctOptionIndex
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(
             width = 1.dp,
@@ -608,7 +610,7 @@ private fun InteractiveMcqCard(
                         else -> VdaaMidnightDeep
                     }
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         color = bg,
                         border = BorderStroke(1.dp, border),
                         modifier = Modifier
@@ -635,7 +637,7 @@ private fun InteractiveMcqCard(
                                         text = ('A' + idx).toString(),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isRight || isWrong || isPicked) Color.White else MaterialTheme.colorScheme.onSurface
+                                        color = if (isRight || isWrong || isPicked) vdaaReadableOn(badgeBg) else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -683,7 +685,7 @@ private fun InteractiveMcqCard(
                 }
                 if (question.explanation.isNotBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = VdaaCorners.medium,
                         color = VdaaSurfaceElevated,
                         modifier = Modifier.fillMaxWidth()
                     ) {

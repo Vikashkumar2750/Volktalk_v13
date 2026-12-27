@@ -9,11 +9,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
-import java.io.File
-import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,17 +34,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -62,7 +58,6 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
@@ -105,6 +100,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -112,21 +108,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.example.data.ads.AdManager
 import com.example.data.auth.AuthManager
 import com.example.data.firebase.UiState
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-import kotlinx.coroutines.launch
 import com.example.data.model.Friendship
 import com.example.data.model.UserProfile
 import com.example.data.model.VdaaProgression
-import com.example.ui.components.AvatarBubble
-import com.example.ui.components.BigBossAdsStudioPanel
-import com.example.ui.components.BigBossEntryVoicePanel
-import com.example.ui.components.DailyMissionsDashboardDialog
-import com.example.ui.components.DailyMissionsEntryCard
-import com.example.ui.components.DailyRewardCelebrationOverlay
 import com.example.data.payments.PlayBillingLaunchResult
 import com.example.data.payments.PlayBillingManager
 import com.example.data.payments.PlayBillingSnapshot
@@ -135,6 +123,12 @@ import com.example.data.payments.StoreItem
 import com.example.data.payments.StoreOwnershipState
 import com.example.data.payments.StoreOwnershipStore
 import com.example.data.payments.VoktalkStoreCatalog
+import com.example.ui.components.AvatarBubble
+import com.example.ui.components.BigBossAdsStudioPanel
+import com.example.ui.components.BigBossEntryVoicePanel
+import com.example.ui.components.DailyMissionsDashboardDialog
+import com.example.ui.components.DailyMissionsEntryCard
+import com.example.ui.components.DailyRewardCelebrationOverlay
 import com.example.ui.components.FollowersFollowingDialog
 import com.example.ui.components.OwnedRoomsAnalyticsSection
 import com.example.ui.components.ProfileStreakProgressCard
@@ -149,11 +143,14 @@ import com.example.ui.components.rememberVdaaShimmerBrush
 import com.example.ui.theme.AvatarPalette
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -162,6 +159,10 @@ import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.viewmodel.ProfileAdminViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import java.io.File
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -362,7 +363,7 @@ fun ProfileAdminScreen(
                             ) {
                                 Button(
                                     onClick = { viewModel.retryBootstrapProfile() },
-                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
                                         .weight(1f)
@@ -445,7 +446,7 @@ fun ProfileAdminScreen(
                                                 Icon(
                                                     imageVector = Icons.Rounded.AddAPhoto,
                                                     contentDescription = "Change profile photo",
-                                                    tint = Color.White,
+                                                    tint = VdaaOnAccent,
                                                     modifier = Modifier.size(12.dp)
                                                 )
                                             }
@@ -471,7 +472,7 @@ fun ProfileAdminScreen(
                                                 val isGold = VoktalkStoreCatalog.isGoldenBadge(storeOwnership.equippedBadgeId)
                                                 Surface(
                                                     color = if (isGold) Color(0xFF4A3A10) else VdaaAccent.copy(alpha = 0.16f),
-                                                    shape = RoundedCornerShape(6.dp),
+                                                    shape = VdaaCorners.small,
                                                     border = BorderStroke(
                                                         if (isGold) 1.dp else 0.5.dp,
                                                         if (isGold) Color(0xFFFFD54F) else VdaaAccent.copy(alpha = 0.45f)
@@ -568,7 +569,7 @@ fun ProfileAdminScreen(
                             ) {
                                 OutlinedButton(
                                     onClick = { showEditDialog = true },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
@@ -599,10 +600,10 @@ fun ProfileAdminScreen(
                                         storeStatusBanner = null
                                         showWalletStore = true
                                     },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = VdaaAccent,
-                                        contentColor = Color.White
+                                        contentColor = VdaaOnAccent
                                     ),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
@@ -613,7 +614,7 @@ fun ProfileAdminScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.WorkspacePremium,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = VdaaOnAccent,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -632,7 +633,7 @@ fun ProfileAdminScreen(
                                 val isSuspended = profile.accountStatus == "suspended"
                                 Surface(
                                     color = if (isSuspended) VdaaErrorContainer else VdaaGold.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     border = BorderStroke(0.75.dp, if (isSuspended) VdaaError else VdaaGold),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -775,9 +776,9 @@ fun ProfileAdminScreen(
                                         storeStatusBanner = null
                                         showWalletStore = true
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
                                         .testTag("topup_coins_btn")
@@ -800,7 +801,7 @@ fun ProfileAdminScreen(
                                         )
                                     },
                                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -854,7 +855,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = profile.premiumMember,
                                     onCheckedChange = viewModel::togglePremium,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaGold),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaGold),
                                     modifier = Modifier.testTag("premium_toggle_switch")
                                 )
                             }
@@ -889,7 +890,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = profile.allowFriendRequests,
                                     onCheckedChange = viewModel::toggleAllowFriendRequests,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaTeal),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaTeal),
                                     modifier = Modifier.testTag("allow_friend_requests_switch")
                                 )
                             }
@@ -933,7 +934,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = profile.directCallDnd,
                                     onCheckedChange = viewModel::toggleDirectCallDnd,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaGold),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaGold),
                                     modifier = Modifier.testTag("profile_direct_call_dnd_switch")
                                 )
                             }
@@ -977,7 +978,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = callAudioPrefs.incognitoListenerEnabled,
                                     onCheckedChange = viewModel::setIncognitoListenerEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaAccent),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaOnAccent, checkedTrackColor = VdaaAccent),
                                     modifier = Modifier.testTag("profile_incognito_listener_switch")
                                 )
                             }
@@ -1016,7 +1017,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = callAudioPrefs.notificationsEnabled,
                                     onCheckedChange = viewModel::setNotificationsEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaTeal),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaTeal),
                                     modifier = Modifier.testTag("profile_notifications_switch")
                                 )
                             }
@@ -1055,7 +1056,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = callAudioPrefs.soundsEnabled,
                                     onCheckedChange = viewModel::setSoundsEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaAccent),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaOnAccent, checkedTrackColor = VdaaAccent),
                                     modifier = Modifier.testTag("profile_app_sound_switch")
                                 )
                             }
@@ -1090,7 +1091,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = callAudioPrefs.callingSoundEnabled,
                                     onCheckedChange = viewModel::setCallingSoundEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaTeal),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaTeal),
                                     modifier = Modifier.testTag("profile_calling_sound_switch")
                                 )
                             }
@@ -1125,7 +1126,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = callAudioPrefs.receivingToneEnabled,
                                     onCheckedChange = viewModel::setReceivingToneEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaAccent),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaOnAccent, checkedTrackColor = VdaaAccent),
                                     modifier = Modifier.testTag("profile_receiving_tone_switch")
                                 )
                             }
@@ -1168,7 +1169,7 @@ fun ProfileAdminScreen(
                                 }
                                 Surface(
                                     color = VdaaTeal.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(999.dp),
+                                    shape = VdaaCorners.pill,
                                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                                     modifier = Modifier.testTag("profile_noise_cancellation_auto_badge")
                                 ) {
@@ -1221,7 +1222,7 @@ fun ProfileAdminScreen(
                                 Switch(
                                     checked = callAudioPrefs.farFieldVoiceBoostEnabled,
                                     onCheckedChange = viewModel::setFarFieldVoiceBoostEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaGold),
+                                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaGold),
                                     modifier = Modifier.testTag("profile_voice_boost_switch")
                                 )
                             }
@@ -1261,7 +1262,7 @@ fun ProfileAdminScreen(
 
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -1296,7 +1297,7 @@ fun ProfileAdminScreen(
                                     }
                                     Surface(
                                         color = VdaaMidnightDeep,
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = VdaaCorners.medium,
                                         border = BorderStroke(
                                             1.dp,
                                             if (platformSettings.roomLockEnabledForOwners) VdaaGold.copy(alpha = 0.6f) else VdaaOutline.copy(alpha = 0.35f)
@@ -1337,7 +1338,7 @@ fun ProfileAdminScreen(
                                                 checked = platformSettings.roomLockEnabledForOwners,
                                                 onCheckedChange = viewModel::adminSetRoomLockEnabledForOwners,
                                                 colors = SwitchDefaults.colors(
-                                                    checkedThumbColor = Color.White,
+                                                    checkedThumbColor = VdaaMidnightDeep,
                                                     checkedTrackColor = VdaaGold
                                                 ),
                                                 modifier = Modifier.testTag("admin_room_lock_owners_switch")
@@ -1409,7 +1410,7 @@ fun ProfileAdminScreen(
                             liveRooms.take(8).forEach { room ->
                                 Surface(
                                     color = VdaaSurface,
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1490,7 +1491,7 @@ fun ProfileAdminScreen(
                                 adminReports.filter { it.status == "open" }.take(5).forEach { rep ->
                                     val targetProfile = usersById[rep.targetId]
                                     val targetName = targetProfile?.publicPersonaName ?: rep.targetId.take(8)
-                                    Surface(color = VdaaSurface, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Surface(color = VdaaSurface, shape = VdaaCorners.medium, modifier = Modifier.fillMaxWidth()) {
                                         Column(
                                             modifier = Modifier.padding(10.dp),
                                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -1546,7 +1547,7 @@ fun ProfileAdminScreen(
                             if (moderatableUsers.isNotEmpty()) {
                                 Text("User Account Moderation", style = MaterialTheme.typography.labelLarge, color = VdaaGold)
                                 moderatableUsers.forEach { target ->
-                                    Surface(color = VdaaSurface, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Surface(color = VdaaSurface, shape = VdaaCorners.medium, modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -2145,7 +2146,7 @@ private fun ProfileSkeletonState(modifier: Modifier = Modifier) {
                         repeat(4) {
                             VdaaShimmerBox(
                                 brush = shimmer,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(54.dp)
@@ -2217,10 +2218,10 @@ internal fun StatSummaryPill(
 ) {
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.40f)),
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(VdaaCorners.medium)
             .then(
                 if (onClick != null) {
                     Modifier
@@ -2316,7 +2317,7 @@ internal fun EditProfileDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.Check,
                                     contentDescription = "Selected avatar color $index",
-                                    tint = Color.White,
+                                    tint = VdaaInk,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }

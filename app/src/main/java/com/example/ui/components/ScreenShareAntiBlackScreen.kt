@@ -48,7 +48,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -60,6 +59,7 @@ import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ScreenShare
@@ -80,6 +80,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -100,16 +101,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.runtime.LaunchedEffect
 import com.example.data.jitsi.CallMediaAudioSync
 import com.example.data.youtube.YouTubeRoomService
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -117,14 +118,14 @@ import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import org.json.JSONObject
 import java.net.URI
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import org.json.JSONObject
 
 /**
  * Monitors the active WebRTC video surface inside JitsiMeetView during remote screen sharing
@@ -420,7 +421,7 @@ fun ProtectedScreenFallbackCurtain(
         ) {
             Surface(
                 color = VdaaSurface.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(24.dp),
+                shape = VdaaCorners.extraLarge,
                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
                 modifier = Modifier
                     .widthIn(max = 420.dp)
@@ -500,7 +501,7 @@ fun ProtectedScreenFallbackCurtain(
                     ) {
                         OutlinedButton(
                             onClick = onRefreshStream,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             modifier = Modifier
@@ -527,7 +528,7 @@ fun ProtectedScreenFallbackCurtain(
 
                         Button(
                             onClick = onSwitchToAudioView,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = VdaaTeal,
                                 contentColor = VdaaMidnightDeep
@@ -763,7 +764,7 @@ fun ShareablePrivateBrowserOverlay(
                 ) {
                     Surface(
                         color = VdaaTeal.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f))
                     ) {
                         Row(
@@ -860,11 +861,11 @@ fun ShareablePrivateBrowserOverlay(
                             webViewRef?.clearFocus()
                             onToggleScreenShare()
                         },
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isLocalScreenSharing) VdaaError else VdaaTeal,
-                            contentColor = if (isLocalScreenSharing) Color.White else VdaaMidnightDeep
+                            contentColor = if (isLocalScreenSharing) VdaaOnError else VdaaMidnightDeep
                         ),
                         modifier = Modifier
                             .height(40.dp)
@@ -1004,7 +1005,7 @@ fun ShareablePrivateBrowserOverlay(
                 textStyle = MaterialTheme.typography.bodySmall.copy(color = VdaaTextPrimary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { navigateToInput(addressInput) }),
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = VdaaTeal,
                     unfocusedBorderColor = VdaaOutline.copy(alpha = 0.55f),
@@ -1048,10 +1049,10 @@ fun ShareablePrivateBrowserOverlay(
             items(PRIVATE_BROWSER_QUICK_LINKS) { link ->
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(VdaaCorners.pill)
                         .clickable { navigateToInput(link.url) }
                 ) {
                     Row(

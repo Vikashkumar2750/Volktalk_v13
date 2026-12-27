@@ -9,9 +9,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,9 +27,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -88,11 +87,17 @@ import com.example.ui.components.GiftOverlayComponent
 import com.example.ui.components.ProtectedScreenFallbackCurtain
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
+import com.example.ui.theme.VdaaInk
+import com.example.ui.theme.VdaaInkSurface
+import com.example.ui.theme.VdaaLiveOnInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -211,8 +216,8 @@ fun PrivateFriendCallScreen(
         // Always use dark obsidian glass for video viewer HUD so buttons/labels stay crisp in
         // BOTH Light and Dark mode, and dock controls at the bottom so the sharer's top bar
         // (Private Browser URL bar, Stop button, YouTube header) is 100% unobstructed.
-        val hudSurface = Color(0xFF333333)
-        val hudSurfaceElevated = Color(0xFF3D3D3D)
+        val hudSurface = VdaaInk
+        val hudSurfaceElevated = VdaaInkSurface
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -236,7 +241,7 @@ fun PrivateFriendCallScreen(
                 if (isRemoteScreenInitialLoading || isRemoteScreenProtected) {
                     Surface(
                         color = hudSurface.copy(alpha = 0.90f),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         border = BorderStroke(
                             1.dp,
                             if (isRemoteScreenProtected) VdaaGold.copy(alpha = 0.65f) else VdaaTeal.copy(alpha = 0.55f)
@@ -269,10 +274,10 @@ fun PrivateFriendCallScreen(
                                 Text(
                                     text = "Refresh",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF5EEAD4),
+                                    color = VdaaLiveOnInk,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(VdaaCorners.small)
                                         .clickable(onClick = onRefreshRemoteScreen)
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                         .testTag("protected_curtain_refresh_btn")
@@ -288,8 +293,8 @@ fun PrivateFriendCallScreen(
                         val effectiveVol = if (sharedMediaMuted) 0f else sharedMediaVolume.coerceIn(0f, 1f)
                         Surface(
                             color = hudSurface.copy(alpha = 0.92f),
-                            shape = RoundedCornerShape(16.dp),
-                            border = BorderStroke(1.dp, Color(0xFF2DD4BF).copy(alpha = 0.60f)),
+                            shape = VdaaCorners.large,
+                            border = BorderStroke(1.dp, VdaaLiveOnInk.copy(alpha = 0.60f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("remote_screen_synced_audio_bar")
@@ -304,7 +309,7 @@ fun PrivateFriendCallScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.MusicNote,
                                     contentDescription = "Synced song audio",
-                                    tint = if (sharedMediaMuted) Color(0xFF94A3B8) else Color(0xFF5EEAD4),
+                                    tint = if (sharedMediaMuted) Color(0xFF94A3B8) else VdaaLiveOnInk,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
@@ -321,8 +326,8 @@ fun PrivateFriendCallScreen(
                                     onValueChange = onSetSharedMediaVolume,
                                     valueRange = 0f..1f,
                                     colors = SliderDefaults.colors(
-                                        thumbColor = Color(0xFF2DD4BF),
-                                        activeTrackColor = Color(0xFF2DD4BF),
+                                        thumbColor = VdaaLiveOnInk,
+                                        activeTrackColor = VdaaLiveOnInk,
                                         inactiveTrackColor = Color.White.copy(alpha = 0.24f)
                                     ),
                                     modifier = Modifier
@@ -342,7 +347,7 @@ fun PrivateFriendCallScreen(
                                         Icon(
                                             imageVector = if (sharedMediaMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
                                             contentDescription = if (sharedMediaMuted) "Unmute synced song" else "Mute synced song",
-                                            tint = if (sharedMediaMuted) Color(0xFFFF8FA3) else Color(0xFF5EEAD4),
+                                            tint = if (sharedMediaMuted) Color(0xFFFF8FA3) else VdaaLiveOnInk,
                                             modifier = Modifier.size(17.dp)
                                         )
                                     }
@@ -376,8 +381,8 @@ fun PrivateFriendCallScreen(
                     ) {
                         Surface(
                             color = hudSurface.copy(alpha = 0.90f),
-                            shape = RoundedCornerShape(999.dp),
-                            border = BorderStroke(1.dp, Color(0xFF2DD4BF).copy(alpha = 0.55f)),
+                            shape = VdaaCorners.pill,
+                            border = BorderStroke(1.dp, VdaaLiveOnInk.copy(alpha = 0.55f)),
                             modifier = Modifier.weight(1f, fill = false)
                         ) {
                             Row(
@@ -411,7 +416,7 @@ fun PrivateFriendCallScreen(
                             Surface(
                                 color = hudSurface.copy(alpha = 0.90f),
                                 shape = CircleShape,
-                                border = BorderStroke(1.dp, Color(0xFF2DD4BF).copy(alpha = 0.50f)),
+                                border = BorderStroke(1.dp, VdaaLiveOnInk.copy(alpha = 0.50f)),
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
@@ -422,7 +427,7 @@ fun PrivateFriendCallScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
                                         contentDescription = "Refresh shared screen",
-                                        tint = Color(0xFF5EEAD4),
+                                        tint = VdaaLiveOnInk,
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }
@@ -430,10 +435,10 @@ fun PrivateFriendCallScreen(
 
                             Surface(
                                 color = hudSurface.copy(alpha = 0.90f),
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
+                                    .clip(VdaaCorners.pill)
                                     .clickable { onSetRemoteScreenViewerMinimized(true) }
                                     .testTag("private_call_minimize_screen_share_btn")
                             ) {
@@ -464,7 +469,7 @@ fun PrivateFriendCallScreen(
                     // Primary 5-Button Call Deck
                     Surface(
                         color = hudSurface.copy(alpha = 0.92f),
-                        shape = RoundedCornerShape(28.dp),
+                        shape = VdaaCorners.extraLarge,
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -478,9 +483,9 @@ fun PrivateFriendCallScreen(
                             CallRoundActionControl(
                                 icon = if (isMicMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                                 label = if (isMicMuted) "Muted" else "Mic",
-                                containerColor = if (isMicMuted) VdaaError else Color(0xFF2DD4BF).copy(alpha = 0.22f),
-                                contentColor = if (isMicMuted) Color.White else Color(0xFF5EEAD4),
-                                borderColor = if (isMicMuted) VdaaError else Color(0xFF2DD4BF).copy(alpha = 0.70f),
+                                containerColor = if (isMicMuted) VdaaError else VdaaLiveOnInk.copy(alpha = 0.22f),
+                                contentColor = if (isMicMuted) VdaaOnError else VdaaLiveOnInk,
+                                borderColor = if (isMicMuted) VdaaError else VdaaLiveOnInk.copy(alpha = 0.70f),
                                 labelColor = Color.White,
                                 buttonSize = 48.dp,
                                 onClick = onToggleMic,
@@ -489,9 +494,9 @@ fun PrivateFriendCallScreen(
                             CallRoundActionControl(
                                 icon = Icons.AutoMirrored.Rounded.VolumeUp,
                                 label = "Speaker",
-                                containerColor = if (speakerphoneOn) Color(0xFF2DD4BF) else hudSurfaceElevated,
+                                containerColor = if (speakerphoneOn) VdaaLiveOnInk else hudSurfaceElevated,
                                 contentColor = if (speakerphoneOn) hudSurface else Color.White,
-                                borderColor = if (speakerphoneOn) Color(0xFF2DD4BF) else Color.White.copy(alpha = 0.22f),
+                                borderColor = if (speakerphoneOn) VdaaLiveOnInk else Color.White.copy(alpha = 0.22f),
                                 labelColor = Color.White,
                                 buttonSize = 48.dp,
                                 onClick = { onSelectSpeaker(true) },
@@ -500,9 +505,9 @@ fun PrivateFriendCallScreen(
                             CallRoundActionControl(
                                 icon = Icons.Rounded.Hearing,
                                 label = "Earpiece",
-                                containerColor = if (!speakerphoneOn) Color(0xFF2DD4BF) else hudSurfaceElevated,
+                                containerColor = if (!speakerphoneOn) VdaaLiveOnInk else hudSurfaceElevated,
                                 contentColor = if (!speakerphoneOn) hudSurface else Color.White,
-                                borderColor = if (!speakerphoneOn) Color(0xFF2DD4BF) else Color.White.copy(alpha = 0.22f),
+                                borderColor = if (!speakerphoneOn) VdaaLiveOnInk else Color.White.copy(alpha = 0.22f),
                                 labelColor = Color.White,
                                 buttonSize = 48.dp,
                                 onClick = { onSelectSpeaker(false) },
@@ -511,9 +516,9 @@ fun PrivateFriendCallScreen(
                             CallRoundActionControl(
                                 icon = if (isLocalScreenSharing) Icons.Rounded.StopScreenShare else Icons.Rounded.ScreenShare,
                                 label = if (isLocalScreenSharing) "Stop" else "Share",
-                                containerColor = if (isLocalScreenSharing) VdaaAccent else Color(0xFF2DD4BF).copy(alpha = 0.20f),
-                                contentColor = if (isLocalScreenSharing) Color.White else Color(0xFF5EEAD4),
-                                borderColor = if (isLocalScreenSharing) VdaaAccent else Color(0xFF2DD4BF).copy(alpha = 0.65f),
+                                containerColor = if (isLocalScreenSharing) VdaaAccent else VdaaLiveOnInk.copy(alpha = 0.20f),
+                                contentColor = if (isLocalScreenSharing) VdaaOnAccent else VdaaLiveOnInk,
+                                borderColor = if (isLocalScreenSharing) VdaaAccent else VdaaLiveOnInk.copy(alpha = 0.65f),
                                 labelColor = Color.White,
                                 buttonSize = 48.dp,
                                 onClick = onToggleScreenShare,
@@ -523,7 +528,7 @@ fun PrivateFriendCallScreen(
                                 icon = Icons.Rounded.CallEnd,
                                 label = "End",
                                 containerColor = VdaaError,
-                                contentColor = Color.White,
+                                contentColor = VdaaOnError,
                                 borderColor = VdaaError,
                                 labelColor = Color.White,
                                 buttonSize = 48.dp,
@@ -540,7 +545,7 @@ fun PrivateFriendCallScreen(
                     ) {
                         Surface(
                             color = hudSurface.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
                         ) {
                             Text(
@@ -594,7 +599,7 @@ fun PrivateFriendCallScreen(
             ) {
                 Surface(
                     color = VdaaSurface.copy(alpha = 0.85f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f))
                 ) {
                     Row(
@@ -728,7 +733,7 @@ fun PrivateFriendCallScreen(
                     ) {
                         Surface(
                             color = VdaaTeal.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
                             modifier = Modifier.testTag("private_call_local_screen_share_banner")
                         ) {
@@ -753,11 +758,11 @@ fun PrivateFriendCallScreen(
                                 )
                                 Button(
                                     onClick = onToggleScreenShare,
-                                    shape = RoundedCornerShape(999.dp),
+                                    shape = VdaaCorners.pill,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = VdaaError,
-                                        contentColor = Color.White
+                                        contentColor = VdaaOnError
                                     ),
                                     modifier = Modifier.testTag("private_call_stop_local_share_btn")
                                 ) {
@@ -772,7 +777,7 @@ fun PrivateFriendCallScreen(
 
                         Button(
                             onClick = onOpenPrivateBrowser,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = VdaaTeal.copy(alpha = 0.18f),
@@ -803,7 +808,7 @@ fun PrivateFriendCallScreen(
                 } else if (stage == PrivateCallStage.CONNECTED && canShareScreen) {
                     Button(
                         onClick = onOpenPrivateBrowser,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VdaaSurfaceElevated,
@@ -836,7 +841,7 @@ fun PrivateFriendCallScreen(
                 if (!feedbackMessage.isNullOrBlank() && stage == PrivateCallStage.CONNECTED) {
                     Surface(
                         color = VdaaSurfaceElevated.copy(alpha = 0.92f),
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
                         modifier = Modifier.testTag("private_call_feedback_pill")
                     ) {
@@ -855,7 +860,7 @@ fun PrivateFriendCallScreen(
                 if (stage == PrivateCallStage.CONNECTED && canShareScreen && !remoteScreenSharingName.isNullOrBlank() && isRemoteScreenViewerMinimized) {
                     Button(
                         onClick = { onSetRemoteScreenViewerMinimized(false) },
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VdaaTeal,
                             contentColor = VdaaMidnightDeep
@@ -883,7 +888,7 @@ fun PrivateFriendCallScreen(
                 ) {
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.55f))
                     ) {
                         TextButton(
@@ -918,7 +923,7 @@ fun PrivateFriendCallScreen(
                         Surface(
                             onClick = { onToggleFarFieldVoiceBoost(!farFieldVoiceBoostEnabled) },
                             color = if (farFieldVoiceBoostEnabled) VdaaGold.copy(alpha = 0.20f) else VdaaSurface.copy(alpha = 0.88f),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(
                                 1.dp,
                                 if (farFieldVoiceBoostEnabled) VdaaGold.copy(alpha = 0.78f) else VdaaOutline.copy(alpha = 0.4f)
@@ -958,7 +963,7 @@ fun PrivateFriendCallScreen(
                     // Compact Call Volume Slider
                     Surface(
                         color = VdaaSurface.copy(alpha = 0.88f),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1015,7 +1020,7 @@ fun PrivateFriendCallScreen(
                             icon = Icons.Rounded.CallEnd,
                             label = "Decline",
                             containerColor = VdaaError,
-                            contentColor = Color.White,
+                            contentColor = VdaaOnError,
                             borderColor = VdaaError,
                             buttonSize = 68.dp,
                             onClick = onDeclineOrCancel,
@@ -1025,7 +1030,7 @@ fun PrivateFriendCallScreen(
                             icon = Icons.Rounded.PhoneInTalk,
                             label = "Answer",
                             containerColor = VdaaGreen,
-                            contentColor = Color.White,
+                            contentColor = VdaaMidnightDeep,
                             borderColor = VdaaGreen,
                             buttonSize = 68.dp,
                             onClick = onAcceptIncoming,
@@ -1038,7 +1043,7 @@ fun PrivateFriendCallScreen(
                     val deckButtonSize = if (showShareControl) 52.dp else 56.dp
                     Surface(
                         color = VdaaSurface.copy(alpha = 0.9f),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = VdaaCorners.extraLarge,
                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1054,7 +1059,7 @@ fun PrivateFriendCallScreen(
                                 icon = if (isMicMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
                                 label = if (isMicMuted) "Muted" else "Mic",
                                 containerColor = if (isMicMuted) VdaaError else VdaaTeal.copy(alpha = 0.18f),
-                                contentColor = if (isMicMuted) Color.White else VdaaTeal,
+                                contentColor = if (isMicMuted) VdaaOnError else VdaaTeal,
                                 borderColor = if (isMicMuted) VdaaError else VdaaTeal.copy(alpha = 0.65f),
                                 buttonSize = deckButtonSize,
                                 onClick = onToggleMic,
@@ -1101,7 +1106,7 @@ fun PrivateFriendCallScreen(
                                         else -> VdaaSurfaceElevated
                                     },
                                     contentColor = when {
-                                        isLocalScreenSharing -> Color.White
+                                        isLocalScreenSharing -> VdaaOnAccent
                                         jitsiState.phase == JitsiSessionPhase.CONNECTED -> VdaaTeal
                                         else -> VdaaTextMuted
                                     },
@@ -1123,7 +1128,7 @@ fun PrivateFriendCallScreen(
                         icon = Icons.Rounded.CallEnd,
                         label = if (stage == PrivateCallStage.DIALING_OUTGOING) "Cancel" else "End Call",
                         containerColor = VdaaError,
-                        contentColor = Color.White,
+                        contentColor = VdaaOnError,
                         borderColor = VdaaError,
                         buttonSize = 68.dp,
                         onClick = {

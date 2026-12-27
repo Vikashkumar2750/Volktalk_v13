@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -54,11 +53,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTeal
@@ -258,7 +259,7 @@ fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
         LegalSectionHeading("Apache License, Version 2.0 (Full Text)")
         Surface(
             color = VdaaMidnightDeep,
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -292,7 +293,7 @@ fun DeleteAccountDialog(
     ) {
         Surface(
             color = VdaaErrorContainer,
-            shape = RoundedCornerShape(16.dp),
+            shape = VdaaCorners.large,
             border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.65f)),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -364,9 +365,9 @@ fun DeleteAccountDialog(
             enabled = canConfirm,
             colors = ButtonDefaults.buttonColors(
                 containerColor = VdaaError,
-                contentColor = Color.White
+                contentColor = VdaaOnError
             ),
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -374,7 +375,7 @@ fun DeleteAccountDialog(
         ) {
             if (isDeleting) {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = VdaaOnError,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(18.dp)
                 )
@@ -390,7 +391,7 @@ fun DeleteAccountDialog(
         OutlinedButton(
             onClick = onDismiss,
             enabled = !isDeleting,
-            shape = RoundedCornerShape(14.dp),
+            shape = VdaaCorners.medium,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)

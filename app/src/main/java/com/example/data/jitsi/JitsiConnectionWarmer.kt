@@ -10,9 +10,10 @@ import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Lightweight background DNS + TLS/HTTP connection warmer for the configured Jitsi server
- * and optional dynamic JWT token service. Warming endpoints at shell startup and on Call-tab
- * entry eliminates cold DNS/TLS handshake stalls (~400-1500ms) when tapping Call or Answer.
+ * Resolves the voice server's DNS and wakes the token services before the user taps a room.
+ * The Jitsi SDK opens its own sockets, so an HTTP request to the voice server from here would not
+ * be reused; only the DNS lookup is shared. The token services are called from this process and may
+ * be asleep on their host, so those get a real request.
  */
 object JitsiConnectionWarmer {
     private const val TAG = "JitsiConnectionWarmer"
@@ -27,18 +28,14 @@ object JitsiConnectionWarmer {
         tokenEndpointUrl: String = "",
         voiceTokenEndpointUrl: String = ""
     ) {
-        val cleanServer = serverUrl.trim()
-        val urls = buildList {
-            if (cleanServer.startsWith("https://", ignoreCase = true) || cleanServer.startsWith("http://", ignoreCase = true)) {
-                add(cleanServer)
-                val base = cleanServer.trimEnd('/')
-                add("$base/config.js")
-            }
-            listOf(tokenEndpointUrl, voiceTokenEndpointUrl)
-                .map { it.trim() }
-                .filter { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
-                .forEach { add(it) }
-        }.distinct()
+        val serverHost = runCatching { URL(serverUrl.trim()).host }.getOrNull().orEmpty()
+        if (serverHost.isNotBlank()) {
+            scope.launch(Dispatchers.IO) { runCatching { InetAddress.getAllByName(serverHost) } }
+        }
+        val urls = listOf(tokenEndpointUrl, voiceTokenEndpointUrl)
+            .map { it.trim() }
+            .filter { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
+            .distinct()
         if (urls.isEmpty()) return
 
         urls.forEach { rawUrl ->
@@ -66,7 +63,6 @@ object JitsiConnectionWarmer {
 
             // 2. Prime TCP + TLS session ticket cache via lightweight HEAD request
             val probePath = when {
-                path.endsWith("/config.js", ignoreCase = true) -> "/config.js"
                 path.contains("/api/", ignoreCase = true) -> "/health"
                 else -> "/"
             }

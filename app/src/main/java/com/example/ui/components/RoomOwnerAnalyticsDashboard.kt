@@ -76,6 +76,7 @@ import com.example.data.model.RoomSeat
 import com.example.data.model.VoiceRoom
 import com.example.data.model.formatDurationCompact
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
@@ -137,7 +138,7 @@ fun RoomOwnerAnalyticsDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = VdaaCorners.large,
             color = VdaaMidnight,
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
             modifier = Modifier
@@ -164,7 +165,7 @@ fun RoomOwnerAnalyticsDialog(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaTealContainer),
                             contentAlignment = Alignment.Center
                         ) {
@@ -189,7 +190,7 @@ fun RoomOwnerAnalyticsDialog(
                                 val isLive = room?.status == "active" || room?.status == "locked"
                                 Surface(
                                     color = if (isLive) VdaaTealContainer else VdaaSurface,
-                                    shape = RoundedCornerShape(999.dp),
+                                    shape = VdaaCorners.pill,
                                     border = BorderStroke(
                                         1.dp,
                                         if (isLive) VdaaTeal.copy(alpha = 0.6f) else VdaaOutline.copy(alpha = 0.5f)
@@ -355,7 +356,7 @@ fun RoomOwnerAnalyticsDialog(
 
                             // Live Stage Speaker Breakdown
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 color = VdaaSurface,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                                 modifier = Modifier
@@ -387,7 +388,7 @@ fun RoomOwnerAnalyticsDialog(
 
                                     if (occupiedSeats.isEmpty()) {
                                         Surface(
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = VdaaCorners.medium,
                                             color = VdaaMidnightDeep,
                                             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                                             modifier = Modifier
@@ -417,7 +418,7 @@ fun RoomOwnerAnalyticsDialog(
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .clip(RoundedCornerShape(10.dp))
+                                                    .clip(VdaaCorners.medium)
                                                     .background(VdaaMidnightDeep)
                                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -430,7 +431,7 @@ fun RoomOwnerAnalyticsDialog(
                                                 ) {
                                                     Surface(
                                                         color = VdaaSurfaceElevated,
-                                                        shape = RoundedCornerShape(6.dp)
+                                                        shape = VdaaCorners.small
                                                     ) {
                                                         Text(
                                                             text = "#${seat.seatNumber}",
@@ -470,7 +471,7 @@ fun RoomOwnerAnalyticsDialog(
                                                     )
                                                     Surface(
                                                         color = VdaaTealContainer,
-                                                        shape = RoundedCornerShape(999.dp)
+                                                        shape = VdaaCorners.pill
                                                     ) {
                                                         Text(
                                                             text = if (seat.seatedAtEpochMs > 0L) formatDurationCompact(seatElapsed) else "Live",
@@ -516,7 +517,7 @@ fun RoomOwnerAnalyticsDialog(
                                 }
                             }
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 color = VdaaSurface,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                                 modifier = Modifier.fillMaxWidth()
@@ -556,7 +557,7 @@ fun RoomOwnerAnalyticsDialog(
                             if (onOpenRoom != null && (room.status == "active" || room.status == "locked")) {
                                 Button(
                                     onClick = onOpenRoom,
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = VdaaCorners.medium,
                                     colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -585,7 +586,7 @@ private fun AnalyticsKpiCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         color = VdaaSurface,
         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
         modifier = modifier
@@ -630,7 +631,7 @@ private fun AnalyticsKpiCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(4.dp)
-                        .clip(RoundedCornerShape(999.dp)),
+                        .clip(VdaaCorners.pill),
                     color = accentColor,
                     trackColor = VdaaMidnightDeep,
                     strokeCap = StrokeCap.Round
@@ -663,7 +664,7 @@ private fun RoomAnalyticsSkeletonBody() {
             ) {
                 repeat(2) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         color = VdaaSurface,
                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                         modifier = Modifier.weight(1f)
@@ -683,7 +684,7 @@ private fun RoomAnalyticsSkeletonBody() {
                                 Modifier
                                     .width(64.dp)
                                     .height(24.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(VdaaCorners.small)
                                     .background(VdaaSurfaceElevated.copy(alpha = shimmer))
                             )
                             Box(
@@ -707,7 +708,7 @@ private fun RoomAnalyticsErrorBody(
     onRetry: (() -> Unit)?
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         color = VdaaErrorContainer.copy(alpha = 0.45f),
         border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
         modifier = Modifier
@@ -738,7 +739,7 @@ private fun RoomAnalyticsErrorBody(
             )
             Surface(
                 color = VdaaMidnightDeep,
-                shape = RoundedCornerShape(999.dp),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.4f))
             ) {
                 Text(
@@ -751,7 +752,7 @@ private fun RoomAnalyticsErrorBody(
             if (onRetry != null) {
                 Button(
                     onClick = onRetry,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = VdaaCorners.small,
                     colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
@@ -782,7 +783,7 @@ fun OwnedRoomsAnalyticsSection(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
         modifier = modifier
@@ -825,7 +826,7 @@ fun OwnedRoomsAnalyticsSection(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(68.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaSurfaceElevated.copy(alpha = shimmer))
                         )
                     }
@@ -842,7 +843,7 @@ fun OwnedRoomsAnalyticsSection(
                     val rooms = ownedRoomsState.data
                     if (rooms.isEmpty()) {
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             color = VdaaMidnightDeep,
                             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                             modifier = Modifier
@@ -877,7 +878,7 @@ fun OwnedRoomsAnalyticsSection(
                                 room.totalSeatDurationSeconds / room.completedSeatSessions
                             } else 0L
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 color = VdaaMidnightDeep,
                                 border = BorderStroke(
                                     1.dp,
@@ -914,7 +915,7 @@ fun OwnedRoomsAnalyticsSection(
                                             )
                                             Surface(
                                                 color = if (isLive) VdaaTealContainer else VdaaSurface,
-                                                shape = RoundedCornerShape(999.dp)
+                                                shape = VdaaCorners.pill
                                             ) {
                                                 Text(
                                                     text = if (isLive) "LIVE" else room.status.uppercase(),
@@ -938,7 +939,7 @@ fun OwnedRoomsAnalyticsSection(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     OutlinedButton(
                                         onClick = { onInspectRoom(room) },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = VdaaCorners.small,
                                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                         modifier = Modifier.heightIn(min = 40.dp)

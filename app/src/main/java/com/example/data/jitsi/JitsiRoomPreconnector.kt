@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  * Coordinates tap-time Jitsi JWT pre-fetching and silent WebRTC SDK pre-connection BEFORE
  * Compose UI navigation to VoiceRoomScreen completes.
  *
- * When a user taps a room card or submits a room code:
+ * When a user taps a room card they are allowed to enter:
  * 1. If a dynamic JWT endpoint is configured, JWT + TURN/STUN credentials are pre-fetched
  *    immediately into JitsiTokenFetcher's deduplicated TTL cache.
  * 2. When no other voice session is active, JitsiConferenceBridge starts connecting silently
@@ -79,26 +79,24 @@ class JitsiRoomPreconnector(
         )
     }
 
-    fun prefetchAndConnectByCode(
+    /**
+     * Fetches the token for a typed room code. The room's lock and ban rules are not known yet, so
+     * no audio is connected here; the preview screen connects once the room has loaded.
+     */
+    fun prefetchJwtByCode(
         roomCode: String,
         profile: UserProfile?,
         config: JitsiServerConfig,
-        isStealthMode: Boolean = false,
-        canConnectBridgeNow: Boolean = true,
-        hasAudioPermission: Boolean = true
+        isStealthMode: Boolean = false
     ) {
         val cleanCode = roomCode.trim()
-        if (cleanCode.length < 4) return
-        val jitsiRoomName = jitsiRoomNameForCode(cleanCode)
-        val persona = resolvePersona(profile, isStealthMode)
-        val role = if (isSafetyAdmin) "safety_admin" else "listener"
-        startPreconnect(
-            jitsiRoomName = jitsiRoomName,
-            persona = persona,
-            role = role,
+        if (cleanCode.length < 4 || !config.hasDynamicTokenService) return
+        JitsiTokenFetcher.prefetchMediaCredentials(
+            scope = scope,
             config = config,
-            canConnectBridgeNow = canConnectBridgeNow,
-            hasAudioPermission = hasAudioPermission
+            roomName = jitsiRoomNameForCode(cleanCode),
+            displayName = resolvePersona(profile, isStealthMode),
+            role = if (isSafetyAdmin) "safety_admin" else "listener"
         )
     }
 
@@ -149,6 +147,8 @@ class JitsiRoomPreconnector(
             activeTargetJitsiRoom = normalizedRoom
             return
         }
+
+        if (canConnectBridgeNow) jitsiBridge.markConnectRequested(normalizedRoom)
 
         // Cancel any previous superseded tap preconnect (for a different room)
         if (activeTargetJitsiRoom != null && activeTargetJitsiRoom != normalizedRoom) {
@@ -239,13 +239,8 @@ class JitsiRoomPreconnector(
         }
     }
 
-    private fun canUserPreconnectRoom(room: VoiceRoom): Boolean {
-        if (room.roomCode.isBlank()) return false
-        if (room.status == "closed" || room.status == "suspended") return false
-        if (isSafetyAdmin) return true
-        val isTempBanned = room.ownerId != currentUserId && room.isTempBanned(currentUserId)
-        return currentUserId !in room.bannedUids && !isTempBanned
-    }
+    private fun canUserPreconnectRoom(room: VoiceRoom): Boolean =
+        room.canUserConnectAudio(currentUserId, isSafetyAdmin = isSafetyAdmin)
 
     private fun resolvePersona(profile: UserProfile?, isStealthMode: Boolean): String =
         if (isStealthMode && isSafetyAdmin) {

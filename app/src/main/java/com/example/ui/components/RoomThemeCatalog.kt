@@ -54,6 +54,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
@@ -82,8 +83,8 @@ object RoomThemeCatalog {
             id = "midnight_obsidian",
             name = "Obsidian Studio",
             vibeTag = "Classic",
-            accentColor = VdaaTeal,
-            secondaryColor = VdaaAccent,
+            accentColor = VdaaAccent,
+            secondaryColor = VdaaGold,
             drawableRes = null
         ),
         RoomBackgroundTheme(
@@ -207,7 +208,8 @@ fun RoomThemeThumbnail(
     themeId: String?,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 12.dp,
-    scrimAlpha: Float = 0.22f
+    scrimAlpha: Float = 0.22f,
+    seed: String = themeId.orEmpty()
 ) {
     val theme = RoomThemeCatalog.resolve(themeId)
     Box(
@@ -231,18 +233,13 @@ fun RoomThemeThumbnail(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF1A2540),
-                                Color(0xFF131A2B),
-                                Color(0xFF28193A)
-                            )
-                        )
-                    )
+            VoiceRingCover(
+                seed = seed,
+                centerX = 0.74f,
+                centerY = 0.74f,
+                reach = 1.1f,
+                lowerFade = 0f,
+                modifier = Modifier.fillMaxSize()
             )
         }
         if (scrimAlpha > 0f) {
@@ -300,7 +297,7 @@ fun RoomThemePickerRow(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .width(78.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable { onSelectTheme(theme) }
                         .testTag("theme_chip_${theme.id}")
                 ) {
@@ -308,11 +305,11 @@ fun RoomThemePickerRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(VdaaCorners.medium)
                             .border(
                                 width = if (selected) 2.dp else 1.dp,
                                 color = if (selected) theme.accentColor else VdaaOutline.copy(alpha = 0.6f),
-                                shape = RoundedCornerShape(12.dp)
+                                shape = VdaaCorners.medium
                             )
                     ) {
                         RoomThemeThumbnail(
@@ -370,10 +367,10 @@ fun RoomThemePickerDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(VdaaCorners.extraLarge)
                 .testTag("room_theme_picker_dialog"),
             color = VdaaSurface,
-            shape = RoundedCornerShape(22.dp),
+            shape = VdaaCorners.extraLarge,
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.75f))
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -389,9 +386,9 @@ fun RoomThemePickerDialog(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .clip(RoundedCornerShape(11.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaTeal.copy(alpha = 0.16f))
-                                .border(1.dp, VdaaTeal.copy(alpha = 0.45f), RoundedCornerShape(11.dp)),
+                                .border(1.dp, VdaaTeal.copy(alpha = 0.45f), VdaaCorners.medium),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -432,7 +429,7 @@ fun RoomThemePickerDialog(
                         val isSelected = theme.id == currentThemeId
                         Card(
                             onClick = { onSelectTheme(theme) },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = VdaaCorners.large,
                             colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated),
                             border = BorderStroke(
                                 width = if (isSelected) 2.dp else 1.dp,
@@ -464,7 +461,7 @@ fun RoomThemePickerDialog(
                                 if (isSelected) {
                                     Surface(
                                         color = theme.accentColor,
-                                        shape = RoundedCornerShape(999.dp),
+                                        shape = VdaaCorners.pill,
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
                                             .padding(8.dp)

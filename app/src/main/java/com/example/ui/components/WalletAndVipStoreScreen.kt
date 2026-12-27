@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
@@ -79,10 +78,13 @@ import com.example.data.payments.StoreOwnershipState
 import com.example.data.payments.VoktalkStoreCatalog
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAccentContainer
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnight
+import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -210,7 +212,7 @@ fun WalletAndVipStoreScreen(
                             }
                             Surface(
                                 color = VdaaGoldContainer,
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.45f)),
                                 modifier = Modifier.padding(end = 10.dp)
                             ) {
@@ -293,7 +295,7 @@ fun WalletAndVipStoreScreen(
                         item(key = "store_status_banner") {
                             Surface(
                                 color = VdaaAccentContainer.copy(alpha = 0.55f),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = VdaaCorners.medium,
                                 border = BorderStroke(0.75.dp, VdaaAccent.copy(alpha = 0.45f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -324,7 +326,7 @@ fun WalletAndVipStoreScreen(
                         item(key = "store_rewarded_ad") {
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(16.dp),
+                                shape = VdaaCorners.large,
                                 border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.45f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -372,7 +374,7 @@ fun WalletAndVipStoreScreen(
                                     OutlinedButton(
                                         onClick = onWatchRewardedAd,
                                         border = BorderStroke(1.dp, VdaaTeal),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = VdaaCorners.medium,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
@@ -423,7 +425,7 @@ fun WalletAndVipStoreScreen(
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(subUrl)))
                                     }
                                 },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -488,7 +490,7 @@ private fun StoreBalanceHeroCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -546,7 +548,7 @@ private fun StoreBalanceHeroCard(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.45f))
                 ) {
                     Column(
@@ -619,7 +621,7 @@ private fun StoreItemCard(
 
     Surface(
         color = if (isGoldenBadge) Color(0xFF3E3520) else VdaaSurface,
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             width = if (isGoldenBadge || item.highlightTag != null || isActiveVipTier) 1.25.dp else 0.75.dp,
             color = if (isGoldenBadge) {
@@ -649,7 +651,7 @@ private fun StoreItemCard(
                 ) {
                     Surface(
                         color = iconBg,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier.size(46.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -678,7 +680,7 @@ private fun StoreItemCard(
                             item.highlightTag?.let { tag ->
                                 Surface(
                                     color = accent.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = VdaaCorners.small
                                 ) {
                                     Text(
                                         text = tag,
@@ -709,7 +711,7 @@ private fun StoreItemCard(
                             OutlinedButton(
                                 onClick = onToggleEquip,
                                 border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.7f)),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -728,9 +730,9 @@ private fun StoreItemCard(
                                 onClick = onToggleEquip,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = VdaaTeal,
-                                    contentColor = Color.White
+                                    contentColor = VdaaMidnightDeep
                                 ),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -749,7 +751,7 @@ private fun StoreItemCard(
                         OutlinedButton(
                             onClick = onBuy,
                             border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.7f)),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -772,10 +774,10 @@ private fun StoreItemCard(
                                 contentColor = if (accent == VdaaGold && item.category != StoreCategory.COINS) {
                                     VdaaMidnight
                                 } else {
-                                    Color.White
+                                    VdaaOnAccent
                                 }
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()

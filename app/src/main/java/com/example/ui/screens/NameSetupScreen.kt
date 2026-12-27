@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
@@ -63,11 +62,14 @@ import com.example.ui.components.AvatarBubble
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.theme.AvatarPalette
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -125,7 +127,7 @@ fun NameSetupScreen(
 
             Surface(
                 color = VdaaAccent.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(50),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.45f))
             ) {
                 Row(
@@ -169,7 +171,7 @@ fun NameSetupScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f))
             ) {
@@ -180,7 +182,7 @@ fun NameSetupScreen(
                     // Live Persona Preview
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(18.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -287,7 +289,7 @@ fun NameSetupScreen(
                                         Icon(
                                             imageVector = Icons.Rounded.Check,
                                             contentDescription = "Selected color",
-                                            tint = Color.White,
+                                            tint = VdaaInk,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -299,7 +301,7 @@ fun NameSetupScreen(
                     // Anonymous Mode Toggle
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -340,7 +342,7 @@ fun NameSetupScreen(
                     if (!shownError.isNullOrBlank()) {
                         Surface(
                             color = VdaaErrorContainer,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.5f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -367,14 +369,14 @@ fun NameSetupScreen(
                             .fillMaxWidth()
                             .height(54.dp)
                             .testTag("onboarding_continue_btn"),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent)
                     ) {
                         if (isSaving) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
-                                color = Color.White
+                                color = VdaaOnAccent
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text("Saving Profile...", fontWeight = FontWeight.Bold)

@@ -28,9 +28,9 @@ import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SelfImprovement
@@ -69,7 +69,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,9 +80,11 @@ import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
 import com.example.data.learn.LearnQuestionTiming
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -356,7 +357,7 @@ private fun EmptyLearnLibraryState(
                 colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
                 modifier = Modifier.testTag("learn_seed_starter_btn")
             ) {
-                if (isBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White)
+                if (isBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = VdaaOnAccent)
                 else Text("Seed Master Pack (4,204)")
             }
             Spacer(Modifier.height(10.dp))
@@ -400,7 +401,7 @@ private fun TodaySection(
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
                 border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.28f))
             ) {
@@ -424,7 +425,7 @@ private fun TodaySection(
                                 color = VdaaTextMuted
                             )
                         }
-                        Surface(shape = RoundedCornerShape(12.dp), color = VdaaGold.copy(alpha = 0.18f)) {
+                        Surface(shape = VdaaCorners.medium, color = VdaaGold.copy(alpha = 0.18f)) {
                             Text(
                                 text = "🔥 ${state.profile.dailyStreak}d streak",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -479,7 +480,7 @@ private fun TodaySection(
             val (catKey, nextLvl) = upgradeSuggestion
             item {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.large,
                     color = VdaaTeal.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth()
@@ -539,7 +540,7 @@ private fun TodaySection(
                 }
                 if (resumeTarget != null) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         color = VdaaSurface,
                         border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.4f)),
                         modifier = Modifier
@@ -594,7 +595,7 @@ private fun TodaySection(
         if ((assignment?.vocabShortageCount ?: 0) > 0) {
             item {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     color = VdaaGold.copy(alpha = 0.14f),
                     border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f))
                 ) {
@@ -726,7 +727,7 @@ private fun GrammarSection(
     ) {
         item {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = VdaaCorners.large,
                 color = VdaaSurface,
                 border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
