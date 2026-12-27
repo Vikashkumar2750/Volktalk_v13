@@ -57,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
@@ -77,6 +76,7 @@ import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
@@ -344,17 +344,10 @@ fun RoomLobbyComponent(
 private fun PreviewCover(room: VoiceRoom, liveCount: Int) {
     val topic = room.description.trim().ifBlank { "Open ${room.category} room. Come and listen, or take a seat." }
     Box(modifier = Modifier.fillMaxWidth()) {
-        RoomThemeThumbnail(
+        RoomCover(
             themeId = room.backgroundThemeId,
-            cornerRadius = 0.dp,
-            scrimAlpha = 0f,
+            seed = room.id,
             modifier = Modifier.matchParentSize()
-        )
-        // Keeps the title readable over any cover image, in light and dark mode
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.78f))))
         )
         Column(
             modifier = Modifier
@@ -375,7 +368,7 @@ private fun PreviewCover(room: VoiceRoom, liveCount: Int) {
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
                     modifier = Modifier
-                        .background(Color.Black.copy(alpha = 0.55f), CircleShape)
+                        .background(VdaaInk, CircleShape)
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }

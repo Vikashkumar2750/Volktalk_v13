@@ -46,33 +46,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhoneInTalk
 import androidx.compose.material.icons.rounded.CallEnd
-import androidx.compose.material.icons.rounded.ChatBubble
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -93,7 +77,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -127,6 +110,7 @@ import com.example.data.jitsi.JitsiTokenFetcher
 import com.example.data.learn.LearnRepository
 import com.example.data.model.CallSession
 import com.example.data.model.FriendPresenceTransition
+import com.example.data.model.VdaaProgression
 import com.example.data.model.VoiceRoom
 import com.example.data.model.detectFriendPresenceTransitions
 import com.example.data.model.findIncomingPendingCall
@@ -143,8 +127,16 @@ import com.example.ui.components.ScreenShareBlackFrameMonitor
 import com.example.ui.components.ShareRoomToFriendsDialog
 import com.example.ui.components.ShareablePrivateBrowserOverlay
 import com.example.ui.components.SyncedCallYouTubeAudioPlayer
+import com.example.ui.components.TAB_CALL
+import com.example.ui.components.TAB_HOME
+import com.example.ui.components.TAB_INBOX
+import com.example.ui.components.TAB_PROFILE
+import com.example.ui.components.TAB_ROOMS
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaMotion
+import com.example.ui.components.VdaaNavBadges
+import com.example.ui.components.VdaaNavigationBar
+import com.example.ui.components.VdaaNavigationRail
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CallEndedSummaryData
 import com.example.ui.screens.CallEndedSummaryScreen
@@ -157,14 +149,13 @@ import com.example.ui.screens.ProfileAdminScreen
 import com.example.ui.screens.RandomCallScreen
 import com.example.ui.screens.RoomLobbyScreen
 import com.example.ui.screens.SocialInboxScreen
+import com.example.ui.screens.StartRoomDialog
 import com.example.ui.screens.VoiceRoomScreen
-import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -515,21 +506,6 @@ class MainActivity : AppCompatActivity(), JitsiMeetActivityInterface {
     }
 }
 
-private data class VdaaNavTab(
-    val label: String,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
-    val testTag: String
-)
-
-private val vdaaTabs = listOf(
-    VdaaNavTab("Discover", Icons.Rounded.Explore, Icons.Outlined.Explore, "nav_discover"),
-    VdaaNavTab("Rooms", Icons.Rounded.Groups, Icons.Outlined.Groups, "nav_rooms"),
-    VdaaNavTab("Call", Icons.Rounded.PhoneInTalk, Icons.Outlined.PhoneInTalk, "nav_random"),
-    VdaaNavTab("Inbox", Icons.Rounded.ChatBubble, Icons.Outlined.ChatBubbleOutline, "nav_inbox"),
-    VdaaNavTab("Profile", Icons.Rounded.Person, Icons.Outlined.Person, "nav_profile")
-)
-
 @Composable
 fun AppNavigation() {
     val context = LocalContext.current
@@ -673,7 +649,9 @@ private fun AuthenticatedVdaaShell(
         }
     }
 
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(TAB_HOME) }
+    var focusRoomSearch by remember { mutableStateOf(false) }
+    var showStartRoomDialog by remember { mutableStateOf(false) }
     var activeRoomId by rememberSaveable { mutableStateOf<String?>(null) }
     var activeRoomStealth by rememberSaveable { mutableStateOf(false) }
     var roomSessionNonce by rememberSaveable { mutableIntStateOf(0) }
@@ -820,6 +798,9 @@ private fun AuthenticatedVdaaShell(
     val onboardingError by homeVm.onboardingError.collectAsStateWithLifecycle()
 
     val onboardingProfile = (homeProfileState as? UiState.Success)?.data
+    val myOwnedRoom by homeVm.myActiveOwnedRoom.collectAsStateWithLifecycle()
+    val hasUnclaimedDailyReward = !homeVm.isSafetyAdmin && onboardingProfile != null &&
+        onboardingProfile.lastCheckInDate != VdaaProgression.todayUtcDateString()
     if (onboardingProfile != null && !onboardingProfile.onboardingCompleted) {
         NameSetupScreen(
             profile = onboardingProfile,
@@ -1400,7 +1381,7 @@ private fun AuthenticatedVdaaShell(
 
     // Track whether the Inbox tab is currently visible so WhatsApp-style drawer & over-the-app banners
     // fire for every new incoming friend message except the exact thread currently open on screen.
-    val isViewingInbox = !showFullScreenPrivateCall && (activeRoomId == null || isRoomMinimized) && selectedTab == 3
+    val isViewingInbox = !showFullScreenPrivateCall && (activeRoomId == null || isRoomMinimized) && selectedTab == TAB_INBOX
     LaunchedEffect(isViewingInbox, activeConversationId) {
         socialVm.setInboxForegroundState(isViewingInbox)
         if (isViewingInbox && !activeConversationId.isNullOrBlank()) {
@@ -1431,7 +1412,7 @@ private fun AuthenticatedVdaaShell(
         if (activeRoomId != null) {
             isRoomMinimized = true
         }
-        selectedTab = 3
+        selectedTab = TAB_INBOX
         socialVm.selectConversation(convId)
         VdaaSystemNotificationManager.cancelFriendMessageNotification(shellContext, convId)
         mainActivity?.consumePendingNotificationConversationId()
@@ -1775,7 +1756,7 @@ private fun AuthenticatedVdaaShell(
                 onMinimizeRoom = { isRoomMinimized = true },
                 onOpenInboxInRoom = {
                     isRoomMinimized = true
-                    selectedTab = 3
+                    selectedTab = TAB_INBOX
                 },
                 onShareRoomToFriend = { friendId, friendName, room, note, onDone ->
                     socialVm.shareRoomToFriend(friendId, friendName, room, note) { ok, _ ->
@@ -1799,13 +1780,40 @@ private fun AuthenticatedVdaaShell(
                 onClose = { showLearnAndGrow = false }
             )
         } else {
-            // Ensure system Back returns to Home (Discover, tab 0) from any other tab before closing the app
-            BackHandler(enabled = selectedTab != 0) {
-                selectedTab = 0
+            fun startOrReopenRoom() {
+                val owned = myOwnedRoom
+                when {
+                    owned == null -> showStartRoomDialog = true
+                    owned.id == activeRoomId -> isRoomMinimized = false
+                    else -> {
+                        // Home shows the message if the room cannot be opened.
+                        selectedTab = TAB_HOME
+                        preconnectTappedRoom(owned, stealth = false, jwtOnly = false)
+                        homeVm.joinRoom(owned.id) { roomId, stealth -> openOrSwitchRoom(roomId, stealth) }
+                    }
+                }
+            }
+            val navBadges = VdaaNavBadges(
+                callActive = hasActiveOrPendingCall,
+                inboxCount = inboxBadgeCount,
+                dailyRewardReady = hasUnclaimedDailyReward
+            )
+            if (showStartRoomDialog) {
+                StartRoomDialog(
+                    viewModel = homeVm,
+                    onDismiss = { showStartRoomDialog = false },
+                    onGoToProfile = { selectedTab = TAB_PROFILE },
+                    onSubmitted = { selectedTab = TAB_HOME },
+                    onRoomCreated = { roomId -> openOrSwitchRoom(roomId, false) }
+                )
+            }
+            // System Back returns to Home from any other tab before closing the app
+            BackHandler(enabled = selectedTab != TAB_HOME) {
+                selectedTab = TAB_HOME
             }
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val useRail = maxWidth >= 600.dp
-                val isPrivateChatFullScreen = selectedTab == 3 && activeConversationId != null
+                val isPrivateChatFullScreen = selectedTab == TAB_INBOX && activeConversationId != null
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = VdaaMidnight,
@@ -1878,46 +1886,13 @@ private fun AuthenticatedVdaaShell(
                                 }
                                 if (!useRail) {
                                     HorizontalDivider(thickness = 0.5.dp, color = VdaaOutline.copy(alpha = 0.30f))
-                                    NavigationBar(
-                                        containerColor = VdaaMidnightDeep,
-                                        tonalElevation = 0.dp,
-                                        modifier = Modifier.navigationBarsPadding()
-                                    ) {
-                                        vdaaTabs.forEachIndexed { idx, tab ->
-                                            val selected = selectedTab == idx
-                                            NavigationBarItem(
-                                                selected = selected,
-                                                onClick = { selectedTab = idx },
-                                                icon = {
-                                                    VdaaNavTabIcon(
-                                                        tabIndex = idx,
-                                                        selected = selected,
-                                                        tab = tab,
-                                                        hasCallBadge = hasActiveOrPendingCall,
-                                                        pendingRequestCount = inboxBadgeCount
-                                                    )
-                                                },
-                                                label = {
-                                                    Text(
-                                                        text = tab.label,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                        maxLines = 1,
-                                                        softWrap = false,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                },
-                                                colors = NavigationBarItemDefaults.colors(
-                                                    selectedIconColor = VdaaAccent,
-                                                    selectedTextColor = VdaaAccent,
-                                                    indicatorColor = VdaaAccent.copy(alpha = 0.14f),
-                                                    unselectedIconColor = VdaaTextMuted,
-                                                    unselectedTextColor = VdaaTextMuted
-                                                ),
-                                                modifier = Modifier.testTag(tab.testTag)
-                                            )
-                                        }
-                                    }
+                                    VdaaNavigationBar(
+                                        selectedTab = selectedTab,
+                                        badges = navBadges,
+                                        hasLiveRoom = myOwnedRoom != null,
+                                        onSelectTab = { selectedTab = it },
+                                        onStartRoom = { startOrReopenRoom() }
+                                    )
                                 }
                             }
                         }
@@ -1929,82 +1904,55 @@ private fun AuthenticatedVdaaShell(
                             .padding(innerPadding)
                     ) {
                         if (useRail) {
-                            NavigationRail(containerColor = VdaaMidnightDeep) {
-                                vdaaTabs.forEachIndexed { idx, tab ->
-                                    val selected = selectedTab == idx
-                                    NavigationRailItem(
-                                        selected = selected,
-                                        onClick = { selectedTab = idx },
-                                        icon = {
-                                            VdaaNavTabIcon(
-                                                tabIndex = idx,
-                                                selected = selected,
-                                                tab = tab,
-                                                hasCallBadge = hasActiveOrPendingCall,
-                                                pendingRequestCount = inboxBadgeCount
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = tab.label,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        },
-                                        colors = NavigationRailItemDefaults.colors(
-                                            selectedIconColor = VdaaAccent,
-                                            selectedTextColor = VdaaAccent,
-                                            indicatorColor = VdaaAccent.copy(alpha = 0.14f),
-                                            unselectedIconColor = VdaaTextMuted,
-                                            unselectedTextColor = VdaaTextMuted
-                                        ),
-                                        modifier = Modifier.testTag(tab.testTag)
-                                    )
-                                }
-                            }
+                            VdaaNavigationRail(
+                                selectedTab = selectedTab,
+                                badges = navBadges,
+                                hasLiveRoom = myOwnedRoom != null,
+                                onSelectTab = { selectedTab = it },
+                                onStartRoom = { startOrReopenRoom() }
+                            )
                         }
 
                         Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                             when (selectedTab) {
-                                0 -> HomeDiscoverScreen(
+                                TAB_HOME -> HomeDiscoverScreen(
                                     viewModel = homeVm,
                                     onEnterRoom = { roomId, stealth -> openOrSwitchRoom(roomId, stealth) },
-                                    onNavigateToRooms = { selectedTab = 1 },
-                                    onNavigateToRandomCall = { selectedTab = 2 },
-                                    onNavigateToProfile = { selectedTab = 4 },
+                                    onNavigateToRooms = { selectedTab = TAB_ROOMS },
+                                    onOpenSearch = {
+                                        focusRoomSearch = true
+                                        selectedTab = TAB_ROOMS
+                                    },
+                                    onStartRoom = { showStartRoomDialog = true },
+                                    onNavigateToRandomCall = { selectedTab = TAB_CALL },
                                     onRoomTapped = { room, stealth, jwtOnly -> preconnectTappedRoom(room, stealth, jwtOnly) },
-                                    onRoomCodeSubmitted = { code, stealth -> preconnectRoomCode(code, stealth) },
                                     onRoomCodeJoinFailed = { code -> sharedRoomPreconnector.cancelPreconnect(code) },
                                     currentUserId = currentUserId,
                                     friendships = friendshipsList,
                                     profilesByUid = profilesByUid,
-                                    unreadInboxCount = inboxBadgeCount,
-                                    onNavigateToInbox = { selectedTab = 3 },
-                                    onStartDirectFriendCall = { friendId, friendName ->
-                                        startPrivateFriendCall(friendId, friendName)
-                                    },
+                                    onNavigateToInbox = { selectedTab = TAB_INBOX },
                                     onOpenFriendChat = { friendId, friendName ->
                                         socialVm.startConversationWithFriend(friendId, friendName)
-                                        selectedTab = 3
+                                        selectedTab = TAB_INBOX
                                     },
                                     onOpenLearnAndGrow = { showLearnAndGrow = true },
                                     adsEnabled = remoteConfig.adsEnabled,
                                     modifier = Modifier.fillMaxSize()
                                 )
-                                1 -> RoomLobbyScreen(
+                                TAB_ROOMS -> RoomLobbyScreen(
                                     viewModel = homeVm,
                                     currentUserId = currentUserId,
                                     onEnterRoom = { roomId, stealth -> openOrSwitchRoom(roomId, stealth) },
-                                    onNavigateToProfile = { selectedTab = 4 },
+                                    onNavigateToProfile = { selectedTab = TAB_PROFILE },
+                                    onBack = { selectedTab = TAB_HOME },
+                                    focusSearch = focusRoomSearch,
+                                    onSearchFocused = { focusRoomSearch = false },
                                     onRoomTapped = { room, stealth, jwtOnly -> preconnectTappedRoom(room, stealth, jwtOnly) },
                                     onRoomCodeSubmitted = { code, stealth -> preconnectRoomCode(code, stealth) },
                                     onRoomCodeJoinFailed = { code -> sharedRoomPreconnector.cancelPreconnect(code) },
                                     modifier = Modifier.fillMaxSize()
                                 )
-                                2 -> RandomCallScreen(
+                                TAB_CALL -> RandomCallScreen(
                                     viewModel = randomVm,
                                     currentUserId = currentUserId,
                                     friendships = friendshipsList,
@@ -2047,10 +1995,10 @@ private fun AuthenticatedVdaaShell(
                                     adsEnabled = remoteConfig.adsEnabled,
                                     modifier = Modifier.fillMaxSize()
                                 )
-                                3 -> SocialInboxScreen(
+                                TAB_INBOX -> SocialInboxScreen(
                                     viewModel = socialVm,
                                     currentUserId = currentUserId,
-                                    onNavigateToCall = { selectedTab = 2 },
+                                    onNavigateToCall = { selectedTab = TAB_CALL },
                                     onStartDirectFriendCall = { friendId, friendName ->
                                         startPrivateFriendCall(friendId, friendName)
                                     },
@@ -2096,7 +2044,7 @@ private fun AuthenticatedVdaaShell(
                     },
                     onOpenInboxWhileStaying = {
                         showMiniShareDialog = false
-                        selectedTab = 3
+                        selectedTab = TAB_INBOX
                     },
                     onDismiss = { showMiniShareDialog = false }
                 )
@@ -2169,7 +2117,7 @@ private fun AuthenticatedVdaaShell(
         val showFloatingIncomingCallBanner = incomingCall != null &&
             !showFullScreenPrivateCall &&
             (activeRoomId == null || incomingCall.callType == "group") &&
-            ((activeRoomId != null && !isRoomMinimized) || selectedTab != 2)
+            ((activeRoomId != null && !isRoomMinimized) || selectedTab != TAB_CALL)
         androidx.compose.animation.AnimatedVisibility(
             visible = showFloatingIncomingCallBanner,
             modifier = Modifier
@@ -2203,7 +2151,7 @@ private fun AuthenticatedVdaaShell(
                             }
                         } else if (activeRoomId == null) {
                             randomVm.acceptMatch(call, hasCallAudioPermission, jitsiConfig)
-                            selectedTab = 2
+                            selectedTab = TAB_CALL
                         } else {
                             randomVm.acceptMatch(call, hasCallAudioPermission, jitsiConfig)
                         }
@@ -2233,44 +2181,13 @@ private fun AuthenticatedVdaaShell(
                         if (activeRoomId != null) {
                             isRoomMinimized = true
                         }
-                        selectedTab = 3
+                        selectedTab = TAB_INBOX
                         socialVm.selectConversation(alert.conversationId)
                     },
                     onDismiss = { socialVm.dismissInAppMessageBanner() }
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun VdaaNavTabIcon(
-    tabIndex: Int,
-    selected: Boolean,
-    tab: VdaaNavTab,
-    hasCallBadge: Boolean,
-    pendingRequestCount: Int
-) {
-    val icon: @Composable () -> Unit = {
-        Icon(
-            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-            contentDescription = tab.label
-        )
-    }
-    when {
-        tabIndex == 2 && hasCallBadge -> {
-            BadgedBox(badge = { Badge(containerColor = VdaaTeal) }) { icon() }
-        }
-        tabIndex == 3 && pendingRequestCount > 0 -> {
-            BadgedBox(
-                badge = {
-                    Badge(containerColor = VdaaAccent, contentColor = VdaaOnAccent) {
-                        Text(pendingRequestCount.coerceAtMost(99).toString())
-                    }
-                }
-            ) { icon() }
-        }
-        else -> icon()
     }
 }
 

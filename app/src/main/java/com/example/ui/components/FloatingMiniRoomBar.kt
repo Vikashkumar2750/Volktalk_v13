@@ -164,6 +164,7 @@ fun FloatingMiniRoomBar(
                 ) {
                     RoomThemeThumbnail(
                         themeId = room.backgroundThemeId,
+                        seed = room.id,
                         cornerRadius = 11.dp,
                         scrimAlpha = 0.35f,
                         modifier = Modifier.matchParentSize()
@@ -386,6 +387,7 @@ fun ShareRoomToFriendsDialog(
                     ) {
                         RoomThemeThumbnail(
                             themeId = room.backgroundThemeId,
+                            seed = room.id,
                             cornerRadius = 12.dp,
                             modifier = Modifier.size(62.dp)
                         )

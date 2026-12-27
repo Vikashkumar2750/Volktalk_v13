@@ -2444,6 +2444,7 @@ internal fun PrivateChatThreadView(
                     ) {
                         RoomThemeThumbnail(
                             themeId = activeRoomForSharing.backgroundThemeId,
+                            seed = activeRoomForSharing.id,
                             cornerRadius = 8.dp,
                             modifier = Modifier.size(34.dp)
                         )
@@ -3450,6 +3451,7 @@ internal fun RoomInviteMessageCard(
             ) {
                 RoomThemeThumbnail(
                     themeId = message.roomThemeId,
+                    seed = message.roomId,
                     cornerRadius = 0.dp,
                     scrimAlpha = 0.48f,
                     modifier = Modifier.matchParentSize()

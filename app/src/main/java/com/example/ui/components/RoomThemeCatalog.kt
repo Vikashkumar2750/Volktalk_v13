@@ -208,7 +208,8 @@ fun RoomThemeThumbnail(
     themeId: String?,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 12.dp,
-    scrimAlpha: Float = 0.22f
+    scrimAlpha: Float = 0.22f,
+    seed: String = themeId.orEmpty()
 ) {
     val theme = RoomThemeCatalog.resolve(themeId)
     Box(
@@ -232,18 +233,13 @@ fun RoomThemeThumbnail(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF1A2540),
-                                Color(0xFF131A2B),
-                                Color(0xFF28193A)
-                            )
-                        )
-                    )
+            VoiceRingCover(
+                seed = seed,
+                centerX = 0.74f,
+                centerY = 0.74f,
+                reach = 1.1f,
+                lowerFade = 0f,
+                modifier = Modifier.fillMaxSize()
             )
         }
         if (scrimAlpha > 0f) {
