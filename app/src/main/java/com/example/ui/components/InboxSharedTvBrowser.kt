@@ -83,6 +83,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.Conversation
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
@@ -93,7 +94,6 @@ import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -181,7 +181,6 @@ fun IncomingSharedTvInviteCard(
     Surface(
         color = VdaaSurfaceElevated,
         shape = VdaaCorners.large,
-        border = BorderStroke(1.5.dp, VdaaTeal.copy(alpha = 0.7f)),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -193,7 +192,7 @@ fun IncomingSharedTvInviteCard(
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(
-                            VdaaTeal.copy(alpha = 0.14f),
+                            VdaaAccent.copy(alpha = 0.14f),
                             VdaaAccent.copy(alpha = 0.10f)
                         )
                     )
@@ -206,16 +205,15 @@ fun IncomingSharedTvInviteCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Surface(
-                    color = VdaaTeal.copy(alpha = 0.2f),
+                    color = VdaaAccent.copy(alpha = 0.2f),
                     shape = CircleShape,
-                    border = BorderStroke(1.dp, VdaaTeal),
                     modifier = Modifier.size(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Tv,
                             contentDescription = "Shared TV Browser invite",
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -232,7 +230,7 @@ fun IncomingSharedTvInviteCard(
                     Text(
                         text = SharedTvBrowserSyncHelper.formatFriendlyUrlPreview(requestedUrl),
                         style = MaterialTheme.typography.labelMedium,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -251,7 +249,7 @@ fun IncomingSharedTvInviteCard(
                 OutlinedButton(
                     onClick = onDecline,
                     border = BorderStroke(1.dp, VdaaOutline),
-                    shape = VdaaCorners.medium,
+                    shape = VdaaCorners.pill,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -269,10 +267,10 @@ fun IncomingSharedTvInviteCard(
                 Button(
                     onClick = onAccept,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = VdaaTeal,
-                        contentColor = VdaaMidnightDeep
+                        containerColor = VdaaAccent,
+                        contentColor = VdaaOnAccent
                     ),
-                    shape = VdaaCorners.medium,
+                    shape = VdaaCorners.pill,
                     modifier = Modifier
                         .weight(1.3f)
                         .height(48.dp)
@@ -323,7 +321,6 @@ fun WaitingForPeerSharedTvPanel(
     Surface(
         color = VdaaSurface,
         shape = VdaaCorners.large,
-        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.55f)),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -405,7 +402,7 @@ fun WaitingForPeerSharedTvPanel(
                     keyboardActions = KeyboardActions(onGo = { submitUrl(addressInput) }),
                     shape = VdaaCorners.medium,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = VdaaTeal,
+                        focusedBorderColor = VdaaAccent,
                         unfocusedBorderColor = VdaaOutline.copy(alpha = 0.55f),
                         focusedContainerColor = VdaaMidnightDeep,
                         unfocusedContainerColor = VdaaMidnightDeep
@@ -419,13 +416,13 @@ fun WaitingForPeerSharedTvPanel(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(VdaaCorners.medium)
-                        .background(VdaaTeal)
+                        .background(VdaaAccent)
                         .testTag("co_browse_pending_go_btn")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Search,
                         contentDescription = "Update TV link",
-                        tint = VdaaMidnightDeep
+                        tint = VdaaOnAccent
                     )
                 }
             }
@@ -443,7 +440,6 @@ fun WaitingForPeerSharedTvPanel(
                     Surface(
                         color = VdaaSurfaceElevated,
                         shape = VdaaCorners.pill,
-                        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                         modifier = Modifier
                             .clip(VdaaCorners.pill)
                             .clickable { submitUrl(site.url) }
@@ -456,7 +452,7 @@ fun WaitingForPeerSharedTvPanel(
                             Icon(
                                 imageVector = Icons.Rounded.Public,
                                 contentDescription = null,
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(13.dp)
                             )
                             Text(
@@ -630,7 +626,7 @@ fun InboxSharedTvBrowserWindow(
     Surface(
         color = VdaaMidnightDeep,
         shape = if (isExpandedFullscreen) RoundedCornerShape(0.dp) else RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
-        border = if (isExpandedFullscreen) null else BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+        border = if (isExpandedFullscreen) null else BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
         modifier = modifier
             .fillMaxWidth()
             .testTag("co_browse_live_browser_window")
@@ -639,7 +635,6 @@ fun InboxSharedTvBrowserWindow(
             // 1. Live TV Sync Header Bar
             Surface(
                 color = VdaaSurface,
-                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -736,7 +731,7 @@ fun InboxSharedTvBrowserWindow(
                             Icon(
                                 imageVector = if (isExpandedFullscreen) Icons.Rounded.CloseFullscreen else Icons.Rounded.OpenInFull,
                                 contentDescription = if (isExpandedFullscreen) "Split view with chat" else "Expand TV browser",
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -817,7 +812,7 @@ fun InboxSharedTvBrowserWindow(
                         keyboardActions = KeyboardActions(onGo = { navigateLocalAndSync(addressInput) }),
                         shape = VdaaCorners.medium,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = VdaaTeal,
+                            focusedBorderColor = VdaaAccent,
                             unfocusedBorderColor = VdaaOutline.copy(alpha = 0.55f),
                             focusedContainerColor = VdaaSurface,
                             unfocusedContainerColor = VdaaSurface
@@ -842,7 +837,7 @@ fun InboxSharedTvBrowserWindow(
                         Icon(
                             imageVector = if (addressInput.trim() != latestSyncedUrl) Icons.Rounded.Search else Icons.Rounded.Refresh,
                             contentDescription = "Go or reload",
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -860,7 +855,6 @@ fun InboxSharedTvBrowserWindow(
                         Surface(
                             color = VdaaSurfaceElevated,
                             shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                             modifier = Modifier
                                 .clip(VdaaCorners.pill)
                                 .clickable { navigateLocalAndSync(site.url) }
@@ -889,7 +883,7 @@ fun InboxSharedTvBrowserWindow(
                     Icon(
                         imageVector = Icons.Rounded.Public,
                         contentDescription = "Currently viewing",
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
@@ -925,7 +919,7 @@ fun InboxSharedTvBrowserWindow(
             if (loadProgress in 1..99) {
                 LinearProgressIndicator(
                     progress = { loadProgress / 100f },
-                    color = VdaaTeal,
+                    color = VdaaAccent,
                     trackColor = VdaaSurface,
                     modifier = Modifier
                         .fillMaxWidth()

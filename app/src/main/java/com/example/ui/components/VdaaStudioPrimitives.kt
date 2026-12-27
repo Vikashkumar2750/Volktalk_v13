@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
@@ -58,7 +59,6 @@ import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaSurfaceHighest
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -103,13 +103,11 @@ fun VdaaStudioCard(
     containerColor: Color = VdaaSurface,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val isDark = LocalVdaaDarkTheme.current
-    val borderColor = accentBorder ?: VdaaOutline.copy(alpha = if (isDark) 0.50f else 0.72f)
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
-        border = BorderStroke(0.75.dp, borderColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = accentBorder?.let { BorderStroke(1.dp, it) },
         modifier = modifier,
         content = content
     )
@@ -213,7 +211,7 @@ fun VdaaEmptyStateCard(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    accentColor: Color = VdaaTeal,
+    accentColor: Color = VdaaAccent,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     actionTestTag: String? = null
@@ -228,8 +226,7 @@ fun VdaaEmptyStateCard(
         ) {
             Surface(
                 color = accentColor.copy(alpha = 0.14f),
-                shape = VdaaCorners.large,
-                border = BorderStroke(0.75.dp, accentColor.copy(alpha = 0.35f)),
+                shape = CircleShape,
                 modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -258,7 +255,7 @@ fun VdaaEmptyStateCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 Button(
                     onClick = onAction,
-                    shape = VdaaCorners.medium,
+                    shape = VdaaCorners.pill,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accentColor,
                         contentColor = vdaaReadableOn(accentColor)
@@ -286,7 +283,7 @@ fun VdaaSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     badgeText: String? = null,
-    badgeColor: Color = VdaaTeal,
+    badgeColor: Color = VdaaAccent,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     actionTestTag: String? = null
@@ -312,8 +309,7 @@ fun VdaaSectionHeader(
             if (!badgeText.isNullOrBlank()) {
                 Surface(
                     color = badgeColor.copy(alpha = 0.14f),
-                    shape = VdaaCorners.pill,
-                    border = BorderStroke(0.75.dp, badgeColor.copy(alpha = 0.40f))
+                    shape = VdaaCorners.pill
                 ) {
                     Text(
                         text = badgeText,
@@ -338,7 +334,7 @@ fun VdaaSectionHeader(
                 Text(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelLarge,
-                    color = VdaaTeal,
+                    color = VdaaAccent,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     softWrap = false
@@ -347,7 +343,7 @@ fun VdaaSectionHeader(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = actionLabel,
-                    tint = VdaaTeal,
+                    tint = VdaaAccent,
                     modifier = Modifier.size(15.dp)
                 )
             }

@@ -39,7 +39,6 @@ import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -71,7 +70,7 @@ fun NotificationsDialog(
                     Icon(
                         imageVector = Icons.Rounded.Notifications,
                         contentDescription = null,
-                        tint = VdaaTeal
+                        tint = VdaaAccent
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -89,7 +88,7 @@ fun NotificationsDialog(
                     ) {
                         Text(
                             text = "Mark read",
-                            color = VdaaTeal,
+                            color = VdaaAccent,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -120,7 +119,7 @@ fun NotificationsDialog(
                 ) {
                     items(notifications, key = { it.id }) { notif ->
                         val badgeColor = when (notif.type) {
-                            "friend_request", "friend_accepted", "room_invite", "bond_accepted", "bond_sanctuary_invite" -> VdaaTeal
+                            "friend_request", "friend_accepted", "room_invite", "bond_accepted", "bond_sanctuary_invite" -> VdaaAccent
                             "gift_received", "bond_request" -> VdaaGold
                             "admin_notice", "bond_shield_off", "lounge_whisper_alert", "bond_unlink_alert" -> VdaaError
                             "lounge_entry_alert" -> VdaaGold
@@ -219,7 +218,7 @@ fun NotificationsDialog(
                                     Text(
                                         text = "Tap to open room →",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         softWrap = false

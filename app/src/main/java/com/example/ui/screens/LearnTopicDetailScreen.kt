@@ -103,7 +103,8 @@ fun LearnTopicDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val meta = remember(target) { detailHeaderMeta(target) }
+    // Holds theme colours, so it must not be remembered across a theme change.
+    val meta = detailHeaderMeta(target)
     val categoryQuestions = remember(meta.category, state.library.questions) {
         LearnDistributionEngine.questionsForCategory(meta.category, state.library.questions)
     }
@@ -263,7 +264,6 @@ fun LearnTopicDetailScreen(
                 Surface(
                     shape = VdaaCorners.large,
                     color = VdaaSurface,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -293,7 +293,6 @@ fun LearnTopicDetailScreen(
                                 Surface(
                                     shape = VdaaCorners.pill,
                                     color = meta.accent.copy(alpha = 0.14f),
-                                    border = BorderStroke(1.dp, meta.accent.copy(alpha = 0.4f))
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -489,7 +488,7 @@ private fun FixedTestRowCard(
                         isCompleted -> Icon(
                             Icons.Rounded.CheckCircle,
                             contentDescription = "Passed",
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(22.dp)
                         )
                         isFailed -> Icon(
@@ -612,7 +611,6 @@ private fun InteractiveMcqCard(
                     Surface(
                         shape = VdaaCorners.medium,
                         color = bg,
-                        border = BorderStroke(1.dp, border),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 52.dp)
@@ -629,7 +627,6 @@ private fun InteractiveMcqCard(
                             Surface(
                                 shape = CircleShape,
                                 color = badgeBg,
-                                border = BorderStroke(1.dp, border.copy(alpha = 0.7f)),
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -651,7 +648,7 @@ private fun InteractiveMcqCard(
                                 Icon(
                                     Icons.Rounded.CheckCircle,
                                     contentDescription = "Correct option",
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(18.dp)
                                 )
                             } else if (isWrong) {

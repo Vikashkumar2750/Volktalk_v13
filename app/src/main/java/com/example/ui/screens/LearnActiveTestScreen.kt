@@ -169,7 +169,6 @@ fun LearnActiveTestScreen(
                     Surface(
                         shape = VdaaCorners.pill,
                         color = VdaaSurfaceElevated,
-                        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                         modifier = Modifier.padding(end = 12.dp)
                     ) {
                         Row(
@@ -287,7 +286,6 @@ private fun SingleQuestionTestView(
             Surface(
                 shape = VdaaCorners.medium,
                 color = VdaaGold.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.4f))
             ) {
                 Text(
                     text = test.shortageNote,
@@ -335,7 +333,6 @@ private fun SingleQuestionTestView(
         Surface(
             shape = VdaaCorners.medium,
             color = VdaaSurface,
-            border = BorderStroke(1.dp, timerColor.copy(alpha = 0.45f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -393,7 +390,6 @@ private fun SingleQuestionTestView(
                 Surface(
                     shape = VdaaCorners.medium,
                     color = timerColor.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, timerColor.copy(alpha = 0.6f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
@@ -421,7 +417,6 @@ private fun SingleQuestionTestView(
         Card(
             shape = VdaaCorners.extraLarge,
             colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -485,7 +480,6 @@ private fun SingleQuestionTestView(
                                 Surface(
                                     shape = CircleShape,
                                     color = badgeColor,
-                                    border = BorderStroke(1.dp, borderColor.copy(alpha = 0.7f)),
                                     modifier = Modifier.size(30.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -509,7 +503,7 @@ private fun SingleQuestionTestView(
                                     Icon(
                                         Icons.Rounded.CheckCircle,
                                         contentDescription = "Correct option",
-                                        tint = VdaaTeal,
+                                        tint = VdaaAccent,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 } else if (showWrong) {
@@ -535,7 +529,6 @@ private fun SingleQuestionTestView(
                     Surface(
                         shape = VdaaCorners.medium,
                         color = statusColor.copy(alpha = 0.13f),
-                        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.45f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -572,8 +565,8 @@ private fun SingleQuestionTestView(
             },
             enabled = isLocked,
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (isLastQuestion) VdaaTeal else VdaaAccent,
-                contentColor = if (isLastQuestion) VdaaMidnightDeep else VdaaOnAccent
+                containerColor = VdaaAccent,
+                contentColor = VdaaOnAccent
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -620,7 +613,6 @@ private fun TestResultView(
             Card(
                 shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.2.dp, accent.copy(alpha = 0.55f))
             ) {
                 Column(
                     modifier = Modifier
@@ -676,7 +668,7 @@ private fun TestResultView(
                     ) {
                         LearnMetricPill("Score", "${test.score}/${test.questions.size}", accent, Modifier.weight(1f))
                         LearnMetricPill("Accuracy", "${test.percentage}%", VdaaAccent, Modifier.weight(1f))
-                        LearnMetricPill("Time", LearnQuestionTiming.formatDuration(test.totalElapsedSec), VdaaTeal, Modifier.weight(1f))
+                        LearnMetricPill("Time", LearnQuestionTiming.formatDuration(test.totalElapsedSec), VdaaAccent, Modifier.weight(1f))
                     }
 
                     Surface(
@@ -752,7 +744,6 @@ private fun TestResultView(
             Card(
                 shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, cardColor.copy(alpha = 0.4f))
             ) {
                 Column(
                     modifier = Modifier

@@ -1,7 +1,6 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -56,10 +55,8 @@ import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnError
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -146,7 +143,7 @@ fun UserProfileReportDialog(
                             if (!roleSubtitle.isNullOrBlank()) append(" · $roleSubtitle")
                         },
                         style = MaterialTheme.typography.labelMedium,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -165,7 +162,6 @@ fun UserProfileReportDialog(
                 Surface(
                     color = VdaaSurfaceElevated,
                     shape = VdaaCorners.medium,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -206,7 +202,7 @@ fun UserProfileReportDialog(
                             Text(
                                 text = "${profile?.totalXp ?: 0L} XP",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTeal,
+                                color = VdaaAccent,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -222,9 +218,8 @@ fun UserProfileReportDialog(
                     ) {
                         if (isAlreadyFriend) {
                             Surface(
-                                color = VdaaTeal.copy(alpha = 0.14f),
+                                color = VdaaAccent.copy(alpha = 0.14f),
                                 shape = VdaaCorners.extraLarge,
-                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
@@ -237,7 +232,7 @@ fun UserProfileReportDialog(
                                     Text(
                                         text = "Friends ✓",
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         softWrap = false
@@ -248,7 +243,6 @@ fun UserProfileReportDialog(
                             Surface(
                                 color = VdaaSurfaceElevated,
                                 shape = VdaaCorners.extraLarge,
-                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
@@ -282,11 +276,11 @@ fun UserProfileReportDialog(
                                     .height(48.dp)
                                     .testTag("profile_dialog_add_friend_btn")
                             ) {
-                                Icon(Icons.Rounded.PersonAdd, contentDescription = null, tint = VdaaTeal, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.PersonAdd, contentDescription = null, tint = VdaaAccent, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Add Friend",
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis
@@ -323,7 +317,6 @@ fun UserProfileReportDialog(
                 Surface(
                     color = VdaaErrorContainer.copy(alpha = 0.65f),
                     shape = VdaaCorners.medium,
-                    border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.65f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -336,7 +329,7 @@ fun UserProfileReportDialog(
                                 containerColor = VdaaError,
                                 contentColor = VdaaOnError
                             ),
-                            shape = VdaaCorners.medium,
+                            shape = VdaaCorners.pill,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -425,7 +418,7 @@ fun UserProfileReportDialog(
                                         containerColor = VdaaGold,
                                         contentColor = VdaaMidnightDeep
                                     ),
-                                    shape = VdaaCorners.medium,
+                                    shape = VdaaCorners.pill,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()

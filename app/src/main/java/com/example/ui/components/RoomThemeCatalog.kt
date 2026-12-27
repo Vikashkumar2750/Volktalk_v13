@@ -47,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,7 +62,6 @@ import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -276,7 +276,7 @@ fun RoomThemePickerRow(
             Icon(
                 Icons.Rounded.Palette,
                 contentDescription = null,
-                tint = VdaaTeal,
+                tint = VdaaAccent,
                 modifier = Modifier.size(15.dp)
             )
             Text(
@@ -342,7 +342,8 @@ fun RoomThemePickerRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = if (selected) VdaaTextPrimary else VdaaTextMuted,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -387,14 +388,14 @@ fun RoomThemePickerDialog(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(VdaaCorners.medium)
-                                .background(VdaaTeal.copy(alpha = 0.16f))
-                                .border(1.dp, VdaaTeal.copy(alpha = 0.45f), VdaaCorners.medium),
+                                .background(VdaaAccent.copy(alpha = 0.16f))
+                                .border(1.dp, VdaaAccent.copy(alpha = 0.45f), VdaaCorners.medium),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Rounded.Palette,
                                 contentDescription = null,
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(20.dp)
                             )
                         }

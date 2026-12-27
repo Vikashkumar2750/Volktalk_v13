@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +57,6 @@ import com.example.data.learn.LearnQuestionTiming
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
@@ -291,8 +289,7 @@ fun LearnQuestionVisualBanner(
             .fillMaxWidth()
             .height(bannerHeight),
         shape = VdaaCorners.large,
-        color = VdaaMidnightDeep,
-        border = BorderStroke(1.dp, spec.primary.copy(alpha = 0.35f))
+        color = VdaaSurfaceElevated,
     ) {
         Box(
             modifier = Modifier
@@ -322,7 +319,6 @@ fun LearnQuestionVisualBanner(
                 Surface(
                     shape = CircleShape,
                     color = spec.primary.copy(alpha = 0.20f),
-                    border = BorderStroke(1.dp, spec.primary.copy(alpha = 0.55f)),
                     modifier = Modifier.size(if (compact) 42.dp else 48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -407,7 +403,6 @@ private fun VisualMiniChip(text: String, color: Color) {
     Surface(
         shape = VdaaCorners.pill,
         color = color.copy(alpha = 0.16f),
-        border = BorderStroke(0.8.dp, color.copy(alpha = 0.45f))
     ) {
         Text(
             text = text,

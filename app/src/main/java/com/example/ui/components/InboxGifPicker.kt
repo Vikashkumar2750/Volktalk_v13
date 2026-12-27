@@ -67,7 +67,6 @@ import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -640,7 +639,6 @@ fun InboxGifPicker(
 
     Surface(
         color = VdaaSurface,
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         modifier = modifier
             .fillMaxWidth()
@@ -663,7 +661,7 @@ fun InboxGifPicker(
                     Icon(
                         imageVector = Icons.Rounded.GifBox,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
@@ -679,9 +677,8 @@ fun InboxGifPicker(
                 ) {
                     Surface(
                         onClick = onPickDeviceGif,
-                        color = VdaaTeal.copy(alpha = 0.16f),
+                        color = VdaaAccent.copy(alpha = 0.16f),
                         shape = VdaaCorners.pill,
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                         modifier = Modifier.testTag("inbox_pick_device_gif_btn")
                     ) {
                         Row(
@@ -692,13 +689,13 @@ fun InboxGifPicker(
                             Icon(
                                 imageVector = Icons.Rounded.FolderOpen,
                                 contentDescription = "Pick GIF from gallery",
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = "From Phone",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTeal,
+                                color = VdaaAccent,
                                 fontWeight = FontWeight.Bold
                             )
                         }

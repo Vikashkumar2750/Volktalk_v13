@@ -75,6 +75,7 @@ import com.example.data.firebase.UiState
 import com.example.data.model.RoomSeat
 import com.example.data.model.VoiceRoom
 import com.example.data.model.formatDurationCompact
+import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
@@ -140,7 +141,6 @@ fun RoomOwnerAnalyticsDialog(
         Surface(
             shape = VdaaCorners.large,
             color = VdaaMidnight,
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .widthIn(max = 580.dp)
@@ -166,13 +166,13 @@ fun RoomOwnerAnalyticsDialog(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(VdaaCorners.medium)
-                                .background(VdaaTealContainer),
+                                .background(VdaaAccentContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Analytics,
                                 contentDescription = "Room Analytics",
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -291,7 +291,7 @@ fun RoomOwnerAnalyticsDialog(
                                         "No speaker sessions yet"
                                     },
                                     icon = Icons.Rounded.Timer,
-                                    accentColor = VdaaTeal,
+                                    accentColor = VdaaAccent,
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("kpi_avg_seat_time")
@@ -319,7 +319,7 @@ fun RoomOwnerAnalyticsDialog(
                                     value = "${occupiedSeats.size}/${room.maxSpeakers}",
                                     subLabel = "$stagePct% seats filled",
                                     icon = Icons.Rounded.GraphicEq,
-                                    accentColor = VdaaTeal,
+                                    accentColor = VdaaAccent,
                                     progressFraction = (stagePct / 100f),
                                     modifier = Modifier
                                         .weight(1f)
@@ -358,7 +358,6 @@ fun RoomOwnerAnalyticsDialog(
                             Surface(
                                 shape = VdaaCorners.medium,
                                 color = VdaaSurface,
-                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("analytics_live_speakers_card")
@@ -382,15 +381,14 @@ fun RoomOwnerAnalyticsDialog(
                                         Text(
                                             text = "Real-time seat timers",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTeal
+                                            color = VdaaAccent
                                         )
                                     }
 
                                     if (occupiedSeats.isEmpty()) {
                                         Surface(
                                             shape = VdaaCorners.medium,
-                                            color = VdaaMidnightDeep,
-                                            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
+                                            color = VdaaSurfaceElevated,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .testTag("analytics_empty_stage_state")
@@ -519,7 +517,6 @@ fun RoomOwnerAnalyticsDialog(
                             Surface(
                                 shape = VdaaCorners.medium,
                                 color = VdaaSurface,
-                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -557,7 +554,7 @@ fun RoomOwnerAnalyticsDialog(
                             if (onOpenRoom != null && (room.status == "active" || room.status == "locked")) {
                                 Button(
                                     onClick = onOpenRoom,
-                                    shape = VdaaCorners.medium,
+                                    shape = VdaaCorners.pill,
                                     colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -588,7 +585,6 @@ private fun AnalyticsKpiCard(
     Surface(
         shape = VdaaCorners.medium,
         color = VdaaSurface,
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
         modifier = modifier
     ) {
         Column(
@@ -666,7 +662,6 @@ private fun RoomAnalyticsSkeletonBody() {
                     Surface(
                         shape = VdaaCorners.medium,
                         color = VdaaSurface,
-                        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(
@@ -710,7 +705,6 @@ private fun RoomAnalyticsErrorBody(
     Surface(
         shape = VdaaCorners.medium,
         color = VdaaErrorContainer.copy(alpha = 0.45f),
-        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("room_analytics_error_state")
@@ -738,9 +732,8 @@ private fun RoomAnalyticsErrorBody(
                 color = VdaaTextSecondary
             )
             Surface(
-                color = VdaaMidnightDeep,
+                color = VdaaSurfaceElevated,
                 shape = VdaaCorners.pill,
-                border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.4f))
             ) {
                 Text(
                     text = "ERR_ROOM_ANALYTICS",
@@ -785,7 +778,6 @@ fun OwnedRoomsAnalyticsSection(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
         modifier = modifier
             .fillMaxWidth()
             .testTag("owned_rooms_analytics_section")
@@ -806,7 +798,7 @@ fun OwnedRoomsAnalyticsSection(
                     Icon(
                         imageVector = Icons.Rounded.BarChart,
                         contentDescription = "Room Owner Analytics",
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
@@ -844,8 +836,7 @@ fun OwnedRoomsAnalyticsSection(
                     if (rooms.isEmpty()) {
                         Surface(
                             shape = VdaaCorners.medium,
-                            color = VdaaMidnightDeep,
-                            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
+                            color = VdaaSurfaceElevated,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("owned_rooms_empty_state")
@@ -879,7 +870,7 @@ fun OwnedRoomsAnalyticsSection(
                             } else 0L
                             Surface(
                                 shape = VdaaCorners.medium,
-                                color = VdaaMidnightDeep,
+                                color = VdaaSurfaceElevated,
                                 border = BorderStroke(
                                     1.dp,
                                     if (isLive) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.4f)
@@ -940,14 +931,14 @@ fun OwnedRoomsAnalyticsSection(
                                     OutlinedButton(
                                         onClick = { onInspectRoom(room) },
                                         shape = VdaaCorners.small,
-                                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+                                        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                                         modifier = Modifier.heightIn(min = 40.dp)
                                     ) {
                                         Text(
                                             text = "Stats",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = VdaaTeal,
+                                            color = VdaaAccent,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             softWrap = false

@@ -111,7 +111,7 @@ internal fun InlineMiniQuiz(
 
     Surface(
         shape = VdaaCorners.medium,
-        color = VdaaMidnightDeep,
+        color = VdaaSurfaceElevated,
         border = BorderStroke(
             1.dp,
             when {
@@ -166,7 +166,6 @@ internal fun InlineMiniQuiz(
                 Surface(
                     shape = VdaaCorners.medium,
                     color = bg,
-                    border = BorderStroke(1.dp, border),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(enabled = !answered) { selectedIdx = idx }
@@ -276,7 +275,7 @@ internal fun VocabWordCard(
             Surface(
                 shape = VdaaCorners.medium,
                 color = VdaaSurfaceElevated,
-                border = BorderStroke(0.6.dp, if (revealHindi) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.3f)),
+                border = BorderStroke(0.6.dp, if (revealHindi) VdaaAccent.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.3f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -290,7 +289,7 @@ internal fun VocabWordCard(
                         text = if (revealHindi) "हिन्दी: ${word.hindiMeaning}" else "हिन्दी: Hidden for active recall",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (revealHindi) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (revealHindi) VdaaTeal else VdaaTextMuted,
+                        color = if (revealHindi) VdaaAccent else VdaaTextMuted,
                         modifier = Modifier.weight(1f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -419,7 +418,7 @@ internal fun IntellectualTopicCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BadgePill(topic.topicCategory, VdaaTeal)
+                    BadgePill(topic.topicCategory, VdaaAccent)
                     BadgePill(topic.level.replaceFirstChar { it.uppercase() }, VdaaAccent)
                 }
                 if (isCompleted) BadgePill("Completed ✓", VdaaTeal)
@@ -440,12 +439,12 @@ internal fun IntellectualTopicCard(
                 Text(
                     text = "${topic.facts.size} facts · 360 MCQs / 36 tests",
                     style = MaterialTheme.typography.labelSmall,
-                    color = VdaaTeal,
+                    color = VdaaAccent,
                     modifier = Modifier.weight(1f)
                 )
                 Button(
                     onClick = onLearn,
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                     modifier = Modifier.testTag("learn_open_intel_${topic.id}")
                 ) {
                     Text("Learn", fontWeight = FontWeight.Bold)
@@ -534,7 +533,6 @@ internal fun PreviewHighlightCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onLearn)

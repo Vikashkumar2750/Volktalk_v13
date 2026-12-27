@@ -53,7 +53,6 @@ import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -76,7 +75,6 @@ fun ActivityPresenceBadge(
     Surface(
         color = dotColor.copy(alpha = 0.14f),
         shape = VdaaCorners.medium,
-        border = BorderStroke(1.dp, dotColor.copy(alpha = 0.45f)),
         modifier = modifier.testTag("activity_presence_badge")
     ) {
         Row(
@@ -121,14 +119,13 @@ fun ProfileTransparencyPills(
             online = profile.online
         )
         Surface(
-            color = VdaaTeal.copy(alpha = 0.14f),
+            color = VdaaAccent.copy(alpha = 0.14f),
             shape = VdaaCorners.medium,
-            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f))
         ) {
             Text(
                 text = vibe.badgeLabel,
                 style = MaterialTheme.typography.labelSmall,
-                color = VdaaTeal,
+                color = VdaaAccent,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
@@ -146,7 +143,6 @@ fun ProfileTransparencyPills(
             Surface(
                 color = pillColor.copy(alpha = 0.14f),
                 shape = VdaaCorners.medium,
-                border = BorderStroke(1.dp, pillColor.copy(alpha = 0.45f))
             ) {
                 Text(
                     text = tag,
@@ -171,7 +167,6 @@ fun VibeMeterCard(
     Surface(
         color = VdaaSurfaceElevated,
         shape = VdaaCorners.large,
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
         modifier = modifier
             .fillMaxWidth()
             .testTag("vibe_meter_card")
@@ -189,7 +184,7 @@ fun VibeMeterCard(
                     Icon(
                         imageVector = Icons.Rounded.Verified,
                         contentDescription = "Loyalty vs Flirt Vibe Meter",
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
@@ -303,7 +298,7 @@ fun OneBondManagerCard(
                             "💞 Exclusive Loyal Bond with $partnerName"
                         },
                         style = MaterialTheme.typography.titleSmall,
-                        color = if (isCoolingOff) VdaaGold else VdaaTeal,
+                        color = if (isCoolingOff) VdaaGold else VdaaAccent,
                         fontWeight = FontWeight.SemiBold
                     )
 
@@ -330,7 +325,7 @@ fun OneBondManagerCard(
                                     .height(48.dp)
                                     .testTag("cancel_bond_unlink_btn")
                             ) {
-                                Text("Keep Bond", color = VdaaTeal, maxLines = 1, softWrap = false)
+                                Text("Keep Bond", color = VdaaAccent, maxLines = 1, softWrap = false)
                             }
                             if (isPartnerMutual || remainingMs <= 0L) {
                                 Button(
@@ -390,7 +385,7 @@ fun OneBondManagerCard(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
                             onClick = { onAcceptBond(incomingPendingBond) },
-                            colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)

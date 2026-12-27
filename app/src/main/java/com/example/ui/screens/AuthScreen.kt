@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.data.auth.AuthManager
+import com.example.ui.theme.VdaaLiveOnInk
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.theme.VdaaAccent
@@ -75,7 +76,6 @@ import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -190,7 +190,7 @@ fun AuthScreen(
                             .align(Alignment.BottomStart)
                             .padding(22.dp)
                     ) {
-                        VdaaLiveBadge("LIVE AUDIO")
+                        VdaaLiveBadge("Live audio", VdaaLiveOnInk)
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "Your voice.\nYour people.",
@@ -200,7 +200,7 @@ fun AuthScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Live voice rooms & 1-to-1 calls.",
+                            text = "Live voice rooms and one-to-one calls.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = Color.White.copy(alpha = 0.82f),
                             maxLines = 1,
@@ -224,7 +224,7 @@ fun AuthScreen(
                     )
                     AuthFeaturePill(
                         icon = Icons.Rounded.PhoneInTalk,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         label = "1-to-1 Calls"
                     )
                     AuthFeaturePill(
@@ -246,7 +246,6 @@ fun AuthScreen(
                     Surface(
                         color = VdaaErrorContainer,
                         shape = VdaaCorners.medium,
-                        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.45f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
@@ -286,7 +285,7 @@ fun AuthScreen(
                         .fillMaxWidth()
                         .height(54.dp)
                         .testTag("google_sign_in_button"),
-                    shape = VdaaCorners.large,
+                    shape = VdaaCorners.pill,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
                         contentColor = VdaaOnAccent
@@ -353,7 +352,7 @@ fun AuthScreen(
                         .fillMaxWidth()
                         .height(50.dp)
                         .testTag("anonymous_sign_in_button"),
-                    shape = VdaaCorners.large,
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = VdaaSurface.copy(alpha = 0.65f),
@@ -397,7 +396,7 @@ fun AuthScreen(
                     Icon(
                         imageVector = Icons.Rounded.VerifiedUser,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -424,7 +423,6 @@ private fun AuthFeaturePill(
     Surface(
         color = VdaaSurface,
         shape = VdaaCorners.pill,
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),

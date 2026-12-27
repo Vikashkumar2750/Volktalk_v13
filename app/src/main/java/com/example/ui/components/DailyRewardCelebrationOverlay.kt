@@ -13,7 +13,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -312,7 +311,6 @@ fun DailyRewardCelebrationOverlay(
             Card(
                 shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.5.dp, VdaaGold.copy(alpha = 0.85f)),
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .widthIn(max = 380.dp)
@@ -362,7 +360,6 @@ fun DailyRewardCelebrationOverlay(
                     Surface(
                         color = VdaaGold.copy(alpha = 0.18f),
                         shape = VdaaCorners.pill,
-                        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.7f))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -396,7 +393,6 @@ fun DailyRewardCelebrationOverlay(
                     Surface(
                         color = VdaaSurfaceElevated,
                         shape = VdaaCorners.large,
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -472,7 +468,6 @@ fun DailyRewardCelebrationOverlay(
                         Surface(
                             color = VdaaAccent.copy(alpha = 0.2f),
                             shape = VdaaCorners.medium,
-                            border = BorderStroke(1.dp, VdaaAccent),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -517,7 +512,7 @@ fun DailyRewardCelebrationOverlay(
                             containerColor = VdaaGold,
                             contentColor = VdaaMidnightDeep
                         ),
-                        shape = VdaaCorners.medium,
+                        shape = VdaaCorners.pill,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)

@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,17 +51,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
-import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
@@ -71,7 +69,7 @@ fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
     LegalDocumentFullScreenDialog(
         title = "Privacy Policy",
         icon = Icons.Rounded.Policy,
-        iconTint = VdaaTeal,
+        iconTint = VdaaAccent,
         testTag = "privacy_policy_dialog",
         onDismiss = onDismiss
     ) {
@@ -258,9 +256,8 @@ fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
 
         LegalSectionHeading("Apache License, Version 2.0 (Full Text)")
         Surface(
-            color = VdaaMidnightDeep,
+            color = VdaaSurfaceElevated,
             shape = VdaaCorners.medium,
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -294,7 +291,6 @@ fun DeleteAccountDialog(
         Surface(
             color = VdaaErrorContainer,
             shape = VdaaCorners.large,
-            border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.65f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -330,7 +326,7 @@ fun DeleteAccountDialog(
             Text(
                 text = "Signed in as: $userEmail",
                 style = MaterialTheme.typography.labelMedium,
-                color = VdaaTeal
+                color = VdaaAccent
             )
         }
 
@@ -367,7 +363,7 @@ fun DeleteAccountDialog(
                 containerColor = VdaaError,
                 contentColor = VdaaOnError
             ),
-            shape = VdaaCorners.medium,
+            shape = VdaaCorners.pill,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
@@ -391,7 +387,7 @@ fun DeleteAccountDialog(
         OutlinedButton(
             onClick = onDismiss,
             enabled = !isDeleting,
-            shape = VdaaCorners.medium,
+            shape = VdaaCorners.pill,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
@@ -474,7 +470,7 @@ private fun LegalSectionHeading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        color = VdaaTeal,
+        color = VdaaAccent,
         fontWeight = FontWeight.Bold
     )
 }

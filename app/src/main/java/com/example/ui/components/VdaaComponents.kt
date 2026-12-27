@@ -75,7 +75,6 @@ import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -96,8 +95,7 @@ fun VdaaLiveBadge(
     )
     Surface(
         color = color.copy(alpha = 0.14f),
-        shape = VdaaCorners.pill,
-        border = BorderStroke(0.75.dp, color.copy(alpha = 0.36f))
+        shape = VdaaCorners.pill
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.5.dp),
@@ -428,7 +426,7 @@ fun RoomCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            color = VdaaTeal.copy(alpha = 0.12f),
+                            color = VdaaAccent.copy(alpha = 0.12f),
                             shape = VdaaCorners.pill
                         ) {
                             Row(
@@ -438,14 +436,14 @@ fun RoomCard(
                                 Icon(
                                     imageVector = Icons.Rounded.Mic,
                                     contentDescription = "Speakers",
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text(
                                     text = "${room.speakerCount}/10",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     softWrap = false

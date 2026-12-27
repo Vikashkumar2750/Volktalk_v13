@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,7 +72,6 @@ import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -128,7 +126,6 @@ fun NameSetupScreen(
             Surface(
                 color = VdaaAccent.copy(alpha = 0.14f),
                 shape = VdaaCorners.pill,
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.45f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -142,7 +139,7 @@ fun NameSetupScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "WELCOME TO VOKTALK",
+                        text = "Welcome to Voktalk",
                         style = MaterialTheme.typography.labelMedium,
                         color = VdaaAccent,
                         fontWeight = FontWeight.Bold
@@ -153,7 +150,7 @@ fun NameSetupScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Set Up Your Name",
+                text = "What should people call you?",
                 style = MaterialTheme.typography.headlineMedium,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.Bold,
@@ -173,7 +170,6 @@ fun NameSetupScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f))
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
@@ -183,7 +179,6 @@ fun NameSetupScreen(
                     Surface(
                         color = VdaaSurfaceElevated,
                         shape = VdaaCorners.large,
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -194,8 +189,7 @@ fun NameSetupScreen(
                                 name = previewName,
                                 colorSeed = selectedColor.toInt(),
                                 size = 54.dp,
-                                isSpeaking = true,
-                                audioLevel = 0.55f
+                                isSpeaking = false
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
@@ -206,12 +200,12 @@ fun NameSetupScreen(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "@${username.trim().ifBlank { "voktalk_user" }} • Level ${profile.level}",
+                                    text = "@${username.trim().ifBlank { "voktalk_user" }}, level ${profile.level}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = VdaaTeal
+                                    color = VdaaTextSecondary
                                 )
                                 Text(
-                                    text = "Daily Login EXP unlocks Level 30 in 30 days",
+                                    text = "Log in daily to reach level 30 in 30 days",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaGold
                                 )
@@ -226,7 +220,7 @@ fun NameSetupScreen(
                             displayName = it.take(50)
                             localError = null
                         },
-                        label = { Text("Your Name (Required)") },
+                        label = { Text("Your name") },
                         placeholder = { Text("e.g. Aarav, Priya, DJ Nova") },
                         leadingIcon = {
                             Icon(
@@ -244,7 +238,7 @@ fun NameSetupScreen(
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it.replace(" ", "").take(30) },
-                        label = { Text("Handle / Alias (Optional)") },
+                        label = { Text("Handle (optional)") },
                         placeholder = { Text("e.g. Voktalk_12345") },
                         leadingIcon = {
                             Icon(
@@ -261,7 +255,7 @@ fun NameSetupScreen(
                     // Avatar Color Swatches
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "Choose Avatar Glow Color",
+                            text = "Avatar colour",
                             style = MaterialTheme.typography.labelLarge,
                             color = VdaaTextSecondary
                         )
@@ -313,19 +307,19 @@ fun NameSetupScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Shield,
                                 contentDescription = null,
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Show Anonymous Handle Instead",
+                                    text = "Show my handle instead of my name",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = VdaaTextPrimary,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "Keep OFF to show your entered name in rooms & chats.",
+                                    text = "People in rooms and chats see only your handle.",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextMuted
                                 )
@@ -343,7 +337,6 @@ fun NameSetupScreen(
                         Surface(
                             color = VdaaErrorContainer,
                             shape = VdaaCorners.medium,
-                            border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.5f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -369,8 +362,8 @@ fun NameSetupScreen(
                             .fillMaxWidth()
                             .height(54.dp)
                             .testTag("onboarding_continue_btn"),
-                        shape = VdaaCorners.large,
-                        colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent)
+                        shape = VdaaCorners.pill,
+                        colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent)
                     ) {
                         if (isSaving) {
                             CircularProgressIndicator(
@@ -379,10 +372,10 @@ fun NameSetupScreen(
                                 color = VdaaOnAccent
                             )
                             Spacer(modifier = Modifier.width(10.dp))
-                            Text("Saving Profile...", fontWeight = FontWeight.Bold)
+                            Text("Saving...", fontWeight = FontWeight.Bold)
                         } else {
                             Text(
-                                text = "Continue to Voktalk",
+                                text = "Continue",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )

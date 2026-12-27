@@ -65,7 +65,6 @@ import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -131,7 +130,7 @@ fun FollowersFollowingDialog(
             ) {
                 Surface(
                     color = VdaaSurface,
-                    tonalElevation = 1.dp,
+                    tonalElevation = 0.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -237,7 +236,6 @@ fun FollowersFollowingDialog(
                         Surface(
                             color = VdaaSurfaceElevated,
                             shape = VdaaCorners.medium,
-                            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp)
@@ -392,7 +390,6 @@ fun FollowersFollowingDialog(
                                 Surface(
                                     color = VdaaSurface,
                                     shape = VdaaCorners.large,
-                                    border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.4f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
@@ -430,7 +427,7 @@ fun FollowersFollowingDialog(
                                                     },
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = when {
-                                                        iAmFollowing && followsMe -> VdaaTeal
+                                                        iAmFollowing && followsMe -> VdaaAccent
                                                         iAmFollowing -> VdaaTextSecondary
                                                         else -> VdaaTextMuted
                                                     },
@@ -444,7 +441,7 @@ fun FollowersFollowingDialog(
                                             OutlinedButton(
                                                 onClick = { onUnfollow(friendship.id, peerName) },
                                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
-                                                shape = VdaaCorners.medium,
+                                                shape = VdaaCorners.pill,
                                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .minimumInteractiveComponentSize()
@@ -466,7 +463,7 @@ fun FollowersFollowingDialog(
                                                     containerColor = VdaaAccent,
                                                     contentColor = VdaaOnAccent
                                                 ),
-                                                shape = VdaaCorners.medium,
+                                                shape = VdaaCorners.pill,
                                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .minimumInteractiveComponentSize()

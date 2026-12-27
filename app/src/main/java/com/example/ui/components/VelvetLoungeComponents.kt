@@ -126,7 +126,6 @@ fun MidnightMysteryBanner(
     Surface(
         color = if (status.isLiveNow) VdaaAfterHoursRed.copy(alpha = 0.28f) else VdaaSurfaceElevated,
         shape = VdaaCorners.medium,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
         modifier = modifier
             .fillMaxWidth()
             .testTag("midnight_mystery_banner")
@@ -267,7 +266,6 @@ fun ChemistryHeartbeatCard(
                     Surface(
                         color = VdaaAccent.copy(alpha = 0.18f),
                         shape = VdaaCorners.medium,
-                        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                         modifier = Modifier
                             .height(48.dp)
                             .clip(VdaaCorners.medium)
@@ -329,7 +327,6 @@ fun VelvetLoungeControlsBar(
             Surface(
                 color = VdaaAccent.copy(alpha = 0.16f),
                 shape = VdaaCorners.medium,
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                 modifier = Modifier
                     .height(48.dp)
                     .clip(VdaaCorners.medium)
@@ -361,7 +358,6 @@ fun VelvetLoungeControlsBar(
             Surface(
                 color = sofaColor.copy(alpha = 0.22f),
                 shape = VdaaCorners.medium,
-                border = BorderStroke(1.dp, sofaColor.copy(alpha = 0.65f)),
                 modifier = Modifier
                     .height(48.dp)
                     .clip(VdaaCorners.medium)
@@ -393,7 +389,6 @@ fun VelvetLoungeControlsBar(
             Surface(
                 color = VdaaSurfaceElevated,
                 shape = VdaaCorners.medium,
-                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                 modifier = Modifier
                     .height(48.dp)
                     .clip(VdaaCorners.medium)
@@ -407,14 +402,14 @@ fun VelvetLoungeControlsBar(
                     Icon(
                         imageVector = Icons.Rounded.TheaterComedy,
                         contentDescription = "Roleplay prompt generator",
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Roleplay",
                         style = MaterialTheme.typography.labelMedium,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
@@ -495,9 +490,8 @@ fun VelvetLoungeControlsBar(
 
         if (room.roleplayPromptText.isNotBlank()) {
             Surface(
-                color = VdaaTeal.copy(alpha = 0.12f),
+                color = VdaaAccent.copy(alpha = 0.12f),
                 shape = VdaaCorners.medium,
-                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("velvet_roleplay_banner")
@@ -510,7 +504,7 @@ fun VelvetLoungeControlsBar(
                     Icon(
                         imageVector = Icons.Rounded.TheaterComedy,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
@@ -689,7 +683,7 @@ fun VelvetMoodAndSofaDialog(
                 Text(
                     text = "Sofa Color & Finish",
                     style = MaterialTheme.typography.labelLarge,
-                    color = VdaaTeal,
+                    color = VdaaAccent,
                     fontWeight = FontWeight.SemiBold
                 )
                 FlowRow(
@@ -721,7 +715,7 @@ fun VelvetMoodAndSofaDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.height(48.dp)) {
-                Text("Done", color = VdaaTeal, maxLines = 1, softWrap = false)
+                Text("Done", color = VdaaAccent, maxLines = 1, softWrap = false)
             }
         }
     )
@@ -812,7 +806,7 @@ fun BondShieldOverrideDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.height(48.dp)) {
-                Text("Keep Protected", color = VdaaTeal, maxLines = 1, softWrap = false)
+                Text("Keep Protected", color = VdaaAccent, maxLines = 1, softWrap = false)
             }
         }
     )
@@ -864,7 +858,6 @@ fun ChemistryFireworksOverlay(
         Surface(
             color = VdaaMidnight.copy(alpha = 0.92f),
             shape = VdaaCorners.extraLarge,
-            border = BorderStroke(1.5.dp, VdaaGold)
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

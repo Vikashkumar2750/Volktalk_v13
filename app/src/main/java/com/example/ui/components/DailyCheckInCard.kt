@@ -200,7 +200,7 @@ fun DailyCheckInCard(
             // Claim CTA or Claimed Today Status
             if (claimedToday) {
                 Surface(
-                    color = VdaaTeal.copy(alpha = 0.12f),
+                    color = VdaaAccent.copy(alpha = 0.12f),
                     shape = VdaaCorners.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -215,7 +215,7 @@ fun DailyCheckInCard(
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -232,7 +232,7 @@ fun DailyCheckInCard(
                         Text(
                             text = "Next: +${tomorrowReward.totalXp} XP · +${tomorrowReward.totalCoins}c",
                             style = MaterialTheme.typography.labelSmall,
-                            color = VdaaTeal,
+                            color = VdaaAccent,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -246,7 +246,7 @@ fun DailyCheckInCard(
                         .fillMaxWidth()
                         .height(46.dp)
                         .testTag("daily_checkin_claim_btn"),
-                    shape = VdaaCorners.medium,
+                    shape = VdaaCorners.pill,
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaGold,

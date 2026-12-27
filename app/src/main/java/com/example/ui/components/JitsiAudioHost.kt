@@ -54,10 +54,11 @@ import com.example.data.jitsi.JitsiConferenceBridge
 import com.example.data.jitsi.JitsiMeetViewListener
 import com.example.data.jitsi.JitsiServerConfig
 import com.example.data.jitsi.JitsiSessionPhase
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
@@ -298,7 +299,7 @@ fun JitsiEndpointDialog(
         confirmButton = {
             Button(
                 onClick = { onSave(serverUrl, jwtToken, tokenEndpointUrl) },
-                colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep)
+                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent)
             ) { Text("Save") }
         },
         dismissButton = {

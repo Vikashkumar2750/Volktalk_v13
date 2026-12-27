@@ -410,9 +410,9 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("cancel_random_match_btn").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("DIRECT VOICE CALL", substring = true).performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Accept Call").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("CONNECTED · 01:05").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Friend call", substring = true).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Accept").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Connected · 01:05").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Voice audio live").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("end_random_call_button").performScrollTo().performClick()
 
@@ -452,7 +452,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("incoming_call_banner").assertIsDisplayed()
-        composeTestRule.onNodeWithText("INCOMING VOICE CALL · 30s").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Incoming call · 30s").assertIsDisplayed()
         composeTestRule.onNodeWithText("Aarav").assertIsDisplayed()
         composeTestRule.onNodeWithTag("incoming_call_accept_btn").performClick()
         composeTestRule.onNodeWithTag("incoming_call_decline_btn").performClick()
@@ -518,7 +518,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Ringing Meera...").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Cancel Call").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Cancel call").performScrollTo().performClick()
         composeTestRule.onNodeWithText("ICE connection interrupted").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("reconnect_jitsi_call_btn").performScrollTo().performClick()
 
@@ -736,6 +736,7 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("call_friend_u2").performClick()
         composeTestRule.onNodeWithTag("message_friend_u2").performClick()
+        composeTestRule.onNodeWithTag("friend_more_u2").performClick()
         composeTestRule.onNodeWithTag("unfriend_btn_u2").performClick()
         composeTestRule.waitForIdle()
 
@@ -899,7 +900,7 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("MATCH FOUND · 18s").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Match found").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("pending_match_countdown").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Expires in 18s").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_deafen_toggle").performScrollTo().performClick()

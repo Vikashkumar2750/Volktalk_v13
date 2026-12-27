@@ -398,12 +398,12 @@ private fun AdminBulkImportTab(
 
         state.lastBulkResult?.let { result ->
             item {
-                Surface(shape = VdaaCorners.medium, color = VdaaTeal.copy(alpha = 0.14f)) {
+                Surface(shape = VdaaCorners.medium, color = VdaaAccent.copy(alpha = 0.14f)) {
                     Text(
                         text = "Last Import: ${result.successfulRecords}/${result.totalRecords} saved · ${result.duplicateRecords} duplicates · ${result.failedRecords} failed.",
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodySmall,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.Bold
                     )
                 }

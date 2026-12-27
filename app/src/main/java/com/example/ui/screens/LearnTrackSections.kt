@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -102,16 +99,10 @@ internal fun VocabLibrarySection(
             Card(
                 shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f))
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(VdaaAccent.copy(alpha = 0.16f), VdaaTeal.copy(alpha = 0.08f))
-                            )
-                        )
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -240,7 +231,7 @@ internal fun SynAntSection(
                 description = "Open the collapsed teacher guide on tone, context, and part-of-speech matching, then practice $synQCount option-type synonym questions.",
                 completed = synDone,
                 total = synTests.size,
-                accent = VdaaTeal,
+                accent = VdaaAccent,
                 testTag = "learn_open_synonyms_track_btn",
                 onLearn = { viewModel.openLearnDetail(LearnDetailTarget.SynonymsTrack) }
             )
@@ -272,13 +263,13 @@ internal fun TestsAndProgressSection(
                 state.library.grammarLessons.firstOrNull() ?: com.example.data.learn.LearnGrammarLesson(topic = "Grammar Academy")
             )),
             Triple("vocab", "Vocabulary Tests", VdaaAccent to LearnDetailTarget.VocabTrack),
-            Triple("gk", "Intellectual Tests", VdaaTeal to LearnDetailTarget.IntellectualEssay(
+            Triple("gk", "Intellectual Tests", VdaaAccent to LearnDetailTarget.IntellectualEssay(
                 state.library.intellectualTopics.firstOrNull() ?: com.example.data.learn.LearnIntellectualTopic(title = "Intellectual Wisdom")
             )),
             Triple("sanatan", "Sanatan Wisdom Tests", VdaaGold to LearnDetailTarget.SanatanStudy(
                 state.library.sanatanLessons.firstOrNull() ?: com.example.data.learn.LearnSanatanLesson(title = "Sanatan Wisdom")
             )),
-            Triple("synonyms", "Synonyms Tests", VdaaTeal to LearnDetailTarget.SynonymsTrack),
+            Triple("synonyms", "Synonyms Tests", VdaaAccent to LearnDetailTarget.SynonymsTrack),
             Triple("antonyms", "Antonyms Tests", VdaaGold to LearnDetailTarget.AntonymsTrack)
         ).map { (cat, label, pair) ->
             val defs = LearnDistributionEngine.buildCategoryTests(cat, state.library.questions)
@@ -302,21 +293,21 @@ internal fun TestsAndProgressSection(
                     Text("Auto-Tracked Learning Progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill("Words", "${state.profile.learnedWordIds.size}", VdaaAccent, Modifier.weight(1f))
-                        LearnMetricPill("Grammar", "${state.profile.completedGrammarIds.size}", VdaaTeal, Modifier.weight(1f))
+                        LearnMetricPill("Grammar", "${state.profile.completedGrammarIds.size}", VdaaAccent, Modifier.weight(1f))
                         LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaGold, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill(
                             "Study Time",
                             LearnQuestionTiming.formatDuration(state.profile.totalStudySeconds.toInt()),
-                            VdaaTeal,
+                            VdaaAccent,
                             Modifier.weight(1f)
                         )
                         LearnMetricPill("Accuracy", "${state.profile.overallAccuracyPercent}%", VdaaGold, Modifier.weight(1f))
                         LearnMetricPill("Qs Answered", "${state.profile.totalQuestionsAnswered}", VdaaAccent, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LearnMetricPill("Intellectual", "${state.profile.completedIntellectualIds.size}", VdaaTeal, Modifier.weight(1f))
+                        LearnMetricPill("Intellectual", "${state.profile.completedIntellectualIds.size}", VdaaAccent, Modifier.weight(1f))
                         LearnMetricPill("Sanatan", "${state.profile.completedSanatanIds.size}", VdaaGold, Modifier.weight(1f))
                         LearnMetricPill("Avg Score", "${state.profile.averageScorePercent}%", VdaaAccent, Modifier.weight(1f))
                     }
@@ -324,9 +315,9 @@ internal fun TestsAndProgressSection(
                     val catRows = listOf(
                         Triple("vocab", "Vocabulary", VdaaAccent),
                         Triple("grammar", "Grammar", VdaaAccent),
-                        Triple("gk", "Intellectual (हिन्दी)", VdaaTeal),
+                        Triple("gk", "Intellectual (हिन्दी)", VdaaAccent),
                         Triple("sanatan", "Sanatan (हिन्दी)", VdaaGold),
-                        Triple("synonyms", "Synonyms (हिन्दी)", VdaaTeal),
+                        Triple("synonyms", "Synonyms (हिन्दी)", VdaaAccent),
                         Triple("antonyms", "Antonyms (हिन्दी)", VdaaGold)
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -388,7 +379,6 @@ internal fun TestsAndProgressSection(
             Card(
                 shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.3f))
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -475,7 +465,6 @@ private fun TrackHeroCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onLearn)
@@ -531,7 +520,7 @@ internal fun LearnMetricPill(label: String, value: String, color: Color, modifie
     Surface(
         modifier = modifier,
         shape = VdaaCorners.medium,
-        color = color.copy(alpha = 0.14f)
+        color = VdaaSurfaceElevated
     ) {
         Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)

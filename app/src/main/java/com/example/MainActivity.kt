@@ -120,6 +120,7 @@ import com.example.data.repository.RoomRepository
 import com.example.data.repository.SocialMatchRepository
 import com.example.data.security.DeviceIntegrityGuard
 import com.example.data.theme.ThemePreferencesStore
+import com.example.ui.theme.VdaaAccent
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.FloatingMiniRoomBar
 import com.example.ui.components.PassThroughJitsiContainer
@@ -2206,7 +2207,6 @@ internal fun IncomingCallBanner(
     Surface(
         color = VdaaSurfaceElevated,
         shape = VdaaCorners.large,
-        border = BorderStroke(1.dp, VdaaGold),
         shadowElevation = 8.dp,
         modifier = modifier
             .fillMaxWidth()
@@ -2223,8 +2223,8 @@ internal fun IncomingCallBanner(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         VdaaLiveBadge(
-                            label = if (isDirectCall) "INCOMING VOICE CALL · ${secondsLeft}s" else "RANDOM MATCH · ${secondsLeft}s",
-                            color = VdaaGold
+                            label = if (isDirectCall) "Incoming call · ${secondsLeft}s" else "Random match · ${secondsLeft}s",
+                            color = VdaaAccent
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
@@ -2302,7 +2302,6 @@ internal fun IncomingFriendMessageBanner(
     Surface(
         color = VdaaSurfaceElevated,
         shape = VdaaCorners.large,
-        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.75f)),
         shadowElevation = 8.dp,
         modifier = modifier
             .fillMaxWidth()
@@ -2334,7 +2333,7 @@ internal fun IncomingFriendMessageBanner(
                     Text(
                         text = "MESSAGE",
                         style = MaterialTheme.typography.labelSmall,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )

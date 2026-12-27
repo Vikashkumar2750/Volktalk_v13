@@ -106,7 +106,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -168,6 +167,8 @@ import com.example.data.model.PrivateMessage
 import com.example.data.model.TypingStatus
 import com.example.data.model.UserProfile
 import com.example.data.model.VoiceRoom
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import com.example.ui.components.AnimatedGifMedia
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.InboxFriendProfileScreen
@@ -186,7 +187,6 @@ import com.example.ui.components.VdaaFeedSkeletonList
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaStudioCard
 import com.example.ui.components.WaitingForPeerSharedTvPanel
-import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaCorners
@@ -202,7 +202,6 @@ import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -432,7 +431,7 @@ fun SocialInboxScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Chats, friends & requests",
+                            text = "Chats, friends and requests",
                             style = MaterialTheme.typography.bodySmall,
                             color = VdaaTextSecondary,
                             maxLines = 1,
@@ -446,9 +445,9 @@ fun SocialInboxScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 val tabs = listOf(
-                    "Inbox (${conversations.size})" to "social_tab_inbox",
+                    "Chats" to "social_tab_inbox",
                     "Friends" to "social_tab_friends",
-                    "Requests (${incomingPending.size})" to "social_tab_requests",
+                    (if (incomingPending.isEmpty()) "Requests" else "Requests (${incomingPending.size})") to "social_tab_requests",
                     "Blocked" to "social_tab_blocked"
                 )
                 LazyRow(
@@ -480,7 +479,7 @@ fun SocialInboxScreen(
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = selected,
-                                borderColor = VdaaOutline.copy(alpha = 0.50f),
+                                borderColor = Color.Transparent,
                                 selectedBorderColor = Color.Transparent
                             ),
                             modifier = Modifier.testTag(tag)
@@ -507,7 +506,7 @@ fun SocialInboxScreen(
                                         onAction = { selectedTab = 1 }
                                     )
                                 } else {
-                                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    LazyColumn {
                                         items(conversations, key = { it.id }) { conv ->
                                             val isFirst = conv.participantIds.firstOrNull() == currentUserId
                                             val otherId = conv.participantIds.firstOrNull { it != currentUserId }.orEmpty()
@@ -519,24 +518,20 @@ fun SocialInboxScreen(
                                             val isOtherOnline = otherProfile?.isCurrentlyOnline() == true
                                             val isBlockedThread = conv.blockedByUid.isNotBlank()
                                             val isSelected = currentConversation?.id == conv.id
-                                            VdaaStudioCard(
-                                                containerColor = if (hasUnread || isSelected) VdaaSurfaceElevated else VdaaSurface,
-                                                accentBorder = when {
-                                                    isSelected -> VdaaAccent.copy(alpha = 0.72f)
-                                                    hasUnread -> VdaaTeal.copy(alpha = 0.65f)
-                                                    else -> null
-                                                },
+                                            Surface(
+                                                onClick = { viewModel.selectConversation(conv.id) },
+                                                color = if (isSelected) VdaaSurfaceElevated else Color.Transparent,
+                                                shape = VdaaCorners.large,
                                                 modifier = Modifier
                                                     .fillMaxWidth()
-                                                    .clickable { viewModel.selectConversation(conv.id) }
                                                     .testTag("conversation_card_${conv.id}")
                                             ) {
                                                 Row(
-                                                    modifier = Modifier.padding(14.dp),
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Box {
-                                                        AvatarBubble(name = otherName, size = 44.dp)
+                                                        AvatarBubble(name = otherName, size = 52.dp)
                                                         if (isOtherOnline) {
                                                             Box(
                                                                 modifier = Modifier
@@ -544,7 +539,7 @@ fun SocialInboxScreen(
                                                                     .size(12.dp)
                                                                     .clip(CircleShape)
                                                                     .background(VdaaGreen)
-                                                                    .border(2.dp, VdaaSurface, CircleShape)
+                                                                    .border(2.dp, VdaaMidnight, CircleShape)
                                                                     .testTag("conversation_online_dot_$otherId")
                                                             )
                                                         }
@@ -564,29 +559,13 @@ fun SocialInboxScreen(
                                                                 overflow = TextOverflow.Ellipsis,
                                                                 modifier = Modifier.weight(1f, fill = false)
                                                             )
-                                                            if (isOtherOnline) {
-                                                                Text(
-                                                                    text = "Online",
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    color = VdaaGreen,
-                                                                    fontWeight = FontWeight.Bold,
-                                                                    maxLines = 1
-                                                                )
-                                                            } else if (isBlockedThread) {
+                                                            if (isBlockedThread) {
                                                                 Text(
                                                                     text = "Blocked",
                                                                     style = MaterialTheme.typography.labelSmall,
                                                                     color = VdaaError,
                                                                     fontWeight = FontWeight.SemiBold,
                                                                     maxLines = 1
-                                                                )
-                                                            }
-                                                            if (hasUnread) {
-                                                                Box(
-                                                                    modifier = Modifier
-                                                                        .size(8.dp)
-                                                                        .background(VdaaTeal, CircleShape)
-                                                                        .testTag("conversation_unread_${conv.id}")
                                                                 )
                                                             }
                                                         }
@@ -614,11 +593,15 @@ fun SocialInboxScreen(
                                                             )
                                                         }
                                                     }
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.ChatBubbleOutline,
-                                                        contentDescription = null,
-                                                        tint = if (hasUnread) VdaaGold else VdaaTeal
-                                                    )
+                                                    if (hasUnread) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .padding(start = 10.dp)
+                                                                .size(10.dp)
+                                                                .background(VdaaAccent, CircleShape)
+                                                                .testTag("conversation_unread_${conv.id}")
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
@@ -648,7 +631,7 @@ fun SocialInboxScreen(
                                         onAction = { selectedTab = 2 }
                                     )
                                 } else {
-                                    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    LazyColumn {
                                         items(visibleFriends, key = { it.id }) { friend ->
                                             val otherId = if (friend.user1Id == currentUserId) friend.user2Id else friend.user1Id
                                             val otherName = if (friend.user1Id == currentUserId) friend.user2Name else friend.user1Name
@@ -709,7 +692,7 @@ fun SocialInboxScreen(
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
                                                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                                        AvatarBubble(name = otherName, size = 38.dp)
+                                                        AvatarBubble(name = otherName, size = 44.dp)
                                                         Spacer(modifier = Modifier.width(10.dp))
                                                         Column {
                                                             Text(
@@ -720,10 +703,10 @@ fun SocialInboxScreen(
                                                                 overflow = TextOverflow.Ellipsis
                                                             )
                                                             Text(
-                                                                text = "${if (isIncoming) "Follow back / Accept" else "Following"} · ${req.source.replace('_', ' ')} · ${req.status}",
+                                                                text = requestSummary(isIncoming, req.source, req.status),
                                                                 style = MaterialTheme.typography.labelSmall,
                                                                 color = VdaaTextSecondary,
-                                                                maxLines = 1,
+                                                                maxLines = 2,
                                                                 overflow = TextOverflow.Ellipsis
                                                             )
                                                         }
@@ -736,7 +719,7 @@ fun SocialInboxScreen(
                                                                     .minimumInteractiveComponentSize()
                                                                     .testTag("decline_request_${req.id}")
                                                             ) {
-                                                                Icon(Icons.Rounded.Close, contentDescription = "Decline", tint = VdaaError)
+                                                                Icon(Icons.Rounded.Close, contentDescription = "Decline", tint = VdaaTextSecondary)
                                                             }
                                                             TextButton(
                                                                 onClick = { viewModel.respondToRequest(req, true) },
@@ -744,7 +727,7 @@ fun SocialInboxScreen(
                                                                     .minimumInteractiveComponentSize()
                                                                     .testTag("accept_request_${req.id}")
                                                             ) {
-                                                                Text("Follow back", color = VdaaTeal, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                                                                Text("Accept", color = VdaaAccent, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                                                             }
                                                         }
                                                     }
@@ -783,7 +766,7 @@ fun SocialInboxScreen(
                                                 onClick = { viewModel.unblockUser(block.blockedUserId) },
                                                 modifier = Modifier.minimumInteractiveComponentSize()
                                             ) {
-                                                Text("Unblock", color = VdaaTeal)
+                                                Text("Unblock", color = VdaaAccent)
                                             }
                                         }
                                     }
@@ -879,7 +862,7 @@ fun SocialInboxScreen(
                                 icon = Icons.Rounded.ChatBubbleOutline,
                                 title = "Select a conversation",
                                 subtitle = "Pick a friend or chat thread on the left to message privately, send voice notes, or launch Shared TV.",
-                                accentColor = VdaaTeal,
+                                accentColor = VdaaAccent,
                                 modifier = Modifier.widthIn(max = 420.dp)
                             )
                         }
@@ -980,142 +963,112 @@ internal fun FriendRowCard(
     onRequestUnfriend: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDark = LocalVdaaDarkTheme.current
-    val onTeal = if (isDark) VdaaMidnightDeep else Color.White
-
-    VdaaStudioCard(
+    var showMenu by remember { mutableStateOf(false) }
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .testTag("friend_row_$otherId")
+            .testTag("friend_row_$otherId"),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onMessage)
-                    .padding(horizontal = 14.dp, vertical = 12.dp)
-                    .testTag("friend_profile_$otherId")
-            ) {
-                Box {
-                    AvatarBubble(name = otherName, size = 44.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .weight(1f)
+                .clip(VdaaCorners.large)
+                .clickable(onClick = onMessage)
+                .padding(horizontal = 6.dp, vertical = 10.dp)
+                .testTag("friend_profile_$otherId")
+        ) {
+            Box {
+                AvatarBubble(name = otherName, size = 52.dp)
+                if (isOnline) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .size(12.dp)
+                            .size(14.dp)
                             .clip(CircleShape)
-                            .background(if (isOnline) VdaaGreen else VdaaTextMuted.copy(alpha = 0.55f))
-                            .border(2.dp, VdaaSurface, CircleShape)
+                            .background(VdaaGreen)
+                            .border(2.dp, VdaaMidnight, CircleShape)
                             .testTag("friend_online_dot_$otherId")
                     )
                 }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = otherName,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = VdaaTextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = presenceText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isOnline) VdaaGreen else VdaaTextMuted,
-                        fontWeight = if (isOnline) FontWeight.SemiBold else FontWeight.Normal,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                if (isOnline) {
-                    Surface(
-                        color = VdaaGreen.copy(alpha = 0.14f),
-                        shape = VdaaCorners.pill,
-                        border = BorderStroke(0.75.dp, VdaaGreen.copy(alpha = 0.45f))
-                    ) {
-                        Text(
-                            text = "Online",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = VdaaGreen,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
-                    }
-                }
             }
-            HorizontalDivider(
-                thickness = 0.75.dp,
-                color = VdaaOutline.copy(alpha = 0.25f)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
-                    onClick = onMessage,
-                    shape = VdaaCorners.medium,
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = onTeal),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(42.dp)
-                        .minimumInteractiveComponentSize()
-                        .testTag("message_friend_$otherId")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ChatBubbleOutline,
-                        contentDescription = null,
-                        modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Chat", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-                }
-                IconButton(
-                    onClick = onCall,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .minimumInteractiveComponentSize()
-                        .testTag("call_friend_$otherId")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PhoneInTalk,
-                        contentDescription = "Voice call $otherName",
-                        tint = VdaaTeal
-                    )
-                }
-                IconButton(
-                    onClick = onInspectProfile,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .minimumInteractiveComponentSize()
-                        .testTag("friend_profile_info_$otherId")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = "Profile & safety for $otherName",
-                        tint = VdaaTextSecondary,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                IconButton(
-                    onClick = onRequestUnfriend,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .minimumInteractiveComponentSize()
-                        .testTag("unfriend_btn_$otherId")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PersonRemove,
-                        contentDescription = "Unfollow $otherName",
-                        tint = VdaaError
-                    )
-                }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = otherName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = VdaaTextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = presenceText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (isOnline) VdaaGreen else VdaaTextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
+        IconButton(onClick = onCall, modifier = Modifier.testTag("call_friend_$otherId")) {
+            Icon(
+                imageVector = Icons.Rounded.PhoneInTalk,
+                contentDescription = "Voice call $otherName",
+                tint = VdaaTextPrimary
+            )
+        }
+        IconButton(onClick = onMessage, modifier = Modifier.testTag("message_friend_$otherId")) {
+            Icon(
+                imageVector = Icons.Rounded.ChatBubbleOutline,
+                contentDescription = "Chat with $otherName",
+                tint = VdaaAccent
+            )
+        }
+        Box {
+            IconButton(onClick = { showMenu = true }, modifier = Modifier.testTag("friend_more_$otherId")) {
+                Icon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = "More options for $otherName",
+                    tint = VdaaTextSecondary
+                )
+            }
+            DropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { showMenu = false },
+                containerColor = VdaaSurfaceElevated
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Profile and safety", color = VdaaTextPrimary) },
+                    leadingIcon = { Icon(Icons.Rounded.Shield, contentDescription = null, tint = VdaaTextSecondary) },
+                    onClick = {
+                        showMenu = false
+                        onInspectProfile()
+                    },
+                    modifier = Modifier.testTag("friend_profile_info_$otherId")
+                )
+                DropdownMenuItem(
+                    text = { Text("Unfollow", color = VdaaError) },
+                    leadingIcon = { Icon(Icons.Rounded.PersonRemove, contentDescription = null, tint = VdaaError) },
+                    onClick = {
+                        showMenu = false
+                        onRequestUnfriend()
+                    },
+                    modifier = Modifier.testTag("unfriend_btn_$otherId")
+                )
+            }
+        }
+    }
+}
+
+private fun requestSummary(isIncoming: Boolean, source: String, status: String): String {
+    val from = source.replace('_', ' ').trim()
+    val met = if (from.isEmpty()) "" else ", from $from"
+    return when {
+        status != "pending" -> status.replace('_', ' ').replaceFirstChar { it.uppercase() } + met
+        isIncoming -> "Wants to be friends$met"
+        else -> "Request sent$met"
     }
 }
 
@@ -1130,7 +1083,7 @@ private fun EmptySocialState(
         icon = Icons.Rounded.Group,
         title = title,
         subtitle = subtitle,
-        accentColor = VdaaGold,
+        accentColor = VdaaAccent,
         actionLabel = actionLabel,
         onAction = onAction
     )
@@ -1575,7 +1528,7 @@ internal fun PrivateChatThreadView(
                             val tvIconTint = when {
                                 isCoBrowseAccepted -> VdaaGreen
                                 isCoBrowseIncoming || isCoBrowseWaiting -> VdaaGold
-                                else -> VdaaTeal
+                                else -> VdaaTextPrimary
                             }
                             IconButton(
                                 onClick = {
@@ -1611,13 +1564,13 @@ internal fun PrivateChatThreadView(
                             }
                         }
                         IconButton(onClick = onStartCall, modifier = Modifier.testTag("private_chat_call_btn")) {
-                            Icon(Icons.Rounded.PhoneInTalk, contentDescription = "Voice call $otherName", tint = VdaaTeal)
+                            Icon(Icons.Rounded.PhoneInTalk, contentDescription = "Voice call $otherName", tint = VdaaTextPrimary)
                         }
                         IconButton(
                             onClick = { onOpenUserProfile(true) },
                             modifier = Modifier.testTag("private_chat_report_btn")
                         ) {
-                            Icon(Icons.Rounded.Flag, contentDescription = "Report $otherName", tint = VdaaError)
+                            Icon(Icons.Rounded.Flag, contentDescription = "Report $otherName", tint = VdaaTextSecondary)
                         }
                     }
                 }
@@ -1668,7 +1621,6 @@ internal fun PrivateChatThreadView(
                 isGifIncoming -> {
                     Surface(
                         color = VdaaGold.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.6f)),
                         shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1710,11 +1662,11 @@ internal fun PrivateChatThreadView(
                             Button(
                                 onClick = { onRespondGifApproval(true) },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = VdaaTeal,
-                                    contentColor = VdaaMidnightDeep
+                                    containerColor = VdaaAccent,
+                                    contentColor = VdaaOnAccent
                                 ),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                shape = VdaaCorners.medium,
+                                shape = VdaaCorners.pill,
                                 modifier = Modifier.testTag("gif_approve_btn")
                             ) {
                                 Text("Approve", fontWeight = FontWeight.Bold)
@@ -1725,7 +1677,6 @@ internal fun PrivateChatThreadView(
                 isGifWaiting -> {
                     Surface(
                         color = VdaaSurfaceElevated,
-                        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
                         shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1818,7 +1769,6 @@ internal fun PrivateChatThreadView(
                                 Surface(
                                     color = VdaaGold.copy(alpha = 0.14f),
                                     shape = VdaaCorners.pill,
-                                    border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
                                     modifier = Modifier.testTag("screenshot_alert_pill_${msg.id}")
                                 ) {
                                     Row(
@@ -1861,7 +1811,6 @@ internal fun PrivateChatThreadView(
                                 Surface(
                                     color = VdaaSurfaceElevated,
                                     shape = VdaaCorners.medium,
-                                    border = BorderStroke(1.dp, callAccent.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .widthIn(max = 290.dp)
                                         .clickable { onStartCall() }
@@ -1938,13 +1887,13 @@ internal fun PrivateChatThreadView(
                                             .padding(start = 6.dp)
                                             .size(30.dp)
                                             .clip(CircleShape)
-                                            .background(VdaaTeal.copy(alpha = (swipeOffsetPx / swipeReplyThresholdPx).coerceIn(0.2f, 0.9f) * 0.25f)),
+                                            .background(VdaaAccent.copy(alpha = (swipeOffsetPx / swipeReplyThresholdPx).coerceIn(0.2f, 0.9f) * 0.25f)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Rounded.Reply,
                                             contentDescription = "Reply",
-                                            tint = VdaaTeal,
+                                            tint = VdaaAccent,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -2063,7 +2012,7 @@ internal fun PrivateChatThreadView(
                                                     text = msg.content,
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = if (mine) SentBubbleInk else VdaaTextPrimary,
-                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaTeal,
+                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaAccent,
                                                     modifier = Modifier.padding(horizontal = 6.dp)
                                                 )
                                             }
@@ -2162,7 +2111,7 @@ internal fun PrivateChatThreadView(
                                                     text = msg.content,
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = if (mine) SentBubbleInk else VdaaTextPrimary,
-                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaTeal,
+                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaAccent,
                                                     modifier = Modifier.padding(horizontal = 6.dp)
                                                 )
                                             }
@@ -2249,7 +2198,7 @@ internal fun PrivateChatThreadView(
                                                                 .width(3.dp)
                                                                 .height(28.dp)
                                                                 .clip(RoundedCornerShape(2.dp))
-                                                                .background(if (mine) SentBubbleLinkInk else VdaaTeal)
+                                                                .background(if (mine) SentBubbleLinkInk else VdaaAccent)
                                                         )
                                                         Spacer(modifier = Modifier.width(7.dp))
                                                         Text(
@@ -2265,14 +2214,14 @@ internal fun PrivateChatThreadView(
                                                     text = replyBody,
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = if (mine) SentBubbleInk else VdaaTextPrimary,
-                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaTeal
+                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaAccent
                                                 )
                                             } else {
                                                 LinkifiedMessageText(
                                                     text = msg.content,
                                                     style = MaterialTheme.typography.bodyMedium,
                                                     color = if (mine) SentBubbleInk else VdaaTextPrimary,
-                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaTeal
+                                                    linkColor = if (mine) SentBubbleLinkInk else VdaaAccent
                                                 )
                                             }
                                             Spacer(modifier = Modifier.height(3.dp))
@@ -2308,7 +2257,6 @@ internal fun PrivateChatThreadView(
             if (isBlockedByPeer) {
                 Surface(
                     color = VdaaError.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.5f)),
                     shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2330,7 +2278,6 @@ internal fun PrivateChatThreadView(
             } else if (isBlockedByMe) {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
                     shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2353,14 +2300,13 @@ internal fun PrivateChatThreadView(
                             onClick = onUnblock,
                             modifier = Modifier.testTag("chat_unblock_btn")
                         ) {
-                            Text("Unblock", color = VdaaTeal, fontWeight = FontWeight.Bold)
+                            Text("Unblock", color = VdaaAccent, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             } else if (requiresMutualFollowFirst) {
                 Surface(
                     color = VdaaGold.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.45f)),
                     shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2429,7 +2375,6 @@ internal fun PrivateChatThreadView(
                 val shareTheme = RoomThemeCatalog.resolve(activeRoomForSharing.backgroundThemeId)
                 Surface(
                     color = VdaaSurfaceElevated.copy(alpha = 0.94f),
-                    border = BorderStroke(1.dp, shareTheme.accentColor.copy(alpha = 0.5f)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 10.dp, vertical = 4.dp)
@@ -2470,10 +2415,10 @@ internal fun PrivateChatThreadView(
                         Button(
                             onClick = { onShareActiveRoom(activeRoomForSharing) },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = VdaaTeal,
-                                contentColor = VdaaMidnightDeep
+                                containerColor = VdaaAccent,
+                                contentColor = VdaaOnAccent
                             ),
-                            shape = VdaaCorners.medium,
+                            shape = VdaaCorners.pill,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             modifier = Modifier.testTag("chat_share_room_now_btn")
                         ) {
@@ -2500,7 +2445,6 @@ internal fun PrivateChatThreadView(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
                     shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2518,14 +2462,14 @@ internal fun PrivateChatThreadView(
                                 .width(3.dp)
                                 .height(32.dp)
                                 .clip(RoundedCornerShape(2.dp))
-                                .background(VdaaTeal)
+                                .background(VdaaAccent)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Replying to $replyAuthor",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTeal,
+                                color = VdaaAccent,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -2605,7 +2549,7 @@ internal fun PrivateChatThreadView(
                                                     .width(3.dp)
                                                     .height(hDp)
                                                     .clip(VdaaCorners.pill)
-                                                    .background(if (isSlidingToCancelVoice) VdaaError else VdaaTeal)
+                                                    .background(if (isSlidingToCancelVoice) VdaaError else VdaaAccent)
                                             )
                                         }
                                     }
@@ -2622,12 +2566,8 @@ internal fun PrivateChatThreadView(
                             }
                         } else {
                             Surface(
-                                color = VdaaSurface,
-                                shape = VdaaCorners.extraLarge,
-                                border = BorderStroke(
-                                    width = if (isComposerFocused) 1.5.dp else 1.dp,
-                                    color = if (isComposerFocused) VdaaAccent else VdaaOutline
-                                ),
+                                color = VdaaSurfaceElevated,
+                                shape = VdaaCorners.pill,
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = 52.dp)
@@ -2651,7 +2591,7 @@ internal fun PrivateChatThreadView(
                                         Icon(
                                             imageVector = Icons.Rounded.EmojiEmotions,
                                             contentDescription = "Open emoji picker",
-                                            tint = if (showEmojiPicker) VdaaGold else VdaaTextSecondary
+                                            tint = if (showEmojiPicker) VdaaAccent else VdaaTextSecondary
                                         )
                                     }
 
@@ -2711,8 +2651,8 @@ internal fun PrivateChatThreadView(
                                                 imageVector = Icons.Rounded.GifBox,
                                                 contentDescription = if (isGifApproved) "Send GIF" else "Request GIF approval",
                                                 tint = when {
-                                                    showGifPicker -> VdaaGold
-                                                    isGifApproved -> VdaaTeal
+                                                    showGifPicker -> VdaaAccent
+                                                    isGifApproved -> VdaaTextSecondary
                                                     isGifIncoming || isGifWaiting -> VdaaGold
                                                     else -> VdaaTextMuted
                                                 }
@@ -2730,7 +2670,7 @@ internal fun PrivateChatThreadView(
                                             Icon(
                                                 imageVector = Icons.Rounded.Image,
                                                 contentDescription = "Send photo",
-                                                tint = VdaaTeal
+                                                tint = VdaaTextSecondary
                                             )
                                         }
                                     }
@@ -2758,11 +2698,7 @@ internal fun PrivateChatThreadView(
                                     .size(if (isRecordingVoice) 56.dp else 48.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        when {
-                                            isRecordingVoice && isSlidingToCancelVoice -> VdaaError
-                                            isRecordingVoice -> VdaaTeal
-                                            else -> VdaaAccent
-                                        }
+                                        if (isRecordingVoice && isSlidingToCancelVoice) VdaaError else VdaaAccent
                                     )
                                     .pointerInput(hasMicPermission, canSendMessage) {
                                         awaitEachGesture {
@@ -2867,7 +2803,7 @@ internal fun PrivateChatThreadView(
                                 Icon(
                                     imageVector = if (isRecordingVoice && isSlidingToCancelVoice) Icons.Rounded.Close else Icons.Rounded.Mic,
                                     contentDescription = "Hold to record voice message",
-                                    tint = if (isRecordingVoice && !isSlidingToCancelVoice) VdaaMidnightDeep else VdaaOnAccent,
+                                    tint = VdaaOnAccent,
                                     modifier = Modifier.size(if (isRecordingVoice) 26.dp else 22.dp)
                                 )
                             }
@@ -2946,9 +2882,9 @@ internal fun PrivateChatThreadView(
                             Icon(Icons.Rounded.Close, contentDescription = "Close preview", tint = VdaaTextPrimary)
                         }
                         Surface(
-                            color = if (sendImageAsHd) VdaaTeal.copy(alpha = 0.22f) else VdaaSurfaceElevated,
+                            color = if (sendImageAsHd) VdaaAccent.copy(alpha = 0.22f) else VdaaSurfaceElevated,
                             shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, if (sendImageAsHd) VdaaTeal else VdaaOutline),
+                            border = BorderStroke(1.dp, if (sendImageAsHd) VdaaAccent else VdaaOutline),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .clip(VdaaCorners.pill)
@@ -2963,13 +2899,13 @@ internal fun PrivateChatThreadView(
                                 Icon(
                                     imageVector = Icons.Rounded.Hd,
                                     contentDescription = "HD quality toggle",
-                                    tint = if (sendImageAsHd) VdaaTeal else VdaaTextSecondary,
+                                    tint = if (sendImageAsHd) VdaaAccent else VdaaTextSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Text(
                                     text = if (sendImageAsHd) "HD · Sharp" else "Standard",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = if (sendImageAsHd) VdaaTeal else VdaaTextPrimary,
+                                    color = if (sendImageAsHd) VdaaAccent else VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -3014,7 +2950,7 @@ internal fun PrivateChatThreadView(
                                     "Standard sends faster with lighter data usage."
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (sendImageAsHd) VdaaTeal else VdaaTextMuted
+                                color = if (sendImageAsHd) VdaaAccent else VdaaTextMuted
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -3030,7 +2966,7 @@ internal fun PrivateChatThreadView(
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = VdaaTextPrimary,
                                         unfocusedTextColor = VdaaTextPrimary,
-                                        focusedBorderColor = VdaaTeal,
+                                        focusedBorderColor = VdaaAccent,
                                         unfocusedBorderColor = VdaaOutline
                                     ),
                                     modifier = Modifier
@@ -3048,8 +2984,8 @@ internal fun PrivateChatThreadView(
                                     },
                                     shape = CircleShape,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = VdaaTeal,
-                                        contentColor = VdaaMidnightDeep
+                                        containerColor = VdaaAccent,
+                                        contentColor = VdaaOnAccent
                                     ),
                                     contentPadding = PaddingValues(0.dp),
                                     modifier = Modifier
@@ -3104,7 +3040,7 @@ internal fun PrivateChatThreadView(
                                 showGifApprovalDialog = false
                                 onRespondGifApproval(true)
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                             modifier = Modifier.testTag("dialog_gif_approve_btn")
                         ) {
                             Text("Approve GIFs", fontWeight = FontWeight.Bold)
@@ -3112,7 +3048,7 @@ internal fun PrivateChatThreadView(
                     }
                     isGifWaiting -> {
                         TextButton(onClick = { showGifApprovalDialog = false }) {
-                            Text("OK", color = VdaaTeal, fontWeight = FontWeight.Bold)
+                            Text("OK", color = VdaaAccent, fontWeight = FontWeight.Bold)
                         }
                     }
                     else -> {
@@ -3185,14 +3121,14 @@ internal fun PrivateChatThreadView(
                                 editingMessageTarget = target
                                 messageOptionsTarget = null
                             },
-                            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.7f)),
+                            border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.7f)),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("msg_option_edit_btn")
                         ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = null, tint = VdaaTeal, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.Edit, contentDescription = null, tint = VdaaAccent, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Edit Message (within 5 min)", color = VdaaTeal, fontWeight = FontWeight.Bold)
+                            Text("Edit Message (within 5 min)", color = VdaaAccent, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (canDelete) {
@@ -3244,7 +3180,7 @@ internal fun PrivateChatThreadView(
                     singleLine = false,
                     maxLines = 4,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = VdaaTeal,
+                        focusedBorderColor = VdaaAccent,
                         unfocusedBorderColor = VdaaOutline
                     ),
                     modifier = Modifier
@@ -3262,7 +3198,7 @@ internal fun PrivateChatThreadView(
                         editingMessageTarget = null
                     },
                     enabled = editDraftText.trim().isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                     modifier = Modifier.testTag("edit_private_message_save_btn")
                 ) {
                     Text("Save", fontWeight = FontWeight.Bold)
@@ -3433,11 +3369,6 @@ internal fun RoomInviteMessageCard(
     Surface(
         color = VdaaSurface,
         shape = VdaaCorners.large,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (mine) theme.accentColor.copy(alpha = 0.65f) else VdaaTeal.copy(alpha = 0.55f)
-        ),
-        shadowElevation = 4.dp,
         modifier = Modifier
             .widthIn(min = 240.dp, max = 290.dp)
             .testTag("room_invite_card_${message.id}")
@@ -3476,12 +3407,11 @@ internal fun RoomInviteMessageCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    VdaaLiveBadge("VOICE ROOM", VdaaTeal)
+                    VdaaLiveBadge("Voice room", VdaaAccent)
                     if (message.roomCategory.isNotBlank()) {
                         Surface(
                             color = VdaaMidnightDeep.copy(alpha = 0.75f),
                             shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, theme.accentColor.copy(alpha = 0.45f))
                         ) {
                             Text(
                                 text = message.roomCategory,
@@ -3523,7 +3453,7 @@ internal fun RoomInviteMessageCard(
                         text = message.content,
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextSecondary,
-                        linkColor = VdaaTeal,
+                        linkColor = VdaaAccent,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -3625,13 +3555,13 @@ private fun InboxVoiceNoteBubble(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(if (mine) VdaaAccent else VdaaTeal)
+                        .background(VdaaAccent)
                         .testTag("private_voice_play_btn_${message.id}")
                 ) {
                     Icon(
                         imageVector = if (isPlayingThis) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = if (isPlayingThis) "Pause voice message" else "Play voice message",
-                        tint = if (mine) VdaaOnAccent else VdaaMidnightDeep,
+                        tint = VdaaOnAccent,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -3658,7 +3588,7 @@ private fun InboxVoiceNoteBubble(
                                     .background(
                                         when {
                                             active && mine -> VdaaAccent
-                                            active -> VdaaTeal
+                                            active -> VdaaAccent
                                             mine -> SentBubbleMetaInk.copy(alpha = 0.35f)
                                             else -> VdaaTextMuted.copy(alpha = 0.45f)
                                         }
@@ -3679,7 +3609,7 @@ private fun InboxVoiceNoteBubble(
                             Icon(
                                 imageVector = Icons.Rounded.Mic,
                                 contentDescription = null,
-                                tint = if (mine) VdaaAccent else VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(

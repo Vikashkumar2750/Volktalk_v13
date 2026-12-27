@@ -68,13 +68,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.firebase.UiState
 import com.example.data.model.DailyMissionCatalog
 import com.example.data.model.DailyMissionDefinition
 import com.example.data.model.DailyMissionProgress
+import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
@@ -84,7 +84,6 @@ import com.example.ui.theme.VdaaGoldContainer
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
@@ -126,7 +125,6 @@ fun DailyMissionsEntryCard(
             Card(
                 shape = VdaaCorners.medium,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                 modifier = modifier
                     .fillMaxWidth()
                     .testTag("daily_missions_entry_loading")
@@ -177,7 +175,6 @@ fun DailyMissionsEntryCard(
             Card(
                 shape = VdaaCorners.medium,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.45f)),
                 modifier = modifier
                     .fillMaxWidth()
                     .testTag("daily_missions_entry_error")
@@ -255,10 +252,6 @@ fun DailyMissionsEntryCard(
             Card(
                 shape = VdaaCorners.medium,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(
-                    1.dp,
-                    if (claimable > 0) VdaaGold.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.5f)
-                ),
                 modifier = modifier
                     .fillMaxWidth()
                     .clickable(onClick = onOpenDashboard)
@@ -282,13 +275,13 @@ fun DailyMissionsEntryCard(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(VdaaCorners.medium)
-                                    .background(if (claimable > 0) VdaaGoldContainer else VdaaTealContainer),
+                                    .background(if (claimable > 0) VdaaGoldContainer else VdaaAccentContainer),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.EmojiEvents,
                                     contentDescription = "Daily Missions",
-                                    tint = if (claimable > 0) VdaaGold else VdaaTeal,
+                                    tint = if (claimable > 0) VdaaGold else VdaaAccent,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -330,11 +323,7 @@ fun DailyMissionsEntryCard(
 
                         Surface(
                             color = if (claimable > 0) VdaaAccent else VdaaSurfaceElevated,
-                            shape = VdaaCorners.small,
-                            border = BorderStroke(
-                                1.dp,
-                                if (claimable > 0) VdaaAccent else VdaaOutline.copy(alpha = 0.55f)
-                            ),
+                            shape = VdaaCorners.pill,
                             modifier = Modifier
                                 .heightIn(min = 36.dp)
                                 .testTag("open_daily_missions_btn")
@@ -366,7 +355,7 @@ fun DailyMissionsEntryCard(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(VdaaCorners.pill),
-                        color = if (claimable > 0) VdaaGold else VdaaTeal,
+                        color = if (claimable > 0) VdaaGold else VdaaAccent,
                         trackColor = VdaaMidnightDeep,
                         strokeCap = StrokeCap.Round
                     )
@@ -408,7 +397,6 @@ fun DailyMissionsDashboardDialog(
         Surface(
             shape = VdaaCorners.large,
             color = VdaaMidnight,
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
             modifier = Modifier
                 .fillMaxWidth(0.95f)
                 .widthIn(max = 560.dp)
@@ -458,7 +446,7 @@ fun DailyMissionsDashboardDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.Schedule,
                                     contentDescription = "Reset countdown",
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Text(
@@ -496,10 +484,6 @@ fun DailyMissionsDashboardDialog(
                         Surface(
                             shape = VdaaCorners.medium,
                             color = if (isFeedbackError) VdaaErrorContainer else VdaaTealContainer,
-                            border = BorderStroke(
-                                1.dp,
-                                if (isFeedbackError) VdaaError.copy(alpha = 0.65f) else VdaaTeal.copy(alpha = 0.65f)
-                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("daily_missions_feedback_banner")
@@ -565,7 +549,6 @@ fun DailyMissionsDashboardDialog(
                             Surface(
                                 shape = VdaaCorners.medium,
                                 color = VdaaSurface,
-                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -579,10 +562,9 @@ fun DailyMissionsDashboardDialog(
                                     ) {
                                         Column {
                                             Text(
-                                                text = "TODAY'S BONUS XP",
+                                                text = "Today's bonus XP",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = VdaaTextMuted,
-                                                letterSpacing = 0.8.sp
                                             )
                                             Text(
                                                 text = "$earnedXp / $maxXp XP",
@@ -595,17 +577,16 @@ fun DailyMissionsDashboardDialog(
                                         }
                                         Column(horizontalAlignment = Alignment.End) {
                                             Text(
-                                                text = "MISSIONS CLEARED",
+                                                text = "Missions done",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = VdaaTextMuted,
-                                                letterSpacing = 0.8.sp
                                             )
                                             Text(
                                                 text = "$completed / $totalMissions",
                                                 style = MaterialTheme.typography.headlineSmall.copy(
                                                     fontFeatureSettings = "tnum"
                                                 ),
-                                                color = VdaaTeal,
+                                                color = VdaaAccent,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -621,7 +602,7 @@ fun DailyMissionsDashboardDialog(
                                             .fillMaxWidth()
                                             .height(7.dp)
                                             .clip(VdaaCorners.pill),
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         trackColor = VdaaMidnightDeep,
                                         strokeCap = StrokeCap.Round
                                     )
@@ -633,7 +614,6 @@ fun DailyMissionsDashboardDialog(
                                 Surface(
                                     shape = VdaaCorners.medium,
                                     color = VdaaTealContainer.copy(alpha = 0.55f),
-                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("daily_missions_empty_guide")
@@ -675,14 +655,6 @@ fun DailyMissionsDashboardDialog(
                             Surface(
                                 shape = VdaaCorners.medium,
                                 color = if (allDone && !bonusClaimed) VdaaGoldContainer else VdaaSurface,
-                                border = BorderStroke(
-                                    1.dp,
-                                    when {
-                                        bonusClaimed -> VdaaTeal.copy(alpha = 0.6f)
-                                        allDone -> VdaaGold
-                                        else -> VdaaOutline.copy(alpha = 0.5f)
-                                    }
-                                ),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("daily_missions_all_clear_card")
@@ -713,7 +685,6 @@ fun DailyMissionsDashboardDialog(
                                             Surface(
                                                 color = VdaaTealContainer,
                                                 shape = VdaaCorners.pill,
-                                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.6f))
                                             ) {
                                                 Row(
                                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -768,9 +739,8 @@ fun DailyMissionsDashboardDialog(
 
                                         else -> {
                                             Surface(
-                                                color = VdaaMidnightDeep,
+                                                color = VdaaSurfaceElevated,
                                                 shape = VdaaCorners.small,
-                                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f))
                                             ) {
                                                 Text(
                                                     text = "$completed / $totalMissions",
@@ -826,14 +796,6 @@ private fun DailyMissionRowCard(
     Surface(
         shape = VdaaCorners.medium,
         color = VdaaSurface,
-        border = BorderStroke(
-            1.dp,
-            when {
-                completed && !claimed -> VdaaGold.copy(alpha = 0.7f)
-                claimed -> VdaaTeal.copy(alpha = 0.45f)
-                else -> VdaaOutline.copy(alpha = 0.45f)
-            }
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("daily_mission_row_${mission.id}")
@@ -876,7 +838,7 @@ private fun DailyMissionRowCard(
                                 style = MaterialTheme.typography.titleSmall,
                                 color = VdaaTextPrimary,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
@@ -910,7 +872,6 @@ private fun DailyMissionRowCard(
                         Surface(
                             color = VdaaTealContainer,
                             shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                             modifier = Modifier.testTag("mission_claimed_badge_${mission.id}")
                         ) {
                             Row(
@@ -966,9 +927,8 @@ private fun DailyMissionRowCard(
 
                     else -> {
                         Surface(
-                            color = VdaaMidnightDeep,
+                            color = VdaaSurfaceElevated,
                             shape = VdaaCorners.small,
-                            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f))
                         ) {
                             Text(
                                 text = "$clamped/${mission.targetCount}",
@@ -1020,7 +980,6 @@ private fun DailyMissionsSkeletonBody() {
         Surface(
             shape = VdaaCorners.medium,
             color = VdaaSurface,
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -1059,7 +1018,6 @@ private fun DailyMissionsSkeletonBody() {
             Surface(
                 shape = VdaaCorners.medium,
                 color = VdaaSurface,
-                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.3f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -1113,7 +1071,6 @@ private fun DailyMissionsErrorBody(
     Surface(
         shape = VdaaCorners.medium,
         color = VdaaErrorContainer.copy(alpha = 0.45f),
-        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("daily_missions_error_state")
@@ -1149,9 +1106,8 @@ private fun DailyMissionsErrorBody(
                 color = VdaaTextSecondary
             )
             Surface(
-                color = VdaaMidnightDeep,
+                color = VdaaSurfaceElevated,
                 shape = VdaaCorners.pill,
-                border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.4f))
             ) {
                 Text(
                     text = "ERR_DAILY_MISSIONS_SYNC",

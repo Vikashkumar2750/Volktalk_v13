@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.jitsi.CallMediaAudioSync
 import com.example.data.youtube.YouTubeRoomService
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
@@ -422,7 +423,6 @@ fun ProtectedScreenFallbackCurtain(
             Surface(
                 color = VdaaSurface.copy(alpha = 0.92f),
                 shape = VdaaCorners.extraLarge,
-                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
                 modifier = Modifier
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
@@ -445,16 +445,15 @@ fun ProtectedScreenFallbackCurtain(
                                     scaleY = haloScale
                                 }
                                 .clip(CircleShape)
-                                .background(VdaaTeal.copy(alpha = 0.16f))
+                                .background(VdaaAccent.copy(alpha = 0.16f))
                         )
                         AvatarBubble(
                             name = sharerName.ifBlank { "Friend" },
                             size = 64.dp
                         )
                         Surface(
-                            color = VdaaMidnightDeep,
+                            color = VdaaSurfaceElevated,
                             shape = CircleShape,
-                            border = BorderStroke(1.5.dp, VdaaTeal),
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
                                 .size(30.dp)
@@ -463,7 +462,7 @@ fun ProtectedScreenFallbackCurtain(
                                 Icon(
                                     imageVector = Icons.Rounded.Shield,
                                     contentDescription = "Privacy protected screen",
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -501,8 +500,8 @@ fun ProtectedScreenFallbackCurtain(
                     ) {
                         OutlinedButton(
                             onClick = onRefreshStream,
-                            shape = VdaaCorners.medium,
-                            border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
+                            shape = VdaaCorners.pill,
+                            border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.65f)),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             modifier = Modifier
                                 .weight(1f)
@@ -512,13 +511,13 @@ fun ProtectedScreenFallbackCurtain(
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
                                 contentDescription = "Refresh screen video",
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Refresh",
-                                color = VdaaTeal,
+                                color = VdaaAccent,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -528,10 +527,10 @@ fun ProtectedScreenFallbackCurtain(
 
                         Button(
                             onClick = onSwitchToAudioView,
-                            shape = VdaaCorners.medium,
+                            shape = VdaaCorners.pill,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = VdaaTeal,
-                                contentColor = VdaaMidnightDeep
+                                containerColor = VdaaAccent,
+                                contentColor = VdaaOnAccent
                             ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                             modifier = Modifier
@@ -747,7 +746,6 @@ fun ShareablePrivateBrowserOverlay(
         // 1. Live Call + Share-Safe Private Status Bar
         Surface(
             color = VdaaSurface,
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -763,9 +761,8 @@ fun ShareablePrivateBrowserOverlay(
                     modifier = Modifier.weight(1f)
                 ) {
                     Surface(
-                        color = VdaaTeal.copy(alpha = 0.16f),
+                        color = VdaaAccent.copy(alpha = 0.16f),
                         shape = VdaaCorners.pill,
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -775,7 +772,7 @@ fun ShareablePrivateBrowserOverlay(
                             Icon(
                                 imageVector = Icons.Rounded.Lock,
                                 contentDescription = "Share-safe private browser",
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
@@ -785,7 +782,7 @@ fun ShareablePrivateBrowserOverlay(
                                     "Private Browser"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isLocalScreenSharing) VdaaGreen else VdaaTeal,
+                                color = if (isLocalScreenSharing) VdaaGreen else VdaaAccent,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -827,13 +824,13 @@ fun ShareablePrivateBrowserOverlay(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(if (speakerphoneOn) VdaaTeal else VdaaSurfaceElevated)
+                                .background(if (speakerphoneOn) VdaaAccent else VdaaSurfaceElevated)
                                 .testTag("private_browser_speaker_btn")
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                                 contentDescription = "Switch call audio to Speaker",
-                                tint = if (speakerphoneOn) VdaaMidnightDeep else VdaaTextSecondary,
+                                tint = if (speakerphoneOn) VdaaOnAccent else VdaaTextSecondary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -842,13 +839,13 @@ fun ShareablePrivateBrowserOverlay(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(if (!speakerphoneOn) VdaaTeal else VdaaSurfaceElevated)
+                                .background(if (!speakerphoneOn) VdaaAccent else VdaaSurfaceElevated)
                                 .testTag("private_browser_earpiece_btn")
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Hearing,
                                 contentDescription = "Switch call audio to Earpiece",
-                                tint = if (!speakerphoneOn) VdaaMidnightDeep else VdaaTextSecondary,
+                                tint = if (!speakerphoneOn) VdaaOnAccent else VdaaTextSecondary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -864,8 +861,8 @@ fun ShareablePrivateBrowserOverlay(
                         shape = VdaaCorners.pill,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isLocalScreenSharing) VdaaError else VdaaTeal,
-                            contentColor = if (isLocalScreenSharing) VdaaOnError else VdaaMidnightDeep
+                            containerColor = if (isLocalScreenSharing) VdaaError else VdaaAccent,
+                            contentColor = if (isLocalScreenSharing) VdaaOnError else VdaaOnAccent
                         ),
                         modifier = Modifier
                             .height(40.dp)
@@ -932,7 +929,7 @@ fun ShareablePrivateBrowserOverlay(
             }
         } else if (!statusMessage.isNullOrBlank()) {
             Surface(
-                color = if (isLocalScreenSharing) VdaaGreen.copy(alpha = 0.16f) else VdaaTeal.copy(alpha = 0.14f),
+                color = if (isLocalScreenSharing) VdaaGreen.copy(alpha = 0.16f) else VdaaAccent.copy(alpha = 0.14f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("private_browser_status_banner")
@@ -940,7 +937,7 @@ fun ShareablePrivateBrowserOverlay(
                 Text(
                     text = statusMessage,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isLocalScreenSharing) VdaaGreen else VdaaTeal,
+                    color = if (isLocalScreenSharing) VdaaGreen else VdaaAccent,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
@@ -1007,7 +1004,7 @@ fun ShareablePrivateBrowserOverlay(
                 keyboardActions = KeyboardActions(onGo = { navigateToInput(addressInput) }),
                 shape = VdaaCorners.medium,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = VdaaTeal,
+                    focusedBorderColor = VdaaAccent,
                     unfocusedBorderColor = VdaaOutline.copy(alpha = 0.55f),
                     focusedContainerColor = VdaaSurface,
                     unfocusedContainerColor = VdaaSurface
@@ -1032,7 +1029,7 @@ fun ShareablePrivateBrowserOverlay(
                 Icon(
                     imageVector = Icons.Rounded.Refresh,
                     contentDescription = "Load or reload page",
-                    tint = VdaaTeal,
+                    tint = VdaaAccent,
                     modifier = Modifier.size(19.dp)
                 )
             }
@@ -1050,7 +1047,6 @@ fun ShareablePrivateBrowserOverlay(
                 Surface(
                     color = VdaaSurfaceElevated,
                     shape = VdaaCorners.pill,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier
                         .clip(VdaaCorners.pill)
                         .clickable { navigateToInput(link.url) }
@@ -1063,7 +1059,7 @@ fun ShareablePrivateBrowserOverlay(
                         Icon(
                             imageVector = Icons.Rounded.Public,
                             contentDescription = null,
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
@@ -1094,7 +1090,7 @@ fun ShareablePrivateBrowserOverlay(
         if (loadProgress in 1..99) {
             LinearProgressIndicator(
                 progress = { loadProgress / 100f },
-                color = VdaaTeal,
+                color = VdaaAccent,
                 trackColor = VdaaSurface,
                 modifier = Modifier
                     .fillMaxWidth()
