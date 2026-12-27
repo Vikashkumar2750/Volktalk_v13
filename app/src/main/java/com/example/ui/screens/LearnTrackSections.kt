@@ -54,8 +54,10 @@ import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
 import com.example.data.learn.LearnQuestionTiming
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -98,7 +100,7 @@ internal fun VocabLibrarySection(
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
                 border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f))
             ) {
@@ -293,7 +295,7 @@ internal fun TestsAndProgressSection(
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -384,7 +386,7 @@ internal fun TestsAndProgressSection(
 
         item {
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
                 border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.3f))
             ) {
@@ -415,7 +417,7 @@ internal fun TestsAndProgressSection(
                 Text("Recent Test History", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
             items(state.testHistory.take(10), key = { it.id }) { attempt ->
-                Surface(shape = RoundedCornerShape(12.dp), color = VdaaSurface) {
+                Surface(shape = VdaaCorners.medium, color = VdaaSurface) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -471,7 +473,7 @@ private fun TrackHeroCard(
 ) {
     val progress = if (total > 0) completed.toFloat() / total.toFloat() else 0f
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
         modifier = Modifier
@@ -514,7 +516,7 @@ private fun TrackHeroCard(
                     onClick = onLearn,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accent,
-                        contentColor = if (accent == VdaaAccent) Color.White else VdaaMidnightDeep
+                        contentColor = if (accent == VdaaAccent) VdaaOnAccent else VdaaMidnightDeep
                     )
                 ) {
                     Text("Learn", fontWeight = FontWeight.Bold)
@@ -528,7 +530,7 @@ private fun TrackHeroCard(
 internal fun LearnMetricPill(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         color = color.copy(alpha = 0.14f)
     ) {
         Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {

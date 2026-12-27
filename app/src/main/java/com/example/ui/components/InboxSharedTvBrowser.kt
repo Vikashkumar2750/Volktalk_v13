@@ -84,6 +84,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.Conversation
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
@@ -179,7 +180,7 @@ fun IncomingSharedTvInviteCard(
 ) {
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(1.5.dp, VdaaTeal.copy(alpha = 0.7f)),
         modifier = modifier
             .fillMaxWidth()
@@ -250,7 +251,7 @@ fun IncomingSharedTvInviteCard(
                 OutlinedButton(
                     onClick = onDecline,
                     border = BorderStroke(1.dp, VdaaOutline),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -271,7 +272,7 @@ fun IncomingSharedTvInviteCard(
                         containerColor = VdaaTeal,
                         contentColor = VdaaMidnightDeep
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier
                         .weight(1.3f)
                         .height(48.dp)
@@ -321,7 +322,7 @@ fun WaitingForPeerSharedTvPanel(
 
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.55f)),
         modifier = modifier
             .fillMaxWidth()
@@ -402,7 +403,7 @@ fun WaitingForPeerSharedTvPanel(
                     textStyle = MaterialTheme.typography.bodySmall.copy(color = VdaaTextPrimary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { submitUrl(addressInput) }),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = VdaaTeal,
                         unfocusedBorderColor = VdaaOutline.copy(alpha = 0.55f),
@@ -417,7 +418,7 @@ fun WaitingForPeerSharedTvPanel(
                     onClick = { submitUrl(addressInput) },
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .background(VdaaTeal)
                         .testTag("co_browse_pending_go_btn")
                 ) {
@@ -441,10 +442,10 @@ fun WaitingForPeerSharedTvPanel(
                 items(TV_QUICK_SITES) { site ->
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(VdaaCorners.pill)
                             .clickable { submitUrl(site.url) }
                     ) {
                         Row(
@@ -655,7 +656,7 @@ fun InboxSharedTvBrowserWindow(
                     ) {
                         Surface(
                             color = (if (isHost) VdaaGreen else VdaaGold).copy(alpha = 0.18f),
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, (if (isHost) VdaaGreen else VdaaGold).copy(alpha = 0.6f))
                         ) {
                             Row(
@@ -814,7 +815,7 @@ fun InboxSharedTvBrowserWindow(
                         textStyle = MaterialTheme.typography.bodySmall.copy(color = VdaaTextPrimary),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(onGo = { navigateLocalAndSync(addressInput) }),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = VdaaCorners.medium,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = VdaaTeal,
                             unfocusedBorderColor = VdaaOutline.copy(alpha = 0.55f),
@@ -858,10 +859,10 @@ fun InboxSharedTvBrowserWindow(
                     items(TV_QUICK_SITES) { site ->
                         Surface(
                             color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                             modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
+                                .clip(VdaaCorners.pill)
                                 .clickable { navigateLocalAndSync(site.url) }
                         ) {
                             Text(

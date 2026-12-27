@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AdminPanelSettings
@@ -73,7 +72,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,11 +83,13 @@ import com.example.data.model.RoomSeat
 import com.example.data.model.UserProfile
 import com.example.data.model.VoiceRoom
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -211,7 +211,7 @@ fun PresentUsersDialog(
                         actions = {
                             Surface(
                                 color = VdaaTeal.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f)),
                                 modifier = Modifier.padding(end = 12.dp)
                             ) {
@@ -268,7 +268,7 @@ fun PresentUsersDialog(
                         val displayName = raise.displayName.ifBlank { prof?.publicPersonaName ?: "Listener" }
                         Surface(
                             color = VdaaGold.copy(alpha = 0.08f),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.5f)),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -322,7 +322,7 @@ fun PresentUsersDialog(
                                                 contentColor = VdaaMidnightDeep
                                             ),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = VdaaCorners.small,
                                             modifier = Modifier
                                                 .height(34.dp)
                                                 .testTag("hand_raise_invite_${raise.userId}")
@@ -378,7 +378,7 @@ fun PresentUsersDialog(
 
                         Surface(
                             color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(
                                 1.dp,
                                 if (seat.occupantLocked) VdaaGold.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.35f)
@@ -444,7 +444,7 @@ fun PresentUsersDialog(
                                         if (seat.occupantId in friendIds) {
                                             Surface(
                                                 color = VdaaTeal.copy(alpha = 0.14f),
-                                                shape = RoundedCornerShape(999.dp),
+                                                shape = VdaaCorners.pill,
                                                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                                                 modifier = Modifier.testTag("present_friends_badge_${seat.occupantId}")
                                             ) {
@@ -533,7 +533,7 @@ fun PresentUsersDialog(
                                         OutlinedButton(
                                             onClick = { onToggleGhostMute(seat.occupantId, seat.occupantName) },
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = VdaaCorners.small,
                                             border = BorderStroke(1.dp, if (isGhostMuted) VdaaError else VdaaOutline.copy(alpha = 0.6f)),
                                             modifier = Modifier
                                                 .height(28.dp)
@@ -564,7 +564,7 @@ fun PresentUsersDialog(
                                                 .weight(1f)
                                                 .height(36.dp)
                                                 .testTag("present_lock_seat_${seat.seatNumber}"),
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = VdaaCorners.medium,
                                             contentPadding = PaddingValues(horizontal = 6.dp),
                                             border = BorderStroke(
                                                 1.dp,
@@ -592,7 +592,7 @@ fun PresentUsersDialog(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(36.dp),
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = VdaaCorners.medium,
                                             contentPadding = PaddingValues(horizontal = 6.dp)
                                         ) {
                                             Icon(
@@ -630,7 +630,7 @@ fun PresentUsersDialog(
                                                 .fillMaxWidth()
                                                 .height(34.dp)
                                                 .testTag("present_member_toggle_${seat.occupantId}"),
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = VdaaCorners.medium,
                                             contentPadding = PaddingValues(horizontal = 8.dp),
                                             border = BorderStroke(
                                                 1.dp,
@@ -669,7 +669,7 @@ fun PresentUsersDialog(
                                             .fillMaxWidth()
                                             .height(34.dp)
                                             .testTag("present_vote_admin_${seat.occupantId}"),
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = VdaaCorners.medium,
                                         contentPadding = PaddingValues(horizontal = 8.dp),
                                         border = BorderStroke(
                                             1.dp,
@@ -750,7 +750,7 @@ fun PresentUsersDialog(
                         val isExpanded = expandedListenerUid == uid
                         Surface(
                             color = VdaaSurface,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(
                                 1.dp,
                                 if (isExpanded) VdaaTeal.copy(alpha = 0.65f)
@@ -820,7 +820,7 @@ fun PresentUsersDialog(
                                                 onClick = { onOfferSeat(uid, displayName) },
                                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = VdaaCorners.medium,
                                                 modifier = Modifier
                                                     .height(34.dp)
                                                     .testTag("present_offer_seat_$uid")
@@ -846,7 +846,7 @@ fun PresentUsersDialog(
                                         if (uid in friendIds) {
                                             Surface(
                                                 color = VdaaTeal.copy(alpha = 0.14f),
-                                                shape = RoundedCornerShape(999.dp),
+                                                shape = VdaaCorners.pill,
                                                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                                                 modifier = Modifier.testTag("present_friends_badge_$uid")
                                             ) {
@@ -892,7 +892,7 @@ fun PresentUsersDialog(
                                                     .height(36.dp)
                                                     .testTag("present_listener_member_toggle_$uid"),
                                                 contentPadding = PaddingValues(horizontal = 8.dp),
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = VdaaCorners.medium,
                                                 border = BorderStroke(
                                                     1.dp,
                                                     if (isApprovedMember) VdaaGold.copy(alpha = 0.7f) else VdaaTeal.copy(alpha = 0.55f)
@@ -921,7 +921,7 @@ fun PresentUsersDialog(
                                                 .height(36.dp)
                                                 .testTag("present_listener_ghost_mute_$uid"),
                                             contentPadding = PaddingValues(horizontal = 8.dp),
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = VdaaCorners.medium,
                                             border = BorderStroke(
                                                 1.dp,
                                                 if (isListenerGhostMuted) VdaaError else VdaaOutline.copy(alpha = 0.6f)
@@ -939,7 +939,7 @@ fun PresentUsersDialog(
                                                 .height(36.dp)
                                                 .testTag("present_profile_user_$uid"),
                                             contentPadding = PaddingValues(horizontal = 10.dp),
-                                            shape = RoundedCornerShape(10.dp)
+                                            shape = VdaaCorners.medium
                                         ) {
                                             Text("Profile", style = MaterialTheme.typography.labelSmall, color = VdaaTextPrimary)
                                         }
@@ -979,7 +979,7 @@ fun PresentUsersDialog(
                                             .fillMaxWidth()
                                             .height(34.dp)
                                             .testTag("present_listener_vote_admin_$uid"),
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = VdaaCorners.medium,
                                         contentPadding = PaddingValues(horizontal = 8.dp),
                                         border = BorderStroke(
                                             1.dp,
@@ -1095,7 +1095,7 @@ fun RoomAudioMixerDialog(
                                     .weight(1f)
                                     .height(48.dp)
                                     .testTag("audio_route_earpiece_btn"),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (!speakerphoneOn) VdaaTeal else VdaaSurfaceElevated,
                                     contentColor = if (!speakerphoneOn) VdaaMidnightDeep else VdaaTextPrimary
@@ -1122,10 +1122,10 @@ fun RoomAudioMixerDialog(
                                     .weight(1f)
                                     .height(48.dp)
                                     .testTag("audio_route_speaker_btn"),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (speakerphoneOn) VdaaAccent else VdaaSurfaceElevated,
-                                    contentColor = if (speakerphoneOn) Color.White else VdaaTextPrimary
+                                    contentColor = if (speakerphoneOn) VdaaOnAccent else VdaaTextPrimary
                                 )
                             ) {
                                 Icon(
@@ -1150,7 +1150,7 @@ fun RoomAudioMixerDialog(
                 item {
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -1209,7 +1209,7 @@ fun RoomAudioMixerDialog(
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(34.dp),
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = VdaaCorners.medium,
                                         contentPadding = PaddingValues(horizontal = 4.dp),
                                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f))
                                     ) {
@@ -1232,7 +1232,7 @@ fun RoomAudioMixerDialog(
                 item {
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -1365,7 +1365,7 @@ fun RoomAudioMixerDialog(
                         val isGhost = seat.occupantId in ghostMutedUids
                         Surface(
                             color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -1399,7 +1399,7 @@ fun RoomAudioMixerDialog(
                                     OutlinedButton(
                                         onClick = { onToggleGhostMute(seat.occupantId, seat.occupantName) },
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = VdaaCorners.small,
                                         border = BorderStroke(1.dp, if (isGhost) VdaaError else VdaaOutline.copy(alpha = 0.55f)),
                                         modifier = Modifier
                                             .height(26.dp)

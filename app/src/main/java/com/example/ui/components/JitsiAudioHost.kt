@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Sync
@@ -42,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +54,7 @@ import com.example.data.jitsi.JitsiConferenceBridge
 import com.example.data.jitsi.JitsiMeetViewListener
 import com.example.data.jitsi.JitsiServerConfig
 import com.example.data.jitsi.JitsiSessionPhase
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
@@ -206,7 +205,7 @@ fun JitsiBridgeStatusPill(
 
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(50),
+        shape = VdaaCorners.pill,
         border = BorderStroke(1.dp, tint.copy(alpha = 0.45f)),
         modifier = modifier
             .testTag("jitsi_bridge_status_pill")

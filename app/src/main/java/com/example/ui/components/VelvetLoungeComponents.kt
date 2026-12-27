@@ -73,6 +73,7 @@ import com.example.data.model.VoiceRoom
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAfterHoursRed
 import com.example.ui.theme.VdaaChampagneGold
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaEmeraldSilk
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
@@ -90,9 +91,9 @@ import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.theme.VdaaVelvetCrimson
-import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 fun resolveSofaAccentColor(sofaColorId: String): Color = when (sofaColorId) {
     "velvet_crimson" -> VdaaVelvetCrimson
@@ -124,7 +125,7 @@ fun MidnightMysteryBanner(
     val accent = if (status.isLiveNow) VdaaError else VdaaRoyalPlum
     Surface(
         color = if (status.isLiveNow) VdaaAfterHoursRed.copy(alpha = 0.28f) else VdaaSurfaceElevated,
-        shape = RoundedCornerShape(14.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
         modifier = modifier
             .fillMaxWidth()
@@ -203,7 +204,7 @@ fun ChemistryHeartbeatCard(
 
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             1.dp,
             if (vipActive) VdaaGold.copy(alpha = 0.8f) else sofaColor.copy(alpha = 0.55f)
@@ -265,11 +266,11 @@ fun ChemistryHeartbeatCard(
                 if (!vipActive) {
                     Surface(
                         color = VdaaAccent.copy(alpha = 0.18f),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                         modifier = Modifier
                             .height(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(VdaaCorners.medium)
                             .clickable(onClick = onBoostChemistry)
                             .testTag("chemistry_match_vibe_btn")
                     ) {
@@ -327,11 +328,11 @@ fun VelvetLoungeControlsBar(
         ) {
             Surface(
                 color = VdaaAccent.copy(alpha = 0.16f),
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
                 modifier = Modifier
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .clickable(onClick = onOpenSpicyCard)
                     .testTag("velvet_spicy_card_btn")
             ) {
@@ -359,11 +360,11 @@ fun VelvetLoungeControlsBar(
 
             Surface(
                 color = sofaColor.copy(alpha = 0.22f),
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(1.dp, sofaColor.copy(alpha = 0.65f)),
                 modifier = Modifier
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .clickable(onClick = onOpenMoodAndSofa)
                     .testTag("velvet_mood_sofa_btn")
             ) {
@@ -391,11 +392,11 @@ fun VelvetLoungeControlsBar(
 
             Surface(
                 color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                 modifier = Modifier
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .clickable(onClick = onGenerateRoleplay)
                     .testTag("velvet_roleplay_btn")
             ) {
@@ -424,14 +425,14 @@ fun VelvetLoungeControlsBar(
             if (room.isVelvetLounge || room.isCoupleSanctuary) {
                 Surface(
                     color = if (room.whisperModeEnabled) VdaaGold.copy(alpha = 0.22f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (isBondedBlocked && !room.whisperModeEnabled) VdaaOutline else if (room.whisperModeEnabled) VdaaGold else VdaaOutline.copy(alpha = 0.6f)
                     ),
                     modifier = Modifier
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onToggleWhisper)
                         .testTag("velvet_whisper_mode_btn")
                 ) {
@@ -458,14 +459,14 @@ fun VelvetLoungeControlsBar(
 
                 Surface(
                     color = if (room.blindfoldFlirtEnabled) VdaaRoyalPlum.copy(alpha = 0.25f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (room.blindfoldFlirtEnabled) VdaaRoyalPlum else VdaaOutline.copy(alpha = 0.6f)
                     ),
                     modifier = Modifier
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onToggleBlindfold)
                         .testTag("velvet_blindfold_btn")
                 ) {
@@ -495,7 +496,7 @@ fun VelvetLoungeControlsBar(
         if (room.roleplayPromptText.isNotBlank()) {
             Surface(
                 color = VdaaTeal.copy(alpha = 0.12f),
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -566,7 +567,7 @@ fun SpicyCardCenterDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
                     color = if (revealed) VdaaAccent.copy(alpha = 0.14f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (revealed) VdaaAccent.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.5f)
@@ -862,7 +863,7 @@ fun ChemistryFireworksOverlay(
         }
         Surface(
             color = VdaaMidnight.copy(alpha = 0.92f),
-            shape = RoundedCornerShape(20.dp),
+            shape = VdaaCorners.extraLarge,
             border = BorderStroke(1.5.dp, VdaaGold)
         ) {
             Column(

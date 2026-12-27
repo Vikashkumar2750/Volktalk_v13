@@ -69,9 +69,11 @@ import com.example.data.model.RoomSeat
 import com.example.data.model.VoiceRoom
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -124,7 +126,7 @@ fun FloatingMiniRoomBar(
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 5.dp)
             .testTag("floating_mini_room_bar"),
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         color = if (isDark) VdaaSurface.copy(alpha = 0.96f) else VdaaSurface,
         border = BorderStroke(
             0.75.dp,
@@ -156,8 +158,8 @@ fun FloatingMiniRoomBar(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .border(0.75.dp, theme.accentColor.copy(alpha = 0.55f), RoundedCornerShape(11.dp)),
+                        .clip(VdaaCorners.medium)
+                        .border(0.75.dp, theme.accentColor.copy(alpha = 0.55f), VdaaCorners.medium),
                     contentAlignment = Alignment.Center
                 ) {
                     RoomThemeThumbnail(
@@ -328,10 +330,10 @@ fun ShareRoomToFriendsDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(VdaaCorners.extraLarge)
                 .testTag("share_room_friends_dialog"),
             color = VdaaSurface,
-            shape = RoundedCornerShape(22.dp),
+            shape = VdaaCorners.extraLarge,
             border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.8f))
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
@@ -373,7 +375,7 @@ fun ShareRoomToFriendsDialog(
 
                 // Rich Room Invite Card Preview
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.large,
                     color = VdaaSurfaceElevated,
                     border = BorderStroke(1.dp, theme.accentColor.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth()
@@ -416,12 +418,12 @@ fun ShareRoomToFriendsDialog(
                         Spacer(Modifier.width(8.dp))
                         Surface(
                             color = VdaaAccent,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = VdaaCorners.medium
                         ) {
                             Text(
                                 "Join Room",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
+                                color = VdaaOnAccent,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 softWrap = false,
@@ -439,7 +441,7 @@ fun ShareRoomToFriendsDialog(
                     label = { Text("Add an invite note (optional)") },
                     placeholder = { Text("Come hang out on stage with us!") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = VdaaTeal,
                         unfocusedBorderColor = VdaaOutline
@@ -488,7 +490,7 @@ fun ShareRoomToFriendsDialog(
                             val friendName = if (friend.user1Id == currentUserId) friend.user2Name else friend.user1Name
                             val isSent = sentFriendIds[friendId] == true
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
+                                shape = VdaaCorners.medium,
                                 color = VdaaSurfaceElevated.copy(alpha = 0.7f),
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f))
                             ) {
@@ -528,7 +530,7 @@ fun ShareRoomToFriendsDialog(
                                             }
                                         },
                                         enabled = !isSent,
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = VdaaCorners.medium,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = if (isSent) VdaaTeal.copy(alpha = 0.25f) else VdaaAccent,
@@ -539,13 +541,13 @@ fun ShareRoomToFriendsDialog(
                                         Icon(
                                             if (isSent) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.Send,
                                             contentDescription = null,
-                                            tint = if (isSent) VdaaTeal else Color.White,
+                                            tint = if (isSent) VdaaTeal else VdaaOnAccent,
                                             modifier = Modifier.size(15.dp)
                                         )
                                         Spacer(Modifier.width(4.dp))
                                         Text(
                                             if (isSent) "Sent" else "Send",
-                                            color = if (isSent) VdaaTeal else Color.White,
+                                            color = if (isSent) VdaaTeal else VdaaOnAccent,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                             softWrap = false
@@ -568,7 +570,7 @@ fun ShareRoomToFriendsDialog(
                         contentColor = VdaaTeal
                     ),
                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -591,7 +593,7 @@ fun ShareRoomToFriendsDialog(
 private fun MiniTagPill(label: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.18f),
-        shape = RoundedCornerShape(999.dp),
+        shape = VdaaCorners.pill,
         border = BorderStroke(1.dp, color.copy(alpha = 0.5f))
     ) {
         Text(

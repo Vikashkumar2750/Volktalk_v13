@@ -1407,6 +1407,7 @@ class ExampleRobolectricTest {
                     memberProfiles = profiles,
                     currentUserId = "me_3",
                     activeParticipantsCount = 3,
+                    onlineMemberUids = setOf("host_1", "speaker_2", "me_3"),
                     joinMuted = joinMuted,
                     onToggleJoinMuted = { joinMuted = !joinMuted },
                     onJoinCall = { joinedCall = true },
@@ -1418,12 +1419,12 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("room_lobby_component").assertIsDisplayed()
         composeTestRule.onNodeWithText("Midnight Acoustic Jam").assertIsDisplayed()
+        composeTestRule.onNodeWithText("3 live").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_topic_text").assertIsDisplayed()
         composeTestRule.onNodeWithText("Share your favorite late-night tracks live on stage.").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("room_lobby_participants_preview"))
         composeTestRule.onNodeWithTag("room_lobby_participants_preview").assertIsDisplayed()
-        composeTestRule.onNodeWithText("3 Live").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_participant_host_1"))
         composeTestRule.onNodeWithTag("lobby_participant_host_1").assertIsDisplayed()
@@ -1438,7 +1439,7 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("room_lobby_mic_toggle").performClick()
         composeTestRule.waitForIdle()
         assertFalse(joinMuted)
-        composeTestRule.onNodeWithText("Mic Ready on Entry").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Mic on").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("room_lobby_back_btn").performClick()
         assertTrue(backedOut)
@@ -2156,9 +2157,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         // Strictly 0 Live when nobody is online; offline owner MUST NOT appear as a live participant
-        composeTestRule.onNodeWithTag("room_lobby_lazy_list")
-            .performScrollToNode(hasTestTag("room_lobby_participants_preview"))
-        composeTestRule.onNodeWithText("0 Live").assertIsDisplayed()
+        composeTestRule.onNodeWithText("0 live").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("room_lobby_empty_live"))
         composeTestRule.onNodeWithTag("room_lobby_empty_live").assertIsDisplayed()

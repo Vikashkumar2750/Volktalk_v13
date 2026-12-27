@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
@@ -88,11 +87,13 @@ import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaStudioCard
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -344,7 +345,7 @@ fun RoomLobbyContent(
                             )
                             Surface(
                                 color = VdaaTeal.copy(alpha = 0.14f),
-                                shape = RoundedCornerShape(999.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f))
                             ) {
                                 Text(
@@ -380,7 +381,7 @@ fun RoomLobbyContent(
                 ) {
                     OutlinedButton(
                         onClick = onOpenJoinByCode,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.60f)),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                         modifier = Modifier
@@ -408,11 +409,11 @@ fun RoomLobbyContent(
 
                     Button(
                         onClick = onOpenCreateDialog,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = VdaaCorners.large,
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VdaaAccent,
-                            contentColor = Color.White
+                            contentColor = VdaaOnAccent
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                         modifier = Modifier
@@ -423,14 +424,14 @@ fun RoomLobbyContent(
                         Icon(
                             imageVector = if (canCreateRoom) Icons.Rounded.Add else Icons.Rounded.Lock,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = VdaaOnAccent,
                             modifier = Modifier.size(17.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = if (canCreateRoom) "Create Room" else "Lv.$minLevelRequired Host",
                             style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
+                            color = VdaaOnAccent,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             softWrap = false,
@@ -475,7 +476,7 @@ fun RoomLobbyContent(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = VdaaCorners.large,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = VdaaSurface,
                         unfocusedContainerColor = VdaaSurface,
@@ -498,7 +499,7 @@ fun RoomLobbyContent(
                         FilterChip(
                             selected = selected,
                             onClick = { onSelectLobbyFilter(filter) },
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             label = {
                                 Text(
                                     text = filter.label,
@@ -511,7 +512,7 @@ fun RoomLobbyContent(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = VdaaTeal,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = VdaaMidnightDeep,
                                 containerColor = VdaaSurface,
                                 labelColor = VdaaTextSecondary
                             ),
@@ -535,7 +536,7 @@ fun RoomLobbyContent(
                         FilterChip(
                             selected = selected,
                             onClick = { onSelectCategory(cat) },
-                            shape = RoundedCornerShape(999.dp),
+                            shape = VdaaCorners.pill,
                             label = {
                                 Text(
                                     text = cat,
@@ -548,7 +549,7 @@ fun RoomLobbyContent(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = VdaaAccent,
-                                selectedLabelColor = Color.White,
+                                selectedLabelColor = VdaaOnAccent,
                                 containerColor = VdaaSurface,
                                 labelColor = VdaaTextSecondary
                             ),
@@ -649,7 +650,7 @@ fun TenSeatLobbyRoomCard(
             .fillMaxWidth()
             .clickable(enabled = !isBusy, onClick = onJoin)
             .testTag("lobby_room_card_${room.id}"),
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
         border = BorderStroke(
@@ -672,8 +673,8 @@ fun TenSeatLobbyRoomCard(
                 Box(
                     modifier = Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, theme.accentColor.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
+                        .clip(VdaaCorners.medium)
+                        .border(1.dp, theme.accentColor.copy(alpha = 0.6f), VdaaCorners.medium),
                     contentAlignment = Alignment.Center
                 ) {
                     RoomThemeThumbnail(
@@ -704,7 +705,7 @@ fun TenSeatLobbyRoomCard(
                         )
                         Surface(
                             color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(6.dp)
+                            shape = VdaaCorners.small
                         ) {
                             Text(
                                 text = room.category,
@@ -755,10 +756,10 @@ fun TenSeatLobbyRoomCard(
                 Button(
                     onClick = onJoin,
                     enabled = !isBusy,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        contentColor = VdaaOnAccent
                     ),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     modifier = Modifier
@@ -788,7 +789,7 @@ fun TenSeatLobbyRoomCard(
             // Visual 10-Seat Stage Occupancy Bar + Live Counts
             Surface(
                 color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(10.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -858,7 +859,7 @@ fun TenSeatLobbyRoomCard(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(7.dp)
-                                    .clip(RoundedCornerShape(999.dp))
+                                    .clip(VdaaCorners.pill)
                                     .background(
                                         if (isFilled) theme.accentColor else VdaaOutline.copy(alpha = 0.45f)
                                     )
@@ -891,7 +892,7 @@ private fun RoomLobbySkeletonList() {
     ) {
         repeat(4) {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
@@ -908,7 +909,7 @@ private fun RoomLobbySkeletonList() {
                         Box(
                             modifier = Modifier
                                 .size(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaSurfaceElevated.copy(alpha = alpha))
                         )
                         Column(
@@ -919,14 +920,14 @@ private fun RoomLobbySkeletonList() {
                                 modifier = Modifier
                                     .fillMaxWidth(0.55f)
                                     .height(14.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(VdaaCorners.small)
                                     .background(VdaaSurfaceElevated.copy(alpha = alpha))
                             )
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(0.85f)
                                     .height(16.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(VdaaCorners.small)
                                     .background(VdaaSurfaceElevated.copy(alpha = alpha))
                             )
                         }
@@ -934,7 +935,7 @@ private fun RoomLobbySkeletonList() {
                             modifier = Modifier
                                 .width(64.dp)
                                 .height(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaSurfaceElevated.copy(alpha = alpha))
                         )
                     }
@@ -942,7 +943,7 @@ private fun RoomLobbySkeletonList() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(38.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(VdaaCorners.medium)
                             .background(VdaaSurfaceElevated.copy(alpha = alpha))
                     )
                 }
@@ -1009,7 +1010,7 @@ private fun RoomLobbyEmptyCard(
             if (hasActiveFilters) {
                 OutlinedButton(
                     onClick = onResetFilters,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
@@ -1026,10 +1027,10 @@ private fun RoomLobbyEmptyCard(
             } else {
                 Button(
                     onClick = onCreateRoom,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        contentColor = VdaaOnAccent
                     ),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                     modifier = Modifier
@@ -1054,7 +1055,7 @@ private fun RoomLobbyErrorCard(
     onRetry: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         color = VdaaErrorContainer.copy(alpha = 0.55f),
         border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
         modifier = Modifier
@@ -1089,7 +1090,7 @@ private fun RoomLobbyErrorCard(
             )
             Surface(
                 color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(999.dp),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(0.75.dp, VdaaError.copy(alpha = 0.45f))
             ) {
                 Text(
@@ -1103,10 +1104,10 @@ private fun RoomLobbyErrorCard(
             }
             Button(
                 onClick = onRetry,
-                shape = RoundedCornerShape(10.dp),
+                shape = VdaaCorners.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VdaaAccent,
-                    contentColor = Color.White
+                    contentColor = VdaaOnAccent
                 ),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                 modifier = Modifier

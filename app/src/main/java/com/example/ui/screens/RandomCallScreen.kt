@@ -37,7 +37,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
@@ -120,16 +119,19 @@ import com.example.ui.components.AvatarBubble
 import com.example.ui.components.GiftOverlayComponent
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.components.VdaaEmptyStateCard
-import com.example.ui.components.VdaaGradientButton
+import com.example.ui.components.VdaaPrimaryButton
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaSectionHeader
 import com.example.ui.components.VdaaStudioCard
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -391,7 +393,7 @@ fun RandomCallScreen(
                                                     containerColor = VdaaGold,
                                                     contentColor = VdaaMidnightDeep
                                                 ),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = VdaaCorners.medium,
                                                 modifier = Modifier
                                                     .weight(1f)
                                                     .height(48.dp)
@@ -415,7 +417,7 @@ fun RandomCallScreen(
                                             OutlinedButton(
                                                 onClick = onReturnToRoom,
                                                 border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.65f)),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = VdaaCorners.medium,
                                                 modifier = Modifier
                                                     .weight(1f)
                                                     .height(48.dp)
@@ -580,7 +582,7 @@ fun RandomCallScreen(
                                         FilterChip(
                                             selected = selected,
                                             onClick = { viewModel.setLanguage(code) },
-                                            shape = RoundedCornerShape(999.dp),
+                                            shape = VdaaCorners.pill,
                                             label = {
                                                 Text(
                                                     text = label,
@@ -589,7 +591,7 @@ fun RandomCallScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = VdaaTeal,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = VdaaMidnightDeep,
                                                 containerColor = VdaaSurfaceElevated,
                                                 labelColor = VdaaTextSecondary
                                             ),
@@ -610,7 +612,7 @@ fun RandomCallScreen(
                                         FilterChip(
                                             selected = selected,
                                             onClick = { viewModel.toggleInterest(interest) },
-                                            shape = RoundedCornerShape(999.dp),
+                                            shape = VdaaCorners.pill,
                                             label = {
                                                 Text(
                                                     text = interest,
@@ -619,7 +621,7 @@ fun RandomCallScreen(
                                             },
                                             colors = FilterChipDefaults.filterChipColors(
                                                 selectedContainerColor = VdaaAccent,
-                                                selectedLabelColor = Color.White,
+                                                selectedLabelColor = VdaaOnAccent,
                                                 containerColor = VdaaSurfaceElevated,
                                                 labelColor = VdaaTextSecondary
                                             ),
@@ -634,7 +636,7 @@ fun RandomCallScreen(
                                 }
 
                                 Spacer(modifier = Modifier.height(4.dp))
-                                VdaaGradientButton(
+                                VdaaPrimaryButton(
                                     text = if (inRoomGuardActive) "Exit Room First" else "Find Random Call",
                                     onClick = {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -666,7 +668,7 @@ fun RandomCallScreen(
                                             .fillMaxWidth()
                                             .height(48.dp)
                                             .testTag("reconnect_last_caller_button"),
-                                        shape = RoundedCornerShape(14.dp),
+                                        shape = VdaaCorners.medium,
                                         border = BorderStroke(
                                             1.25.dp,
                                             when {
@@ -790,7 +792,7 @@ fun RandomCallScreen(
                                         if (partnerId in combinedFriendIds) {
                                             Surface(
                                                 color = VdaaTeal.copy(alpha = 0.14f),
-                                                shape = RoundedCornerShape(999.dp),
+                                                shape = VdaaCorners.pill,
                                                 border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.5f)),
                                                 modifier = Modifier.testTag("history_friends_badge_${session.id}")
                                             ) {
@@ -910,7 +912,7 @@ fun RandomCallScreen(
         ) {
             Surface(
                 color = VdaaSurface.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(999.dp),
+                shape = VdaaCorners.pill,
                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.7f)),
                 modifier = Modifier.testTag("call_hardware_volume_hud")
             ) {
@@ -999,7 +1001,7 @@ internal fun CallSoundSettingsDialog(
             ) {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1040,7 +1042,7 @@ internal fun CallSoundSettingsDialog(
                             checked = noiseCancellationEnabled,
                             onCheckedChange = onToggleNoiseCancellation,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = VdaaMidnightDeep,
                                 checkedTrackColor = VdaaTeal
                             ),
                             modifier = Modifier.testTag("toggle_call_noise_cancellation_switch")
@@ -1049,7 +1051,7 @@ internal fun CallSoundSettingsDialog(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1090,7 +1092,7 @@ internal fun CallSoundSettingsDialog(
                             checked = farFieldVoiceBoostEnabled,
                             onCheckedChange = onToggleFarFieldVoiceBoost,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = VdaaMidnightDeep,
                                 checkedTrackColor = VdaaGold
                             ),
                             modifier = Modifier.testTag("toggle_call_voice_boost_switch")
@@ -1099,7 +1101,7 @@ internal fun CallSoundSettingsDialog(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1140,7 +1142,7 @@ internal fun CallSoundSettingsDialog(
                             checked = callingSoundEnabled,
                             onCheckedChange = onToggleCallingSound,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = VdaaMidnightDeep,
                                 checkedTrackColor = VdaaTeal
                             ),
                             modifier = Modifier.testTag("toggle_calling_sound_switch")
@@ -1149,7 +1151,7 @@ internal fun CallSoundSettingsDialog(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -1190,7 +1192,7 @@ internal fun CallSoundSettingsDialog(
                             checked = receivingToneEnabled,
                             onCheckedChange = onToggleReceivingTone,
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
+                                checkedThumbColor = VdaaOnAccent,
                                 checkedTrackColor = VdaaAccent
                             ),
                             modifier = Modifier.testTag("toggle_receiving_tone_switch")
@@ -1288,7 +1290,7 @@ internal fun SearchingRadarCard(
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(
                 onClick = onCancel,
-                shape = RoundedCornerShape(14.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(0.75.dp, VdaaAccent.copy(alpha = 0.6f)),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                 modifier = Modifier
@@ -1314,7 +1316,7 @@ internal fun PendingMatchCard(
     val iAccepted = if (session.callerId == currentUserId) session.callerAccepted else session.calleeAccepted
     val isDirectCall = session.callType == "group"
     Card(
-        shape = RoundedCornerShape(22.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated),
         border = BorderStroke(1.dp, VdaaGold),
         modifier = Modifier.fillMaxWidth()
@@ -1476,7 +1478,7 @@ internal fun ActiveCallStageCard(
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
                     color = if (remainingSec <= 300L) VdaaError.copy(alpha = 0.16f) else VdaaGold.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(999.dp),
+                    shape = VdaaCorners.pill,
                     border = BorderStroke(
                         0.75.dp,
                         if (remainingSec <= 300L) VdaaError.copy(alpha = 0.6f) else VdaaGold.copy(alpha = 0.55f)
@@ -1563,10 +1565,10 @@ internal fun ActiveCallStageCard(
                         .weight(1f)
                         .height(44.dp)
                         .testTag("call_earpiece_btn"),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (!speakerOn) VdaaTeal else VdaaSurfaceElevated,
-                        contentColor = if (!speakerOn) Color.White else VdaaTextPrimary
+                        contentColor = if (!speakerOn) VdaaMidnightDeep else VdaaTextPrimary
                     )
                 ) {
                     Icon(Icons.Rounded.Hearing, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1587,10 +1589,10 @@ internal fun ActiveCallStageCard(
                         .weight(1f)
                         .height(44.dp)
                         .testTag("call_speaker_btn"),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (speakerOn) VdaaAccent else VdaaSurfaceElevated,
-                        contentColor = if (speakerOn) Color.White else VdaaTextPrimary
+                        contentColor = if (speakerOn) VdaaOnAccent else VdaaTextPrimary
                     )
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1616,7 +1618,7 @@ internal fun ActiveCallStageCard(
                 Surface(
                     onClick = { onToggleFarFieldVoiceBoost(!farFieldVoiceBoostEnabled) },
                     color = if (farFieldVoiceBoostEnabled) VdaaGold.copy(alpha = 0.20f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (farFieldVoiceBoostEnabled) VdaaGold.copy(alpha = 0.8f) else VdaaOutline.copy(alpha = 0.45f)
@@ -1658,7 +1660,7 @@ internal fun ActiveCallStageCard(
             // Fine-Grained Call Volume Slider (0%..100%)
             Surface(
                 color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(14.dp),
+                shape = VdaaCorners.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
@@ -1719,10 +1721,10 @@ internal fun ActiveCallStageCard(
                     Button(
                         onClick = onToggleScreenShare,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isLocalScreenSharing) VdaaAccent else VdaaTeal.copy(alpha = 0.18f),
-                            contentColor = if (isLocalScreenSharing) Color.White else VdaaTeal
+                            contentColor = if (isLocalScreenSharing) VdaaOnAccent else VdaaTeal
                         ),
                         border = BorderStroke(
                             1.dp,
@@ -1752,7 +1754,7 @@ internal fun ActiveCallStageCard(
                         Button(
                             onClick = onOpenRemoteScreenViewer,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = VdaaTeal,
                                 contentColor = VdaaMidnightDeep
@@ -1782,7 +1784,7 @@ internal fun ActiveCallStageCard(
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedButton(
                     onClick = onOpenPrivateBrowser,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier
@@ -1843,7 +1845,7 @@ internal fun ActiveCallStageCard(
                 if (!isAlreadyFriend) {
                     Button(
                         onClick = onAddFriend,
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VdaaTeal.copy(alpha = 0.2f),
@@ -1873,7 +1875,7 @@ internal fun ActiveCallStageCard(
                 } else {
                     Surface(
                         color = VdaaTeal.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                         modifier = Modifier.testTag("active_call_friends_badge")
                     ) {
@@ -1903,7 +1905,7 @@ internal fun ActiveCallStageCard(
                         .background(VdaaError)
                         .testTag("end_random_call_button")
                 ) {
-                    Icon(Icons.Rounded.CallEnd, contentDescription = "End call", tint = Color.White)
+                    Icon(Icons.Rounded.CallEnd, contentDescription = "End call", tint = VdaaOnError)
                 }
             }
         }
