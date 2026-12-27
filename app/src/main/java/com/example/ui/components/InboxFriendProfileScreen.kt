@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -69,12 +68,14 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.PartnerBond
 import com.example.data.model.UserProfile
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -209,7 +210,7 @@ fun InboxFriendProfileScreen(
                     // 1. Hero Profile Card
                     Surface(
                         color = VdaaSurface,
-                        shape = RoundedCornerShape(22.dp),
+                        shape = VdaaCorners.extraLarge,
                         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -309,7 +310,7 @@ fun InboxFriendProfileScreen(
 
                             Surface(
                                 color = VdaaSurfaceElevated,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = VdaaCorners.medium,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.3f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -332,7 +333,7 @@ fun InboxFriendProfileScreen(
                                         containerColor = VdaaTeal,
                                         contentColor = VdaaMidnightDeep
                                     ),
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
@@ -358,7 +359,7 @@ fun InboxFriendProfileScreen(
                     // 2. Shared TV Browser Feature Settings Card
                     Surface(
                         color = VdaaSurface,
-                        shape = RoundedCornerShape(18.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -377,7 +378,7 @@ fun InboxFriendProfileScreen(
                                 ) {
                                     Surface(
                                         color = VdaaTeal.copy(alpha = 0.16f),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = VdaaCorners.medium,
                                         modifier = Modifier.size(42.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
@@ -423,7 +424,7 @@ fun InboxFriendProfileScreen(
                                         onOpenSharedTvNow()
                                     },
                                     border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
@@ -449,7 +450,7 @@ fun InboxFriendProfileScreen(
                     // 3. Block / Unblock Control Card
                     Surface(
                         color = VdaaSurface,
-                        shape = RoundedCornerShape(18.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(
                             1.dp,
                             if (isBlockedByMe) VdaaTeal.copy(alpha = 0.5f) else VdaaError.copy(alpha = 0.45f)
@@ -497,7 +498,7 @@ fun InboxFriendProfileScreen(
                                         containerColor = VdaaTeal,
                                         contentColor = VdaaMidnightDeep
                                     ),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
@@ -509,7 +510,7 @@ fun InboxFriendProfileScreen(
                                 OutlinedButton(
                                     onClick = { confirmBlockExpanded = true },
                                     border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.7f)),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
@@ -535,7 +536,7 @@ fun InboxFriendProfileScreen(
                                 ) {
                                     OutlinedButton(
                                         onClick = { confirmBlockExpanded = false },
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = VdaaCorners.medium,
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(48.dp)
@@ -550,9 +551,9 @@ fun InboxFriendProfileScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = VdaaError,
-                                            contentColor = Color.White
+                                            contentColor = VdaaOnError
                                         ),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = VdaaCorners.medium,
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(48.dp)
@@ -568,7 +569,7 @@ fun InboxFriendProfileScreen(
                     // 4. Report Safety Card
                     Surface(
                         color = VdaaErrorContainer.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(18.dp),
+                        shape = VdaaCorners.large,
                         border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -580,9 +581,9 @@ fun InboxFriendProfileScreen(
                                 onClick = { reportExpanded = !reportExpanded },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = VdaaError,
-                                    contentColor = Color.White
+                                    contentColor = VdaaOnError
                                 ),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -670,7 +671,7 @@ fun InboxFriendProfileScreen(
                                             containerColor = VdaaGold,
                                             contentColor = VdaaMidnightDeep
                                         ),
-                                        shape = RoundedCornerShape(12.dp),
+                                        shape = VdaaCorners.medium,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(48.dp)
@@ -702,7 +703,7 @@ private fun ProfileStatPill(
 ) {
     Surface(
         color = accent.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(12.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(1.dp, accent.copy(alpha = 0.4f)),
         modifier = modifier
     ) {

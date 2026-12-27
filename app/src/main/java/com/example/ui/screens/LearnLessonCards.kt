@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -50,9 +49,11 @@ import com.example.data.learn.LearnIntellectualTopic
 import com.example.data.learn.LearnSanatanLesson
 import com.example.data.learn.LearnVocabWord
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -109,7 +110,7 @@ internal fun InlineMiniQuiz(
     val isCorrect = selectedIdx == correctOptionIndex
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = VdaaCorners.medium,
         color = VdaaMidnightDeep,
         border = BorderStroke(
             1.dp,
@@ -163,7 +164,7 @@ internal fun InlineMiniQuiz(
                     else -> VdaaSurfaceElevated
                 }
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     color = bg,
                     border = BorderStroke(1.dp, border),
                     modifier = Modifier
@@ -216,7 +217,7 @@ internal fun VocabWordCard(
     var revealHindi by remember(word.id) { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, if (isLearned) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.35f)),
         modifier = Modifier
@@ -273,7 +274,7 @@ internal fun VocabWordCard(
 
             // Hindi meaning is strictly hidden behind the Reveal Hindi button.
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 color = VdaaSurfaceElevated,
                 border = BorderStroke(0.6.dp, if (revealHindi) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.3f)),
                 modifier = Modifier.fillMaxWidth()
@@ -348,7 +349,7 @@ internal fun GrammarLessonCard(
     onLearn: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, if (isCompleted) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.35f)),
         modifier = Modifier
@@ -403,7 +404,7 @@ internal fun IntellectualTopicCard(
     onLearn: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, if (isCompleted) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.35f)),
         modifier = Modifier
@@ -461,7 +462,7 @@ internal fun SanatanLessonCard(
     onLearn: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, if (isCompleted) VdaaTeal.copy(alpha = 0.5f) else VdaaGold.copy(alpha = 0.38f)),
         modifier = Modifier
@@ -511,7 +512,7 @@ internal fun SanatanLessonCard(
 
 @Composable
 internal fun BadgePill(text: String, color: Color) {
-    Surface(shape = RoundedCornerShape(8.dp), color = color.copy(alpha = 0.15f)) {
+    Surface(shape = VdaaCorners.small, color = color.copy(alpha = 0.15f)) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -531,7 +532,7 @@ internal fun PreviewHighlightCard(
     onLearn: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.35f)),
         modifier = Modifier
@@ -553,7 +554,7 @@ internal fun PreviewHighlightCard(
                     onClick = onLearn,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accentColor,
-                        contentColor = if (accentColor == VdaaAccent) Color.White else VdaaMidnightDeep
+                        contentColor = if (accentColor == VdaaAccent) VdaaOnAccent else VdaaMidnightDeep
                     )
                 ) {
                     Text("Learn", fontWeight = FontWeight.Bold)

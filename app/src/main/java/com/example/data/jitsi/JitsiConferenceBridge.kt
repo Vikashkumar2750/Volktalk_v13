@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +59,8 @@ data class JitsiBridgeState(
     val lastError: String? = null,
     val statusDetail: String = "Standby",
     val isSilentPreconnect: Boolean = false,
+    /** True once the server has answered and the conference handshake is under way. */
+    val handshakeStarted: Boolean = false,
     val screenShareAllowed: Boolean = false,
     val isLocalScreenSharing: Boolean = false,
     val remoteScreenSharingActive: Boolean = false,
@@ -121,6 +124,16 @@ class JitsiConferenceBridge(context: Context) {
     private val _remoteCallMediaAudio = MutableStateFlow<CallMediaAudioSync?>(null)
     val remoteCallMediaAudio: StateFlow<CallMediaAudioSync?> = _remoteCallMediaAudio.asStateFlow()
 
+    private val connectTiming = AudioConnectTiming()
+    private val _lastConnectTiming = MutableStateFlow<AudioConnectTiming.Report?>(null)
+    /** Stage-by-stage duration of the most recent successful connection. */
+    val lastConnectTiming: StateFlow<AudioConnectTiming.Report?> = _lastConnectTiming.asStateFlow()
+
+    /** Starts the connection clock at the user's tap, before any token or server work. */
+    fun markConnectRequested(roomName: String) {
+        connectTiming.start(roomName.trim(), SystemClock.elapsedRealtime())
+    }
+
     private val displayNameToParticipantId = mutableMapOf<String, String>()
     private val participantIdToDisplayName = mutableMapOf<String, String>()
 
@@ -145,8 +158,13 @@ class JitsiConferenceBridge(context: Context) {
     private var awaitingLocalScreenShareToggle: Boolean = false
     @Volatile
     private var pendingStartScreenShareOnConnect: Boolean = false
+    /** While true the room is connected behind the preview screen: mic muted and playout silenced. */
     @Volatile
     private var silentPreconnectActive: Boolean = false
+        set(value) {
+            field = value
+            VdaaWebRtcAudioManager.setPlayoutMuted(value)
+        }
     @Volatile
     private var silentPreconnectClaimed: Boolean = false
     @Volatile
@@ -277,6 +295,8 @@ class JitsiConferenceBridge(context: Context) {
     private var engineWarmedUp: Boolean = false
     @Volatile
     private var lastWarmupAbortAtMs: Long = 0L
+    @Volatile
+    private var lastLeaveAtMs: Long = 0L
     private var pendingJoinDispatchRunnable: Runnable? = null
     private var connectionWatchdogRunnable: Runnable? = null
     private val pendingMuteVerifyRunnables = mutableListOf<Runnable>()
@@ -492,14 +512,16 @@ class JitsiConferenceBridge(context: Context) {
                 }
                 currentConferenceWillJoinSeen = true
                 awaitingNewSessionAfterAbort = false
+                connectTiming.markHandshake(SystemClock.elapsedRealtime())
                 // Signaling has started cleanly — give the handshake ample grace so the watchdog never aborts mid-connect
                 currentJoinedRoom?.let { armConnectionWatchdog(it, CONNECT_WILL_JOIN_GRACE_MS) }
                 _state.value = _state.value.copy(
                     phase = JitsiSessionPhase.CONNECTING,
-                    connectionQuality = if (silentPreconnectActive) "Ready" else "Connecting",
+                    connectionQuality = "Connecting",
                     lastError = null,
-                    statusDetail = if (silentPreconnectActive) "Audio ready" else "Connecting audio...",
-                    isSilentPreconnect = silentPreconnectActive
+                    statusDetail = "Connecting audio...",
+                    isSilentPreconnect = silentPreconnectActive,
+                    handshakeStarted = true
                 )
                 listeners.toList().forEach { it.onConferenceWillJoin(eventData) }
             }
@@ -529,8 +551,13 @@ class JitsiConferenceBridge(context: Context) {
                     phase = JitsiSessionPhase.CONNECTED,
                     connectionQuality = quality,
                     lastError = null,
-                    statusDetail = "Voice audio live"
+                    statusDetail = "Voice audio live",
+                    handshakeStarted = true
                 )
+                connectTiming.finish(SystemClock.elapsedRealtime())?.let { report ->
+                    _lastConnectTiming.value = report
+                    Log.i(TAG, "Audio connected: ${report.summary()}")
+                }
                 // Enforce authoritative desiredAudioMuted once conference joins and verify aggressively until SDK confirms
                 dispatchSetAudioMutedBroadcast(desiredAudioMuted)
                 scheduleMuteReinforcement(
@@ -1465,7 +1492,9 @@ class JitsiConferenceBridge(context: Context) {
         )
         Log.i(TAG, "joinAudioConference: server=$cleanServer room=$cleanRoom startMuted=$startMuted silent=$silentPreconnect hasPerm=$hasAudioPermission screenShare=$allowScreenShare retry=$isAutomaticRetry")
 
-        val permissionUpgraded = !startMuted && hasAudioPermission && !joinedWithAudioPermission
+        // On the preview screen a newly granted mic reconnects right away, so the user never has to
+        // sit through a reconnect later inside the room.
+        val permissionUpgraded = (!startMuted || silentPreconnect) && hasAudioPermission && !joinedWithAudioPermission
         val screenShareUpgraded = allowScreenShare && !joinedWithScreenShareAllowed
         if (!isAutomaticRetry &&
             !permissionUpgraded &&
@@ -1507,9 +1536,11 @@ class JitsiConferenceBridge(context: Context) {
         }
         val nowMs = System.currentTimeMillis()
         val hadRecentWarmup = engineWarmedUp && (nowMs - lastWarmupAbortAtMs) in 0L..6_000L
+        val hadRecentLeave = (nowMs - lastLeaveAtMs) in 0L..STALE_TERMINATION_GUARD_MS
+        connectTiming.markJoinSent(cleanRoom, SystemClock.elapsedRealtime())
         intentionalLeaveInProgress = false
         lastJoinRequestedAtMs = nowMs
-        awaitingNewSessionAfterAbort = hadPriorRoom || isAutomaticRetry || hadRecentWarmup
+        awaitingNewSessionAfterAbort = hadPriorRoom || isAutomaticRetry || hadRecentWarmup || hadRecentLeave
         currentConferenceWillJoinSeen = false
         desiredAudioMuted = startMuted
         hasReceivedAudioMutedEvent = false
@@ -1531,9 +1562,8 @@ class JitsiConferenceBridge(context: Context) {
             roomName = cleanRoom,
             participantCount = 1,
             sdkAudioMuted = startMuted,
-            connectionQuality = if (silentPreconnect) "Ready" else "Connecting",
+            connectionQuality = "Connecting",
             statusDetail = when {
-                silentPreconnect -> "Audio ready"
                 isAutomaticRetry -> "Reconnecting audio..."
                 else -> "Connecting audio..."
             },
@@ -1880,7 +1910,9 @@ class JitsiConferenceBridge(context: Context) {
         clearRemoteSpeakingState()
         clearScreenShareTracking()
         clearCallAcceptedTracking()
+        connectTiming.cancel()
         if (hadActiveOrPendingSession) {
+            lastLeaveAtMs = System.currentTimeMillis()
             try {
                 broadcastManager.sendBroadcast(BroadcastIntentHelper.buildSetAudioMutedIntent(true))
             } catch (_: Exception) {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AudioFile
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.PlatformAd
 import com.example.data.model.PlatformSettings
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
@@ -119,7 +119,7 @@ fun BigBossEntryVoicePanel(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("big_boss_voice_panel"),
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.55f))
     ) {
@@ -211,7 +211,7 @@ fun BigBossEntryVoicePanel(
 
             // Custom Audio Upload (Zero-Permission SAF Picker)
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 color = VdaaSurfaceElevated,
                 border = BorderStroke(1.dp, VdaaOutline)
             ) {
@@ -364,7 +364,7 @@ fun BigBossAdsStudioPanel(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("big_boss_ads_studio_panel"),
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f))
     ) {
@@ -547,7 +547,7 @@ fun BigBossAdsStudioPanel(
                 )
                 ads.forEach { ad ->
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         color = VdaaSurfaceElevated,
                         border = BorderStroke(
                             1.dp,

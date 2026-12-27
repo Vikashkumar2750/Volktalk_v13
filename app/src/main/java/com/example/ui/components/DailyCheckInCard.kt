@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -34,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.UserProfile
 import com.example.data.model.VdaaProgression
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOutline
@@ -82,7 +81,7 @@ fun DailyCheckInCard(
         modifier = modifier
             .fillMaxWidth()
             .testTag("daily_checkin_card"),
-        shape = RoundedCornerShape(22.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
         border = BorderStroke(
@@ -152,7 +151,7 @@ fun DailyCheckInCard(
 
                 Surface(
                     color = VdaaGold.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(999.dp)
+                    shape = VdaaCorners.pill
                 ) {
                     Text(
                         text = "Day ${profile.dailyStreak.coerceAtLeast(0L)}/30",
@@ -192,7 +191,7 @@ fun DailyCheckInCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(5.dp)
-                        .clip(RoundedCornerShape(999.dp)),
+                        .clip(VdaaCorners.pill),
                     color = if (profile.level >= 30L) VdaaTeal else VdaaGold,
                     trackColor = VdaaSurfaceElevated
                 )
@@ -202,7 +201,7 @@ fun DailyCheckInCard(
             if (claimedToday) {
                 Surface(
                     color = VdaaTeal.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -247,18 +246,18 @@ fun DailyCheckInCard(
                         .fillMaxWidth()
                         .height(46.dp)
                         .testTag("daily_checkin_claim_btn"),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaGold,
-                        contentColor = Color(0xFF1A1204)
+                        contentColor = VdaaMidnightDeep
                     )
                 ) {
                     if (isClaiming) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
-                            color = Color(0xFF1A1204)
+                            color = VdaaMidnightDeep
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Claiming...", fontWeight = FontWeight.Bold)

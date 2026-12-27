@@ -44,6 +44,7 @@ import com.example.data.games.VelvetLoungeEngine
 import com.example.data.model.PartnerBond
 import com.example.data.model.UserProfile
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
@@ -74,7 +75,7 @@ fun ActivityPresenceBadge(
     }
     Surface(
         color = dotColor.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(10.dp),
+        shape = VdaaCorners.medium,
         border = BorderStroke(1.dp, dotColor.copy(alpha = 0.45f)),
         modifier = modifier.testTag("activity_presence_badge")
     ) {
@@ -121,7 +122,7 @@ fun ProfileTransparencyPills(
         )
         Surface(
             color = VdaaTeal.copy(alpha = 0.14f),
-            shape = RoundedCornerShape(10.dp),
+            shape = VdaaCorners.medium,
             border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f))
         ) {
             Text(
@@ -144,7 +145,7 @@ fun ProfileTransparencyPills(
             }
             Surface(
                 color = pillColor.copy(alpha = 0.14f),
-                shape = RoundedCornerShape(10.dp),
+                shape = VdaaCorners.medium,
                 border = BorderStroke(1.dp, pillColor.copy(alpha = 0.45f))
             ) {
                 Text(
@@ -169,7 +170,7 @@ fun VibeMeterCard(
     val summary = VelvetLoungeEngine.computeVibeMeter(profile)
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
         modifier = modifier
             .fillMaxWidth()
@@ -244,7 +245,7 @@ fun OneBondManagerCard(
 ) {
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             1.dp,
             if (activeBond != null) VdaaAccent.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.45f)
@@ -278,7 +279,7 @@ fun OneBondManagerCard(
                 if (profile.bondShieldOff) {
                     Surface(
                         color = VdaaError.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = VdaaCorners.small
                     ) {
                         Text(
                             text = "Shield Off",

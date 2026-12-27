@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
@@ -45,17 +44,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.UserProfile
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -164,7 +164,7 @@ fun UserProfileReportDialog(
                 // Profile overview stats
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -223,7 +223,7 @@ fun UserProfileReportDialog(
                         if (isAlreadyFriend) {
                             Surface(
                                 color = VdaaTeal.copy(alpha = 0.14f),
-                                shape = RoundedCornerShape(24.dp),
+                                shape = VdaaCorners.extraLarge,
                                 border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
                                 modifier = Modifier
                                     .weight(1f)
@@ -247,7 +247,7 @@ fun UserProfileReportDialog(
                         } else if (onAddFriend != null && profile?.allowFriendRequests == false) {
                             Surface(
                                 color = VdaaSurfaceElevated,
-                                shape = RoundedCornerShape(24.dp),
+                                shape = VdaaCorners.extraLarge,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
                                 modifier = Modifier
                                     .weight(1f)
@@ -322,7 +322,7 @@ fun UserProfileReportDialog(
                 // Prominent "Report User" Safety Signal Button
                 Surface(
                     color = VdaaErrorContainer.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.65f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -334,9 +334,9 @@ fun UserProfileReportDialog(
                             onClick = { reportExpanded = !reportExpanded },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = VdaaError,
-                                contentColor = Color.White
+                                contentColor = VdaaOnError
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -425,7 +425,7 @@ fun UserProfileReportDialog(
                                         containerColor = VdaaGold,
                                         contentColor = VdaaMidnightDeep
                                     ),
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = VdaaCorners.medium,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()

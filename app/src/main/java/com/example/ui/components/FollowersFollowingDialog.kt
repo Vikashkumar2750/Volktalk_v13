@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -51,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,7 +59,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.Friendship
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAccentContainer
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaMidnight
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -236,7 +236,7 @@ fun FollowersFollowingDialog(
                     if (!feedbackMessage.isNullOrBlank()) {
                         Surface(
                             color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -310,7 +310,7 @@ fun FollowersFollowingDialog(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = VdaaAccent,
                             unfocusedBorderColor = VdaaOutline.copy(alpha = 0.45f),
@@ -340,7 +340,7 @@ fun FollowersFollowingDialog(
                             ) {
                                 Surface(
                                     color = VdaaAccentContainer,
-                                    shape = RoundedCornerShape(18.dp),
+                                    shape = VdaaCorners.large,
                                     modifier = Modifier.size(64.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
@@ -391,7 +391,7 @@ fun FollowersFollowingDialog(
 
                                 Surface(
                                     color = VdaaSurface,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = VdaaCorners.large,
                                     border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.4f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -444,7 +444,7 @@ fun FollowersFollowingDialog(
                                             OutlinedButton(
                                                 onClick = { onUnfollow(friendship.id, peerName) },
                                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = VdaaCorners.medium,
                                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .minimumInteractiveComponentSize()
@@ -464,9 +464,9 @@ fun FollowersFollowingDialog(
                                                 onClick = { onFollowBack(friendship.id, peerName) },
                                                 colors = ButtonDefaults.buttonColors(
                                                     containerColor = VdaaAccent,
-                                                    contentColor = Color.White
+                                                    contentColor = VdaaOnAccent
                                                 ),
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = VdaaCorners.medium,
                                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .minimumInteractiveComponentSize()
