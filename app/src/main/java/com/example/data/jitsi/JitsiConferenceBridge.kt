@@ -1465,14 +1465,13 @@ class JitsiConferenceBridge(context: Context) {
         )
         Log.i(TAG, "joinAudioConference: server=$cleanServer room=$cleanRoom startMuted=$startMuted silent=$silentPreconnect hasPerm=$hasAudioPermission screenShare=$allowScreenShare retry=$isAutomaticRetry")
 
-        val permissionUpgraded = hasAudioPermission && !joinedWithAudioPermission
+        val permissionUpgraded = !startMuted && hasAudioPermission && !joinedWithAudioPermission
         val screenShareUpgraded = allowScreenShare && !joinedWithScreenShareAllowed
         if (!isAutomaticRetry &&
             !permissionUpgraded &&
             !screenShareUpgraded &&
             currentJoinedRoom == cleanRoom &&
             currentJoinedServer == cleanServer &&
-            currentJwtToken == cleanJwt &&
             (_state.value.phase == JitsiSessionPhase.CONNECTING || _state.value.phase == JitsiSessionPhase.CONNECTED)
         ) {
             if (!silentPreconnect && silentPreconnectActive) {
@@ -1751,7 +1750,7 @@ class JitsiConferenceBridge(context: Context) {
         requireScreenShare: Boolean = false
     ): Boolean {
         if (!isRoomJoinedOrConnecting(roomName)) return false
-        if (hasAudioPermission && !joinedWithAudioPermission) return false
+        if (!muted && hasAudioPermission && !joinedWithAudioPermission) return false
         if (requireScreenShare && !joinedWithScreenShareAllowed) return false
         silentPreconnectActive = false
         silentPreconnectClaimed = true

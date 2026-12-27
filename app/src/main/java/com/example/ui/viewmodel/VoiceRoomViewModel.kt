@@ -302,7 +302,11 @@ class VoiceRoomViewModel(
     private val _isJoiningCall = MutableStateFlow(false)
     val isJoiningCall: StateFlow<Boolean> = _isJoiningCall.asStateFlow()
 
-    private val _joinMuted = MutableStateFlow(true)
+    private val _isPreconnectingAudio = MutableStateFlow(false)
+    val isPreconnectingAudio: StateFlow<Boolean> = _isPreconnectingAudio.asStateFlow()
+
+    // Default ON ("Mic Ready on Entry") in the Room Preview Lobby
+    private val _joinMuted = MutableStateFlow(false)
     val joinMuted: StateFlow<Boolean> = _joinMuted.asStateFlow()
 
     // YouTube Watch-Together (Owner-only playback controls, local mute per listener)
@@ -1312,28 +1316,33 @@ class VoiceRoomViewModel(
         }
 
         prewarmJob?.cancel()
+        _isPreconnectingAudio.value = true
         prewarmJob = viewModelScope.launch {
-            val credResult = JitsiTokenFetcher.resolveMediaCredentials(config, jitsiRoomName, persona, role)
-            val resolved = credResult.getOrNull() ?: return@launch
-            if (isExitingRoom) return@launch
-            if (credResult.isSuccess || resolved.jwtToken.isNotEmpty()) {
-                val targetServer = resolved.serverUrlOverride.ifBlank { config.serverUrl }
-                prewarmedTokenRoom = jitsiRoomName
-                prewarmedJwtToken = resolved.jwtToken
-                prewarmedServerUrl = targetServer
-                prewarmedIceServers = resolved.iceServers
-                if (!jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName)) {
-                    jitsiBridge.joinAudioConference(
-                        serverUrl = targetServer,
-                        roomName = jitsiRoomName,
-                        displayName = persona,
-                        jwtToken = resolved.jwtToken,
-                        startMuted = true,
-                        iceServers = resolved.iceServers,
-                        silentPreconnect = true,
-                        hasAudioPermission = hasMicPermNow
-                    )
+            try {
+                val credResult = JitsiTokenFetcher.resolveMediaCredentials(config, jitsiRoomName, persona, role)
+                val resolved = credResult.getOrNull() ?: return@launch
+                if (isExitingRoom || _hasJoinedLiveCall.value) return@launch
+                if (credResult.isSuccess || resolved.jwtToken.isNotEmpty()) {
+                    val targetServer = resolved.serverUrlOverride.ifBlank { config.serverUrl }
+                    prewarmedTokenRoom = jitsiRoomName
+                    prewarmedJwtToken = resolved.jwtToken
+                    prewarmedServerUrl = targetServer
+                    prewarmedIceServers = resolved.iceServers
+                    if (!jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName)) {
+                        jitsiBridge.joinAudioConference(
+                            serverUrl = targetServer,
+                            roomName = jitsiRoomName,
+                            displayName = persona,
+                            jwtToken = resolved.jwtToken,
+                            startMuted = true,
+                            iceServers = resolved.iceServers,
+                            silentPreconnect = true,
+                            hasAudioPermission = hasMicPermNow
+                        )
+                    }
                 }
+            } finally {
+                _isPreconnectingAudio.value = false
             }
         }
     }
@@ -1363,6 +1372,9 @@ class VoiceRoomViewModel(
         markSessionEnteredCleanly()
         playedConnectChimeForJoin = false
         leaveRoomCompleted = false
+        prewarmJob?.cancel()
+        prewarmJob = null
+        _isPreconnectingAudio.value = false
         val cfgNow = jitsiConfig.value
         com.example.data.jitsi.JitsiConnectionWarmer.warmEndpoints(
             scope = viewModelScope,
@@ -1456,6 +1468,7 @@ class VoiceRoomViewModel(
         _hasJoinedLiveCall.value = false
         prewarmJob?.cancel()
         prewarmJob = null
+        _isPreconnectingAudio.value = false
         prewarmedRoomName = null
         if (prewarmDeafened) {
             prewarmDeafened = false
@@ -1650,6 +1663,11 @@ class VoiceRoomViewModel(
                 hasAudioPermission = hasAudioPermission
             )
         ) {
+            prewarmJob?.cancel()
+            prewarmJob = null
+            _isPreconnectingAudio.value = false
+            roomJoinJob?.cancel()
+            roomJoinJob = null
             prewarmedRoomName = null
             return
         }

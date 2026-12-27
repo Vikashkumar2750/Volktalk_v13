@@ -128,6 +128,7 @@ fun RoomLobbyComponent(
     onBack: () -> Unit,
     onlineMemberUids: Set<String> = emptySet(),
     isJoining: Boolean = false,
+    isPreconnectingAudio: Boolean = false,
     errorMessage: String? = null,
     jitsiPhase: JitsiSessionPhase = JitsiSessionPhase.IDLE,
     modifier: Modifier = Modifier
@@ -269,7 +270,7 @@ fun RoomLobbyComponent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                if (jitsiPhase == JitsiSessionPhase.CONNECTING) {
+                                if (isPreconnectingAudio || jitsiPhase == JitsiSessionPhase.CONNECTING) {
                                     CircularProgressIndicator(
                                         color = VdaaGold,
                                         strokeWidth = 1.6.dp,
@@ -279,15 +280,15 @@ fun RoomLobbyComponent(
                                     )
                                 }
                                 Text(
-                                    text = when (jitsiPhase) {
-                                        JitsiSessionPhase.CONNECTED -> "Code ${room.roomCode} · Audio Ready"
-                                        JitsiSessionPhase.CONNECTING -> "Code ${room.roomCode} · Pre-connecting audio..."
+                                    text = when {
+                                        jitsiPhase == JitsiSessionPhase.CONNECTED -> "Code ${room.roomCode} · Audio Ready"
+                                        isPreconnectingAudio || jitsiPhase == JitsiSessionPhase.CONNECTING -> "Code ${room.roomCode} · Connecting audio..."
                                         else -> "Code ${room.roomCode}"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = when (jitsiPhase) {
-                                        JitsiSessionPhase.CONNECTED -> VdaaTeal
-                                        JitsiSessionPhase.CONNECTING -> VdaaGold
+                                    color = when {
+                                        jitsiPhase == JitsiSessionPhase.CONNECTED -> VdaaTeal
+                                        isPreconnectingAudio || jitsiPhase == JitsiSessionPhase.CONNECTING -> VdaaGold
                                         else -> VdaaTeal
                                     },
                                     maxLines = 1,
@@ -805,6 +806,52 @@ fun RoomLobbyComponent(
                     } else {
                         items(staffRoster, key = { "staff_${it.uid}" }) { entry ->
                             LobbyStaffRow(entry = entry)
+                        }
+                    }
+                }
+            }
+
+            val showCenterAudioLoader = isJoining ||
+                isPreconnectingAudio ||
+                jitsiPhase == JitsiSessionPhase.CONNECTING
+            if (showCenterAudioLoader) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(VdaaMidnightDeep.copy(alpha = 0.52f))
+                        .testTag("room_lobby_center_loader_overlay"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        color = VdaaSurface,
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+                        shadowElevation = 8.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 28.dp, vertical = 22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                color = VdaaTeal,
+                                trackColor = VdaaTeal.copy(alpha = 0.2f),
+                                strokeWidth = 3.5.dp,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .testTag("room_lobby_center_loader")
+                            )
+                            Text(
+                                text = if (isJoining) "Joining room..." else "Connecting room audio...",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = VdaaTextPrimary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Setting up voice connection",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = VdaaTextSecondary
+                            )
                         }
                     }
                 }

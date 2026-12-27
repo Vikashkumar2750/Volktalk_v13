@@ -247,6 +247,7 @@ fun VoiceRoomScreen(
     val activeGiftEffect by viewModel.activeGiftEffect.collectAsStateWithLifecycle()
     val hasJoinedLiveCall by viewModel.hasJoinedLiveCall.collectAsStateWithLifecycle()
     val isJoiningCall by viewModel.isJoiningCall.collectAsStateWithLifecycle()
+    val isPreconnectingAudio by viewModel.isPreconnectingAudio.collectAsStateWithLifecycle()
     val joinMuted by viewModel.joinMuted.collectAsStateWithLifecycle()
     val isStealthMode by viewModel.isStealthMode.collectAsStateWithLifecycle()
     val bigBossArrivalBanner by viewModel.bigBossArrivalBanner.collectAsStateWithLifecycle()
@@ -749,6 +750,7 @@ fun VoiceRoomScreen(
                     joinMuted = joinMuted,
                     onlineMemberUids = onlineMemberUids,
                     isJoining = isJoiningCall,
+                    isPreconnectingAudio = isPreconnectingAudio,
                     errorMessage = if (isErrorBanner) feedbackBanner else null,
                     jitsiPhase = jitsiState.phase,
                     onToggleJoinMuted = viewModel::toggleJoinMuted,
