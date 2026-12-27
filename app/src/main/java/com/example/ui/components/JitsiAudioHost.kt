@@ -248,48 +248,41 @@ fun JitsiEndpointDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = VdaaSurface,
-        title = { Text("Jitsi WebRTC Endpoint", color = VdaaTextPrimary) },
+        title = { Text("Voice Audio Server", color = VdaaTextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Uses jitsi-meet-sdk audio-only WebRTC bridge. Use Community Live for zero-login testing or point to your docker-jitsi-meet VPS with a Token Service URL or manual JWT.",
+                    text = "Dedicated self-hosted Voktalk voice server with token-secured WebRTC audio.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = VdaaTextSecondary
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = {
-                            serverUrl = JitsiServerConfig.DEFAULT_COMMUNITY_URL
-                            jwtToken = ""
+                            serverUrl = config.serverUrl.ifBlank { JitsiServerConfig.SELF_HOSTED_VPS_URL }
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Community", style = MaterialTheme.typography.labelSmall)
+                        Text("Voktalk Server", style = MaterialTheme.typography.labelSmall)
                     }
                     OutlinedButton(
-                        onClick = { serverUrl = JitsiServerConfig.SELF_HOSTED_VPS_URL },
+                        onClick = { jwtToken = "" },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Voktalk VPS", style = MaterialTheme.typography.labelSmall)
-                    }
-                    OutlinedButton(
-                        onClick = { serverUrl = JitsiServerConfig.PUBLIC_SANDBOX_URL },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Jitsi.org", style = MaterialTheme.typography.labelSmall)
+                        Text("Clear JWT", style = MaterialTheme.typography.labelSmall)
                     }
                 }
                 OutlinedTextField(
                     value = serverUrl,
                     onValueChange = { serverUrl = it },
-                    label = { Text("Jitsi Server URL") },
+                    label = { Text("Voice Server URL") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = tokenEndpointUrl,
                     onValueChange = { tokenEndpointUrl = it },
-                    label = { Text("JWT Token Service URL (Railway / Vercel / Supabase)") },
+                    label = { Text("Token Service URL") },
                     placeholder = { Text("https://.../api/jitsi-token") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -297,7 +290,7 @@ fun JitsiEndpointDialog(
                 OutlinedTextField(
                     value = jwtToken,
                     onValueChange = { jwtToken = it },
-                    label = { Text("Optional Manual Jitsi JWT Override") },
+                    label = { Text("Optional Manual JWT Override") },
                     maxLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )

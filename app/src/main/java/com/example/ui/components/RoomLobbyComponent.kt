@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -264,21 +265,35 @@ fun RoomLobbyComponent(
                                 color = VdaaTextPrimary,
                                 fontWeight = FontWeight.Bold
                             )
-                            Text(
-                                text = when (jitsiPhase) {
-                                    JitsiSessionPhase.CONNECTED -> "Code ${room.roomCode} · Audio Pre-Connected"
-                                    JitsiSessionPhase.CONNECTING -> "Code ${room.roomCode} · Pre-connecting audio..."
-                                    else -> "Code ${room.roomCode}"
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = when (jitsiPhase) {
-                                    JitsiSessionPhase.CONNECTED -> VdaaTeal
-                                    JitsiSessionPhase.CONNECTING -> VdaaGold
-                                    else -> VdaaTeal
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                if (jitsiPhase == JitsiSessionPhase.CONNECTING) {
+                                    CircularProgressIndicator(
+                                        color = VdaaGold,
+                                        strokeWidth = 1.6.dp,
+                                        modifier = Modifier
+                                            .size(11.dp)
+                                            .testTag("room_lobby_preconnect_loader")
+                                    )
+                                }
+                                Text(
+                                    text = when (jitsiPhase) {
+                                        JitsiSessionPhase.CONNECTED -> "Code ${room.roomCode} · Audio Ready"
+                                        JitsiSessionPhase.CONNECTING -> "Code ${room.roomCode} · Pre-connecting audio..."
+                                        else -> "Code ${room.roomCode}"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = when (jitsiPhase) {
+                                        JitsiSessionPhase.CONNECTED -> VdaaTeal
+                                        JitsiSessionPhase.CONNECTING -> VdaaGold
+                                        else -> VdaaTeal
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
 

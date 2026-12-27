@@ -41,8 +41,8 @@ object JitsiConnectionWarmer {
         }.distinct()
         if (urls.isEmpty()) return
 
-        scope.launch(Dispatchers.IO) {
-            urls.forEach { rawUrl ->
+        urls.forEach { rawUrl ->
+            scope.launch(Dispatchers.IO) {
                 warmSingleEndpoint(rawUrl)
             }
         }

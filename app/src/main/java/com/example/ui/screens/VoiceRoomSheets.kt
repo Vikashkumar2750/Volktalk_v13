@@ -2530,7 +2530,7 @@ fun JitsiDebugLogsDialog(
         modifier = Modifier.testTag("jitsi_debug_logs_dialog"),
         title = {
             Text(
-                text = "Jitsi Diagnostics & Logs",
+                text = "Voice Audio Diagnostics",
                 color = VdaaTextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2555,7 +2555,7 @@ fun JitsiDebugLogsDialog(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Active Jitsi Participants: $activeParticipantsCount",
+                            text = "Active Audio Participants: $activeParticipantsCount",
                             style = MaterialTheme.typography.labelSmall,
                             color = VdaaTextPrimary
                         )
@@ -2571,7 +2571,7 @@ fun JitsiDebugLogsDialog(
 
                 if (logs.isEmpty()) {
                     Text(
-                        text = "No Jitsi quality or conference error events logged yet.",
+                        text = "No voice quality or audio error events logged yet.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = VdaaTextMuted,
                         modifier = Modifier.padding(vertical = 12.dp)

@@ -365,7 +365,7 @@ class ProfileAdminViewModel(
     fun saveJitsiConfig(serverUrl: String, jwtToken: String, tokenEndpointUrl: String = "") {
         viewModelScope.launch {
             jitsiConfigStore.saveConfig(serverUrl, jwtToken, tokenEndpointUrl)
-            _feedback.value = "Jitsi WebRTC server updated"
+            _feedback.value = "Voice audio server updated"
         }
     }
 

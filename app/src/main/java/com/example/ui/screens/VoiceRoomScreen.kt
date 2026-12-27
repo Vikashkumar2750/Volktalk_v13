@@ -837,9 +837,50 @@ fun VoiceRoomScreen(
                 }
             }
 
-            // Audio reconnect banner ONLY on actual disconnect/error — never show "Connecting audio..." on room entry
+            // Show sleek connecting loader while room audio is establishing, or reconnect banner on error/drop
             val isAudioError = jitsiState.phase == JitsiSessionPhase.ERROR ||
                 jitsiState.phase == JitsiSessionPhase.TERMINATED
+            val isAudioConnecting = hasJoinedLiveCall && !isAudioError &&
+                jitsiState.phase != JitsiSessionPhase.CONNECTED
+            AnimatedVisibility(visible = isAudioConnecting) {
+                Surface(
+                    color = VdaaGold.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.5f)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 4.dp)
+                        .testTag("room_audio_connecting_banner")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            color = VdaaGold,
+                            trackColor = VdaaGold.copy(alpha = 0.22f),
+                            strokeWidth = 2.dp,
+                            modifier = Modifier
+                                .size(16.dp)
+                                .testTag("room_audio_connecting_loader")
+                        )
+                        Text(
+                            text = if (jitsiState.statusDetail.isNotBlank() && jitsiState.statusDetail != "Standby") {
+                                jitsiState.statusDetail
+                            } else {
+                                "Connecting room audio..."
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = VdaaGold,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
             AnimatedVisibility(visible = isAudioError) {
                 Surface(
                     color = VdaaErrorContainer,

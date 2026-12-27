@@ -1837,12 +1837,12 @@ async function refreshInfraStatus() {
       <div class="row-card">
         <div class="flex-wrap" style="gap:6px;">
           <span class="pill pill-success">BACKEND ONLINE</span>
-          <span class="pill ${h.jitsiJwtConfigured ? "pill-teal" : "pill-gold"}">${h.jitsiJwtConfigured ? "JITSI JWT READY" : "JWT FALLBACK (FFMuc)"}</span>
+          <span class="pill ${h.jitsiJwtConfigured ? "pill-teal" : "pill-gold"}">${h.jitsiJwtConfigured ? "VOICE JWT READY" : "JWT NOT CONFIGURED"}</span>
           <span class="pill ${h.turnConfigured ? "pill-teal" : "pill-muted"}">${h.turnConfigured ? "COTURN READY" : "COTURN OPTIONAL"}</span>
           <span class="pill ${h.serviceAccountConfigured ? "pill-success" : "pill-gold"}">${h.serviceAccountConfigured ? "ADMIN SDK READY" : "SERVICE ACCT OPTIONAL"}</span>
         </div>
         <div class="mono text-2">Base: ${esc(base)}</div>
-        <div class="mono text-2">Jitsi Domain: ${esc(h.jitsiDomain || "meet.ffmuc.net (fallback)")}</div>
+        <div class="mono text-2">Voice Domain: ${esc(h.jitsiDomain || "Not configured")}</div>
         <div class="mono muted">Uptime: ${esc(h.uptimeSeconds ?? 0)}s</div>
       </div>
     `;

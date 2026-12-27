@@ -169,7 +169,7 @@ object JitsiTokenFetcher {
             Firebase.auth.currentUser
         } catch (e: Exception) {
             return Result.failure(e)
-        } ?: return Result.failure(IllegalStateException("Sign in with Google before requesting a Jitsi token."))
+        } ?: return Result.failure(IllegalStateException("Sign in with Google before starting a voice call."))
 
         return resolveWithCacheAndDeduplication(
             endpoint = endpoint,
@@ -179,7 +179,7 @@ object JitsiTokenFetcher {
             forceRefresh = forceRefresh
         ) {
             val firebaseToken = currentUser.getIdToken(false).await()?.token
-                ?: throw IllegalStateException("Sign in with Google before requesting a Jitsi token.")
+                ?: throw IllegalStateException("Sign in with Google before starting a voice call.")
             withContext(Dispatchers.IO) {
                 requestMediaCredentialsOverHttp(
                     endpointUrl = endpoint,

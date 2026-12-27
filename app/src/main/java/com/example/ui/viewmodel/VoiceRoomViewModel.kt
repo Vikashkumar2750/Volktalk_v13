@@ -1220,6 +1220,11 @@ class VoiceRoomViewModel(
         if (isBanned) return
 
         val jitsiRoomName = "vdaa-room-${room.roomCode.lowercase()}"
+        com.example.data.jitsi.JitsiConnectionWarmer.warmEndpoints(
+            scope = viewModelScope,
+            serverUrl = config.serverUrl,
+            tokenEndpointUrl = config.tokenEndpointUrl
+        )
         // Claim any tap-time silent pre-connection immediately so orphan timeouts never cancel it
         preconnector?.markRoomClaimed(jitsiRoomName)
         jitsiBridge.claimSilentPreconnect(jitsiRoomName)
@@ -1358,6 +1363,12 @@ class VoiceRoomViewModel(
         markSessionEnteredCleanly()
         playedConnectChimeForJoin = false
         leaveRoomCompleted = false
+        val cfgNow = jitsiConfig.value
+        com.example.data.jitsi.JitsiConnectionWarmer.warmEndpoints(
+            scope = viewModelScope,
+            serverUrl = cfgNow.serverUrl,
+            tokenEndpointUrl = cfgNow.tokenEndpointUrl
+        )
         appContext?.let { VdaaVoiceCallService.persistActiveRoom(it, roomId, currentUserId) }
         _hasJoinedLiveCall.value = true
 

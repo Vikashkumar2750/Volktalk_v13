@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 enum class VoiceProviderType(val wireValue: String, val displayLabel: String) {
     LIVEKIT("LIVEKIT", "LiveKit HD"),
     AGORA("AGORA", "Agora Ultra-Low Latency"),
-    JITSI("JITSI", "Jitsi Unlimited");
+    JITSI("JITSI", "Voktalk Voice");
 
     companion object {
         fun fromWire(raw: String?): VoiceProviderType = when (raw?.trim()?.uppercase()) {
