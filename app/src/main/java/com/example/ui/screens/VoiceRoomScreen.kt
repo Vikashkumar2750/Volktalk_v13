@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -247,7 +246,8 @@ fun VoiceRoomScreen(
     val activeGiftEffect by viewModel.activeGiftEffect.collectAsStateWithLifecycle()
     val hasJoinedLiveCall by viewModel.hasJoinedLiveCall.collectAsStateWithLifecycle()
     val isJoiningCall by viewModel.isJoiningCall.collectAsStateWithLifecycle()
-    val isPreconnectingAudio by viewModel.isPreconnectingAudio.collectAsStateWithLifecycle()
+    val isWaitingToEnter by viewModel.enterWhenReady.collectAsStateWithLifecycle()
+    val previewMicLevel = viewModel.micLevel.collectAsStateWithLifecycle()
     val joinMuted by viewModel.joinMuted.collectAsStateWithLifecycle()
     val isStealthMode by viewModel.isStealthMode.collectAsStateWithLifecycle()
     val bigBossArrivalBanner by viewModel.bigBossArrivalBanner.collectAsStateWithLifecycle()
@@ -318,7 +318,6 @@ fun VoiceRoomScreen(
     }
     var pendingActionAfterPermission by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pendingSeatNumberIfDenied by remember { mutableStateOf<Int?>(null) }
-    var enterCallRegardlessOnResult by remember { mutableStateOf(false) }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -330,13 +329,12 @@ fun VoiceRoomScreen(
             pendingSeatNumberIfDenied?.let { seatNum ->
                 viewModel.takeSeat(seatNum, startMuted = true)
             }
-            if (enterCallRegardlessOnResult) {
-                viewModel.enterLiveAudioCall()
+            if (!viewModel.hasJoinedLiveCall.value) {
+                viewModel.setJoinMuted(true)
             }
         }
         pendingActionAfterPermission = null
         pendingSeatNumberIfDenied = null
-        enterCallRegardlessOnResult = false
     }
 
     var selectedSeat by remember { mutableStateOf<RoomSeat?>(null) }
@@ -544,10 +542,27 @@ fun VoiceRoomScreen(
         }
     }
 
-    // Pre-warm Jitsi WebRTC room connection silently while user views the Room Preview Lobby
-    // so tapping "Join Voice Call" connects audio instantaneously with zero lag.
+    val canEnterRoom = room?.canUserConnectAudio(
+        currentUserId,
+        isSafetyAdmin = viewModel.isSafetyAdmin,
+        nowMs = roomClockMs
+    ) == true
+
+    // Ask for the mic while the preview is open, so granting it never interrupts live audio later
+    var hasAskedForPreviewMic by rememberSaveable(room?.id) { mutableStateOf(false) }
+    LaunchedEffect(canEnterRoom, hasJoinedLiveCall) {
+        if (canEnterRoom && !hasJoinedLiveCall && !joinMuted && !hasAudioPermission && !hasAskedForPreviewMic) {
+            hasAskedForPreviewMic = true
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    // Connect room audio silently behind the preview, so entering the room is instant. Runs again
+    // when access to the room changes or the mic is granted.
     LaunchedEffect(
         hasJoinedLiveCall,
+        hasAudioPermission,
+        canEnterRoom,
         room?.id,
         room?.status,
         isBannedFromRoom,
@@ -735,12 +750,8 @@ fun VoiceRoomScreen(
             if (mountJitsiHost) {
                 JitsiAudioBridgeHost(bridge = viewModel.jitsiBridge)
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .navigationBarsPadding()
-            ) {
+            // The preview draws its cover behind the status bar and applies its own insets
+            Box(modifier = Modifier.fillMaxSize()) {
                 RoomLobbyComponent(
                     room = room,
                     seats = displaySeats,
@@ -750,19 +761,23 @@ fun VoiceRoomScreen(
                     joinMuted = joinMuted,
                     onlineMemberUids = onlineMemberUids,
                     isJoining = isJoiningCall,
-                    isPreconnectingAudio = isPreconnectingAudio,
+                    canEnter = canEnterRoom,
+                    isWaitingToEnter = isWaitingToEnter,
                     errorMessage = if (isErrorBanner) feedbackBanner else null,
                     jitsiPhase = jitsiState.phase,
-                    onToggleJoinMuted = viewModel::toggleJoinMuted,
-                    onJoinCall = {
-                        if (!joinMuted && !hasAudioPermission) {
-                            enterCallRegardlessOnResult = true
-                            pendingActionAfterPermission = { viewModel.enterLiveAudioCall() }
+                    handshakeStarted = jitsiState.handshakeStarted,
+                    micLevel = { previewMicLevel.value },
+                    onToggleJoinMuted = {
+                        if (joinMuted && !hasAudioPermission) {
+                            pendingActionAfterPermission = { viewModel.setJoinMuted(false) }
                             audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                         } else {
-                            viewModel.enterLiveAudioCall()
+                            viewModel.toggleJoinMuted()
                         }
                     },
+                    onJoinCall = viewModel::onPreviewEnterTapped,
+                    onRetryAudio = viewModel::retryPreviewAudio,
+                    onEnterWithoutAudio = viewModel::enterLiveAudioCall,
                     onBack = { viewModel.leaveRoom(onExitRoom) }
                 )
             }

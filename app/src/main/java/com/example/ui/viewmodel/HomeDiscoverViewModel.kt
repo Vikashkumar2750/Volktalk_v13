@@ -277,6 +277,14 @@ class HomeDiscoverViewModel(
             ?: myActiveOwnedRoom.value?.takeIf { it.id == cleanId }
     }
 
+    fun findLoadedRoomByCode(code: String): VoiceRoom? {
+        val cleanCode = code.trim()
+        if (cleanCode.isEmpty()) return null
+        return (rawPublicRooms.value as? UiState.Success)?.data
+            ?.firstOrNull { it.roomCode.equals(cleanCode, ignoreCase = true) }
+            ?: myActiveOwnedRoom.value?.takeIf { it.roomCode.equals(cleanCode, ignoreCase = true) }
+    }
+
     fun selectCategory(category: String) {
         _selectedCategory.value = category
     }
