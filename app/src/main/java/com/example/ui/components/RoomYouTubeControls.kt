@@ -1,9 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,12 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -53,11 +49,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -69,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaInkDeep
 import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTextMuted
@@ -140,19 +135,14 @@ private fun SongMuteButton(
     localMuted: Boolean,
     onClick: () -> Unit,
     testTag: String,
-    size: Dp = 48.dp,
-    onVideo: Boolean = false
+    size: Dp = 48.dp
 ) {
     SongIconButton(
         icon = if (localMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
         contentDescription = if (localMuted) "Unmute the song for me" else "Mute the song for me",
         onClick = onClick,
         testTag = testTag,
-        tint = when {
-            onVideo -> Color.White
-            localMuted -> VdaaError
-            else -> VdaaTextPrimary
-        },
+        tint = if (localMuted) VdaaError else VdaaTextPrimary,
         size = size
     )
 }
@@ -241,14 +231,50 @@ internal fun YouTubeEmptyStage(
     }
 }
 
-/**
- * Player controls drawn on top of the video, so they take no extra space in the room. Tapping the
- * video shows or hides them.
- */
+/** Shown under the video when YouTube refuses to play it here. */
 @Composable
-internal fun YouTubePlayerOverlay(
-    shown: Boolean,
-    onlyTopRow: Boolean,
+internal fun YouTubeErrorRow(canControlYouTube: Boolean, onOpenPicker: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 14.dp, end = 8.dp, top = 8.dp)
+            .testTag("room_youtube_embed_error_overlay"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "This video can't play here",
+                style = MaterialTheme.typography.titleSmall,
+                color = VdaaTextPrimary
+            )
+            Text(
+                text = if (canControlYouTube) {
+                    "Choose another upload of the same song."
+                } else {
+                    "The host on seat 1 can choose another one."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = VdaaTextSecondary
+            )
+        }
+        if (canControlYouTube) {
+            Button(
+                onClick = onOpenPicker,
+                shape = VdaaCorners.pill,
+                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
+                contentPadding = PaddingValues(horizontal = 18.dp),
+                modifier = Modifier.testTag("youtube_try_another_version_btn")
+            ) {
+                Text(text = "Choose", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** One line of controls right below the video. YouTube does not allow anything on top of its player. */
+@Composable
+internal fun YouTubeControlRow(
     title: String,
     status: String,
     playing: Boolean,
@@ -259,17 +285,12 @@ internal fun YouTubePlayerOverlay(
     localMuted: Boolean,
     localVolume: Float,
     boostEnabled: Boolean,
-    volumeOpen: Boolean,
-    menuOpen: Boolean,
     queuedCount: Int,
-    onTap: () -> Unit,
-    onVolumeOpenChange: (Boolean) -> Unit,
-    onMenuOpenChange: (Boolean) -> Unit,
     onOpenPicker: () -> Unit,
     onToggleBoost: () -> Unit,
     onRestartVideo: () -> Unit,
     onStopVideo: () -> Unit,
-    onCollapse: () -> Unit,
+    onHide: () -> Unit,
     onTogglePlayback: () -> Unit,
     onRewind: () -> Unit,
     onForward: () -> Unit,
@@ -277,307 +298,180 @@ internal fun YouTubePlayerOverlay(
     onScrub: (Float) -> Unit,
     onScrubFinished: () -> Unit,
     onToggleLocalMute: () -> Unit,
-    onVolumeChange: (Float) -> Unit,
-    onControlUsed: () -> Unit,
-    modifier: Modifier = Modifier
+    onVolumeChange: (Float) -> Unit
 ) {
-    fun used(action: () -> Unit): () -> Unit = {
-        onControlUsed()
-        action()
-    }
-    Box(modifier = modifier) {
-        if (!onlyTopRow) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
-                        onClickLabel = if (shown) "Hide player controls" else "Show player controls",
-                        onClick = onTap
-                    )
-                    .testTag("youtube_video_tap_area")
-            )
-        }
-        AnimatedVisibility(
-            visible = shown,
-            enter = fadeIn(tween(120)),
-            exit = fadeOut(tween(220)),
-            modifier = Modifier.matchParentSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(if (onlyTopRow) Modifier else Modifier.background(controlsScrim))
-            ) {
-                OverlayTopRow(
-                    title = title,
-                    status = status,
-                    canControlYouTube = canControlYouTube,
-                    boostEnabled = boostEnabled,
-                    menuOpen = menuOpen,
-                    onMenuOpenChange = onMenuOpenChange,
-                    onOpenPicker = used(onOpenPicker),
-                    onToggleBoost = onToggleBoost,
-                    onRestartVideo = onRestartVideo,
-                    onStopVideo = onStopVideo,
-                    onCollapse = onCollapse,
-                    modifier = Modifier.align(Alignment.TopCenter)
-                )
-                if (!onlyTopRow) {
-                    if (canControlYouTube) {
-                        OverlayPlaybackRow(
-                            playing = playing,
-                            queuedCount = queuedCount,
-                            onTogglePlayback = used(onTogglePlayback),
-                            onRewind = used(onRewind),
-                            onForward = used(onForward),
-                            onPlayNext = used(onPlayNext),
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .padding(start = 2.dp, end = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (volumeOpen) {
-                            SongMuteButton(localMuted, used(onToggleLocalMute), "youtube_local_mute_btn", onVideo = true)
-                            SongSlider(
-                                value = if (localMuted) 0f else localVolume.coerceIn(0f, 1f),
-                                onValueChange = {
-                                    onControlUsed()
-                                    onVolumeChange(it)
-                                },
-                                valueRange = 0f..1f,
-                                active = !localMuted,
-                                contentDescription = "Song volume, only for you",
-                                trackColor = trackOnVideo,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("youtube_volume_slider")
-                            )
-                            SongIconButton(
-                                icon = Icons.Rounded.Close,
-                                contentDescription = "Back to the timeline",
-                                onClick = used { onVolumeOpenChange(false) },
-                                testTag = "youtube_volume_close_btn",
-                                tint = Color.White,
-                                size = 44.dp,
-                                iconSize = 20.dp
-                            )
-                        } else {
-                            SongIconButton(
-                                icon = if (localMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                                contentDescription = if (localMuted) "Song is muted for you. Change volume" else "Song volume",
-                                onClick = used { onVolumeOpenChange(true) },
-                                testTag = "youtube_volume_toggle_btn",
-                                tint = Color.White
-                            )
-                            YouTubeTimeline(
-                                shownSeconds = shownSeconds,
-                                timelineSeconds = timelineSeconds,
-                                durationSeconds = durationSeconds,
-                                canSeek = canControlYouTube,
-                                onScrub = onScrub,
-                                onScrubFinished = used(onScrubFinished)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if (!shown) {
-            LinearProgressIndicator(
-                progress = { progressOf(shownSeconds, durationSeconds) },
-                color = VdaaAccent,
-                trackColor = Color.Transparent,
-                gapSize = 0.dp,
-                drawStopIndicator = {},
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .height(3.dp)
-            )
-        }
-    }
-}
-
-private val trackOnVideo = Color.White.copy(alpha = 0.32f)
-
-/** Dark at the top and bottom where the text sits, lighter in the middle so the video stays visible. */
-private val controlsScrim = Brush.verticalGradient(
-    0f to VdaaInkDeep.copy(alpha = 0.78f),
-    0.45f to VdaaInkDeep.copy(alpha = 0.42f),
-    1f to VdaaInkDeep.copy(alpha = 0.82f)
-)
-
-private fun progressOf(position: Long, duration: Long): Float =
-    if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
-
-@Composable
-private fun OverlayTopRow(
-    title: String,
-    status: String,
-    canControlYouTube: Boolean,
-    boostEnabled: Boolean,
-    menuOpen: Boolean,
-    onMenuOpenChange: (Boolean) -> Unit,
-    onOpenPicker: () -> Unit,
-    onToggleBoost: () -> Unit,
-    onRestartVideo: () -> Unit,
-    onStopVideo: () -> Unit,
-    onCollapse: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+    var volumeOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 14.dp, end = 2.dp, top = 2.dp),
+            .height(56.dp)
+            .padding(start = if (canControlYouTube || volumeOpen) 6.dp else 14.dp, end = 2.dp)
+            .testTag("youtube_control_row"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title.ifBlank { "YouTube video" },
-                style = MaterialTheme.typography.titleSmall,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        if (volumeOpen) {
+            SongMuteButton(localMuted, onToggleLocalMute, "youtube_local_mute_btn")
+            SongSlider(
+                value = if (localMuted) 0f else localVolume.coerceIn(0f, 1f),
+                onValueChange = onVolumeChange,
+                valueRange = 0f..1f,
+                active = !localMuted,
+                contentDescription = "Song volume, only for you",
+                trackColor = VdaaSurfaceElevated,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("youtube_volume_slider")
             )
-            Text(
-                text = status,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.78f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+            SongIconButton(
+                icon = Icons.Rounded.Close,
+                contentDescription = "Back to the timeline",
+                onClick = { volumeOpen = false },
+                testTag = "youtube_volume_close_btn",
+                iconSize = 20.dp
             )
+            return@Row
         }
+        if (canControlYouTube) {
+            SongPlayButton(playing = playing, onClick = onTogglePlayback, testTag = "youtube_play_pause_btn", size = 44.dp)
+            if (queuedCount > 0) {
+                SongIconButton(
+                    icon = Icons.Rounded.SkipNext,
+                    contentDescription = "Play next song, $queuedCount in queue",
+                    onClick = onPlayNext,
+                    testTag = "youtube_skip_next_btn",
+                    size = 44.dp
+                )
+            } else {
+                Spacer(modifier = Modifier.size(10.dp))
+            }
+        }
+        YouTubeTimeline(
+            title = title,
+            shownSeconds = shownSeconds,
+            timelineSeconds = timelineSeconds,
+            durationSeconds = durationSeconds,
+            canSeek = canControlYouTube,
+            onScrub = onScrub,
+            onScrubFinished = onScrubFinished,
+            modifier = Modifier.weight(1f)
+        )
+        SongIconButton(
+            icon = if (localMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
+            contentDescription = if (localMuted) "Song is muted for you. Change volume" else "Song volume",
+            onClick = { volumeOpen = true },
+            testTag = "youtube_volume_toggle_btn",
+            tint = if (localMuted) VdaaError else VdaaTextPrimary,
+            size = 44.dp
+        )
         SongIconButton(
             icon = Icons.AutoMirrored.Rounded.QueueMusic,
             contentDescription = if (canControlYouTube) "Change the song or open the queue" else "Suggest a song",
             onClick = onOpenPicker,
             testTag = if (canControlYouTube) "youtube_change_video_btn" else "youtube_suggest_song_btn",
-            tint = Color.White,
             size = 44.dp
         )
         Box {
             SongIconButton(
                 icon = Icons.Rounded.MoreVert,
                 contentDescription = "More video options",
-                onClick = { onMenuOpenChange(true) },
+                onClick = { menuOpen = true },
                 testTag = "youtube_more_btn",
-                tint = Color.White,
                 size = 44.dp
             )
             DropdownMenu(
                 expanded = menuOpen,
-                onDismissRequest = { onMenuOpenChange(false) },
+                onDismissRequest = { menuOpen = false },
                 containerColor = VdaaSurfaceElevated,
                 shape = VdaaCorners.medium
             ) {
-                DropdownMenuItem(
-                    text = { Text("Louder song", color = VdaaTextPrimary) },
-                    leadingIcon = { Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = VdaaTextPrimary) },
-                    trailingIcon = {
-                        if (boostEnabled) Icon(Icons.Rounded.Check, contentDescription = "On", tint = VdaaAccent)
-                    },
-                    onClick = onToggleBoost,
-                    modifier = Modifier.testTag("youtube_boost_toggle")
-                )
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 260.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = title.ifBlank { "YouTube video" },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = VdaaTextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VdaaTextSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                val close: (() -> Unit) -> () -> Unit = { action ->
+                    {
+                        menuOpen = false
+                        action()
+                    }
+                }
+                SongMenuItem("Hide video and pause it for me", Icons.Rounded.KeyboardArrowUp, "youtube_collapse_mini_btn", close(onHide))
+                SongMenuItem("Louder song", Icons.Rounded.GraphicEq, "youtube_boost_toggle", onToggleBoost, checked = boostEnabled)
                 if (canControlYouTube) {
-                    DropdownMenuItem(
-                        text = { Text("Start again", color = VdaaTextPrimary) },
-                        leadingIcon = { Icon(Icons.Rounded.Replay, contentDescription = null, tint = VdaaTextPrimary) },
-                        onClick = {
-                            onMenuOpenChange(false)
-                            onRestartVideo()
-                        },
-                        modifier = Modifier.testTag("youtube_restart_btn")
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Stop for everyone", color = VdaaError) },
-                        leadingIcon = { Icon(Icons.Rounded.Stop, contentDescription = null, tint = VdaaError) },
-                        onClick = {
-                            onMenuOpenChange(false)
-                            onStopVideo()
-                        },
-                        modifier = Modifier.testTag("youtube_stop_btn")
-                    )
+                    // These two stay open, so they can be tapped again.
+                    SongMenuItem("Back 10 seconds", Icons.Rounded.Replay10, "youtube_rewind_10s_btn", onRewind)
+                    SongMenuItem("Forward 10 seconds", Icons.Rounded.Forward10, "youtube_forward_10s_btn", onForward)
+                    SongMenuItem("Start again", Icons.Rounded.Replay, "youtube_restart_btn", close(onRestartVideo))
+                    SongMenuItem("Stop for everyone", Icons.Rounded.Stop, "youtube_stop_btn", close(onStopVideo), color = VdaaError)
                 }
             }
         }
-        SongIconButton(
-            icon = Icons.Rounded.KeyboardArrowUp,
-            contentDescription = "Hide the video and keep the sound",
-            onClick = onCollapse,
-            testTag = "youtube_collapse_mini_btn",
-            tint = Color.White,
-            size = 44.dp
-        )
     }
 }
 
-/** Playback for the whole room, only for the owner or an admin on seat 1. */
 @Composable
-private fun OverlayPlaybackRow(
-    playing: Boolean,
-    queuedCount: Int,
-    onTogglePlayback: () -> Unit,
-    onRewind: () -> Unit,
-    onForward: () -> Unit,
-    onPlayNext: () -> Unit,
-    modifier: Modifier = Modifier
+private fun SongMenuItem(
+    label: String,
+    icon: ImageVector,
+    testTag: String,
+    onClick: () -> Unit,
+    checked: Boolean = false,
+    color: Color = VdaaTextPrimary
 ) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // Same width as the "next" button, so play stays in the middle.
-        if (queuedCount > 0) Spacer(modifier = Modifier.size(48.dp))
-        SongIconButton(
-            Icons.Rounded.Replay10, "Back 10 seconds", onRewind, "youtube_rewind_10s_btn",
-            tint = Color.White, iconSize = 28.dp
-        )
-        SongPlayButton(playing = playing, onClick = onTogglePlayback, testTag = "youtube_play_pause_btn", size = 52.dp)
-        SongIconButton(
-            Icons.Rounded.Forward10, "Forward 10 seconds", onForward, "youtube_forward_10s_btn",
-            tint = Color.White, iconSize = 28.dp
-        )
-        if (queuedCount > 0) {
-            SongIconButton(
-                icon = Icons.Rounded.SkipNext,
-                contentDescription = "Play next song, $queuedCount in queue",
-                onClick = onPlayNext,
-                testTag = "youtube_skip_next_btn",
-                tint = Color.White,
-                iconSize = 28.dp
-            )
-        }
-    }
+    DropdownMenuItem(
+        text = { Text(label, color = color) },
+        leadingIcon = { Icon(icon, contentDescription = null, tint = color) },
+        trailingIcon = { if (checked) Icon(Icons.Rounded.Check, contentDescription = "On", tint = VdaaAccent) },
+        onClick = onClick,
+        modifier = Modifier.testTag(testTag)
+    )
 }
+
+private fun progressOf(position: Long, duration: Long): Float =
+    if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
 @Composable
 private fun YouTubeTimeline(
+    title: String,
     shownSeconds: Long,
     timelineSeconds: Long,
     durationSeconds: Long,
     canSeek: Boolean,
     onScrub: (Float) -> Unit,
-    onScrubFinished: () -> Unit
+    onScrubFinished: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val timeStyle = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum")
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("youtube_timeline_seek_bar"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    Box(
+        modifier = modifier
+            .height(56.dp)
+            .testTag("youtube_timeline_seek_bar")
     ) {
-        Text(formatYouTubeTimestamp(shownSeconds), style = timeStyle, color = Color.White, maxLines = 1)
+        Text(
+            text = formatYouTubeTimestamp(shownSeconds) + " · " + title.ifBlank { "YouTube video" },
+            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+            color = VdaaTextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(top = 9.dp)
+        )
         if (canSeek) {
             SongSlider(
                 value = shownSeconds.toFloat(),
@@ -586,160 +480,150 @@ private fun YouTubeTimeline(
                 valueRange = 0f..timelineSeconds.toFloat().coerceAtLeast(1f),
                 active = true,
                 contentDescription = "Video position",
-                trackColor = trackOnVideo,
+                trackColor = VdaaSurfaceElevated,
                 modifier = Modifier
-                    .weight(1f)
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(34.dp)
                     .testTag("youtube_seek_slider")
             )
         } else {
             LinearProgressIndicator(
                 progress = { progressOf(shownSeconds, durationSeconds) },
                 color = VdaaAccent,
-                trackColor = trackOnVideo,
+                trackColor = VdaaSurfaceElevated,
                 gapSize = 0.dp,
                 drawStopIndicator = {},
                 modifier = Modifier
-                    .weight(1f)
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 15.dp)
+                    .fillMaxWidth()
                     .height(4.dp)
                     .testTag("youtube_readonly_progress_bar")
             )
         }
-        Text(
-            text = if (durationSeconds > 0L) formatYouTubeTimestamp(durationSeconds) else "--:--",
-            style = timeStyle,
-            color = Color.White,
-            maxLines = 1
-        )
     }
 }
 
-/** One line that stays when the video is hidden. The sound keeps playing. */
+/** Stands in for a hidden video. The song does not play on this phone until the video is shown again. */
 @Composable
 internal fun YouTubeMiniBar(
     title: String,
     playing: Boolean,
-    positionSeconds: Long,
-    durationSeconds: Long,
     canControlYouTube: Boolean,
-    localMuted: Boolean,
     queuedCount: Int,
     onTogglePlayback: () -> Unit,
     onPlayNextQueued: (() -> Unit)?,
-    onToggleLocalMute: () -> Unit,
     onExpand: () -> Unit
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClickLabel = "Show the video", onClick = onExpand)
             .testTag("youtube_mini_music_bar")
+            .height(56.dp)
+            .padding(start = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .padding(start = 12.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(color = VdaaSurfaceElevated, shape = VdaaCorners.small, modifier = Modifier.size(36.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.MusicNote,
-                        contentDescription = null,
-                        tint = VdaaAccent,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 12.dp, end = 4.dp)
-            ) {
-                Text(
-                    text = title.ifBlank { "YouTube video" },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = VdaaTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (playing) "Playing · ${formatYouTubeTimestamp(positionSeconds)}" else "Paused",
-                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
-                    color = VdaaTextSecondary,
-                    maxLines = 1
-                )
-            }
-            SongMuteButton(localMuted, onToggleLocalMute, "youtube_mini_mute_btn", size = 44.dp)
-            if (canControlYouTube) {
-                SongIconButton(
-                    icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = if (playing) "Pause for the room" else "Play for the room",
-                    onClick = onTogglePlayback,
-                    testTag = "youtube_mini_play_pause_btn",
+        Surface(color = VdaaSurfaceElevated, shape = VdaaCorners.small, modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.MusicNote,
+                    contentDescription = null,
                     tint = VdaaAccent,
-                    size = 44.dp,
-                    iconSize = 28.dp
+                    modifier = Modifier.size(20.dp)
                 )
-                if (queuedCount > 0 && onPlayNextQueued != null) {
-                    SongIconButton(
-                        icon = Icons.Rounded.SkipNext,
-                        contentDescription = "Play next song, $queuedCount in queue",
-                        onClick = onPlayNextQueued,
-                        testTag = "youtube_mini_skip_next_btn",
-                        size = 44.dp
-                    )
-                }
             }
-            SongIconButton(
-                icon = Icons.Rounded.KeyboardArrowDown,
-                contentDescription = "Show the video",
-                onClick = onExpand,
-                testTag = "youtube_mini_expand_btn",
-                tint = VdaaTextSecondary,
-                size = 44.dp
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp, end = 4.dp)
+        ) {
+            Text(
+                text = title.ifBlank { "YouTube video" },
+                style = MaterialTheme.typography.titleSmall,
+                color = VdaaTextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = when {
+                    !playing -> "Paused for everyone"
+                    canControlYouTube -> "Paused for you, others still hear it"
+                    else -> "Paused for you. Tap to watch"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = VdaaTextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
-        LinearProgressIndicator(
-            progress = { progressOf(positionSeconds, durationSeconds) },
-            color = VdaaAccent,
-            trackColor = Color.Transparent,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp)
+        if (canControlYouTube) {
+            SongIconButton(
+                icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                contentDescription = if (playing) "Pause for the room" else "Play for the room",
+                onClick = onTogglePlayback,
+                testTag = "youtube_mini_play_pause_btn",
+                tint = VdaaAccent,
+                size = 44.dp,
+                iconSize = 28.dp
+            )
+            if (queuedCount > 0 && onPlayNextQueued != null) {
+                SongIconButton(
+                    icon = Icons.Rounded.SkipNext,
+                    contentDescription = "Play next song, $queuedCount in queue",
+                    onClick = onPlayNextQueued,
+                    testTag = "youtube_mini_skip_next_btn",
+                    size = 44.dp
+                )
+            }
+        }
+        SongIconButton(
+            icon = Icons.Rounded.KeyboardArrowDown,
+            contentDescription = "Show the video",
+            onClick = onExpand,
+            testTag = "youtube_mini_expand_btn",
+            tint = VdaaTextSecondary,
+            size = 44.dp
         )
     }
 }
 
-/** Sits beside the small video while someone is typing. */
+/** Sits beside the smaller video while someone is typing. */
 @Composable
-internal fun YouTubeKeyboardMiniControls(
+internal fun YouTubeTypingControls(
     title: String,
     playing: Boolean,
     canControlYouTube: Boolean,
     localMuted: Boolean,
     onTogglePlayback: () -> Unit,
     onToggleLocalMute: () -> Unit,
-    onToggleCollapsed: () -> Unit,
+    onHide: () -> Unit,
+    buttonSize: Dp,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.testTag("youtube_live_keyboard_mini_bar"), verticalArrangement = Arrangement.Center) {
+    Column(
+        modifier = modifier
+            .padding(top = 14.dp, bottom = 8.dp)
+            .testTag("youtube_live_keyboard_mini_bar")
+    ) {
         Text(
             text = title.ifBlank { "YouTube video" },
             style = MaterialTheme.typography.titleSmall,
             color = VdaaTextPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 12.dp)
         )
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (playing) "Playing" else "Paused",
-                style = MaterialTheme.typography.bodySmall,
-                color = VdaaTextSecondary,
-                modifier = Modifier.weight(1f)
-            )
+        Text(
+            text = if (playing) "Playing" else "Paused",
+            style = MaterialTheme.typography.bodySmall,
+            color = VdaaTextSecondary,
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp)
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             if (canControlYouTube) {
                 SongIconButton(
                     icon = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -747,17 +631,17 @@ internal fun YouTubeKeyboardMiniControls(
                     onClick = onTogglePlayback,
                     testTag = "youtube_live_mini_play_pause_btn",
                     tint = VdaaAccent,
-                    size = 44.dp
+                    size = buttonSize
                 )
             }
-            SongMuteButton(localMuted, onToggleLocalMute, "youtube_live_mini_mute_btn", size = 44.dp)
+            SongMuteButton(localMuted, onToggleLocalMute, "youtube_live_mini_mute_btn", size = buttonSize)
             SongIconButton(
                 icon = Icons.Rounded.KeyboardArrowUp,
-                contentDescription = "Hide the video and keep the sound",
-                onClick = onToggleCollapsed,
+                contentDescription = "Hide video and pause it for me",
+                onClick = onHide,
                 testTag = "youtube_live_mini_toggle_btn",
                 tint = VdaaTextSecondary,
-                size = 44.dp
+                size = buttonSize
             )
         }
     }

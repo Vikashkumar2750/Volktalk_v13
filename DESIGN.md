@@ -132,7 +132,8 @@ Do not use `OutlinedButton`, `TabRow` or a long `AlertDialog` in new code.
 - Ask for the microphone when the user first wants to talk, not when the app opens, and say why.
 - Every list has a loading, empty and error state. An empty state says what to do next.
 - A person can be opened, muted and reported from everywhere their name appears.
-- In the room, all 10 seats, the player and the last messages stay visible while someone types.
+- In the room, all 10 seats, the player and the last messages stay visible while someone types. On a phone shorter than
+  700 dp the video takes the place of the seats until the keyboard closes.
 - "Mute for me" affects only this phone. "Turn mic off" affects everyone. Never mix the two words.
 
 ## Words
@@ -168,6 +169,8 @@ Google can remove the app when one of these is missing. `PlayPolicyTest` checks 
 - No in-app browser that friends share. It could open adult sites and we removed it for that reason.
 - The pages in `public` match the app: privacy, terms, child safety and delete account.
 - When a feature stores something new, update the privacy policy in the app, the page in `public` and the Data safety form.
+- YouTube: nothing of ours sits on top of the player, it is at least 200 by 200 dp, and it does not play while it is
+  hidden or the app is in the background. Controls go in one line below it. `RoomYouTubeStageTest` checks this.
 - Voice needs a visible notification while it runs in the background. Screen sharing starts only from the user's tap.
 
 ## Still in the old style

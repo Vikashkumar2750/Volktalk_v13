@@ -103,6 +103,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -1143,7 +1144,11 @@ fun VoiceRoomScreen(
                 }
 
                 val isKeyboardCompactLayout = isKeyboardOpen && !isTwoPane
-                TenSpeakerStage(
+                // A short phone can't fit the video, the seats and the messages above the keyboard.
+                val videoTakesSeatSpace = isKeyboardCompactLayout && room.youtubeEnabled &&
+                    room.hasActiveYouTubeVideo && !isYouTubeMiniBar &&
+                    LocalConfiguration.current.screenHeightDp < 700
+                if (!videoTakesSeatSpace) TenSpeakerStage(
                     seats = displaySeats,
                     currentUserId = currentUserId,
                     myMicLevel = micLevel,

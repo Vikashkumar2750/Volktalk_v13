@@ -1,13 +1,11 @@
 package com.example.ui.components
 
 import android.annotation.SuppressLint
-import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -15,15 +13,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,22 +24,12 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,27 +37,20 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.model.VoiceRoom
 import com.example.data.youtube.YouTubeRoomService
-import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaInkDeep
-import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaSurface
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 // Strictly embed-only hosts allowed inside the YouTube stage WebView (never m.youtube.com watch pages)
 private val ALLOWED_EMBED_HOSTS = setOf(
@@ -84,11 +60,14 @@ private val ALLOWED_EMBED_HOSTS = setOf(
     "youtube.com"
 )
 
+private fun isYouTubeHost(host: String) =
+    host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com")
+
 /**
- * 16:9 YouTube Watch-Together Stage displayed strictly between Room Details and the 10 Speaker Seats
- * whenever the Room Owner has enabled YouTube playback in Room Settings.
- * Playback controls (play, pause, stop, restart, change song) are strictly gated to
- * Room Owner / Room Admin seated on Seat #1 (plus BIG BOSS Safety Admin override).
+ * The video everyone in the room watches together. The owner or an admin on seat 1 controls it.
+ *
+ * YouTube's rules decide the layout: nothing of ours covers the player, it is never smaller than
+ * 200 by 200 dp, and it does not play while it is hidden or the app is in the background.
  */
 @Composable
 fun RoomYouTubeStage(
@@ -118,10 +97,7 @@ fun RoomYouTubeStage(
     modifier: Modifier = Modifier
 ) {
     val hasVideo = room.hasActiveYouTubeVideo
-    // While typing the small video always shows, even if the user had hidden the big one.
-    var hiddenWhileTyping by remember(compactKeyboardMode) { mutableStateOf(false) }
-    val isMiniBarActive = hasVideo && if (compactKeyboardMode) hiddenWhileTyping else collapsedToMiniBar
-    val isLiveKeyboardMini = hasVideo && compactKeyboardMode && !isMiniBarActive
+    val isHidden = hasVideo && collapsedToMiniBar
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var currentPlaybackSec by remember(room.youtubeVideoId) {
         mutableLongStateOf(room.computeCurrentYouTubePositionSeconds().coerceAtLeast(0L))
@@ -156,10 +132,18 @@ fun RoomYouTubeStage(
         }
     }
 
-    // Short phones need the room for messages.
-    val isShortScreen = LocalConfiguration.current.screenHeightDp < 700
-    val liveMiniHeight = if (isShortScreen) 54.dp else 68.dp
-    val liveMiniWidth = if (isShortScreen) 96.dp else 120.dp
+    var playerErrorCode by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf<Int?>(null) }
+    var autoSwitchTriggered by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
+    var autoNextTriggered by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
+    // True when this person paused the video by tapping it. The room keeps playing.
+    var pausedHere by remember(room.youtubeVideoId, isHidden) { mutableStateOf(false) }
+    val playOrPauseForRoom: () -> Unit = {
+        if (room.youtubePlaying && pausedHere) {
+            webViewRef?.evaluateJavascript("window.voktalkForcePlay && window.voktalkForcePlay();", null)
+        } else {
+            togglePlayback()
+        }
+    }
 
     Surface(
         color = VdaaSurface,
@@ -178,119 +162,30 @@ fun RoomYouTubeStage(
             )
             return@Surface
         }
+        if (isHidden) {
+            YouTubeMiniBar(
+                title = room.youtubeVideoTitle,
+                playing = room.youtubePlaying,
+                canControlYouTube = canControlYouTube,
+                queuedCount = queuedCount,
+                onTogglePlayback = togglePlayback,
+                onPlayNextQueued = onPlayNextQueued,
+                onExpand = onToggleCollapsed
+            )
+            return@Surface
+        }
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Single persistent YouTube viewport container:
-            // Smoothly animates (200ms) between strict 16:9 cinema stage (max 210dp)
-            // and sticky 68dp live mini-player preview WITHOUT unmounting the WebView!
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (isMiniBarActive) Modifier.height(1.dp)
-                        else Modifier
-                    )
-            ) {
-                val expandedHeight = minOf(maxWidth * 9f / 16f, 210.dp)
-                val targetVideoWidth = when {
-                    isMiniBarActive -> 1.dp
-                    isLiveKeyboardMini -> liveMiniWidth
-                    else -> maxWidth
-                }
-                val targetVideoHeight = when {
-                    isMiniBarActive -> 1.dp
-                    isLiveKeyboardMini -> liveMiniHeight
-                    else -> expandedHeight
-                }
-                val animatedVideoWidth by animateDpAsState(
-                    targetValue = targetVideoWidth,
-                    animationSpec = tween(durationMillis = 200),
-                    label = "yt_live_mini_width"
-                )
-                val animatedVideoHeight by animateDpAsState(
-                    targetValue = targetVideoHeight,
-                    animationSpec = tween(durationMillis = 200),
-                    label = "yt_live_mini_height"
-                )
-                val animatedStartPad by animateDpAsState(
-                    targetValue = if (isLiveKeyboardMini) 8.dp else 0.dp,
-                    animationSpec = tween(durationMillis = 200),
-                    label = "yt_live_mini_start_pad"
-                )
-                val animatedVertPad by animateDpAsState(
-                    targetValue = if (isLiveKeyboardMini) 6.dp else 0.dp,
-                    animationSpec = tween(durationMillis = 200),
-                    label = "yt_live_mini_vert_pad"
-                )
-                val animatedCorner by animateDpAsState(
-                    targetValue = if (isLiveKeyboardMini) 8.dp else 0.dp,
-                    animationSpec = tween(durationMillis = 200),
-                    label = "yt_live_mini_corner"
-                )
-
-                val containerHeight by animateDpAsState(
-                    targetValue = when {
-                        isMiniBarActive -> 1.dp
-                        isLiveKeyboardMini -> liveMiniHeight + 12.dp
-                        else -> expandedHeight
-                    },
-                    animationSpec = tween(durationMillis = 200),
-                    label = "yt_container_height"
-                )
-
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val videoWidth =
+                    if (compactKeyboardMode) maxOf(maxWidth - TypingControlsWidth, MinPlayerSize) else maxWidth
+                val videoHeight =
+                    if (compactKeyboardMode) MinPlayerSize else (maxWidth * 9f / 16f).coerceIn(MinPlayerSize, 210.dp)
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(containerHeight)
-                        .background(if (isLiveKeyboardMini || isMiniBarActive) Color.Transparent else VdaaInkDeep)
+                        .size(width = videoWidth, height = videoHeight)
+                        .background(VdaaInkDeep)
+                        .testTag("room_youtube_viewport_16_9")
                 ) {
-                    val viewportModifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = animatedStartPad, top = animatedVertPad, bottom = animatedVertPad)
-                        .width(animatedVideoWidth)
-                        .height(animatedVideoHeight)
-                        .clip(RoundedCornerShape(animatedCorner))
-                        .then(if (isMiniBarActive) Modifier.alpha(0f) else Modifier)
-
-                    Box(
-                        modifier = viewportModifier
-                            .background(VdaaInkDeep)
-                            .testTag("room_youtube_viewport_16_9"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                    var playerErrorCode by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf<Int?>(null) }
-                    var autoSwitchTriggered by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
-                    var autoNextTriggered by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
-                    var isActuallyPlaying by remember(room.youtubeVideoId, room.youtubeUpdatedAtEpochMs) { mutableStateOf(false) }
-                    var controlsShown by remember(room.youtubeVideoId) { mutableStateOf(true) }
-                    var volumeOpen by remember { mutableStateOf(false) }
-                    var menuOpen by remember { mutableStateOf(false) }
-                    // Every tap on a control restarts the countdown that hides them.
-                    var controlsUsedTick by remember { mutableIntStateOf(0) }
-                    val screenReaderOn = rememberScreenReaderOn()
-                    val keepControls = !room.youtubePlaying || isScrubbing || menuOpen || screenReaderOn
-
-                    LaunchedEffect(controlsShown, controlsUsedTick, keepControls) {
-                        if (controlsShown && !keepControls) {
-                            delay(CONTROLS_VISIBLE_MS)
-                            controlsShown = false
-                            volumeOpen = false
-                        }
-                    }
-
-                    val forceLocalPlay: () -> Unit = {
-                        webViewRef?.evaluateJavascript("window.voktalkForcePlay && window.voktalkForcePlay();", null)
-                    }
-                    val playOrPauseForRoom: () -> Unit = {
-                        // The room is playing but this phone has not started yet: start here instead of
-                        // pausing for everyone.
-                        if (room.youtubePlaying && !isActuallyPlaying && webViewRef != null) forceLocalPlay() else togglePlayback()
-                    }
-                    val onVideoTap: () -> Unit = {
-                        if (room.youtubePlaying && !isActuallyPlaying) forceLocalPlay()
-                        controlsShown = !controlsShown
-                        controlsUsedTick += 1
-                    }
-
                     YouTubeIFrameWebView(
                         videoId = room.youtubeVideoId,
                         isPlaying = room.youtubePlaying,
@@ -298,11 +193,9 @@ fun RoomYouTubeStage(
                         updatedAtEpochMs = room.youtubeUpdatedAtEpochMs,
                         localMuted = localMuted,
                         localVolume = localVolume,
-                        showControls = false,
                         onWebViewReady = { webViewRef = it },
                         onPlayerError = { code ->
                             playerErrorCode = code
-                            isActuallyPlaying = false
                             if (canControlYouTube && !autoSwitchTriggered && onAutoSwitchWorkingVersion != null) {
                                 autoSwitchTriggered = true
                                 onAutoSwitchWorkingVersion(room.youtubeVideoId)
@@ -310,19 +203,23 @@ fun RoomYouTubeStage(
                         },
                         onPlayerPlaying = {
                             playerErrorCode = null
-                            isActuallyPlaying = true
+                            if (pausedHere) {
+                                pausedHere = false
+                                // Catch up with the room after a pause on this phone.
+                                val roomSeconds = room.computeCurrentYouTubePositionSeconds().coerceAtLeast(0L)
+                                webViewRef?.evaluateJavascript(
+                                    "window.voktalkSeekTo && window.voktalkSeekTo($roomSeconds);",
+                                    null
+                                )
+                            }
                         },
-                        onPlayerPaused = {
-                            isActuallyPlaying = false
-                        },
+                        onPlayerPaused = { pausedHere = room.youtubePlaying },
                         onPlayerEnded = {
-                            isActuallyPlaying = false
                             if (canControlYouTube && !autoNextTriggered && onVideoEnded != null) {
                                 autoNextTriggered = true
                                 onVideoEnded()
                             }
                         },
-                        onViewportTap = { if (playerErrorCode == null) onVideoTap() },
                         onPlayerProgress = { curSec, durSec ->
                             if (!isScrubbing) {
                                 currentPlaybackSec = curSec.coerceAtLeast(0L)
@@ -336,175 +233,81 @@ fun RoomYouTubeStage(
                         },
                         modifier = Modifier.fillMaxSize()
                     )
-
-                    if (playerErrorCode != null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(VdaaInkDeep.copy(alpha = 0.94f))
-                                .padding(start = 18.dp, end = 18.dp, top = 44.dp, bottom = 8.dp)
-                                .testTag("room_youtube_embed_error_overlay"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = "This video can't play inside the app",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                                Text(
-                                    text = if (canControlYouTube) {
-                                        "Choose another upload of the same song."
-                                    } else {
-                                        "The host on seat 1 can choose another upload."
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.72f),
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2
-                                )
-                                if (canControlYouTube) {
-                                    Button(
-                                        onClick = onOpenPicker,
-                                        shape = VdaaCorners.pill,
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = VdaaAccent,
-                                            contentColor = VdaaOnAccent
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 18.dp),
-                                        modifier = Modifier
-                                            .height(40.dp)
-                                            .testTag("youtube_try_another_version_btn")
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Search,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = "Choose another video",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!isLiveKeyboardMini && !isMiniBarActive) {
-                        val failed = playerErrorCode != null
-                        val timelineSeconds =
-                            if (totalDurationSec > 0L) totalDurationSec else maxOf(currentPlaybackSec + 30L, 180L)
-                        val shownSeconds = (if (isScrubbing) scrubPreviewSec.roundToInt().toLong() else currentPlaybackSec)
-                            .coerceIn(0L, timelineSeconds)
-                        val seekTo: (Long) -> Unit = { target ->
-                            val clamped = target.coerceIn(0L, timelineSeconds)
-                            currentPlaybackSec = clamped
-                            webViewRef?.evaluateJavascript("window.voktalkSeekTo && window.voktalkSeekTo($clamped);", null)
-                            onSeekTo(clamped)
-                        }
-                        YouTubePlayerOverlay(
-                            shown = controlsShown || keepControls || failed,
-                            onlyTopRow = failed,
-                            title = room.youtubeVideoTitle,
-                            status = listOfNotNull(
-                                "Paused".takeIf { !room.youtubePlaying },
-                                room.youtubeChannelTitle.ifBlank { "Watching together" },
-                                room.youtubeStartedBy.takeIf { it.isNotBlank() }?.let { "played by $it" }
-                            ).joinToString(" · "),
-                            playing = room.youtubePlaying,
-                            canControlYouTube = canControlYouTube,
-                            shownSeconds = shownSeconds,
-                            timelineSeconds = timelineSeconds,
-                            durationSeconds = totalDurationSec,
-                            localMuted = localMuted,
-                            localVolume = localVolume,
-                            boostEnabled = boostEnabled,
-                            volumeOpen = volumeOpen,
-                            menuOpen = menuOpen,
-                            queuedCount = if (onPlayNextQueued != null) queuedCount else 0,
-                            onTap = onVideoTap,
-                            onVolumeOpenChange = { volumeOpen = it },
-                            onMenuOpenChange = { menuOpen = it },
-                            onOpenPicker = onOpenPicker,
-                            onToggleBoost = onToggleBoost,
-                            onRestartVideo = onRestartVideo,
-                            onStopVideo = onStopVideo,
-                            onCollapse = onToggleCollapsed,
-                            onTogglePlayback = playOrPauseForRoom,
-                            onRewind = { seekTo(shownSeconds - 10L) },
-                            onForward = { seekTo(shownSeconds + 10L) },
-                            onPlayNext = { onPlayNextQueued?.invoke() },
-                            onScrub = {
-                                isScrubbing = true
-                                scrubPreviewSec = it
-                            },
-                            onScrubFinished = {
-                                isScrubbing = false
-                                seekTo(scrubPreviewSec.roundToInt().toLong())
-                            },
-                            onToggleLocalMute = onToggleLocalMute,
-                            onVolumeChange = onVolumeChange,
-                            onControlUsed = { controlsUsedTick += 1 },
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                    }
-
-                    if (isLiveKeyboardMini) {
-                        YouTubeKeyboardMiniControls(
-                            title = room.youtubeVideoTitle,
-                            playing = room.youtubePlaying,
-                            canControlYouTube = canControlYouTube,
-                            localMuted = localMuted,
-                            onTogglePlayback = togglePlayback,
-                            onToggleLocalMute = onToggleLocalMute,
-                            onToggleCollapsed = { hiddenWhileTyping = true },
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(start = liveMiniWidth + 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
-                        )
-                    }
+                }
+                if (compactKeyboardMode) {
+                    YouTubeTypingControls(
+                        title = room.youtubeVideoTitle,
+                        playing = room.youtubePlaying && !pausedHere,
+                        canControlYouTube = canControlYouTube,
+                        localMuted = localMuted,
+                        onTogglePlayback = playOrPauseForRoom,
+                        onToggleLocalMute = onToggleLocalMute,
+                        onHide = onToggleCollapsed,
+                        buttonSize = minOf((maxWidth - videoWidth) / 3, 44.dp),
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(width = maxWidth - videoWidth, height = videoHeight)
+                    )
                 }
             }
-
-            if (isMiniBarActive) {
-                YouTubeMiniBar(
+            if (!compactKeyboardMode) {
+                if (playerErrorCode != null) {
+                    YouTubeErrorRow(canControlYouTube = canControlYouTube, onOpenPicker = onOpenPicker)
+                }
+                val timelineSeconds =
+                    if (totalDurationSec > 0L) totalDurationSec else maxOf(currentPlaybackSec + 30L, 180L)
+                val shownSeconds = (if (isScrubbing) scrubPreviewSec.roundToInt().toLong() else currentPlaybackSec)
+                    .coerceIn(0L, timelineSeconds)
+                val seekTo: (Long) -> Unit = { target ->
+                    val clamped = target.coerceIn(0L, timelineSeconds)
+                    currentPlaybackSec = clamped
+                    webViewRef?.evaluateJavascript("window.voktalkSeekTo && window.voktalkSeekTo($clamped);", null)
+                    onSeekTo(clamped)
+                }
+                YouTubeControlRow(
                     title = room.youtubeVideoTitle,
-                    playing = room.youtubePlaying,
-                    positionSeconds = currentPlaybackSec,
-                    durationSeconds = totalDurationSec,
+                    status = listOfNotNull(
+                        "Paused".takeIf { !room.youtubePlaying },
+                        room.youtubeChannelTitle.ifBlank { "Watching together" },
+                        room.youtubeStartedBy.takeIf { it.isNotBlank() }?.let { "played by $it" }
+                    ).joinToString(" · "),
+                    playing = room.youtubePlaying && !pausedHere,
                     canControlYouTube = canControlYouTube,
+                    shownSeconds = shownSeconds,
+                    timelineSeconds = timelineSeconds,
+                    durationSeconds = totalDurationSec,
                     localMuted = localMuted,
-                    queuedCount = queuedCount,
-                    onTogglePlayback = togglePlayback,
-                    onPlayNextQueued = onPlayNextQueued,
+                    localVolume = localVolume,
+                    boostEnabled = boostEnabled,
+                    queuedCount = if (onPlayNextQueued != null) queuedCount else 0,
+                    onOpenPicker = onOpenPicker,
+                    onToggleBoost = onToggleBoost,
+                    onRestartVideo = onRestartVideo,
+                    onStopVideo = onStopVideo,
+                    onHide = onToggleCollapsed,
+                    onTogglePlayback = playOrPauseForRoom,
+                    onRewind = { seekTo(shownSeconds - 10L) },
+                    onForward = { seekTo(shownSeconds + 10L) },
+                    onPlayNext = { onPlayNextQueued?.invoke() },
+                    onScrub = {
+                        isScrubbing = true
+                        scrubPreviewSec = it
+                    },
+                    onScrubFinished = {
+                        isScrubbing = false
+                        seekTo(scrubPreviewSec.roundToInt().toLong())
+                    },
                     onToggleLocalMute = onToggleLocalMute,
-                    onExpand = { if (compactKeyboardMode) hiddenWhileTyping = false else onToggleCollapsed() }
+                    onVolumeChange = onVolumeChange
                 )
             }
         }
     }
 }
 
-/** Controls must not disappear under someone who explores the screen by touch. */
-@Composable
-private fun rememberScreenReaderOn(): Boolean {
-    val context = LocalContext.current
-    return remember {
-        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
-        manager?.isTouchExplorationEnabled == true
-    }
-}
-
-private const val CONTROLS_VISIBLE_MS = 3_500L
+/** YouTube does not allow a smaller player. */
+private val MinPlayerSize = 200.dp
+private val TypingControlsWidth = 140.dp
 
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
@@ -515,13 +318,11 @@ private fun YouTubeIFrameWebView(
     updatedAtEpochMs: Long,
     localMuted: Boolean,
     localVolume: Float,
-    showControls: Boolean,
     onWebViewReady: (WebView?) -> Unit,
     onPlayerError: (Int) -> Unit = {},
     onPlayerPlaying: () -> Unit = {},
     onPlayerPaused: () -> Unit = {},
     onPlayerEnded: () -> Unit = {},
-    onViewportTap: () -> Unit = {},
     onPlayerProgress: (Long, Long) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
@@ -534,11 +335,42 @@ private fun YouTubeIFrameWebView(
     val currentOnPlaying by rememberUpdatedState(onPlayerPlaying)
     val currentOnPaused by rememberUpdatedState(onPlayerPaused)
     val currentOnEnded by rememberUpdatedState(onPlayerEnded)
-    val currentOnViewportTap by rememberUpdatedState(onViewportTap)
     val currentOnProgress by rememberUpdatedState(onPlayerProgress)
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
     var loadedInitialVideoId by remember { mutableStateOf("") }
     val volumePercent = (localVolume.coerceIn(0f, 1f) * 100f).roundToInt()
+
+    // Stops the song when the app goes to the background and catches up with the room on return.
+    val currentIsPlaying by rememberUpdatedState(isPlaying)
+    val currentPosition by rememberUpdatedState(positionSeconds)
+    val currentUpdatedAt by rememberUpdatedState(updatedAtEpochMs)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            val wv = webViewInstance ?: return@LifecycleEventObserver
+            when (event) {
+                Lifecycle.Event.ON_STOP -> {
+                    wv.evaluateJavascript("window.voktalkSetInBackground && window.voktalkSetInBackground(true, 0, false);", null)
+                    wv.onPause()
+                }
+                Lifecycle.Event.ON_START -> {
+                    wv.onResume()
+                    val syncedPos = YouTubeRoomService.computeSyncedPositionSeconds(
+                        basePositionSeconds = currentPosition,
+                        updatedAtEpochMs = currentUpdatedAt,
+                        isPlaying = currentIsPlaying
+                    )
+                    wv.evaluateJavascript(
+                        "window.voktalkSetInBackground && window.voktalkSetInBackground(false, $syncedPos, $currentIsPlaying);",
+                        null
+                    )
+                }
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -611,32 +443,7 @@ private fun YouTubeIFrameWebView(
                 setBackgroundColor(AndroidColor.parseColor("#090D16"))
                 isFocusable = false
                 isFocusableInTouchMode = false
-                isClickable = false
                 isLongClickable = false
-                // Native View-level touch handler: blocks external YouTube logo/link clicks while
-                // routing clean single taps on the video screen to our synchronized Play/Pause handler.
-                var downX = 0f
-                var downY = 0f
-                var downTimeMs = 0L
-                val maxTapSlopPx = 28f * ctx.resources.displayMetrics.density
-                setOnTouchListener { _, event ->
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> {
-                            downX = event.x
-                            downY = event.y
-                            downTimeMs = event.eventTime
-                        }
-                        MotionEvent.ACTION_UP -> {
-                            val dx = abs(event.x - downX)
-                            val dy = abs(event.y - downY)
-                            val dt = event.eventTime - downTimeMs
-                            if (dx <= maxTapSlopPx && dy <= maxTapSlopPx && dt <= 450L) {
-                                post { currentOnViewportTap() }
-                            }
-                        }
-                    }
-                    true
-                }
                 settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
@@ -705,9 +512,14 @@ private fun YouTubeIFrameWebView(
                         request: WebResourceRequest?
                     ): Boolean {
                         val uri = request?.url ?: return true
-                        // Never allow top-level navigation out of our full-viewport embed wrapper
-                        if (request.isForMainFrame) return true
                         val host = uri.host?.lowercase().orEmpty()
+                        // The page never leaves the player. A tap on YouTube's own logo or title opens YouTube.
+                        if (request.isForMainFrame) {
+                            if (request.hasGesture() && uri.scheme == "https" && isYouTubeHost(host)) {
+                                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                            }
+                            return true
+                        }
                         val path = uri.path?.lowercase().orEmpty()
                         // Strictly allow ONLY iframe /embed/ sub-loads; block m.youtube.com, /watch, /results, etc.
                         val isEmbedPath = host in ALLOWED_EMBED_HOSTS && path.startsWith("/embed/")
