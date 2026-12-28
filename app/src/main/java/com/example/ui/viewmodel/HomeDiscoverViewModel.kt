@@ -10,9 +10,6 @@ import com.example.data.firebase.UiState
 import com.example.data.firebase.unwrapFirestoreMessage
 import com.example.data.games.MidnightMysteryStatus
 import com.example.data.games.VelvetLoungeEngine
-import com.example.data.model.DailyCheckInOutcome
-import com.example.data.model.DailyMissionCatalog
-import com.example.data.model.DailyMissionProgress
 import com.example.data.model.DevicePolicyResult
 import com.example.data.model.PlatformAd
 import com.example.data.model.PlatformSettings
@@ -62,25 +59,12 @@ class HomeDiscoverViewModel(
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
-    private val _isClaimingDailyExp = MutableStateFlow(false)
-    val isClaimingDailyExp: StateFlow<Boolean> = _isClaimingDailyExp.asStateFlow()
-
-    private val _dailyCelebrationOutcome = MutableStateFlow<DailyCheckInOutcome?>(null)
-    val dailyCelebrationOutcome: StateFlow<DailyCheckInOutcome?> = _dailyCelebrationOutcome.asStateFlow()
-
     private val _isSavingOnboarding = MutableStateFlow(false)
     val isSavingOnboarding: StateFlow<Boolean> = _isSavingOnboarding.asStateFlow()
 
     private val _onboardingError = MutableStateFlow<String?>(null)
     val onboardingError: StateFlow<String?> = _onboardingError.asStateFlow()
 
-    private val _claimingMissionId = MutableStateFlow<String?>(null)
-    val claimingMissionId: StateFlow<String?> = _claimingMissionId.asStateFlow()
-
-    private val _missionClaimFeedback = MutableStateFlow<Pair<String, Boolean>?>(null)
-    val missionClaimFeedback: StateFlow<Pair<String, Boolean>?> = _missionClaimFeedback.asStateFlow()
-
-    private val _dailyMissionsRetryTrigger = MutableStateFlow(0)
     private val _roomsRetryTrigger = MutableStateFlow(0)
     private val _devicePolicyResult = MutableStateFlow<DevicePolicyResult?>(null)
     val devicePolicyResult: StateFlow<DevicePolicyResult?> = _devicePolicyResult.asStateFlow()
@@ -90,20 +74,6 @@ class HomeDiscoverViewModel(
 
     val isSafetyAdmin: Boolean = profileRepo.isCurrentUserSafetyAdmin()
     val hasAllNormalUserFeatures: Boolean = profileRepo.isCurrentUserNormalFeatureTester()
-
-    val dailyMissionsState: StateFlow<UiState<DailyMissionProgress>> = _dailyMissionsRetryTrigger
-        .flatMapLatest {
-            profileRepo.observeTodayDailyMissions(currentUserId)
-                .map<DailyMissionProgress, UiState<DailyMissionProgress>> { UiState.Success(it) }
-                .catch { error ->
-                    val firestoreError = generateSequence(error) { it.cause }
-                        .filterIsInstance<FirebaseFirestoreException>().firstOrNull()
-                    if (firestoreError == null && error is CancellationException) throw error
-                    Log.w(TAG, "Daily missions error", firestoreError ?: error)
-                    emit(UiState.Error(error.unwrapFirestoreMessage("Failed to load daily missions")))
-                }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), UiState.Loading)
 
     val myProfile: StateFlow<UiState<UserProfile?>> = profileRepo.observeMyProfile(currentUserId)
         .map<UserProfile?, UiState<UserProfile?>> { UiState.Success(it) }
@@ -184,26 +154,36 @@ class HomeDiscoverViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), emptySet())
 
+    /** Every room this user may see, busiest first. Not affected by the rooms page's search. */
+    val liveRooms: StateFlow<UiState<List<VoiceRoom>>> = combine(rawPublicRooms, blockedUserIds) { state, blockedIds ->
+        when (state) {
+            is UiState.Success -> UiState.Success(
+                state.data
+                    .filter { (isSafetyAdmin || it.ownerId !in blockedIds) && !it.isLoungeOrSanctuary }
+                    .sortedWith(compareByDescending<VoiceRoom> { it.isGlobalRoom }.thenByDescending { it.memberCount })
+            )
+            else -> state
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000L), UiState.Loading)
+
     val filteredRooms: StateFlow<UiState<List<VoiceRoom>>> = combine(
-        rawPublicRooms,
+        liveRooms,
         _selectedCategory,
-        _searchQuery,
-        blockedUserIds
-    ) { state, category, query, blockedIds ->
+        _searchQuery
+    ) { state, category, query ->
         when (state) {
             is UiState.Loading -> UiState.Loading
             is UiState.Error -> state
             is UiState.Success -> {
                 val q = query.trim().lowercase()
                 val filtered = state.data.filter { room ->
-                    val notBlocked = isSafetyAdmin || room.ownerId !in blockedIds
                     val catOk = category == "All" || room.category.equals(category, ignoreCase = true)
                     val queryOk = q.isEmpty() ||
                         room.title.lowercase().contains(q) ||
                         room.roomCode.lowercase().contains(q) ||
                         room.ownerUsername.lowercase().contains(q)
-                    notBlocked && catOk && queryOk && !room.isLoungeOrSanctuary
-                }.sortedWith(compareByDescending<VoiceRoom> { it.isGlobalRoom }.thenByDescending { it.memberCount })
+                    catOk && queryOk
+                }
                 UiState.Success(filtered)
             }
         }
@@ -277,6 +257,14 @@ class HomeDiscoverViewModel(
             ?: myActiveOwnedRoom.value?.takeIf { it.id == cleanId }
     }
 
+    fun findLoadedRoomByCode(code: String): VoiceRoom? {
+        val cleanCode = code.trim()
+        if (cleanCode.isEmpty()) return null
+        return (rawPublicRooms.value as? UiState.Success)?.data
+            ?.firstOrNull { it.roomCode.equals(cleanCode, ignoreCase = true) }
+            ?: myActiveOwnedRoom.value?.takeIf { it.roomCode.equals(cleanCode, ignoreCase = true) }
+    }
+
     fun selectCategory(category: String) {
         _selectedCategory.value = category
     }
@@ -314,7 +302,7 @@ class HomeDiscoverViewModel(
             _onboardingError.value = null
             profileRepo.completeNameOnboarding(displayName, username, anonymousMode, avatarColorIndex)
                 .onSuccess {
-                    _actionMessage.value = "Welcome to Voktalk, $displayName! Claim your Day 1 Login EXP below."
+                    _actionMessage.value = "Welcome to Voktalk, $displayName! Claim your Day 1 Login EXP in Profile."
                 }
                 .onFailure { err ->
                     _onboardingError.value = err.message ?: "Could not save your name. Please try again."
@@ -323,78 +311,8 @@ class HomeDiscoverViewModel(
         }
     }
 
-    fun dismissDailyCelebration() {
-        _dailyCelebrationOutcome.value = null
-    }
-
-    fun claimDailyLoginReward() {
-        if (isSafetyAdmin) return
-        viewModelScope.launch {
-            _isClaimingDailyExp.value = true
-            profileRepo.claimDailyLoginReward()
-                .onSuccess { outcome ->
-                    _dailyCelebrationOutcome.value = outcome
-                    val coinPart = if (outcome.reward.totalCoins > 0L) " + ${outcome.reward.totalCoins} Coins" else ""
-                    val lvlPart = if (outcome.leveledUp) " • Level Up -> Lv.${outcome.newLevel}!" else " • Lv.${outcome.newLevel}"
-                    _actionMessage.value = "Day ${outcome.reward.dayNumber} Claimed! +${outcome.reward.totalXp} XP$coinPart$lvlPart"
-                }
-                .onFailure { err ->
-                    _actionMessage.value = err.message ?: "Could not claim Daily Login EXP"
-                }
-            _isClaimingDailyExp.value = false
-        }
-    }
-
-    fun retryDailyMissions() {
-        _dailyMissionsRetryTrigger.value += 1
-    }
-
     fun retryRooms() {
         _roomsRetryTrigger.value += 1
-    }
-
-    fun clearMissionClaimFeedback() {
-        _missionClaimFeedback.value = null
-    }
-
-    fun claimDailyMission(missionId: String, dateKey: String? = null) {
-        viewModelScope.launch {
-            _claimingMissionId.value = missionId
-            _missionClaimFeedback.value = null
-            profileRepo.claimDailyMissionReward(missionId, dateKeyOverride = dateKey)
-                .onSuccess { outcome ->
-                    val lvlPart = if (outcome.leveledUp) " · Level Up -> Lv.${outcome.newLevel}!" else " · Lv.${outcome.newLevel}"
-                    val msg = "Mission Claimed! +${outcome.xpAwarded} XP$lvlPart"
-                    _missionClaimFeedback.value = msg to false
-                    _actionMessage.value = msg
-                }
-                .onFailure { err ->
-                    val msg = err.message ?: "Could not claim mission reward"
-                    _missionClaimFeedback.value = msg to true
-                    _actionMessage.value = msg
-                }
-            _claimingMissionId.value = null
-        }
-    }
-
-    fun claimAllClearBonus(dateKey: String? = null) {
-        viewModelScope.launch {
-            _claimingMissionId.value = DailyMissionCatalog.ALL_CLEAR_BONUS_ID
-            _missionClaimFeedback.value = null
-            profileRepo.claimDailyMissionsAllClearBonus(dateKeyOverride = dateKey)
-                .onSuccess { outcome ->
-                    val lvlPart = if (outcome.leveledUp) " · Level Up -> Lv.${outcome.newLevel}!" else " · Lv.${outcome.newLevel}"
-                    val msg = "All-Clear Mastery! +${outcome.xpAwarded} XP & +${outcome.coinsAwarded} Coins$lvlPart"
-                    _missionClaimFeedback.value = msg to false
-                    _actionMessage.value = msg
-                }
-                .onFailure { err ->
-                    val msg = err.message ?: "Could not claim All-Clear Bonus"
-                    _missionClaimFeedback.value = msg to true
-                    _actionMessage.value = msg
-                }
-            _claimingMissionId.value = null
-        }
     }
 
     fun joinRoom(

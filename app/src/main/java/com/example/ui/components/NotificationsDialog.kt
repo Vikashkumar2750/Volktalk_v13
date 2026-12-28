@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.AlertDialog
@@ -28,19 +27,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.VdaaNotification
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -72,7 +70,7 @@ fun NotificationsDialog(
                     Icon(
                         imageVector = Icons.Rounded.Notifications,
                         contentDescription = null,
-                        tint = VdaaTeal
+                        tint = VdaaAccent
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -90,7 +88,7 @@ fun NotificationsDialog(
                     ) {
                         Text(
                             text = "Mark read",
-                            color = VdaaTeal,
+                            color = VdaaAccent,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -102,7 +100,7 @@ fun NotificationsDialog(
             if (notifications.isEmpty()) {
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -121,7 +119,7 @@ fun NotificationsDialog(
                 ) {
                     items(notifications, key = { it.id }) { notif ->
                         val badgeColor = when (notif.type) {
-                            "friend_request", "friend_accepted", "room_invite", "bond_accepted", "bond_sanctuary_invite" -> VdaaTeal
+                            "friend_request", "friend_accepted", "room_invite", "bond_accepted", "bond_sanctuary_invite" -> VdaaAccent
                             "gift_received", "bond_request" -> VdaaGold
                             "admin_notice", "bond_shield_off", "lounge_whisper_alert", "bond_unlink_alert" -> VdaaError
                             "lounge_entry_alert" -> VdaaGold
@@ -147,7 +145,7 @@ fun NotificationsDialog(
                         val canOpenRoom = notif.roomId.isNotBlank() && onOpenRoom != null
                         Surface(
                             color = if (!notif.read) VdaaSurfaceElevated else VdaaSurface,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = VdaaCorners.medium,
                             border = BorderStroke(
                                 1.dp,
                                 if (!notif.read) badgeColor.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.35f)
@@ -172,7 +170,7 @@ fun NotificationsDialog(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Surface(
                                             color = badgeColor.copy(alpha = 0.16f),
-                                            shape = RoundedCornerShape(6.dp)
+                                            shape = VdaaCorners.small
                                         ) {
                                             Text(
                                                 text = typeLabel,
@@ -220,7 +218,7 @@ fun NotificationsDialog(
                                     Text(
                                         text = "Tap to open room →",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         softWrap = false

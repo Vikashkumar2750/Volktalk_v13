@@ -219,7 +219,7 @@ class JitsiTokenFetcherTest {
         assertEquals(JitsiSessionPhase.CONNECTING, bridge.state.value.phase)
         assertEquals("vdaa-room-vd998877", bridge.state.value.roomName)
         assertTrue(bridge.state.value.isSilentPreconnect)
-        assertEquals("Audio ready", bridge.state.value.statusDetail)
+        assertEquals("Connecting audio...", bridge.state.value.statusDetail)
         assertTrue(bridge.state.value.sdkAudioMuted)
 
         // 2. Unclaimed abort (e.g., invalid code or user cancelled before entering) tears down cleanly

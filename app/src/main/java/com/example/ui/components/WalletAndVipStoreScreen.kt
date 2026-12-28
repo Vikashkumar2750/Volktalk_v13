@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
@@ -61,7 +60,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -79,15 +77,16 @@ import com.example.data.payments.StoreOwnershipState
 import com.example.data.payments.VoktalkStoreCatalog
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAccentContainer
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnight
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
-import com.example.ui.theme.VdaaTealContainer
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -144,7 +143,7 @@ fun WalletAndVipStoreScreen(
             ) {
                 Surface(
                     color = VdaaSurface,
-                    tonalElevation = 1.dp,
+                    tonalElevation = 0.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -173,7 +172,7 @@ fun WalletAndVipStoreScreen(
                             Spacer(modifier = Modifier.width(4.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Wallet & VIP Store",
+                                    text = "Wallet and store",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold,
@@ -181,7 +180,7 @@ fun WalletAndVipStoreScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "Google Play Billing · Coins, VIP & Bundles",
+                                    text = "Paid safely through Google Play",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextSecondary,
                                     maxLines = 1,
@@ -210,8 +209,7 @@ fun WalletAndVipStoreScreen(
                             }
                             Surface(
                                 color = VdaaGoldContainer,
-                                shape = RoundedCornerShape(999.dp),
-                                border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.45f)),
+                                shape = VdaaCorners.pill,
                                 modifier = Modifier.padding(end = 10.dp)
                             ) {
                                 Row(
@@ -293,8 +291,7 @@ fun WalletAndVipStoreScreen(
                         item(key = "store_status_banner") {
                             Surface(
                                 color = VdaaAccentContainer.copy(alpha = 0.55f),
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(0.75.dp, VdaaAccent.copy(alpha = 0.45f)),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("play_billing_status_notice")
@@ -324,8 +321,7 @@ fun WalletAndVipStoreScreen(
                         item(key = "store_rewarded_ad") {
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(16.dp),
-                                border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.45f)),
+                                shape = VdaaCorners.large,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -340,7 +336,7 @@ fun WalletAndVipStoreScreen(
                                         modifier = Modifier.weight(1f)
                                     ) {
                                         Surface(
-                                            color = VdaaTealContainer,
+                                            color = VdaaAccentContainer,
                                             shape = CircleShape,
                                             modifier = Modifier.size(40.dp)
                                         ) {
@@ -348,7 +344,7 @@ fun WalletAndVipStoreScreen(
                                                 Icon(
                                                     imageVector = Icons.Rounded.PlayCircle,
                                                     contentDescription = null,
-                                                    tint = VdaaTeal,
+                                                    tint = VdaaAccent,
                                                     modifier = Modifier.size(22.dp)
                                                 )
                                             }
@@ -356,7 +352,7 @@ fun WalletAndVipStoreScreen(
                                         Spacer(modifier = Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Free Bonus Coins",
+                                                text = "Free bonus coins",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 color = VdaaTextPrimary,
                                                 fontWeight = FontWeight.Bold
@@ -371,8 +367,8 @@ fun WalletAndVipStoreScreen(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     OutlinedButton(
                                         onClick = onWatchRewardedAd,
-                                        border = BorderStroke(1.dp, VdaaTeal),
-                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(1.dp, VdaaAccent),
+                                        shape = VdaaCorners.pill,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
@@ -380,7 +376,7 @@ fun WalletAndVipStoreScreen(
                                     ) {
                                         Text(
                                             text = "Watch",
-                                            color = VdaaTeal,
+                                            color = VdaaAccent,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                             softWrap = false
@@ -423,7 +419,7 @@ fun WalletAndVipStoreScreen(
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(subUrl)))
                                     }
                                 },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.pill,
                                 border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -482,26 +478,20 @@ private fun StoreBalanceHeroCard(
                 val dateFmt = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
                 "${ownership.vipTier} VIP · Active till ${dateFmt.format(Date(ownership.vipExpiresAtEpochMs))}"
             }
-            isPremiumMember -> "Premium Protection Active"
-            else -> "Standard Member"
+            isPremiumMember -> "Premium protection is on"
+            else -> "No VIP plan yet"
         }
     }
 
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.35f)),
+        shape = VdaaCorners.extraLarge,
         modifier = Modifier.fillMaxWidth()
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.linearGradient(
-                        listOf(
-                            VdaaAccentContainer,
-                            VdaaSurface
-                        )
-                    )
+                    VdaaGoldContainer
                 )
                 .padding(18.dp)
         ) {
@@ -525,14 +515,14 @@ private fun StoreBalanceHeroCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Your Balance",
+                            text = "Your balance",
                             style = MaterialTheme.typography.labelLarge,
                             color = VdaaTextSecondary
                         )
                     }
                     Text(
-                        text = "$coinBalance Coins",
-                        style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+                        text = "$coinBalance coins",
+                        style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
                         color = VdaaGold,
                         fontWeight = FontWeight.Bold
                     )
@@ -546,8 +536,7 @@ private fun StoreBalanceHeroCard(
                 }
                 Surface(
                     color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.45f))
+                    shape = VdaaCorners.medium,
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -561,7 +550,7 @@ private fun StoreBalanceHeroCard(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${ownership.ownedBadgeIds.size} Badges",
+                            text = "${ownership.ownedBadgeIds.size} badges",
                             style = MaterialTheme.typography.labelSmall,
                             color = VdaaTextPrimary,
                             fontWeight = FontWeight.SemiBold,
@@ -607,8 +596,8 @@ private fun StoreItemCard(
                 "badge_gold_imperial" -> Icons.Rounded.Verified
                 else -> Icons.Rounded.MilitaryTech
             }
-            accent = if (isGoldenBadge) Color(0xFFFFD54F) else VdaaTeal
-            iconBg = if (isGoldenBadge) Color(0xFF4A3A10) else VdaaTealContainer
+            accent = if (isGoldenBadge) VdaaGold else VdaaAccent
+            iconBg = if (isGoldenBadge) VdaaGoldContainer else VdaaAccentContainer
         }
         StoreCategory.BUNDLES -> {
             icon = Icons.Rounded.CardGiftcard
@@ -618,18 +607,13 @@ private fun StoreItemCard(
     }
 
     Surface(
-        color = if (isGoldenBadge) Color(0xFF3E3520) else VdaaSurface,
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(
-            width = if (isGoldenBadge || item.highlightTag != null || isActiveVipTier) 1.25.dp else 0.75.dp,
-            color = if (isGoldenBadge) {
-                Color(0xFFFFD54F).copy(alpha = 0.78f)
-            } else if (item.highlightTag != null || isActiveVipTier) {
-                accent.copy(alpha = 0.55f)
-            } else {
-                VdaaOutline.copy(alpha = 0.4f)
-            }
-        ),
+        color = VdaaSurface,
+        shape = VdaaCorners.large,
+        border = when {
+            isGoldenBadge -> BorderStroke(1.dp, VdaaGold)
+            isActiveVipTier -> BorderStroke(1.5.dp, VdaaAccent)
+            else -> null
+        },
         modifier = Modifier
             .fillMaxWidth()
             .testTag("store_item_${item.id}")
@@ -649,7 +633,7 @@ private fun StoreItemCard(
                 ) {
                     Surface(
                         color = iconBg,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier.size(46.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -678,7 +662,7 @@ private fun StoreItemCard(
                             item.highlightTag?.let { tag ->
                                 Surface(
                                     color = accent.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(6.dp)
+                                    shape = VdaaCorners.small
                                 ) {
                                     Text(
                                         text = tag,
@@ -709,7 +693,7 @@ private fun StoreItemCard(
                             OutlinedButton(
                                 onClick = onToggleEquip,
                                 border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.7f)),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.pill,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -727,10 +711,10 @@ private fun StoreItemCard(
                             Button(
                                 onClick = onToggleEquip,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = VdaaTeal,
-                                    contentColor = Color.White
+                                    containerColor = VdaaAccent,
+                                    contentColor = VdaaOnAccent
                                 ),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.pill,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
@@ -749,7 +733,7 @@ private fun StoreItemCard(
                         OutlinedButton(
                             onClick = onBuy,
                             border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.7f)),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.pill,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -772,10 +756,10 @@ private fun StoreItemCard(
                                 contentColor = if (accent == VdaaGold && item.category != StoreCategory.COINS) {
                                     VdaaMidnight
                                 } else {
-                                    Color.White
+                                    VdaaOnAccent
                                 }
                             ),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = VdaaCorners.pill,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
@@ -804,7 +788,7 @@ private fun StoreItemCard(
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = null,
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
