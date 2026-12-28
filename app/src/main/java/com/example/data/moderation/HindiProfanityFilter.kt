@@ -16,22 +16,22 @@ data class ProfanityCheckResult(
 object HindiProfanityFilter {
 
     const val BLOCKED_MESSAGE_REASON =
-        "Message blocked: Abusive Hindi or inappropriate language is not allowed in chat or rooms."
+        "Message not sent. Abusive or adult words are not allowed in chat."
 
     const val BLOCKED_ROOM_TEXT_REASON =
-        "Blocked: Room title or description contains abusive Hindi or inappropriate language."
+        "Abusive or adult words are not allowed in the room name or description."
 
     // Short / ambiguous tokens matched strictly on word boundaries to prevent English false positives
     // (e.g., "because", "welcome", "public", "sales", "salary", "document", "music").
     private val exactWordLatinTerms: Set<String> = setOf(
         "bc", "mc", "bkl", "mkc", "tmkc", "tmkb", "bsdk", "bhdk", "ckm", "bkb", "mkl", "lkb",
         "chut", "choot", "chutd", "chutad", "chootad",
-        "lund", "loda", "lode", "lodu", "lauda", "laude", "lawda", "lawde", "lavda", "lavde", "laura", "laure",
+        "lund", "loda", "lode", "lodu", "lauda", "laude", "lawda", "lawde", "lavda", "lavde",
         "gand", "gaand", "gnd", "gandu", "gaandu", "gndu",
         "chod", "chodu", "chud", "chuda", "chudi", "chudai", "chudwa", "chudwana", "chodna", "chodne", "choda",
         "rand", "raand", "randi", "randwa", "randibaaz",
         "jhant", "jhaant", "jhantu", "jhaantu", "jhat", "jhatu",
-        "tatte", "tatta", "tatti", "tati",
+        "tatte", "tatta", "tatti",
         "kutta", "kutte", "kutti", "kutiya", "kuttiya",
         "suar", "suwar", "suaar",
         "harami", "haramkhor", "haramzada", "haramzadi", "haraami", "haramjade",
@@ -40,7 +40,7 @@ object HindiProfanityFilter {
         "bhadwa", "bhadwe", "bhadva", "bhadve", "bhadvagiri",
         "dalla", "dalle", "dalal",
         "hijda", "hijra", "hijde", "chhakka", "chakka", "chhakke",
-        "saala", "saale", "saali", "sala", "sale", "sali",
+        "saala", "saale", "saali", "sala", "sali",
         "muth", "mutthal", "muthal", "muthbaaz",
         "chuchi", "chuchiya", "chuchiyan", "boobe", "bubbe",
         "pataka", "bhen", "behna" // only matched inside compound phrases below, keep clean single words out!
@@ -62,14 +62,14 @@ object HindiProfanityFilter {
         "gandmara", "gaandmara", "gandmar", "gaandmar", "gandphat", "gaandphat", "gandfat", "gaandfat",
         "gandwa", "gaandwa", "gandchatai", "gandmasti",
         "lundfakir", "lundbhakt", "lundchusa", "laudachusa", "laudelasun", "lodelasun",
-        "randikhana", "randibazi", "randibaazi", "randi", "randwa",
+        "randikhana", "randibazi", "randibaazi", "randwa",
         "haramzada", "haramzadi", "haramjade", "haramjadi", "haramkhor", "haramipana",
         "bhadwa", "bhadwe", "bhadva", "bhadve",
         "chinal", "chinaal", "chhinal", "chhinaal",
         "jhaantu", "jhantu", "jhaant",
         "kaminey", "kameeney", "kuttiya",
         "ullukapattha", "ullukapatha", "gadhekiaulad", "kuttekiaulad", "suarkiaulad",
-        "chudakkad", "chudwa", "chudai", "chodu"
+        "chudakkad", "chudwa", "chudai", "chodu", "chodeg", "chodenge", "chudeg", "chudung", "chudwau"
     )
 
     // Multi-word Romanized Hindi abusive phrases
@@ -86,6 +86,7 @@ object HindiProfanityFilter {
         "kutta kamina", "kutte kamine", "harami sala", "harami saale",
         "nikal laude", "nikal lawde", "nikal lode", "bhaag bsdk", "bhag bsdk",
         "chup bsdk", "chup bc", "chup mc", "abe bc", "abe mc", "abey bc", "abey mc",
+        "abe sale", "abey sale", "sale chup", "chup sale", "sale kutte", "sun sale", "sale harami",
         "teri aukaat", "baap ko mat sikha"
     ).filterNot { it == "teri aukaat" || it == "baap ko mat sikha" } // keep strictly abusive profanity
 
@@ -95,11 +96,11 @@ object HindiProfanityFilter {
         "बहनचोद", "भेनचोद", "बहिनचोद", "बहनचोत", "बेटीचोद", "बापचोद", "मांचोद",
         "भोसड़ी", "भोसड़ीके", "भोसडी", "भोसडीके", "भोसड़ा", "भोसडा", "भोसड़ीवाले", "भोसरीके", "भोसरी",
         "चूतिया", "चूतिये", "चूतियापा", "चूतियापंती", "चूत", "चूतड़", "चूतड", "चूतमारी", "चूतमारिके",
-        "लौड़ा", "लौड़े", "लौडा", "लौडे", "लवड़ा", "लवड़े", "लंड", "लण्ड", "लोड़ा", "लोड़े", "लोडा", "लोडे", "लोडू",
-        "गांड", "गांड़", "गांडू", "गांड़ू", "गांडमरा", "गांडफट",
+        "लौड़ा", "लौड़े", "लौडा", "लौडे", "लवड़ा", "लवड़े", "लण्ड", "लोडू",
+        "गांडू", "गांड़ू", "गांडमरा", "गांडफट",
         "हरामी", "हरामजादा", "हरामजादी", "हरामजादे", "हरामखोर", "हरामज़ादा", "हरामज़ादी",
         "कमीना", "कमीने", "कमीनी",
-        "रंडी", "रांड", "रंडवा", "रंडीखाना", "रंडीबाज़", "रंडीबाज",
+        "रंडी", "रंडवा", "रंडीखाना", "रंडीबाज़", "रंडीबाज",
         "छिनाल", "चिनाल",
         "कुत्ता", "कुत्ते", "कुतिया", "कुत्तिया",
         "सुअर", "सूअर", "सुवर",
@@ -108,18 +109,35 @@ object HindiProfanityFilter {
         "बकचोद", "बकचोदी",
         "चोद", "चोदना", "चोदू", "चुदाई", "चुदवा", "चुदवाना",
         "भड़वा", "भडवा", "भड़वे", "भडवे",
-        "दल्ला", "दल्ले",
         "हिजड़ा", "हिजडा", "हिजड़े", "छक्का", "छक्के",
-        "मुठ", "मुट्ठल", "मुठ्ठल",
+        "मुट्ठल", "मुठ्ठल",
         "चूची", "चूचियां", "चूचियाँ",
-        "साला", "साले", "साली",
         "तेरी माँ", "तेरी मां", "माँ की चूत", "मां की चूत", "माँ का भोसड़ा", "मां का भोसड़ा",
         "बहन की चूत", "बहन के लौड़े", "बहन के लोड़े", "गांड मरा", "गांड मरवा",
         "उल्लू का पट्ठा", "कुत्ते की औलाद", "सूअर की औलाद"
     )
 
+    // Short Devanagari words that also sit inside ordinary words ("मसाला", "ब्रांड", "लंडन", "गांडीव"),
+    // so they only count as whole words.
+    private val devanagariWholeWords: Set<String> = setOf(
+        "साला", "साले", "साली", "लंड", "लोड़ा", "लोड़े", "लोडा", "लोडे", "गांड", "गाँड", "रांड", "राँड",
+        "दल्ला", "दल्ले", "मुठ"
+    ).mapTo(mutableSetOf(), ::normalizeDevanagari)
+
+    private val normalizedDevanagariTerms = devanagariTerms.map(::normalizeDevanagari)
+
+    // "chhod do" (leave it), "chhut gayi" (missed) and "chhuttiyan" (holidays) turn into abuse once
+    // repeated letters are collapsed.
+    private val harmlessLatinWords =
+        Regex("\\b(?:chh+o+d(?!u\\b)[a-z]*|chh+u+t[a-z]*|chut+tiya+n|chut+tiyon)\\b")
+
+    private fun normalizeDevanagari(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+
+    private val devanagariWordSeparator = Regex("[^\\u0900-\\u0963\\u0970-\\u097F]+")
+
     private val zeroWidthRegex = Regex("[\\u200B-\\u200F\\u202A-\\u202E\\uFEFF\\u00AD]")
     private val combiningLatinDiacriticsRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
+    private val mentionSign = Regex("(?:^|(?<=\\s))@")
     private val whitespaceRegex = Regex("\\s+")
 
     fun containsHindiProfanity(input: String): Boolean {
@@ -129,22 +147,27 @@ object HindiProfanityFilter {
         if (cleanedRaw.isEmpty()) return false
 
         // 1. Check Devanagari script terms (direct + punctuation-stripped)
-        val devCompact = cleanedRaw.replace(Regex("[\\p{Punct}\\s]+"), "")
-        for (term in devanagariTerms) {
-            if (cleanedRaw.contains(term)) return true
+        val devText = normalizeDevanagari(cleanedRaw)
+        val devCompact = devText.replace(Regex("[\\p{Punct}\\s]+"), "")
+        if (devText.split(devanagariWordSeparator).any { it in devanagariWholeWords }) return true
+        for (term in normalizedDevanagariTerms) {
+            if (devText.contains(term)) return true
             val termNoSpaces = term.replace(" ", "")
             if (termNoSpaces.length >= 3 && devCompact.contains(termNoSpaces)) return true
         }
 
         // 2. Normalize Latin / Hinglish text (diacritics + leetspeak)
-        val normalizedLatin = normalizeLatin(cleanedRaw)
+        val normalizedLatin = harmlessLatinWords.replace(normalizeLatin(cleanedRaw), " ")
         if (normalizedLatin.isEmpty()) return false
 
         // Collapse excessive repeated letters (e.g. "bcccc" -> "bc", "chutiiiiyaaa" -> "chutiya")
         val collapsedSingle = collapseRepeatedChars(normalizedLatin, maxRepeat = 1)
         val collapsedDouble = collapseRepeatedChars(normalizedLatin, maxRepeat = 2)
 
-        val candidates = listOf(normalizedLatin, collapsedDouble, collapsedSingle).distinct()
+        // "@name" is a mention, so the sign must not turn into a letter there.
+        val withoutMentionSign = normalizeLatin(mentionSign.replace(cleanedRaw, " "))
+
+        val candidates = listOf(normalizedLatin, collapsedDouble, collapsedSingle, withoutMentionSign).distinct()
 
         for (candidate in candidates) {
             // 2a. Multi-word abusive phrases
@@ -175,18 +198,23 @@ object HindiProfanityFilter {
                 }
             }
 
-            // 2d. Full punctuation-stripped check for unmistakable long slurs (length >= 6)
-            val strippedAll = candidate.replace(Regex("[^a-z]"), "")
-            for (stem in substringLatinTerms) {
-                if (stem.length >= 6 && strippedAll.contains(stem)) return true
+            // 2d. Long slurs split over several words ("mother chod" style). They must start where a
+            // word starts, so "branding and marketing" is not read as abuse.
+            for (index in words.indices) {
+                val joined = words.drop(index).joinToString("")
+                if (substringLatinTerms.any { it.length >= 6 && joined.startsWith(it) }) return true
             }
         }
 
         return false
     }
 
+    /** Hindi, Hinglish and English abuse, plus adult words. */
+    private fun containsBlockedLanguage(input: String): Boolean =
+        containsHindiProfanity(input) || AdultLanguageFilter.containsBlockedWord(input)
+
     fun checkChatMessage(input: String): ProfanityCheckResult {
-        return if (containsHindiProfanity(input)) {
+        return if (containsBlockedLanguage(input)) {
             ProfanityCheckResult(isBlocked = true, message = BLOCKED_MESSAGE_REASON)
         } else {
             ProfanityCheckResult(isBlocked = false)
@@ -194,14 +222,14 @@ object HindiProfanityFilter {
     }
 
     fun checkRoomMetadata(title: String, description: String): ProfanityCheckResult {
-        return if (containsHindiProfanity(title) || containsHindiProfanity(description)) {
+        return if (containsBlockedLanguage(title) || containsBlockedLanguage(description)) {
             ProfanityCheckResult(isBlocked = true, message = BLOCKED_ROOM_TEXT_REASON)
         } else {
             ProfanityCheckResult(isBlocked = false)
         }
     }
 
-    private fun normalizeLatin(raw: String): String {
+    internal fun normalizeLatin(raw: String): String {
         val sb = StringBuilder(raw.length)
         for (ch in raw) {
             // Only decompose Latin-range characters so Devanagari stays untouched
@@ -226,7 +254,7 @@ object HindiProfanityFilter {
             .replace('*', ' ')
     }
 
-    private fun collapseRepeatedChars(text: String, maxRepeat: Int): String {
+    internal fun collapseRepeatedChars(text: String, maxRepeat: Int): String {
         if (text.isEmpty()) return text
         val sb = StringBuilder(text.length)
         var last = '\u0000'
@@ -244,7 +272,7 @@ object HindiProfanityFilter {
         return sb.toString()
     }
 
-    private fun containsWholePhrase(normalizedSpaceText: String, phrase: String): Boolean {
+    internal fun containsWholePhrase(normalizedSpaceText: String, phrase: String): Boolean {
         val padded = " $normalizedSpaceText "
         return padded.contains(" $phrase ")
     }
@@ -253,7 +281,7 @@ object HindiProfanityFilter {
      * Merges consecutive single-letter tokens (e.g. ["b", "c"] -> ["bc"], ["b", "h", "o", "s", "d", "i"] -> ["bhosdi"])
      * to catch spaced/dotted evasion like "b.c" or "m c" without gluing normal words together.
      */
-    private fun mergeSingleLetterRuns(words: List<String>): List<String> {
+    internal fun mergeSingleLetterRuns(words: List<String>): List<String> {
         val merged = mutableListOf<String>()
         val run = StringBuilder()
         for (w in words) {
