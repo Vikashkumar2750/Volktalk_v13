@@ -3,97 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delete Account &amp; Data — Voktalk (Powered by Techaasvik)</title>
+  <title>Delete your account | Voktalk</title>
   <style>
-    :root {
-      --bg: #f6f9ff;
-      --card: #ffffff;
-      --text: #10203a;
-      --muted: #52647e;
-      --accent: #0b6efd;
-      --danger: #c62828;
-      --border: #dce7f8;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    .wrap { max-width: 760px; margin: 32px auto; padding: 0 18px 48px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 8px 28px rgba(16, 32, 58, 0.05);
-    }
-    h1 { margin: 0 0 6px; font-size: 1.75rem; }
-    h2 { margin: 22px 0 8px; font-size: 1.15rem; color: var(--accent); }
+    :root { color-scheme: light dark; --bg: #faf7fc; --card: #ffffff; --text: #1e1829; --muted: #5d5570; --accent: #b83c0b; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #16121f; --card: #211c2e; --text: #f6f3fa; --muted: #b5adc4; --accent: #ff8f66; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+    h2 { font-size: 1.2rem; margin: 32px 0 8px; }
     p, li { color: var(--muted); }
-    .note {
-      background: #fff5f5;
-      border: 1px solid #f5c2c2;
-      color: var(--danger);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin: 16px 0;
-      font-size: 0.94rem;
-    }
+    p { margin: 0 0 12px; }
     a { color: var(--accent); }
-    footer { text-align: center; font-size: 0.88rem; color: var(--muted); margin-top: 22px; }
+    .date { font-size: 0.95rem; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Delete Your Voktalk Account &amp; Data</h1>
-      <p>App: <strong>Voktalk</strong> (<code>com.voktalk.app</code>) &nbsp;|&nbsp; Developer: <strong>Techaasvik</strong></p>
-
-      <h2>Option 1: Delete Directly Inside the App (Instant)</h2>
-      <ol>
-        <li>Open <strong>Voktalk</strong> and sign in to your account.</li>
-        <li>Go to the <strong>Profile</strong> tab.</li>
-        <li>Tap <strong>Settings</strong>.</li>
-        <li>Scroll down and tap <strong>Delete Account</strong>.</li>
-        <li>Confirm deletion. Your authentication record and profile data are scheduled for immediate permanent deletion.</li>
-      </ol>
-
-      <h2>Option 2: Request Deletion by Email</h2>
-      <p>
-        If you have already uninstalled Voktalk or cannot sign in, send an email from your registered Google account email address to:
-      </p>
-      <ul>
-        <li><a href="mailto:support@volktalk.com?subject=Delete%20Voktalk%20Account">support@volktalk.com</a></li>
-        <li><a href="mailto:support@techaasvik.com?subject=Delete%20Voktalk%20Account">support@techaasvik.com</a></li>
-      </ul>
-      <p>
-        Include the subject line <strong>"Delete Voktalk Account"</strong> and your Voktalk handle or registered email. Our team verifies and completes deletion within <strong>7 business days</strong>.
-      </p>
-
-      <h2>What Data Is Deleted</h2>
-      <ul>
-        <li>Firebase Authentication account and login credentials</li>
-        <li>Profile information (name, handle, bio, avatar, level/streak)</li>
-        <li>Followers, following, friend connections, and block lists</li>
-        <li>Virtual coin wallet balance, owned badges, and room ownership metadata</li>
-      </ul>
-
-      <h2>What May Be Retained</h2>
-      <ul>
-        <li>Google Play Billing transaction records required by Google Play or tax/accounting laws (retained by Google).</li>
-        <li>Abuse/safety moderation logs if required to prevent fraud or comply with applicable law (deleted once no longer legally required).</li>
-      </ul>
-
-      <div class="note">
-        <strong>Important:</strong> Deleting your Voktalk account does <em>not</em> automatically cancel an active Google Play VIP Subscription. Cancel any active subscription first in <strong>Google Play → Payments &amp; subscriptions → Subscriptions</strong>.
-      </div>
-
-      <p><a href="privacy-policy.html">← Back to Privacy Policy</a></p>
-    </div>
-    <footer>© 2026 Voktalk · Powered by Techaasvik</footer>
-  </div>
+  <main>
+    <h1>Delete your account</h1>
+    <p class="date">Voktalk, last changed 28 December 2026</p>
+    <h2>Delete it in the app</h2>
+    <p>This is the fastest way. It works at once.</p>
+    <ul>
+      <li>Open Voktalk and go to Profile</li>
+      <li>Scroll to Legal and account, then tap Delete account and data</li>
+      <li>Type DELETE and confirm. Google may ask you to sign in once more</li>
+    </ul>
+    <h2>Delete it without the app</h2>
+    <p>Write to <a href="mailto:support@volktalk.com">support@volktalk.com</a> from the email you use for Voktalk, with the subject Delete my Voktalk account. We check that the account is yours and delete it within 7 working days.</p>
+    <h2>What is deleted</h2>
+    <p>Your sign-in, profile, coins, purchases shown in the app, friends, blocks, notifications and call queue.</p>
+    <h2>What can stay</h2>
+    <p>Messages, photos and voice notes you already sent stay in the other person's chat, and rooms you made may stay for a while. Ask for these in your email and we remove them too.</p>
+    <p>We keep reports about abuse, and a scrambled code of phones that were banned, to keep people safe. Live voice is never recorded, so there is nothing to delete.</p>
+    <p style="margin-top: 32px"><a href="./privacy-policy.html">Privacy policy</a> · <a href="./child-safety.html">Child safety</a></p>
+  </main>
 </body>
 </html>

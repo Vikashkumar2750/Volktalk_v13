@@ -560,8 +560,7 @@ object YouTubeRoomService {
 
     /**
      * Generates a hardened, self-contained HTML page hosting the official YouTube IFrame Player API
-     * locked strictly to the full 16:9 viewport (no browser chrome, no clickable external links,
-     * no related video takeover) with synced play/pause/seek/volume/mute JS hooks.
+     * that fills the page, with synced play/pause/seek/volume/mute JS hooks.
      *
      * Uses the app's own HTTPS package-name origin + strict-origin-when-cross-origin Referrer Policy
      * as required by YouTube's Embedded Player Client Identity policy (prevents Error 152-4 / 153).
@@ -683,6 +682,10 @@ object YouTubeRoomService {
 
                 function applyDesiredState(forceSeek) {
                   if (!player || !playerReady || !desiredState.videoId) return;
+                  if (inBackground) {
+                    try { player.pauseVideo(); } catch (e) {}
+                    return;
+                  }
                   try {
                     applyVolumeAndMute();
                     var currentId = '';
@@ -789,6 +792,17 @@ object YouTubeRoomService {
                   applyVolumeAndMute();
                 };
 
+                // The room keeps playing for others, so desiredState stays the same while we are away.
+                var inBackground = false;
+                window.voktalkSetInBackground = function(away, positionSeconds, playing) {
+                  inBackground = !!away;
+                  if (!inBackground) {
+                    desiredState.playing = !!playing;
+                    desiredState.startSeconds = Math.max(0, Number(positionSeconds) || 0);
+                  }
+                  applyDesiredState(!inBackground);
+                };
+
                 window.voktalkForcePlay = function() {
                   desiredState.playing = true;
                   if (player && playerReady) {
@@ -823,7 +837,9 @@ object YouTubeRoomService {
                         setInterval(function() { emitProgress(false); }, 500);
                       },
                       onStateChange: function(ev) {
-                        if (ev && ev.data === 1) {
+                        if (inBackground && ev && (ev.data === 1 || ev.data === 3)) {
+                          player.pauseVideo();
+                        } else if (ev && ev.data === 1) {
                           applyVolumeAndMute();
                           emitProgress(true);
                           try {
@@ -836,14 +852,15 @@ object YouTubeRoomService {
                         } else if (ev && ev.data === 2) {
                           if (desiredState.playing && (Date.now() - lastResizeMs) < 1200) {
                             setTimeout(function() {
-                              if (desiredState.playing && player && playerReady) {
+                              if (desiredState.playing && !inBackground && player && playerReady) {
                                 try {
                                   player.playVideo();
                                   applyVolumeAndMute();
                                 } catch (e) {}
                               }
                             }, 120);
-                          } else {
+                          } else if (desiredState.playing && !inBackground) {
+                            // Only a pause on this phone. The app already knows when the room pauses.
                             try {
                               if (window.VoktalkYtBridge && window.VoktalkYtBridge.onPlayerPaused) {
                                 window.VoktalkYtBridge.onPlayerPaused();

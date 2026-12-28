@@ -1001,45 +1001,18 @@ service cloud.firestore {
 
     function canUpdateConversationCoBrowse(next, prev, uid) {
       let affected = next.diff(prev).affectedKeys();
-      let prevStatus = prev.get('coBrowseStatus', 'off');
       let nextStatus = next.get('coBrowseStatus', 'off');
-      let prevInitiator = prev.get('coBrowseInitiatorId', '');
-      let prevAcceptedBy = prev.get('coBrowseAcceptedBy', '');
-      let unblocked = prev.get('blockedByUid', '') == '';
       return affected.hasOnly([
           'coBrowseStatus', 'coBrowseInitiatorId', 'coBrowseInitiatorName', 'coBrowseAcceptedBy',
           'coBrowseUrl', 'coBrowseUpdatedBy', 'coBrowseUpdatedByName', 'coBrowseNonce',
           'coBrowsePlaying', 'coBrowsePositionSec', 'updatedAt'
         ]) && (
-          // 1. Either participant can close/decline TV browser session at any time
+          // The shared TV browser was removed from the app. Nobody can start or join a session.
+          // Either participant can still switch off one that was left open.
           (nextStatus == 'off' &&
             next.get('coBrowseInitiatorId', '') == '' &&
             next.get('coBrowseAcceptedBy', '') == '' &&
-            next.get('coBrowseUrl', '') == '') ||
-          // 2. Initiate or update pending TV request (only unblocked thread, initiator must be caller)
-          (unblocked &&
-            nextStatus == 'pending' &&
-            next.get('coBrowseInitiatorId', '') == uid &&
-            next.get('coBrowseAcceptedBy', '') == '' &&
-            (prevStatus == 'off' || (prevStatus == 'pending' && prevInitiator == uid))) ||
-          // 3. Other friend explicitly accepts a pending TV request (cannot self-accept)
-          (unblocked &&
-            prevStatus == 'pending' &&
-            nextStatus == 'accepted' &&
-            prevInitiator != '' &&
-            prevInitiator != uid &&
-            next.get('coBrowseInitiatorId', '') == prevInitiator &&
-            next.get('coBrowseAcceptedBy', '') == uid) ||
-          // 4. ONLY the TV host (initiator) can search, navigate, or control playback once accepted;
-          //    the accepting friend remains strictly viewer-only (until they start their own TV session).
-          (unblocked &&
-            prevStatus == 'accepted' &&
-            nextStatus == 'accepted' &&
-            prevInitiator != '' &&
-            prevInitiator == uid &&
-            next.get('coBrowseInitiatorId', '') == prevInitiator &&
-            next.get('coBrowseAcceptedBy', '') == prevAcceptedBy &&
-            next.get('coBrowseUpdatedBy', '') == uid)
+            next.get('coBrowseUrl', '') == '')
         );
     }
 

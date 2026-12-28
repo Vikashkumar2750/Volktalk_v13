@@ -1,6 +1,5 @@
 package com.example
 
-import com.example.data.jitsi.JitsiConferenceBridge
 import com.example.data.model.Conversation
 import com.example.data.model.PrivateMessage
 import com.example.data.model.RoomMessage
@@ -9,12 +8,10 @@ import com.example.ui.viewmodel.VoiceRoomViewModel
 import com.google.firebase.Timestamp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.util.Date
 
@@ -133,27 +130,6 @@ class InboxPrivacyGifAndRoomControlsTest {
             locallyClearedIds = setOf("msg_no_ts")
         )
         assertEquals(listOf("msg_2"), result.map { it.id })
-    }
-
-    @Test
-    fun jitsiBridge_effectiveSpeakerVolume_keepsUnmutedSpeakersAudibleWhenOneMuted() {
-        val bridge = JitsiConferenceBridge(RuntimeEnvironment.getApplication())
-        assertNull(bridge.getEffectiveSpeakerVolumeFactor(listOf("bob", "charlie"), myUserId = "alice"))
-
-        bridge.setParticipantVolume("bob", "Bob", 0f)
-        // Charlie is unmuted (defaults to 1f), so master output must remain 1f while Bob is muted
-        val factorWithCharleActive = bridge.getEffectiveSpeakerVolumeFactor(
-            activeSpeakerIds = listOf("bob", "charlie"),
-            myUserId = "alice"
-        )
-        assertEquals(1f, factorWithCharleActive ?: -1f, 0.001f)
-
-        // When ONLY muted Bob is actively speaking, factor drops to 0f
-        val factorOnlyBob = bridge.getEffectiveSpeakerVolumeFactor(
-            activeSpeakerIds = listOf("bob"),
-            myUserId = "alice"
-        )
-        assertEquals(0f, factorOnlyBob ?: -1f, 0.001f)
     }
 
     @Test

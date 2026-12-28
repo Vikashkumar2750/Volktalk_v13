@@ -2728,189 +2728,53 @@ test("Voice rooms: YouTube watch-together playback is strictly Room Owner/Admin 
   );
 });
 
-test("Inbox Shared TV Co-Browse enforces explicit peer acceptance, URL validation, and participant isolation", async () => {
+test("Shared TV browser is removed: nobody can start or accept a session, a leftover one can be switched off", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
   const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
-  const charlieDb = testEnv.authenticatedContext("charlie_cobrowse").firestore();
   const now = new Date(Date.now() - 5000);
-  const convId = "conv_cobrowse_ab";
+  const conversation = {
+    participantIds: [ALICE_UID, BOB_UID],
+    user1Name: "Alice",
+    user2Name: "Bob",
+    lastMessage: "Hey!",
+    blockedByUid: "",
+    blockedByName: "",
+    lastChanceUsed: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const pending = {
+    coBrowseStatus: "pending",
+    coBrowseInitiatorId: ALICE_UID,
+    coBrowseInitiatorName: "Alice",
+    coBrowseAcceptedBy: "",
+    coBrowseUrl: "https://www.google.com/",
+    coBrowseUpdatedBy: ALICE_UID,
+    coBrowseUpdatedByName: "Alice",
+  };
 
-  await assertSucceeds(
-    aliceDb.collection("conversations").doc(convId).set({
-      participantIds: [ALICE_UID, BOB_UID],
-      user1Name: "Alice",
-      user2Name: "Bob",
-      lastMessage: "Hey!",
-      blockedByUid: "",
-      blockedByName: "",
-      lastChanceUsed: false,
-      createdAt: now,
-      updatedAt: now,
-    })
-  );
-
-  // 1. Alice CANNOT self-accept a TV session directly without Bob accepting
+  // An older app version can no longer start a session.
+  await assertSucceeds(aliceDb.collection("conversations").doc("conv_tv_new").set(conversation));
   await assertFails(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "accepted",
-      coBrowseInitiatorId: ALICE_UID,
-      coBrowseInitiatorName: "Alice",
-      coBrowseAcceptedBy: ALICE_UID,
-      coBrowseUrl: "https://www.google.com/",
-      coBrowseUpdatedBy: ALICE_UID,
-      coBrowseUpdatedByName: "Alice",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 1800),
-    })
+    aliceDb.collection("conversations").doc("conv_tv_new").update({ ...pending, updatedAt: new Date(Date.now() - 1000) })
   );
 
-  // 2. Dangerous non-HTTP(S) schemes (javascript:, file:) are rejected
+  // A request that was open before the update cannot be accepted, only switched off.
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await context.firestore().collection("conversations").doc("conv_tv_old").set({ ...conversation, ...pending });
+  });
+  const old = bobDb.collection("conversations").doc("conv_tv_old");
   await assertFails(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "pending",
-      coBrowseInitiatorId: ALICE_UID,
-      coBrowseInitiatorName: "Alice",
-      coBrowseAcceptedBy: "",
-      coBrowseUrl: "javascript:alert(1)",
-      coBrowseUpdatedBy: ALICE_UID,
-      coBrowseUpdatedByName: "Alice",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 1700),
-    })
-  );
-
-  // 3. Alice initiates a valid pending TV browser request
-  await assertSucceeds(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "pending",
-      coBrowseInitiatorId: ALICE_UID,
-      coBrowseInitiatorName: "Alice",
-      coBrowseAcceptedBy: "",
-      coBrowseUrl: "https://www.google.com/search?q=lofi+beats",
-      coBrowseUpdatedBy: ALICE_UID,
-      coBrowseUpdatedByName: "Alice",
-      coBrowseNonce: Date.now(),
-      coBrowsePlaying: false,
-      coBrowsePositionSec: 0,
-      updatedAt: new Date(Date.now() - 1600),
-    })
-  );
-
-  // 4. Alice still CANNOT self-accept her own pending request
-  await assertFails(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "accepted",
-      coBrowseAcceptedBy: ALICE_UID,
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 1500),
-    })
-  );
-
-  // 5. Outsider Charlie CANNOT accept or read Alice-Bob TV session
-  await assertFails(
-    charlieDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "accepted",
-      coBrowseAcceptedBy: "charlie_cobrowse",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 1450),
-    })
-  );
-
-  // 6. Bob explicitly accepts the pending TV session -> succeeds!
-  await assertSucceeds(
-    bobDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "accepted",
-      coBrowseAcceptedBy: BOB_UID,
-      coBrowseUpdatedBy: BOB_UID,
-      coBrowseUpdatedByName: "Bob",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 1400),
-    })
-  );
-
-  // 7. Once accepted, ONLY the host (Alice) can search/navigate/control playback — Bob is strictly viewer-only!
-  await assertFails(
-    bobDb.collection("conversations").doc(convId).update({
-      coBrowseUrl: "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
-      coBrowseUpdatedBy: BOB_UID,
-      coBrowseUpdatedByName: "Bob",
-      coBrowseNonce: Date.now(),
-      coBrowsePlaying: true,
-      coBrowsePositionSec: 15,
-      updatedAt: new Date(Date.now() - 1300),
-    })
+    old.update({ coBrowseStatus: "accepted", coBrowseAcceptedBy: BOB_UID, updatedAt: new Date(Date.now() - 900) })
   );
   await assertSucceeds(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseUrl: "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
-      coBrowseUpdatedBy: ALICE_UID,
-      coBrowseUpdatedByName: "Alice",
-      coBrowseNonce: Date.now(),
-      coBrowsePlaying: true,
-      coBrowsePositionSec: 15,
-      updatedAt: new Date(Date.now() - 1250),
-    })
-  );
-
-  // 8. Either participant (including viewer Bob) can leave/close the TV session -> resets cleanly to off
-  await assertSucceeds(
-    bobDb.collection("conversations").doc(convId).update({
+    old.update({
       coBrowseStatus: "off",
       coBrowseInitiatorId: "",
       coBrowseInitiatorName: "",
       coBrowseAcceptedBy: "",
       coBrowseUrl: "",
-      coBrowseUpdatedBy: BOB_UID,
-      coBrowseUpdatedByName: "Bob",
-      coBrowseNonce: Date.now(),
-      coBrowsePlaying: false,
-      coBrowsePositionSec: 0,
-      updatedAt: new Date(Date.now() - 1100),
-    })
-  );
-
-  // 9. Vice versa: Bob turns TV ON and Alice accepts -> now ONLY Bob operates TV and Alice is viewer-only!
-  await assertSucceeds(
-    bobDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "pending",
-      coBrowseInitiatorId: BOB_UID,
-      coBrowseInitiatorName: "Bob",
-      coBrowseAcceptedBy: "",
-      coBrowseUrl: "https://www.google.com/",
-      coBrowseUpdatedBy: BOB_UID,
-      coBrowseUpdatedByName: "Bob",
-      coBrowseNonce: Date.now(),
-      coBrowsePlaying: false,
-      coBrowsePositionSec: 0,
-      updatedAt: new Date(Date.now() - 1050),
-    })
-  );
-  await assertSucceeds(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseStatus: "accepted",
-      coBrowseAcceptedBy: ALICE_UID,
-      coBrowseUpdatedBy: ALICE_UID,
-      coBrowseUpdatedByName: "Alice",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 1000),
-    })
-  );
-  await assertFails(
-    aliceDb.collection("conversations").doc(convId).update({
-      coBrowseUrl: "https://en.m.wikipedia.org/wiki/Music",
-      coBrowseUpdatedBy: ALICE_UID,
-      coBrowseUpdatedByName: "Alice",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 950),
-    })
-  );
-  await assertSucceeds(
-    bobDb.collection("conversations").doc(convId).update({
-      coBrowseUrl: "https://en.m.wikipedia.org/wiki/Music",
-      coBrowseUpdatedBy: BOB_UID,
-      coBrowseUpdatedByName: "Bob",
-      coBrowseNonce: Date.now(),
-      updatedAt: new Date(Date.now() - 900),
+      updatedAt: new Date(Date.now() - 800),
     })
   );
 });

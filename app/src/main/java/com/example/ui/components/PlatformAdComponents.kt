@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -59,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.model.PlatformAd
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
@@ -157,9 +156,8 @@ private fun BannerPlatformAdCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("platform_ad_banner_${ad.id}"),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
+        shape = VdaaCorners.medium,
+        colors = CardDefaults.cardColors(containerColor = VdaaSurface)
     ) {
         Row(
             modifier = Modifier
@@ -174,7 +172,7 @@ private fun BannerPlatformAdCard(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = VdaaCorners.medium,
                 color = accent.copy(alpha = 0.22f),
                 modifier = Modifier.size(38.dp)
             ) {
@@ -193,11 +191,11 @@ private fun BannerPlatformAdCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         color = accent.copy(alpha = 0.2f)
                     ) {
                         Text(
-                            text = "AD • BANNER",
+                            text = "Ad",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = accent,
@@ -227,7 +225,7 @@ private fun BannerPlatformAdCard(
             if (ad.ctaUrl.isNotBlank()) {
                 Button(
                     onClick = onCtaClick,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accent,
@@ -284,9 +282,8 @@ private fun VideoPlatformAdCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("platform_ad_video_${ad.id}"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.7f))
+        shape = VdaaCorners.large,
+        colors = CardDefaults.cardColors(containerColor = VdaaSurface)
     ) {
         Column {
             // Video Viewport
@@ -384,9 +381,8 @@ private fun VideoPlatformAdCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = VdaaMidnightDeep.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))
+                        shape = VdaaCorners.pill,
+                        color = VdaaMidnightDeep.copy(alpha = 0.85f)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -400,7 +396,7 @@ private fun VideoPlatformAdCard(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "VIDEO AD",
+                                text = "Video ad",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = accent
@@ -481,7 +477,7 @@ private fun VideoPlatformAdCard(
                     Spacer(Modifier.width(10.dp))
                     Button(
                         onClick = onCtaClick,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = VdaaCorners.medium,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = accent,
                             contentColor = VdaaMidnightDeep
@@ -506,12 +502,8 @@ private fun InStylePlatformAdCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("platform_ad_instyle_${ad.id}"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated),
-        border = BorderStroke(
-            width = 1.5.dp,
-            brush = Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.3f), accent))
-        )
+        shape = VdaaCorners.large,
+        colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated)
     ) {
         Column(
             modifier = Modifier
@@ -530,9 +522,8 @@ private fun InStylePlatformAdCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = accent.copy(alpha = 0.22f),
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))
+                    shape = VdaaCorners.pill,
+                    color = accent.copy(alpha = 0.22f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -546,7 +537,7 @@ private fun InStylePlatformAdCard(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "BIG BOSS SPOTLIGHT • IN-STYLE",
+                            text = "Ad",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = accent
@@ -583,7 +574,7 @@ private fun InStylePlatformAdCard(
                 Button(
                     onClick = onCtaClick,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = accent,
                         contentColor = VdaaMidnightDeep

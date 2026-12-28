@@ -1,19 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
-import java.io.File
-import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,28 +23,30 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -62,7 +59,6 @@ import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
@@ -71,17 +67,14 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -105,28 +98,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.example.data.ads.AdManager
 import com.example.data.auth.AuthManager
 import com.example.data.firebase.UiState
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-import kotlinx.coroutines.launch
 import com.example.data.model.Friendship
 import com.example.data.model.UserProfile
 import com.example.data.model.VdaaProgression
-import com.example.ui.components.AvatarBubble
-import com.example.ui.components.BigBossAdsStudioPanel
-import com.example.ui.components.BigBossEntryVoicePanel
-import com.example.ui.components.DailyMissionsDashboardDialog
-import com.example.ui.components.DailyMissionsEntryCard
-import com.example.ui.components.DailyRewardCelebrationOverlay
 import com.example.data.payments.PlayBillingLaunchResult
 import com.example.data.payments.PlayBillingManager
 import com.example.data.payments.PlayBillingSnapshot
@@ -135,25 +126,43 @@ import com.example.data.payments.StoreItem
 import com.example.data.payments.StoreOwnershipState
 import com.example.data.payments.StoreOwnershipStore
 import com.example.data.payments.VoktalkStoreCatalog
+import com.example.ui.components.AvatarBubble
+import com.example.ui.components.BigBossAdsStudioPanel
+import com.example.ui.components.BigBossEntryVoicePanel
+import com.example.ui.components.DailyMissionsDashboardDialog
+import com.example.ui.components.DailyMissionsEntryCard
+import com.example.ui.components.DailyRewardCelebrationOverlay
 import com.example.ui.components.FollowersFollowingDialog
 import com.example.ui.components.OwnedRoomsAnalyticsSection
 import com.example.ui.components.ProfileStreakProgressCard
 import com.example.ui.components.RoomOwnerAnalyticsDialog
+import com.example.ui.components.SettingsGroup
+import com.example.ui.components.SettingsRow
+import com.example.ui.components.SettingsSwitchRow
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.components.UserProfileReportDialog
 import com.example.ui.components.VdaaFeedSkeletonList
+import com.example.ui.components.VdaaPrimaryButton
 import com.example.ui.components.VdaaShimmerBox
 import com.example.ui.components.VdaaStudioCard
+import com.example.ui.components.VdaaTopBar
 import com.example.ui.components.WalletAndVipStoreScreen
 import com.example.ui.components.rememberVdaaShimmerBrush
+import com.example.ui.components.vdaaFieldColors
+import com.example.ui.components.windowInsetsTopAndSides
 import com.example.ui.theme.AvatarPalette
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaAccentContainer
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaGoldContainer
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -162,6 +171,10 @@ import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.viewmodel.ProfileAdminViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import java.io.File
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -211,6 +224,7 @@ fun ProfileAdminScreen(
     var announceRoomId by remember { mutableStateOf<String?>(null) }
     var showGlobalAnnounceDialog by remember { mutableStateOf(false) }
     var inspectedLeaderboardUser by remember { mutableStateOf<UserProfile?>(null) }
+    var openedConnection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showAllLeaderboard by remember { mutableStateOf(false) }
     var showWalletHistory by remember { mutableStateOf(false) }
     var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
@@ -362,7 +376,7 @@ fun ProfileAdminScreen(
                             ) {
                                 Button(
                                     onClick = { viewModel.retryBootstrapProfile() },
-                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
+                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
                                         .weight(1f)
@@ -371,7 +385,7 @@ fun ProfileAdminScreen(
                                 ) {
                                     Text("Retry Setup", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
-                                OutlinedButton(
+                                FilledTonalButton(
                                     onClick = { AuthManager.signOut(credentialManager, scope) },
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
@@ -387,143 +401,105 @@ fun ProfileAdminScreen(
             } else {
                 item(key = "profile_identity_card") {
                     VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(62.dp)
-                                            .clickable {
-                                                profilePhotoPicker.launch(
-                                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                                )
-                                            }
-                                            .testTag("profile_dp_picker_btn")
-                                    ) {
-                                        val dpFile = remember(storeOwnership.profilePhotoPath) {
-                                            storeOwnership.profilePhotoPath.takeIf { it.isNotBlank() }
-                                                ?.let { File(it) }
-                                                ?.takeIf { it.exists() }
-                                        }
-                                        if (dpFile != null) {
-                                            AsyncImage(
-                                                model = dpFile,
-                                                contentDescription = "Profile photo",
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier
-                                                    .size(56.dp)
-                                                    .align(Alignment.Center)
-                                                    .clip(CircleShape)
-                                                    .border(2.dp, if (profile.premiumMember) VdaaGold else VdaaAccent, CircleShape)
-                                            )
-                                        } else {
-                                            Box(modifier = Modifier.align(Alignment.Center)) {
-                                                AvatarBubble(
-                                                    name = profile.publicPersonaName,
-                                                    colorSeed = profile.avatarColorIndex.toInt(),
-                                                    size = 56.dp,
-                                                    isPremium = profile.premiumMember
-                                                )
-                                            }
-                                        }
-                                        Surface(
-                                            color = VdaaAccent,
-                                            shape = CircleShape,
-                                            border = BorderStroke(1.5.dp, VdaaSurface),
-                                            modifier = Modifier
-                                                .size(22.dp)
-                                                .align(Alignment.BottomEnd)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.AddAPhoto,
-                                                    contentDescription = "Change profile photo",
-                                                    tint = Color.White,
-                                                    modifier = Modifier.size(12.dp)
-                                                )
-                                            }
-                                        }
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            val frameColor = if (profile.premiumMember) VdaaGold else VdaaAccent
+                            Box(
+                                modifier = Modifier
+                                    .size(104.dp)
+                                    .clickable {
+                                        profilePhotoPicker.launch(
+                                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                        )
                                     }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Text(
-                                                text = profile.publicPersonaName,
-                                                style = MaterialTheme.typography.titleLarge,
-                                                color = VdaaTextPrimary,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            val equippedLabel = VoktalkStoreCatalog.badgeLabel(storeOwnership.equippedBadgeId)
-                                            if (equippedLabel.isNotBlank()) {
-                                                val isGold = VoktalkStoreCatalog.isGoldenBadge(storeOwnership.equippedBadgeId)
-                                                Surface(
-                                                    color = if (isGold) Color(0xFF4A3A10) else VdaaAccent.copy(alpha = 0.16f),
-                                                    shape = RoundedCornerShape(6.dp),
-                                                    border = BorderStroke(
-                                                        if (isGold) 1.dp else 0.5.dp,
-                                                        if (isGold) Color(0xFFFFD54F) else VdaaAccent.copy(alpha = 0.45f)
-                                                    )
-                                                ) {
-                                                    Text(
-                                                        text = equippedLabel,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = if (isGold) Color(0xFFFFD54F) else VdaaAccent,
-                                                        fontWeight = FontWeight.Bold,
-                                                        maxLines = 1,
-                                                        softWrap = false,
-                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Text(
-                                            text = if (profile.anonymousMode) "@${profile.username} · Anonymous" else "@${profile.username}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = VdaaTeal,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                    .testTag("profile_dp_picker_btn"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val dpFile = remember(storeOwnership.profilePhotoPath) {
+                                    storeOwnership.profilePhotoPath.takeIf { it.isNotBlank() }
+                                        ?.let { File(it) }
+                                        ?.takeIf { it.exists() }
+                                }
+                                if (dpFile != null) {
+                                    AsyncImage(
+                                        model = dpFile,
+                                        contentDescription = "Profile photo",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(96.dp)
+                                            .clip(CircleShape)
+                                            .border(2.dp, frameColor, CircleShape)
+                                    )
+                                } else {
+                                    AvatarBubble(
+                                        name = profile.publicPersonaName,
+                                        colorSeed = profile.avatarColorIndex.toInt(),
+                                        size = 96.dp,
+                                        isPremium = profile.premiumMember
+                                    )
+                                }
+                                Surface(
+                                    color = VdaaAccent,
+                                    shape = CircleShape,
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .align(Alignment.BottomEnd)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AddAPhoto,
+                                            contentDescription = "Change profile photo",
+                                            tint = VdaaOnAccent,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(
-                                        onClick = { showEditDialog = true },
-                                        modifier = Modifier
-                                            .minimumInteractiveComponentSize()
-                                            .testTag("edit_profile_btn")
-                                    ) {
-                                        Icon(Icons.Rounded.Edit, contentDescription = "Edit profile", tint = VdaaTextSecondary)
-                                    }
-                                    IconButton(
-                                        onClick = { AuthManager.signOut(credentialManager, scope) },
-                                        modifier = Modifier
-                                            .minimumInteractiveComponentSize()
-                                            .testTag("sign_out_btn")
-                                    ) {
-                                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "Sign out", tint = VdaaAccent)
-                                    }
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = profile.publicPersonaName,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = VdaaTextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = if (profile.anonymousMode) "@${profile.username}, anonymous" else "@${profile.username}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = VdaaTextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            val equippedLabel = VoktalkStoreCatalog.badgeLabel(storeOwnership.equippedBadgeId)
+                            if (equippedLabel.isNotBlank()) {
+                                val isGold = VoktalkStoreCatalog.isGoldenBadge(storeOwnership.equippedBadgeId)
+                                Surface(
+                                    color = if (isGold) VdaaGoldContainer else VdaaAccentContainer,
+                                    shape = VdaaCorners.pill,
+                                    modifier = Modifier.padding(top = 8.dp)
+                                ) {
+                                    Text(
+                                        text = equippedLabel,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isGold) VdaaGold else VdaaAccent,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
                                 }
                             }
                             if (profile.bio.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = profile.bio,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = VdaaTextSecondary,
-                                    maxLines = 2,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = VdaaTextPrimary,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
@@ -537,7 +513,7 @@ fun ProfileAdminScreen(
                                 StatSummaryPill(
                                     label = "Followers",
                                     value = followersCount.toString(),
-                                    accentColor = VdaaTeal,
+                                    accentColor = VdaaTextPrimary,
                                     onClick = { followersDialogInitialTab = 0 },
                                     modifier = Modifier
                                         .weight(1f)
@@ -546,7 +522,7 @@ fun ProfileAdminScreen(
                                 StatSummaryPill(
                                     label = "Following",
                                     value = followingCount.toString(),
-                                    accentColor = VdaaAccent,
+                                    accentColor = VdaaTextPrimary,
                                     onClick = { followersDialogInitialTab = 1 },
                                     modifier = Modifier
                                         .weight(1f)
@@ -555,85 +531,41 @@ fun ProfileAdminScreen(
                                 StatSummaryPill(
                                     label = "Calls",
                                     value = completedCallsCount.toString(),
-                                    accentColor = VdaaAccent,
+                                    accentColor = VdaaTextPrimary,
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("profile_calls_pill")
                                 )
                             }
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(14.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                OutlinedButton(
+                                VdaaPrimaryButton(
+                                    text = "Edit profile",
                                     onClick = { showEditDialog = true },
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("profile_edit_action_btn")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Edit,
-                                        contentDescription = null,
-                                        tint = VdaaTextPrimary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Edit profile",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Button(
+                                    modifier = Modifier.weight(1f),
+                                    testTag = "profile_edit_action_btn"
+                                )
+                                VdaaPrimaryButton(
+                                    text = "Wallet",
                                     onClick = {
                                         walletStoreInitialCategory = StoreCategory.COINS
                                         storeStatusBanner = null
                                         showWalletStore = true
                                     },
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = VdaaAccent,
-                                        contentColor = Color.White
-                                    ),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("profile_wallet_vip_btn")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.WorkspacePremium,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Wallet & VIP",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                                    tonal = true,
+                                    modifier = Modifier.weight(1f),
+                                    testTag = "profile_wallet_vip_btn"
+                                )
                             }
                             if (profile.accountStatus != "active") {
                                 Spacer(modifier = Modifier.height(10.dp))
                                 val isSuspended = profile.accountStatus == "suspended"
                                 Surface(
                                     color = if (isSuspended) VdaaErrorContainer else VdaaGold.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(0.75.dp, if (isSuspended) VdaaError else VdaaGold),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("account_status_banner")
@@ -691,541 +623,145 @@ fun ProfileAdminScreen(
                     )
                 }
 
-                // 3c. Clean Grouped Wallet & Preferences Card
-                item(key = "profile_call_privacy_settings") {
-                    VdaaStudioCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("call_privacy_settings_card")
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = "Wallet & Preferences",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = VdaaTextSecondary,
-                                fontWeight = FontWeight.SemiBold
+                item(key = "profile_wallet_and_learning") {
+                    SettingsGroup(title = "Wallet and learning") {
+                        SettingsRow(
+                            icon = Icons.Rounded.AccountBalanceWallet,
+                            title = "Wallet and store",
+                            subtitle = "Coins, VIP and badges",
+                            iconTint = VdaaGold,
+                            testTag = "topup_coins_btn",
+                            onClick = {
+                                walletStoreInitialCategory = StoreCategory.COINS
+                                storeStatusBanner = null
+                                showWalletStore = true
+                            }
+                        )
+                        if (AdManager.canServeAds(adsEnabled)) {
+                            SettingsRow(
+                                icon = Icons.Rounded.PlayCircle,
+                                title = "Watch an ad",
+                                subtitle = "Get ${AdManager.REWARDED_AD_BONUS_COINS} bonus coins",
+                                iconTint = VdaaGold,
+                                testTag = "watch_rewarded_ad_btn",
+                                onClick = {
+                                    AdManager.showRewardedAd(
+                                        activity = activity,
+                                        adsEnabled = adsEnabled,
+                                        onRewardEarned = { earnedCoins ->
+                                            viewModel.awardRewardedAdCoins(earnedCoins)
+                                        },
+                                        onUnavailable = { message ->
+                                            scope.launch { snackbarHostState.showSnackbar(message) }
+                                        }
+                                    )
+                                }
                             )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable(onClick = onOpenLearnAndGrow)
-                                    .padding(vertical = 4.dp)
-                                    .testTag("profile_open_learn_btn"),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                                    Icon(
-                                        Icons.Rounded.School,
-                                        contentDescription = null,
-                                        tint = VdaaTeal,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text("Learn & Grow Academy", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                        Text("Daily 5 Words · Grammar · Wisdom · Admin CMS", style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)
-                                    }
-                                }
-                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = VdaaTextMuted)
-                            }
-                            HorizontalDivider(thickness = 0.5.dp, color = VdaaOutline.copy(alpha = 0.25f))
-                            // Wallet Coins Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.AccountBalanceWallet,
-                                        contentDescription = null,
-                                        tint = VdaaGold,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Wallet & Store",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = VdaaGold,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "View your coins, VIP & badges inside Wallet",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = {
-                                        walletStoreInitialCategory = StoreCategory.COINS
-                                        storeStatusBanner = null
-                                        showWalletStore = true
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = Color.White),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("topup_coins_btn")
-                                ) {
-                                    Text("Open Store", style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
-                                }
-                            }
-                            if (AdManager.canServeAds(adsEnabled)) {
-                                OutlinedButton(
-                                    onClick = {
-                                        AdManager.showRewardedAd(
-                                            activity = activity,
-                                            adsEnabled = adsEnabled,
-                                            onRewardEarned = { earnedCoins ->
-                                                viewModel.awardRewardedAdCoins(earnedCoins)
-                                            },
-                                            onUnavailable = { message ->
-                                                scope.launch { snackbarHostState.showSnackbar(message) }
-                                            }
-                                        )
-                                    },
-                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
-                                    shape = RoundedCornerShape(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("watch_rewarded_ad_btn")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.PlayCircle,
-                                        contentDescription = "Watch Rewarded Ad",
-                                        tint = VdaaTeal,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Watch Ad for +${AdManager.REWARDED_AD_BONUS_COINS} Bonus Coins",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = VdaaTeal,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Premium Protection Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.WorkspacePremium,
-                                        contentDescription = null,
-                                        tint = VdaaGold,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "Premium Protection",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = profile.premiumMember,
-                                    onCheckedChange = viewModel::togglePremium,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaGold),
-                                    modifier = Modifier.testTag("premium_toggle_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Friend Requests Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.PersonAdd,
-                                        contentDescription = null,
-                                        tint = VdaaTeal,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "Friend Requests",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = profile.allowFriendRequests,
-                                    onCheckedChange = viewModel::toggleAllowFriendRequests,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaTeal),
-                                    modifier = Modifier.testTag("allow_friend_requests_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Direct Call Do Not Disturb (DND) Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.DoNotDisturbOn,
-                                        contentDescription = null,
-                                        tint = if (profile.directCallDnd) VdaaGold else VdaaTextMuted,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Direct Call Do Not Disturb",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = VdaaTextPrimary,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Pause incoming 1-to-1 friend call rings",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Switch(
-                                    checked = profile.directCallDnd,
-                                    onCheckedChange = viewModel::toggleDirectCallDnd,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaGold),
-                                    modifier = Modifier.testTag("profile_direct_call_dnd_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Incognito Listener Mode Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.VisibilityOff,
-                                        contentDescription = null,
-                                        tint = if (callAudioPrefs.incognitoListenerEnabled) VdaaAccent else VdaaTextMuted,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Incognito Listener Mode",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = VdaaTextPrimary,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Listen silently until you take a seat or chat",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Switch(
-                                    checked = callAudioPrefs.incognitoListenerEnabled,
-                                    onCheckedChange = viewModel::setIncognitoListenerEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaAccent),
-                                    modifier = Modifier.testTag("profile_incognito_listener_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Notifications On/Off Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        imageVector = if (callAudioPrefs.notificationsEnabled) {
-                                            Icons.Rounded.NotificationsActive
-                                        } else {
-                                            Icons.Rounded.NotificationsOff
-                                        },
-                                        contentDescription = null,
-                                        tint = if (callAudioPrefs.notificationsEnabled) VdaaTeal else VdaaTextMuted,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "Notifications",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = callAudioPrefs.notificationsEnabled,
-                                    onCheckedChange = viewModel::setNotificationsEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaTeal),
-                                    modifier = Modifier.testTag("profile_notifications_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // App Sound On/Off Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        imageVector = if (callAudioPrefs.soundsEnabled) {
-                                            Icons.Rounded.VolumeUp
-                                        } else {
-                                            Icons.Rounded.VolumeOff
-                                        },
-                                        contentDescription = null,
-                                        tint = if (callAudioPrefs.soundsEnabled) VdaaAccent else VdaaTextMuted,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "App Sound",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = callAudioPrefs.soundsEnabled,
-                                    onCheckedChange = viewModel::setSoundsEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaAccent),
-                                    modifier = Modifier.testTag("profile_app_sound_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Calling Sound Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.PhoneInTalk,
-                                        contentDescription = null,
-                                        tint = VdaaTeal,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "Calling Sound",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = callAudioPrefs.callingSoundEnabled,
-                                    onCheckedChange = viewModel::setCallingSoundEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaTeal),
-                                    modifier = Modifier.testTag("profile_calling_sound_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Incoming Ringtone Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.NotificationsActive,
-                                        contentDescription = null,
-                                        tint = VdaaAccent,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = "Incoming Ringtone",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = callAudioPrefs.receivingToneEnabled,
-                                    onCheckedChange = viewModel::setReceivingToneEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaAccent),
-                                    modifier = Modifier.testTag("profile_receiving_tone_switch")
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Noise Cancellation Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.GraphicEq,
-                                        contentDescription = null,
-                                        tint = VdaaTeal,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Noise Cancellation",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = VdaaTextPrimary,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Suppresses fan, AC & background noise in calls & rooms",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    color = VdaaTeal.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(999.dp),
-                                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
-                                    modifier = Modifier.testTag("profile_noise_cancellation_auto_badge")
-                                ) {
-                                    Text(
-                                        text = "Auto ON",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTeal,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-
-                            // Far-Field Voice Boost Row
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(
-                                        Icons.Rounded.RecordVoiceOver,
-                                        contentDescription = null,
-                                        tint = VdaaGold,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Far-Field Voice Boost",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = VdaaTextPrimary,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = "Amplifies distant & quiet voices cleanly",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextSecondary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Switch(
-                                    checked = callAudioPrefs.farFieldVoiceBoostEnabled,
-                                    onCheckedChange = viewModel::setFarFieldVoiceBoostEnabled,
-                                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = VdaaGold),
-                                    modifier = Modifier.testTag("profile_voice_boost_switch")
-                                )
-                            }
                         }
+                        SettingsRow(
+                            icon = Icons.Rounded.School,
+                            title = "Learn and grow",
+                            subtitle = "Daily words, grammar and tests",
+                            testTag = "profile_open_learn_btn",
+                            onClick = onOpenLearnAndGrow
+                        )
+                    }
+                }
+
+                item(key = "profile_call_privacy_settings") {
+                    SettingsGroup(
+                        title = "Privacy and calls",
+                        modifier = Modifier.testTag("call_privacy_settings_card")
+                    ) {
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.PersonAdd,
+                            title = "Allow friend requests",
+                            checked = profile.allowFriendRequests,
+                            onCheckedChange = viewModel::toggleAllowFriendRequests,
+                            testTag = "allow_friend_requests_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.DoNotDisturbOn,
+                            title = "Do not disturb",
+                            subtitle = "Friends' calls won't ring",
+                            checked = profile.directCallDnd,
+                            onCheckedChange = viewModel::toggleDirectCallDnd,
+                            testTag = "profile_direct_call_dnd_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.VisibilityOff,
+                            title = "Listen without being seen",
+                            subtitle = "Until you take a seat or chat",
+                            checked = callAudioPrefs.incognitoListenerEnabled,
+                            onCheckedChange = viewModel::setIncognitoListenerEnabled,
+                            testTag = "profile_incognito_listener_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.WorkspacePremium,
+                            title = "Premium protection",
+                            iconTint = VdaaGold,
+                            checked = profile.premiumMember,
+                            onCheckedChange = viewModel::togglePremium,
+                            testTag = "premium_toggle_switch"
+                        )
+                    }
+                }
+
+                item(key = "profile_sound_settings") {
+                    SettingsGroup(title = "Sound and notifications") {
+                        SettingsSwitchRow(
+                            icon = if (callAudioPrefs.notificationsEnabled) {
+                                Icons.Rounded.NotificationsActive
+                            } else {
+                                Icons.Rounded.NotificationsOff
+                            },
+                            title = "Notifications",
+                            checked = callAudioPrefs.notificationsEnabled,
+                            onCheckedChange = viewModel::setNotificationsEnabled,
+                            testTag = "profile_notifications_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = if (callAudioPrefs.soundsEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                            title = "App sounds",
+                            checked = callAudioPrefs.soundsEnabled,
+                            onCheckedChange = viewModel::setSoundsEnabled,
+                            testTag = "profile_app_sound_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.PhoneInTalk,
+                            title = "Calling sound",
+                            checked = callAudioPrefs.callingSoundEnabled,
+                            onCheckedChange = viewModel::setCallingSoundEnabled,
+                            testTag = "profile_calling_sound_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.NotificationsActive,
+                            title = "Incoming ringtone",
+                            checked = callAudioPrefs.receivingToneEnabled,
+                            onCheckedChange = viewModel::setReceivingToneEnabled,
+                            testTag = "profile_receiving_tone_switch"
+                        )
+                        SettingsSwitchRow(
+                            icon = Icons.Rounded.RecordVoiceOver,
+                            title = "Voice boost",
+                            subtitle = "Makes distant and quiet voices clearer",
+                            checked = callAudioPrefs.farFieldVoiceBoostEnabled,
+                            onCheckedChange = viewModel::setFarFieldVoiceBoostEnabled,
+                            testTag = "profile_voice_boost_switch"
+                        )
+                        SettingsRow(
+                            icon = Icons.Rounded.GraphicEq,
+                            title = "Noise cancellation",
+                            subtitle = "Reduces fan, AC and background noise",
+                            trailing = {
+                                Text(
+                                    text = "Always on",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = VdaaTextSecondary,
+                                    modifier = Modifier.testTag("profile_noise_cancellation_auto_badge")
+                                )
+                            }
+                        )
                     }
                 }
             }
@@ -1236,16 +772,16 @@ fun ProfileAdminScreen(
             if (viewModel.isSafetyAdmin) {
                 item(key = "profile_admin_console") {
                     VdaaStudioCard(
-                        accentBorder = VdaaTeal.copy(alpha = 0.72f),
+                        accentBorder = VdaaAccent.copy(alpha = 0.72f),
                         containerColor = if (isDark) VdaaMidnightDeep else VdaaSurface,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.Shield, contentDescription = null, tint = VdaaTeal)
+                                Icon(Icons.Rounded.Shield, contentDescription = null, tint = VdaaAccent)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
-                                    Text("BIG BOSS Super Admin Console", style = MaterialTheme.typography.titleLarge, color = VdaaTeal)
+                                    Text("BIG BOSS Super Admin Console", style = MaterialTheme.typography.titleLarge, color = VdaaAccent)
                                     Text(
                                         text = "Exclusive Verified Super Admin Access",
                                         style = MaterialTheme.typography.labelSmall,
@@ -1261,7 +797,7 @@ fun ProfileAdminScreen(
 
                             Surface(
                                 color = VdaaSurface,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
@@ -1276,9 +812,8 @@ fun ProfileAdminScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         listOf(1L, 15L, 30L).forEach { lvlPreset ->
                                             val isCurrent = platformSettings.roomCreationMinLevel == lvlPreset
-                                            OutlinedButton(
+                                            FilledTonalButton(
                                                 onClick = { viewModel.adminUpdateRoomMinLevel(lvlPreset) },
-                                                border = BorderStroke(1.dp, if (isCurrent) VdaaTeal else VdaaOutline.copy(alpha = 0.4f)),
                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .weight(1f)
@@ -1286,7 +821,7 @@ fun ProfileAdminScreen(
                                             ) {
                                                 Text(
                                                     text = "Lvl $lvlPreset",
-                                                    color = if (isCurrent) VdaaTeal else VdaaTextPrimary,
+                                                    color = if (isCurrent) VdaaAccent else VdaaTextPrimary,
                                                     maxLines = 1,
                                                     softWrap = false,
                                                     overflow = TextOverflow.Ellipsis
@@ -1295,12 +830,8 @@ fun ProfileAdminScreen(
                                         }
                                     }
                                     Surface(
-                                        color = VdaaMidnightDeep,
-                                        shape = RoundedCornerShape(12.dp),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (platformSettings.roomLockEnabledForOwners) VdaaGold.copy(alpha = 0.6f) else VdaaOutline.copy(alpha = 0.35f)
-                                        ),
+                                        color = VdaaSurfaceElevated,
+                                        shape = VdaaCorners.medium,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(
@@ -1337,7 +868,7 @@ fun ProfileAdminScreen(
                                                 checked = platformSettings.roomLockEnabledForOwners,
                                                 onCheckedChange = viewModel::adminSetRoomLockEnabledForOwners,
                                                 colors = SwitchDefaults.colors(
-                                                    checkedThumbColor = Color.White,
+                                                    checkedThumbColor = VdaaMidnightDeep,
                                                     checkedTrackColor = VdaaGold
                                                 ),
                                                 modifier = Modifier.testTag("admin_room_lock_owners_switch")
@@ -1363,9 +894,8 @@ fun ProfileAdminScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        OutlinedButton(
+                                        FilledTonalButton(
                                             onClick = viewModel::adminEndAllAnnouncements,
-                                            border = BorderStroke(1.dp, VdaaTeal),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                             modifier = Modifier
                                                 .weight(0.8f)
@@ -1373,7 +903,7 @@ fun ProfileAdminScreen(
                                         ) {
                                             Text(
                                                 text = "End All",
-                                                color = VdaaTeal,
+                                                color = VdaaAccent,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 overflow = TextOverflow.Ellipsis
@@ -1404,12 +934,12 @@ fun ProfileAdminScreen(
                             Text(
                                 text = "Live Rooms Oversight (Public, Private & Locked)",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = VdaaTeal
+                                color = VdaaAccent
                             )
                             liveRooms.take(8).forEach { room ->
                                 Surface(
                                     color = VdaaSurface,
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = VdaaCorners.medium,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1443,7 +973,7 @@ fun ProfileAdminScreen(
                                                 },
                                                 modifier = Modifier.testTag("admin_ghost_enter_${room.id}")
                                             ) {
-                                                Text("Ghost Enter", color = VdaaTeal, fontWeight = FontWeight.Bold)
+                                                Text("Ghost Enter", color = VdaaAccent, fontWeight = FontWeight.Bold)
                                             }
                                             TextButton(
                                                 onClick = {
@@ -1472,7 +1002,7 @@ fun ProfileAdminScreen(
                                                 onClick = { inspectedOwnedRoomId = room.id },
                                                 modifier = Modifier.testTag("admin_room_stats_${room.id}")
                                             ) {
-                                                Text("Stats", color = VdaaTeal)
+                                                Text("Stats", color = VdaaAccent)
                                             }
                                             TextButton(onClick = { viewModel.adminCloseRoom(room.id) }) {
                                                 Text("Close", color = VdaaError)
@@ -1490,7 +1020,7 @@ fun ProfileAdminScreen(
                                 adminReports.filter { it.status == "open" }.take(5).forEach { rep ->
                                     val targetProfile = usersById[rep.targetId]
                                     val targetName = targetProfile?.publicPersonaName ?: rep.targetId.take(8)
-                                    Surface(color = VdaaSurface, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Surface(color = VdaaSurface, shape = VdaaCorners.medium, modifier = Modifier.fillMaxWidth()) {
                                         Column(
                                             modifier = Modifier.padding(10.dp),
                                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -1506,7 +1036,7 @@ fun ProfileAdminScreen(
                                                     color = VdaaGold
                                                 )
                                                 TextButton(onClick = { viewModel.adminResolveReport(rep.id) }) {
-                                                    Text("Resolve", color = VdaaTeal)
+                                                    Text("Resolve", color = VdaaAccent)
                                                 }
                                             }
                                             Text(rep.reason, color = VdaaTextPrimary, style = MaterialTheme.typography.bodyMedium)
@@ -1531,7 +1061,7 @@ fun ProfileAdminScreen(
                                                             viewModel.adminSetUserStatus(rep.targetId, targetName, "active", "Restored after review")
                                                         }
                                                     ) {
-                                                        Text("Restore", color = VdaaTeal)
+                                                        Text("Restore", color = VdaaAccent)
                                                     }
                                                 }
                                             }
@@ -1546,7 +1076,7 @@ fun ProfileAdminScreen(
                             if (moderatableUsers.isNotEmpty()) {
                                 Text("User Account Moderation", style = MaterialTheme.typography.labelLarge, color = VdaaGold)
                                 moderatableUsers.forEach { target ->
-                                    Surface(color = VdaaSurface, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    Surface(color = VdaaSurface, shape = VdaaCorners.medium, modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
@@ -1564,7 +1094,7 @@ fun ProfileAdminScreen(
                                                     color = when (target.accountStatus) {
                                                         "suspended" -> VdaaError
                                                         "restricted" -> VdaaGold
-                                                        else -> VdaaTeal
+                                                        else -> VdaaAccent
                                                     },
                                                     fontWeight = FontWeight.Bold
                                                 )
@@ -1594,7 +1124,7 @@ fun ProfileAdminScreen(
                                                             viewModel.adminSetUserStatus(target.userId, target.publicPersonaName, "active", "Restored by Safety Admin")
                                                         }
                                                     ) {
-                                                        Text("Restore", color = VdaaTeal)
+                                                        Text("Restore", color = VdaaAccent)
                                                     }
                                                 }
                                             }
@@ -1648,7 +1178,7 @@ fun ProfileAdminScreen(
                                         Text(
                                             text = if (showAllLeaderboard) "Less" else "All",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = VdaaTeal
+                                            color = VdaaAccent
                                         )
                                     }
                                 }
@@ -1717,7 +1247,7 @@ fun ProfileAdminScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Wallet History (${transactions.size})",
+                                    text = "Wallet history (${transactions.size})",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = VdaaTextPrimary,
                                     fontWeight = FontWeight.SemiBold
@@ -1754,7 +1284,7 @@ fun ProfileAdminScreen(
                                             Text(
                                                 text = if (tx.amount >= 0) "+${tx.amount}" else "${tx.amount}",
                                                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                                color = if (tx.amount >= 0) VdaaTeal else VdaaAccent,
+                                                color = if (tx.amount >= 0) VdaaTeal else VdaaTextPrimary,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                         }
@@ -1766,86 +1296,57 @@ fun ProfileAdminScreen(
                 }
             }
 
-            // 7. Legal, Privacy & Account Compliance Card (Play Store Mandatory)
+            // Required by the Play Store.
             item(key = "profile_legal_compliance_card") {
-                VdaaStudioCard(
+                SettingsGroup(
+                    title = "Legal and account",
+                    modifier = Modifier.testTag("legal_privacy_account_card")
+                ) {
+                    SettingsRow(
+                        icon = Icons.Rounded.Policy,
+                        title = "Privacy policy",
+                        testTag = "open_privacy_policy_btn",
+                        onClick = { showPrivacyPolicyDialog = true }
+                    )
+                    SettingsRow(
+                        icon = Icons.Rounded.Gavel,
+                        title = "Terms and rules",
+                        testTag = "open_terms_guidelines_btn",
+                        onClick = { showTermsDialog = true }
+                    )
+                    SettingsRow(
+                        icon = Icons.Rounded.Description,
+                        title = "Open source licences",
+                        testTag = "open_licenses_btn",
+                        onClick = { showLicensesDialog = true }
+                    )
+                    SettingsRow(
+                        icon = Icons.AutoMirrored.Rounded.Logout,
+                        title = "Sign out",
+                        testTag = "sign_out_btn",
+                        onClick = { AuthManager.signOut(credentialManager, scope) }
+                    )
+                    SettingsRow(
+                        icon = Icons.Rounded.DeleteForever,
+                        title = "Delete account and data",
+                        iconTint = VdaaError,
+                        titleColor = VdaaError,
+                        testTag = "open_delete_account_btn",
+                        onClick = {
+                            viewModel.clearDeleteAccountError()
+                            showDeleteAccountDialog = true
+                        }
+                    )
+                }
+                Text(
+                    text = "$SupportEmail\nMade by Techaasvik",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VdaaTextMuted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("legal_privacy_account_card")
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        Text(
-                            text = "Legal, Privacy & Account",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = VdaaTextSecondary,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(bottom = 6.dp)
-                        )
-                        LegalSettingsRow(
-                            icon = Icons.Rounded.Policy,
-                            iconTint = VdaaTeal,
-                            label = "Privacy Policy",
-                            textColor = VdaaTextPrimary,
-                            testTag = "open_privacy_policy_btn",
-                            onClick = { showPrivacyPolicyDialog = true }
-                        )
-                        HorizontalDivider(color = VdaaOutline.copy(alpha = 0.22f))
-                        LegalSettingsRow(
-                            icon = Icons.Rounded.Gavel,
-                            iconTint = VdaaGold,
-                            label = "Terms & Community Guidelines",
-                            textColor = VdaaTextPrimary,
-                            testTag = "open_terms_guidelines_btn",
-                            onClick = { showTermsDialog = true }
-                        )
-                        HorizontalDivider(color = VdaaOutline.copy(alpha = 0.22f))
-                        LegalSettingsRow(
-                            icon = Icons.Rounded.Description,
-                            iconTint = VdaaAccent,
-                            label = "Open Source Licenses",
-                            textColor = VdaaTextPrimary,
-                            testTag = "open_licenses_btn",
-                            onClick = { showLicensesDialog = true }
-                        )
-                        HorizontalDivider(color = VdaaOutline.copy(alpha = 0.22f))
-                        LegalSettingsRow(
-                            icon = Icons.Rounded.DeleteForever,
-                            iconTint = VdaaError,
-                            label = "Delete Account & Data",
-                            textColor = VdaaError,
-                            testTag = "open_delete_account_btn",
-                            onClick = {
-                                viewModel.clearDeleteAccountError()
-                                showDeleteAccountDialog = true
-                            }
-                        )
-                        HorizontalDivider(color = VdaaOutline.copy(alpha = 0.22f))
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 10.dp, bottom = 2.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Contact: contact@voktalk.com\nSupport: support@techaasvik.com",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTextSecondary,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                            Text(
-                                text = "Powered by Techaasvik",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTextMuted,
-                                fontWeight = FontWeight.Medium,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                        }
-                    }
-                }
+                        .padding(vertical = 20.dp)
+                )
             }
         }
 
@@ -2047,7 +1548,23 @@ fun ProfileAdminScreen(
                 onDismiss = {
                     viewModel.clearFeedback()
                     followersDialogInitialTab = null
-                }
+                },
+                profilesByUid = remember(leaderboard) { leaderboard.associateBy { it.userId.ifBlank { it.id } } },
+                onOpenProfile = { uid, name -> openedConnection = uid to name }
+            )
+        }
+
+        openedConnection?.let { (uid, name) ->
+            UserProfileReportDialog(
+                targetUserId = uid,
+                displayName = name,
+                profile = leaderboard.firstOrNull { it.userId.ifBlank { it.id } == uid },
+                isAlreadyFriend = allFriendships.any { uid in listOf(it.user1Id, it.user2Id) && it.isMutualFollow() },
+                onSubmitReport = { reason ->
+                    openedConnection = null
+                    viewModel.submitReport(uid, reason)
+                },
+                onDismiss = { openedConnection = null }
             )
         }
 
@@ -2145,7 +1662,7 @@ private fun ProfileSkeletonState(modifier: Modifier = Modifier) {
                         repeat(4) {
                             VdaaShimmerBox(
                                 brush = shimmer,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = VdaaCorners.medium,
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(54.dp)
@@ -2160,54 +1677,6 @@ private fun ProfileSkeletonState(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LegalSettingsRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconTint: Color,
-    label: String,
-    textColor: Color,
-    testTag: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .minimumInteractiveComponentSize()
-            .clickable(onClick = onClick)
-            .padding(vertical = 12.dp)
-            .testTag(testTag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = textColor,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-            contentDescription = label,
-            tint = VdaaTextMuted,
-            modifier = Modifier.size(20.dp)
-        )
-    }
-}
-
-@Composable
 internal fun StatSummaryPill(
     label: String,
     value: String,
@@ -2216,11 +1685,10 @@ internal fun StatSummaryPill(
     onClick: (() -> Unit)? = null
 ) {
     Surface(
-        color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.40f)),
+        color = Color.Transparent,
+        shape = VdaaCorners.medium,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(VdaaCorners.medium)
             .then(
                 if (onClick != null) {
                     Modifier
@@ -2237,7 +1705,7 @@ internal fun StatSummaryPill(
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
                 color = accentColor,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -2246,7 +1714,7 @@ internal fun StatSummaryPill(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.bodySmall,
                 color = VdaaTextSecondary,
                 maxLines = 1,
                 softWrap = false,
@@ -2270,104 +1738,129 @@ internal fun EditProfileDialog(
 
     val previewName = if (anonymousMode) username.ifBlank { profile.username } else displayName.ifBlank { profile.displayName }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        title = { Text("Edit Voktalk Identity", color = VdaaTextPrimary) },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Scaffold(
+            containerColor = VdaaMidnight,
+            modifier = Modifier.testTag("edit_profile_page"),
+            topBar = {
+                VdaaTopBar(title = "Edit profile", onBack = onDismiss, modifier = Modifier.windowInsetsTopAndSides())
+            },
+            bottomBar = {
+                VdaaPrimaryButton(
+                    text = "Save",
+                    onClick = { onSave(username, displayName, bio, anonymousMode, selectedColorIndex) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    testTag = "save_profile_btn"
+                )
+            }
+        ) { innerPadding ->
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    AvatarBubble(
-                        name = previewName,
-                        colorSeed = selectedColorIndex.toInt(),
-                        size = 48.dp,
-                        isPremium = profile.premiumMember
-                    )
-                    Column {
-                        Text(previewName, style = MaterialTheme.typography.titleMedium, color = VdaaTextPrimary)
-                        Text("Choose Avatar Aura", style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)
-                    }
-                }
-
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(AvatarPalette) { index, swatchColor ->
-                        val isSelected = selectedColorIndex == index.toLong()
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(swatchColor)
-                                .border(
-                                    width = if (isSelected) 3.dp else 1.dp,
-                                    color = if (isSelected) VdaaTextPrimary else VdaaOutline,
-                                    shape = CircleShape
-                                )
-                                .clickable { selectedColorIndex = index.toLong() }
-                                .testTag("avatar_color_$index"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = "Selected avatar color $index",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it.take(30) },
-                    label = { Text("Anonymous Alias (@)") },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("edit_profile_username_input")
+                AvatarBubble(
+                    name = previewName,
+                    colorSeed = selectedColorIndex.toInt(),
+                    size = 88.dp,
+                    isPremium = profile.premiumMember
                 )
-                OutlinedTextField(
-                    value = displayName,
-                    onValueChange = { displayName = it.take(50) },
-                    label = { Text("Display Name") },
-                    singleLine = true,
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(previewName, style = MaterialTheme.typography.headlineSmall, color = VdaaTextPrimary, maxLines = 1)
+                    Text("This is how others see you", style = MaterialTheme.typography.bodyMedium, color = VdaaTextSecondary)
+                }
+                AvatarColourPicker(selectedColorIndex) { selectedColorIndex = it }
+                SettingsSwitchRow(
+                    icon = Icons.Rounded.VisibilityOff,
+                    title = "Hide my real name",
+                    subtitle = "People see your username instead.",
+                    checked = anonymousMode,
+                    onCheckedChange = { anonymousMode = it },
+                    testTag = "edit_profile_anonymous_switch",
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("edit_profile_display_input")
+                        .clip(VdaaCorners.large)
+                        .background(VdaaSurface)
                 )
-                OutlinedTextField(
+                ProfileField(username, { username = it.take(30) }, "Username", "edit_profile_username_input")
+                ProfileField(displayName, { displayName = it.take(50) }, "Name", "edit_profile_display_input")
+                ProfileField(
                     value = bio,
-                    onValueChange = { bio = it.take(250) },
-                    label = { Text("Bio") },
-                    maxLines = 2,
-                    modifier = Modifier.fillMaxWidth()
+                    onChange = { bio = it.take(BIO_LIMIT) },
+                    label = "About you",
+                    testTag = "edit_profile_bio_input",
+                    singleLine = false,
+                    help = "${bio.length} of $BIO_LIMIT"
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            }
+        }
+    }
+}
+
+private const val BIO_LIMIT = 250
+
+@Composable
+private fun AvatarColourPicker(selected: Long, onSelect: (Long) -> Unit) {
+    Row(
+        modifier = Modifier
+            .selectableGroup()
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+    ) {
+        AvatarPalette.forEachIndexed { index, colour ->
+            val isSelected = selected == index.toLong()
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(index.toLong()) }
+                    .semantics { contentDescription = "Avatar colour ${index + 1}" }
+                    .testTag("avatar_color_$index"),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (isSelected) 44.dp else 34.dp)
+                        .background(colour, CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Anonymous Mode (show @alias)", color = VdaaTextSecondary, style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = anonymousMode, onCheckedChange = { anonymousMode = it })
+                    if (isSelected) Icon(Icons.Rounded.Check, contentDescription = null, tint = VdaaInk)
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSave(username, displayName, bio, anonymousMode, selectedColorIndex) },
-                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
-                modifier = Modifier.testTag("save_profile_btn")
-            ) { Text("Save") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = VdaaTextSecondary) }
         }
+    }
+}
+
+@Composable
+private fun ProfileField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    testTag: String,
+    singleLine: Boolean = true,
+    help: String? = null
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else 4,
+        supportingText = help?.let { { Text(it, color = VdaaTextMuted) } },
+        shape = VdaaCorners.medium,
+        colors = vdaaFieldColors(container = VdaaSurface),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag)
     )
 }

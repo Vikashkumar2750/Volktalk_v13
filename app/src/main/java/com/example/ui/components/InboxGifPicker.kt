@@ -3,7 +3,6 @@ package com.example.ui.components
 import android.content.Context
 import android.os.Build
 import android.util.Base64
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,12 +58,10 @@ import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
 import com.example.ui.theme.VdaaAccent
-import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaCorners
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -638,7 +634,6 @@ fun InboxGifPicker(
 
     Surface(
         color = VdaaSurface,
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         modifier = modifier
             .fillMaxWidth()
@@ -661,7 +656,7 @@ fun InboxGifPicker(
                     Icon(
                         imageVector = Icons.Rounded.GifBox,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
@@ -675,37 +670,15 @@ fun InboxGifPicker(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Surface(
+                    VdaaTonalButton(
+                        text = "From phone",
                         onClick = onPickDeviceGif,
-                        color = VdaaTeal.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
-                        modifier = Modifier.testTag("inbox_pick_device_gif_btn")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.FolderOpen,
-                                contentDescription = "Pick GIF from gallery",
-                                tint = VdaaTeal,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "From Phone",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTeal,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                        icon = Icons.Rounded.FolderOpen,
+                        testTag = "inbox_pick_device_gif_btn"
+                    )
                     IconButton(
                         onClick = onClose,
-                        modifier = Modifier
-                            .size(34.dp)
-                            .testTag("inbox_gif_picker_close")
+                        modifier = Modifier.size(48.dp).testTag("inbox_gif_picker_close")
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -724,7 +697,7 @@ fun InboxGifPicker(
                 onValueChange = { query = it.take(600) },
                 placeholder = {
                     Text(
-                        text = "Search GIFs or paste GIF / Google link",
+                        text = "Search or paste a GIF link",
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -775,11 +748,8 @@ fun InboxGifPicker(
                         }
                     }
                 ),
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = VdaaMidnightDeep,
-                    unfocusedContainerColor = VdaaMidnightDeep
-                ),
+                shape = VdaaCorners.medium,
+                colors = vdaaFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("inbox_gif_search_input")
@@ -793,26 +763,14 @@ fun InboxGifPicker(
             ) {
                 items(InboxGifCatalog.categories) { cat ->
                     val selected = cat == selectedCategory && query.isBlank()
-                    Surface(
+                    VdaaChoiceChip(
+                        label = cat,
+                        selected = selected,
                         onClick = {
                             selectedCategory = cat
                             query = ""
-                        },
-                        color = if (selected) VdaaAccent.copy(alpha = 0.22f) else VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            if (selected) VdaaAccent else VdaaOutline.copy(alpha = 0.4f)
-                        )
-                    ) {
-                        Text(
-                            text = cat,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (selected) VdaaAccent else VdaaTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
+                        }
+                    )
                 }
             }
 
@@ -827,9 +785,9 @@ fun InboxGifPicker(
                 ) {
                     Text(
                         text = if (pastedUrlValid) {
-                            "Tap the Send icon above to send this GIF link!"
+                            "Tap the send icon to send this GIF."
                         } else {
-                            "No matching GIFs. Try \"hi\", \"lol\", \"love\", \"party\", or pick one from Phone."
+                            "No GIFs found. Try hi, lol, love or party."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextSecondary
@@ -850,8 +808,8 @@ fun InboxGifPicker(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(104.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(VdaaMidnightDeep)
+                                .clip(VdaaCorners.medium)
+                                .background(VdaaSurfaceElevated)
                                 .clickable { onSelectGifUrl(gif.url, gif.title) }
                                 .testTag("inbox_gif_item_${gif.id}")
                         ) {
@@ -863,7 +821,7 @@ fun InboxGifPicker(
                                 modifier = Modifier.fillMaxSize()
                             )
                             Surface(
-                                color = Color(0xFF333333).copy(alpha = 0.72f),
+                                color = VdaaInk.copy(alpha = 0.72f),
                                 shape = RoundedCornerShape(topEnd = 8.dp),
                                 modifier = Modifier.align(Alignment.BottomStart)
                             ) {
@@ -875,21 +833,6 @@ fun InboxGifPicker(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
-                                )
-                            }
-                            Surface(
-                                color = VdaaGold.copy(alpha = 0.9f),
-                                shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(5.dp)
-                            ) {
-                                Text(
-                                    text = "GIF",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaMidnightDeep,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                                 )
                             }
                         }

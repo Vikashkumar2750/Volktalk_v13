@@ -1,50 +1,56 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AlternateEmail
+import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.VdaaNotification
 import com.example.ui.theme.VdaaAccent
-import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaCorners
+import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
-import com.example.ui.theme.VdaaTextMuted
+import com.example.ui.theme.VdaaSurfaceHighest
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
+/** Everything that happened while you were away. New ones have a coral dot. */
 @Composable
 fun NotificationsDialog(
     notifications: List<VdaaNotification>,
@@ -53,189 +59,113 @@ fun NotificationsDialog(
     onDismiss: () -> Unit,
     onOpenRoom: ((String) -> Unit)? = null
 ) {
-    val hasUnread = notifications.any { !it.read }
-
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        modifier = Modifier.testTag("notifications_dialog"),
-        title = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Notifications,
-                        contentDescription = null,
-                        tint = VdaaTeal
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Notifications",
-                        color = VdaaTextPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Scaffold(
+            containerColor = VdaaMidnight,
+            modifier = Modifier.testTag("notifications_dialog"),
+            topBar = {
+                VdaaTopBar(title = "Notifications", onBack = onDismiss, modifier = Modifier.windowInsetsTopAndSides()) {
+                    if (notifications.any { !it.read }) {
+                        TextButton(
+                            onClick = onMarkAllRead,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("mark_all_notifications_read_btn")
+                        ) { Text("Mark all read", style = MaterialTheme.typography.labelLarge, color = VdaaAccent) }
+                    }
                 }
-                if (hasUnread) {
-                    TextButton(
-                        onClick = onMarkAllRead,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                        modifier = Modifier.testTag("mark_all_notifications_read_btn")
-                    ) {
-                        Text(
-                            text = "Mark read",
-                            color = VdaaTeal,
-                            maxLines = 1,
-                            softWrap = false
+            }
+        ) { innerPadding ->
+            if (notifications.isEmpty()) {
+                VdaaEmptyList(
+                    icon = Icons.Rounded.Notifications,
+                    title = "Nothing new",
+                    text = "Friend requests, gifts and room invites show up here.",
+                    modifier = Modifier.padding(innerPadding)
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(notifications, key = { it.id }) { notification ->
+                        NotificationRow(
+                            notification = notification,
+                            canOpenRoom = notification.roomId.isNotBlank() && onOpenRoom != null,
+                            onClick = {
+                                if (!notification.read) onMarkRead(notification.id)
+                                if (notification.roomId.isNotBlank()) onOpenRoom?.invoke(notification.roomId)
+                            }
                         )
                     }
                 }
             }
-        },
-        text = {
-            if (notifications.isEmpty()) {
-                Surface(
-                    color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "No notifications yet. Friend requests, gifts, and admin notices appear here.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VdaaTextSecondary,
-                        modifier = Modifier.padding(16.dp)
+        }
+    }
+}
+
+private fun iconFor(type: String): ImageVector = when (type) {
+    "friend_request" -> Icons.Rounded.PersonAdd
+    "friend_accepted" -> Icons.Rounded.People
+    "gift_received" -> Icons.Rounded.CardGiftcard
+    "admin_notice" -> Icons.Rounded.Shield
+    "room_mention" -> Icons.Rounded.AlternateEmail
+    "room_invite", "lounge_entry_alert" -> Icons.Rounded.Mic
+    "bond_request", "bond_accepted", "bond_sanctuary_invite" -> Icons.Rounded.Favorite
+    "bond_unlink_alert", "lounge_whisper_alert", "bond_shield_off" -> Icons.Rounded.Warning
+    else -> Icons.Rounded.Notifications
+}
+
+@Composable
+private fun NotificationRow(notification: VdaaNotification, canOpenRoom: Boolean, onClick: () -> Unit) {
+    val unread = !notification.read
+    Surface(
+        onClick = onClick,
+        enabled = unread || canOpenRoom,
+        color = if (unread) VdaaSurfaceElevated else VdaaSurface,
+        shape = VdaaCorners.large,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("notification_item_${notification.id}")
+    ) {
+        Row(modifier = Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(color = VdaaSurfaceHighest, shape = VdaaCorners.medium, modifier = Modifier.size(40.dp)) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = iconFor(notification.type),
+                        contentDescription = null,
+                        tint = if (unread) VdaaTextPrimary else VdaaTextSecondary,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(notifications, key = { it.id }) { notif ->
-                        val badgeColor = when (notif.type) {
-                            "friend_request", "friend_accepted", "room_invite", "bond_accepted", "bond_sanctuary_invite" -> VdaaTeal
-                            "gift_received", "bond_request" -> VdaaGold
-                            "admin_notice", "bond_shield_off", "lounge_whisper_alert", "bond_unlink_alert" -> VdaaError
-                            "lounge_entry_alert" -> VdaaGold
-                            "room_mention" -> VdaaAccent
-                            else -> VdaaAccent
-                        }
-                        val typeLabel = when (notif.type) {
-                            "friend_request" -> "FRIEND REQ"
-                            "friend_accepted" -> "FRIEND"
-                            "gift_received" -> "GIFT"
-                            "admin_notice" -> "ADMIN"
-                            "room_mention" -> "MENTION"
-                            "room_invite" -> "INVITE"
-                            "bond_request" -> "BOND REQ"
-                            "bond_accepted" -> "LOYAL BOND"
-                            "bond_unlink_alert" -> "UNLINK 24H"
-                            "lounge_entry_alert" -> "LOUNGE ALERT"
-                            "lounge_whisper_alert" -> "BOND LOCK"
-                            "bond_shield_off" -> "SHIELD OFF"
-                            "bond_sanctuary_invite" -> "SANCTUARY"
-                            else -> "SYSTEM"
-                        }
-                        val canOpenRoom = notif.roomId.isNotBlank() && onOpenRoom != null
-                        Surface(
-                            color = if (!notif.read) VdaaSurfaceElevated else VdaaSurface,
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                if (!notif.read) badgeColor.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.35f)
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = !notif.read || canOpenRoom) {
-                                    if (!notif.read) onMarkRead(notif.id)
-                                    if (canOpenRoom) onOpenRoom?.invoke(notif.roomId)
-                                }
-                                .testTag("notification_item_${notif.id}")
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Surface(
-                                            color = badgeColor.copy(alpha = 0.16f),
-                                            shape = RoundedCornerShape(6.dp)
-                                        ) {
-                                            Text(
-                                                text = typeLabel,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = badgeColor,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                        if (!notif.read) {
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Surface(
-                                                color = VdaaAccent,
-                                                shape = CircleShape,
-                                                modifier = Modifier.size(8.dp)
-                                            ) {
-                                                Box(Modifier.size(8.dp))
-                                            }
-                                        }
-                                    }
-                                    if (notif.read) {
-                                        Text(
-                                            text = "Read",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextMuted,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = notif.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = VdaaTextPrimary,
-                                    fontWeight = if (!notif.read) FontWeight.Bold else FontWeight.Medium
-                                )
-                                Text(
-                                    text = notif.body,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = VdaaTextSecondary
-                                )
-                                if (canOpenRoom) {
-                                    Text(
-                                        text = "Tap to open room →",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTeal,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                }
-                            }
-                        }
-                    }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(notification.title, style = MaterialTheme.typography.titleMedium, color = VdaaTextPrimary)
+                Text(notification.body, style = MaterialTheme.typography.bodyMedium, color = VdaaTextSecondary)
+                if (canOpenRoom) {
+                    Text(
+                        text = "Open room",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = VdaaAccent,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = VdaaAccent, maxLines = 1, softWrap = false)
+            if (unread) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .size(10.dp)
+                        .background(VdaaAccent, CircleShape)
+                        .semantics { contentDescription = "New" }
+                )
             }
         }
-    )
+    }
 }

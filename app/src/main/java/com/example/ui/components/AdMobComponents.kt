@@ -11,13 +11,11 @@ import android.widget.Button as AndroidButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
@@ -35,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.ads.AdManager
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -117,7 +115,6 @@ fun AdMobAnchoredBanner(
  * Slim 320x50dp Compact Horizontal Banner designed for non-intrusive placements:
  * - 1-to-1 Voice Call screen (strictly separated from controls & hidden during incoming ringing)
  * - YouTube Video Search/Picker dialog (never overlaid on top of the active YouTube player)
- * - Friends Shared TV / Private Browser toolbar footer (outside the WebView viewport)
  * - Post-Call / Post-Room Summary screen
  *
  * Collapses cleanly to 0dp when ads are disabled or unfilled, and disposes via DisposableEffect.
@@ -166,8 +163,7 @@ fun AdMobCompactBanner(
     if (adLoaded) {
         androidx.compose.material3.Surface(
             color = VdaaSurface.copy(alpha = 0.88f),
-            shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.30f)),
+            shape = VdaaCorners.medium,
             modifier = modifier
                 .fillMaxWidth()
                 .testTag(placementTag)
@@ -247,9 +243,8 @@ fun AdMobInFeedNativeCard(
     val darkBadgeText = VdaaMidnightDeep.toArgb()
 
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
         modifier = modifier
             .fillMaxWidth()
             .testTag("admob_native_card_$adSlotKey")

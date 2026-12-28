@@ -98,7 +98,7 @@ class LearnViewModel(
             val lib = libRes.getOrElse {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = it.message ?: "Failed to load Learn & Grow library."
+                    errorMessage = it.message ?: "Failed to load lessons."
                 )
                 return@launch
             }
