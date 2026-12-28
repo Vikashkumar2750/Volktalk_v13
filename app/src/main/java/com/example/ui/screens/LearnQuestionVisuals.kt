@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AutoStories
@@ -57,8 +55,8 @@ import androidx.compose.ui.unit.sp
 import com.example.data.learn.LearnQuestion
 import com.example.data.learn.LearnQuestionTiming
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
@@ -290,14 +288,13 @@ fun LearnQuestionVisualBanner(
         modifier = modifier
             .fillMaxWidth()
             .height(bannerHeight),
-        shape = RoundedCornerShape(16.dp),
-        color = VdaaMidnightDeep,
-        border = BorderStroke(1.dp, spec.primary.copy(alpha = 0.35f))
+        shape = VdaaCorners.large,
+        color = VdaaSurfaceElevated,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(VdaaCorners.large)
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
@@ -322,7 +319,6 @@ fun LearnQuestionVisualBanner(
                 Surface(
                     shape = CircleShape,
                     color = spec.primary.copy(alpha = 0.20f),
-                    border = BorderStroke(1.dp, spec.primary.copy(alpha = 0.55f)),
                     modifier = Modifier.size(if (compact) 42.dp else 48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -405,15 +401,14 @@ fun LearnQuestionVisualBanner(
 @Composable
 private fun VisualMiniChip(text: String, color: Color) {
     Surface(
-        shape = RoundedCornerShape(999.dp),
+        shape = VdaaCorners.pill,
         color = color.copy(alpha = 0.16f),
-        border = BorderStroke(0.8.dp, color.copy(alpha = 0.45f))
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 lineHeight = 14.sp
             ),
             fontWeight = FontWeight.SemiBold,

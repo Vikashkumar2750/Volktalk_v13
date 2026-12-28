@@ -42,8 +42,6 @@ import androidx.compose.material.icons.rounded.Weekend
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +71,7 @@ import com.example.data.model.VoiceRoom
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAfterHoursRed
 import com.example.ui.theme.VdaaChampagneGold
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaEmeraldSilk
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
@@ -90,9 +89,9 @@ import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.theme.VdaaVelvetCrimson
-import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 fun resolveSofaAccentColor(sofaColorId: String): Color = when (sofaColorId) {
     "velvet_crimson" -> VdaaVelvetCrimson
@@ -124,8 +123,7 @@ fun MidnightMysteryBanner(
     val accent = if (status.isLiveNow) VdaaError else VdaaRoyalPlum
     Surface(
         color = if (status.isLiveNow) VdaaAfterHoursRed.copy(alpha = 0.28f) else VdaaSurfaceElevated,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f)),
+        shape = VdaaCorners.medium,
         modifier = modifier
             .fillMaxWidth()
             .testTag("midnight_mystery_banner")
@@ -203,7 +201,7 @@ fun ChemistryHeartbeatCard(
 
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         border = BorderStroke(
             1.dp,
             if (vipActive) VdaaGold.copy(alpha = 0.8f) else sofaColor.copy(alpha = 0.55f)
@@ -265,11 +263,10 @@ fun ChemistryHeartbeatCard(
                 if (!vipActive) {
                     Surface(
                         color = VdaaAccent.copy(alpha = 0.18f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .height(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(VdaaCorners.medium)
                             .clickable(onClick = onBoostChemistry)
                             .testTag("chemistry_match_vibe_btn")
                     ) {
@@ -327,11 +324,10 @@ fun VelvetLoungeControlsBar(
         ) {
             Surface(
                 color = VdaaAccent.copy(alpha = 0.16f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
+                shape = VdaaCorners.medium,
                 modifier = Modifier
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .clickable(onClick = onOpenSpicyCard)
                     .testTag("velvet_spicy_card_btn")
             ) {
@@ -359,11 +355,10 @@ fun VelvetLoungeControlsBar(
 
             Surface(
                 color = sofaColor.copy(alpha = 0.22f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, sofaColor.copy(alpha = 0.65f)),
+                shape = VdaaCorners.medium,
                 modifier = Modifier
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .clickable(onClick = onOpenMoodAndSofa)
                     .testTag("velvet_mood_sofa_btn")
             ) {
@@ -391,11 +386,10 @@ fun VelvetLoungeControlsBar(
 
             Surface(
                 color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.5f)),
+                shape = VdaaCorners.medium,
                 modifier = Modifier
                     .height(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(VdaaCorners.medium)
                     .clickable(onClick = onGenerateRoleplay)
                     .testTag("velvet_roleplay_btn")
             ) {
@@ -406,14 +400,14 @@ fun VelvetLoungeControlsBar(
                     Icon(
                         imageVector = Icons.Rounded.TheaterComedy,
                         contentDescription = "Roleplay prompt generator",
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Roleplay",
                         style = MaterialTheme.typography.labelMedium,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
@@ -424,14 +418,14 @@ fun VelvetLoungeControlsBar(
             if (room.isVelvetLounge || room.isCoupleSanctuary) {
                 Surface(
                     color = if (room.whisperModeEnabled) VdaaGold.copy(alpha = 0.22f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (isBondedBlocked && !room.whisperModeEnabled) VdaaOutline else if (room.whisperModeEnabled) VdaaGold else VdaaOutline.copy(alpha = 0.6f)
                     ),
                     modifier = Modifier
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onToggleWhisper)
                         .testTag("velvet_whisper_mode_btn")
                 ) {
@@ -458,14 +452,14 @@ fun VelvetLoungeControlsBar(
 
                 Surface(
                     color = if (room.blindfoldFlirtEnabled) VdaaRoyalPlum.copy(alpha = 0.25f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (room.blindfoldFlirtEnabled) VdaaRoyalPlum else VdaaOutline.copy(alpha = 0.6f)
                     ),
                     modifier = Modifier
                         .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable(onClick = onToggleBlindfold)
                         .testTag("velvet_blindfold_btn")
                 ) {
@@ -494,9 +488,8 @@ fun VelvetLoungeControlsBar(
 
         if (room.roleplayPromptText.isNotBlank()) {
             Surface(
-                color = VdaaTeal.copy(alpha = 0.12f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
+                color = VdaaAccent.copy(alpha = 0.12f),
+                shape = VdaaCorners.medium,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("velvet_roleplay_banner")
@@ -509,7 +502,7 @@ fun VelvetLoungeControlsBar(
                     Icon(
                         imageVector = Icons.Rounded.TheaterComedy,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
@@ -566,7 +559,7 @@ fun SpicyCardCenterDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
                     color = if (revealed) VdaaAccent.copy(alpha = 0.14f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.medium,
                     border = BorderStroke(
                         1.dp,
                         if (revealed) VdaaAccent.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.5f)
@@ -649,81 +642,26 @@ fun VelvetMoodAndSofaDialog(
     onSelectSofa: (String, String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        modifier = Modifier.testTag("velvet_mood_sofa_dialog"),
-        title = {
-            Text(
-                text = "Room Mood Lighting & Sofa",
-                color = VdaaTextPrimary,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Mood Lighting",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = VdaaGold,
-                    fontWeight = FontWeight.SemiBold
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    VelvetLoungeEngine.moodLightingOptions(isMidnightLive).forEach { opt ->
-                        FilterChip(
-                            selected = currentMoodId == opt.id,
-                            onClick = { onSelectMood(opt.id, opt.label) },
-                            label = { Text(opt.label, maxLines = 1, softWrap = false) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = VdaaAccent.copy(alpha = 0.25f),
-                                selectedLabelColor = VdaaTextPrimary
-                            ),
-                            modifier = Modifier.height(48.dp)
-                        )
-                    }
-                }
-                Text(
-                    text = "Sofa Color & Finish",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = VdaaTeal,
-                    fontWeight = FontWeight.SemiBold
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    VelvetLoungeEngine.SOFA_COLOR_PRESETS.forEach { sofa ->
-                        val swatch = resolveSofaAccentColor(sofa.id)
-                        FilterChip(
-                            selected = currentSofaId == sofa.id,
-                            onClick = { onSelectSofa(sofa.id, sofa.label) },
-                            leadingIcon = {
-                                Surface(
-                                    color = swatch,
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(12.dp)
-                                ) {}
-                            },
-                            label = { Text(sofa.label, maxLines = 1, softWrap = false) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = swatch.copy(alpha = 0.28f),
-                                selectedLabelColor = VdaaTextPrimary
-                            ),
-                            modifier = Modifier.height(48.dp)
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.height(48.dp)) {
-                Text("Done", color = VdaaTeal, maxLines = 1, softWrap = false)
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "velvet_mood_sofa_dialog") {
+        Text("Room look", style = MaterialTheme.typography.headlineSmall, color = VdaaTextPrimary)
+        Text("Light", style = MaterialTheme.typography.titleSmall, color = VdaaTextSecondary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            VelvetLoungeEngine.moodLightingOptions(isMidnightLive).forEach { mood ->
+                VdaaChoiceChip(mood.label, selected = currentMoodId == mood.id, onClick = { onSelectMood(mood.id, mood.label) })
             }
         }
-    )
+        Text("Sofa", style = MaterialTheme.typography.titleSmall, color = VdaaTextSecondary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            VelvetLoungeEngine.SOFA_COLOR_PRESETS.forEach { sofa ->
+                VdaaChoiceChip(
+                    label = sofa.label,
+                    selected = currentSofaId == sofa.id,
+                    onClick = { onSelectSofa(sofa.id, sofa.label) },
+                    swatch = resolveSofaAccentColor(sofa.id)
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -811,7 +749,7 @@ fun BondShieldOverrideDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.height(48.dp)) {
-                Text("Keep Protected", color = VdaaTeal, maxLines = 1, softWrap = false)
+                Text("Keep Protected", color = VdaaAccent, maxLines = 1, softWrap = false)
             }
         }
     )
@@ -862,8 +800,7 @@ fun ChemistryFireworksOverlay(
         }
         Surface(
             color = VdaaMidnight.copy(alpha = 0.92f),
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.5.dp, VdaaGold)
+            shape = VdaaCorners.extraLarge,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

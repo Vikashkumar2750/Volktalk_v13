@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AudioFile
@@ -56,7 +55,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.PlatformAd
 import com.example.data.model.PlatformSettings
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
@@ -65,7 +67,6 @@ import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
-import com.example.ui.theme.VdaaTealContainer
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -119,9 +120,8 @@ fun BigBossEntryVoicePanel(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("big_boss_voice_panel"),
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.55f))
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -181,7 +181,7 @@ fun BigBossEntryVoicePanel(
                     Icon(
                         imageVector = Icons.Rounded.VisibilityOff,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
@@ -194,7 +194,7 @@ fun BigBossEntryVoicePanel(
                     checked = stealthDefault,
                     onCheckedChange = { stealthDefault = it },
                     modifier = Modifier.testTag("big_boss_stealth_default_switch"),
-                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaMidnightDeep, checkedTrackColor = VdaaTeal)
+                    colors = SwitchDefaults.colors(checkedThumbColor = VdaaOnAccent, checkedTrackColor = VdaaAccent)
                 )
             }
 
@@ -211,9 +211,8 @@ fun BigBossEntryVoicePanel(
 
             // Custom Audio Upload (Zero-Permission SAF Picker)
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 color = VdaaSurfaceElevated,
-                border = BorderStroke(1.dp, VdaaOutline)
             ) {
                 Column(
                     modifier = Modifier
@@ -228,7 +227,7 @@ fun BigBossEntryVoicePanel(
                         Icon(
                             imageVector = Icons.Rounded.AudioFile,
                             contentDescription = null,
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
@@ -238,7 +237,7 @@ fun BigBossEntryVoicePanel(
                                 "No local clip uploaded (using built-in Big Boss Voice)"
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (!localCustomAudioName.isNullOrBlank()) VdaaTeal else VdaaTextSecondary,
+                            color = if (!localCustomAudioName.isNullOrBlank()) VdaaAccent else VdaaTextSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
@@ -364,9 +363,8 @@ fun BigBossAdsStudioPanel(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("big_boss_ads_studio_panel"),
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f))
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -431,8 +429,8 @@ fun BigBossAdsStudioPanel(
                         label = { Text(label) },
                         modifier = Modifier.testTag("ad_placement_chip_$key"),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = VdaaTealContainer,
-                            selectedLabelColor = VdaaTeal
+                            selectedContainerColor = VdaaAccentContainer,
+                            selectedLabelColor = VdaaAccent
                         )
                     )
                 }
@@ -547,7 +545,7 @@ fun BigBossAdsStudioPanel(
                 )
                 ads.forEach { ad ->
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         color = VdaaSurfaceElevated,
                         border = BorderStroke(
                             1.dp,
