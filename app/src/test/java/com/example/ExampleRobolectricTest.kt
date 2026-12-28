@@ -707,7 +707,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         assertTrue(settingsOpened)
 
-        composeTestRule.onNodeWithTag("edit_room_visibility_private").performClick()
+        composeTestRule.onNodeWithTag("edit_room_visibility_private").performScrollTo().performClick()
         composeTestRule.onNodeWithTag("edit_room_title_input").performTextReplacement("Indie Lounge 2")
         composeTestRule.onNodeWithTag("save_room_settings_btn").performClick()
         composeTestRule.waitForIdle()

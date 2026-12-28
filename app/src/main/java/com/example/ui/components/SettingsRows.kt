@@ -11,11 +11,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -151,6 +154,44 @@ fun SettingsSwitchRow(
                     uncheckedThumbColor = VdaaTextSecondary,
                     uncheckedBorderColor = VdaaOutline
                 )
+            )
+        }
+    )
+}
+
+/** One of several choices where exactly one is active. */
+@Composable
+fun SettingsChoiceRow(
+    icon: ImageVector,
+    title: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    testTag: String = "",
+    contentPadding: PaddingValues = SettingsRowPadding
+) {
+    SettingsRow(
+        icon = icon,
+        title = title,
+        subtitle = subtitle,
+        iconTint = if (selected) VdaaAccent else VdaaTextSecondary,
+        titleColor = if (enabled || selected) VdaaTextPrimary else VdaaTextMuted,
+        modifier = modifier.selectable(
+            selected = selected,
+            enabled = enabled,
+            role = Role.RadioButton,
+            onClick = onSelect
+        ),
+        testTag = testTag,
+        contentPadding = contentPadding,
+        trailing = {
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                enabled = enabled,
+                colors = RadioButtonDefaults.colors(selectedColor = VdaaAccent, unselectedColor = VdaaTextMuted)
             )
         }
     )

@@ -280,7 +280,7 @@ fun RoomThemePickerRow(
                 modifier = Modifier.size(15.dp)
             )
             Text(
-                "Room Aesthetic Background",
+                "Room background",
                 style = MaterialTheme.typography.labelLarge,
                 color = VdaaTextSecondary,
                 fontWeight = FontWeight.SemiBold
