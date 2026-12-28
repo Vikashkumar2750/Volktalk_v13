@@ -248,7 +248,7 @@ export function createEconomyAndMonitorController({
       if (bridgeEl) {
         const bs = data.bridgeStats || {};
         if (!bs.configured) {
-          bridgeEl.innerHTML = `<div class="info-box small"><strong>Videobridge Stats Optional:</strong> Set <code>JITSI_COLIBRI_STATS_URL</code> (e.g. <code>https://meet.voktalk.com/colibri/stats</code>) to display live CPU, conference, participant, and bitrate telemetry.</div>`;
+          bridgeEl.innerHTML = `<div class="info-box small"><strong>Videobridge Stats Optional:</strong> Set <code>JITSI_COLIBRI_STATS_URL</code> (e.g. <code>https://meet.voktalk.in/colibri/stats</code>) to display live CPU, conference, participant, and bitrate telemetry.</div>`;
         } else if (!bs.reachable) {
           bridgeEl.innerHTML = `<div class="error-box small">Configured Colibri stats endpoint is currently unreachable.</div>`;
         } else {

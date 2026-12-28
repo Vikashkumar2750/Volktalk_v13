@@ -4,7 +4,7 @@
  */
 
 export interface VdaaJitsiSessionOptions {
-  domain: string; // e.g. "meet.voktalk.com" or "meet.ffmuc.net"
+  domain: string; // e.g. "meet.voktalk.in" or "meet.ffmuc.net"
   roomName: string; // e.g. "vdaa-room-vd883921"
   jwtToken?: string;
   canPublishAudio: boolean;

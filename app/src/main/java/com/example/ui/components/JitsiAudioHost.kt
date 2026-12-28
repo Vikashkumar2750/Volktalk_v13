@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.FilledTonalButton
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -7,7 +8,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Sync
@@ -29,7 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,9 +53,11 @@ import com.example.data.jitsi.JitsiConferenceBridge
 import com.example.data.jitsi.JitsiMeetViewListener
 import com.example.data.jitsi.JitsiServerConfig
 import com.example.data.jitsi.JitsiSessionPhase
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
@@ -200,14 +199,13 @@ fun JitsiBridgeStatusPill(
         else -> Triple(
             VdaaTextSecondary,
             Icons.Rounded.GraphicEq,
-            "Standby"
+            "Ready"
         )
     }
 
     Surface(
         color = VdaaSurfaceElevated,
-        shape = RoundedCornerShape(50),
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.45f)),
+        shape = VdaaCorners.pill,
         modifier = modifier
             .testTag("jitsi_bridge_status_pill")
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -257,7 +255,7 @@ fun JitsiEndpointDialog(
                     color = VdaaTextSecondary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = {
                             serverUrl = config.serverUrl.ifBlank { JitsiServerConfig.SELF_HOSTED_VPS_URL }
                         },
@@ -265,7 +263,7 @@ fun JitsiEndpointDialog(
                     ) {
                         Text("Voktalk Server", style = MaterialTheme.typography.labelSmall)
                     }
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = { jwtToken = "" },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -299,7 +297,7 @@ fun JitsiEndpointDialog(
         confirmButton = {
             Button(
                 onClick = { onSave(serverUrl, jwtToken, tokenEndpointUrl) },
-                colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep)
+                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent)
             ) { Text("Save") }
         },
         dismissButton = {

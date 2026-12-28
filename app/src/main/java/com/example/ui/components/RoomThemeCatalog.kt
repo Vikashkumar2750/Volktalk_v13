@@ -1,7 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.VdaaOnAccent
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,14 +28,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,20 +42,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
-import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -82,8 +74,8 @@ object RoomThemeCatalog {
             id = "midnight_obsidian",
             name = "Obsidian Studio",
             vibeTag = "Classic",
-            accentColor = VdaaTeal,
-            secondaryColor = VdaaAccent,
+            accentColor = VdaaAccent,
+            secondaryColor = VdaaGold,
             drawableRes = null
         ),
         RoomBackgroundTheme(
@@ -207,7 +199,8 @@ fun RoomThemeThumbnail(
     themeId: String?,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = 12.dp,
-    scrimAlpha: Float = 0.22f
+    scrimAlpha: Float = 0.22f,
+    seed: String = themeId.orEmpty()
 ) {
     val theme = RoomThemeCatalog.resolve(themeId)
     Box(
@@ -231,18 +224,13 @@ fun RoomThemeThumbnail(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF1A2540),
-                                Color(0xFF131A2B),
-                                Color(0xFF28193A)
-                            )
-                        )
-                    )
+            VoiceRingCover(
+                seed = seed,
+                centerX = 0.74f,
+                centerY = 0.74f,
+                reach = 1.1f,
+                lowerFade = 0f,
+                modifier = Modifier.fillMaxSize()
             )
         }
         if (scrimAlpha > 0f) {
@@ -279,11 +267,11 @@ fun RoomThemePickerRow(
             Icon(
                 Icons.Rounded.Palette,
                 contentDescription = null,
-                tint = VdaaTeal,
+                tint = VdaaAccent,
                 modifier = Modifier.size(15.dp)
             )
             Text(
-                "Room Aesthetic Background",
+                "Room background",
                 style = MaterialTheme.typography.labelLarge,
                 color = VdaaTextSecondary,
                 fontWeight = FontWeight.SemiBold
@@ -300,7 +288,7 @@ fun RoomThemePickerRow(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .width(78.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(VdaaCorners.medium)
                         .clickable { onSelectTheme(theme) }
                         .testTag("theme_chip_${theme.id}")
                 ) {
@@ -308,11 +296,11 @@ fun RoomThemePickerRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(VdaaCorners.medium)
                             .border(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) theme.accentColor else VdaaOutline.copy(alpha = 0.6f),
-                                shape = RoundedCornerShape(12.dp)
+                                width = 2.dp,
+                                color = if (selected) VdaaAccent else Color.Transparent,
+                                shape = VdaaCorners.medium
                             )
                     ) {
                         RoomThemeThumbnail(
@@ -345,7 +333,8 @@ fun RoomThemePickerRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = if (selected) VdaaTextPrimary else VdaaTextMuted,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        maxLines = 1,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -354,166 +343,66 @@ fun RoomThemePickerRow(
     }
 }
 
-/**
- * Full visual 2-column room theme gallery modal for Room Owners & BIG BOSS live inside a Voice Room.
- */
+/** All room backgrounds. The change shows for everyone in the room. */
 @Composable
 fun RoomThemePickerDialog(
     currentThemeId: String,
     onSelectTheme: (RoomBackgroundTheme) -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .clip(RoundedCornerShape(22.dp))
-                .testTag("room_theme_picker_dialog"),
-            color = VdaaSurface,
-            shape = RoundedCornerShape(22.dp),
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.75f))
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "room_theme_picker_dialog", scrollable = false) {
+        Text("Room background", style = MaterialTheme.typography.titleLarge, color = VdaaTextPrimary)
+        Text(
+            "Everyone in the room sees the change.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = VdaaTextSecondary
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
         ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(11.dp))
-                                .background(VdaaTeal.copy(alpha = 0.16f))
-                                .border(1.dp, VdaaTeal.copy(alpha = 0.45f), RoundedCornerShape(11.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Icons.Rounded.Palette,
-                                contentDescription = null,
-                                tint = VdaaTeal,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                "Room Background Theme",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = VdaaTextPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "Synced live to all listeners in this room",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTextSecondary
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = VdaaTextSecondary)
-                    }
-                }
-
-                Spacer(Modifier.height(14.dp))
-
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.height(380.dp)
-                ) {
-                    items(RoomThemeCatalog.themes, key = { it.id }) { theme ->
-                        val isSelected = theme.id == currentThemeId
-                        Card(
-                            onClick = { onSelectTheme(theme) },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated),
-                            border = BorderStroke(
-                                width = if (isSelected) 2.dp else 1.dp,
-                                color = if (isSelected) theme.accentColor else VdaaOutline.copy(alpha = 0.55f)
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(1.18f)
-                                .testTag("theme_card_${theme.id}")
-                        ) {
-                            Box(modifier = Modifier.fillMaxSize()) {
-                                RoomThemeThumbnail(
-                                    themeId = theme.id,
-                                    cornerRadius = 16.dp,
-                                    scrimAlpha = 0.45f,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .background(
-                                            Brush.verticalGradient(
-                                                0.0f to Color.Transparent,
-                                                0.45f to Color.Transparent,
-                                                1.0f to VdaaMidnightDeep.copy(alpha = 0.92f)
-                                            )
-                                        )
-                                )
-                                if (isSelected) {
-                                    Surface(
-                                        color = theme.accentColor,
-                                        shape = RoundedCornerShape(999.dp),
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .padding(8.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.CheckCircle,
-                                                contentDescription = null,
-                                                tint = VdaaMidnightDeep,
-                                                modifier = Modifier.size(12.dp)
-                                            )
-                                            Text(
-                                                "ACTIVE",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = VdaaMidnightDeep,
-                                                fontWeight = FontWeight.ExtraBold
-                                            )
-                                        }
-                                    }
-                                }
-                                Column(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomStart)
-                                        .padding(10.dp)
-                                ) {
-                                    Text(
-                                        text = theme.name,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = theme.vibeTag,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = theme.accentColor,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+            items(RoomThemeCatalog.themes, key = { it.id }) { theme ->
+                RoomThemeCard(theme = theme, selected = theme.id == currentThemeId, onClick = { onSelectTheme(theme) })
             }
         }
+    }
+}
+
+@Composable
+private fun RoomThemeCard(theme: RoomBackgroundTheme, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(VdaaCorners.large)
+            .clickable(onClick = onClick)
+            .testTag("theme_card_${theme.id}"),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(VdaaCorners.large)) {
+            RoomThemeThumbnail(themeId = theme.id, cornerRadius = 16.dp, modifier = Modifier.fillMaxSize())
+            if (selected) {
+                Icon(
+                    Icons.Rounded.CheckCircle,
+                    contentDescription = "Selected",
+                    tint = VdaaOnAccent,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(VdaaAccent)
+                )
+            }
+        }
+        Text(
+            text = theme.name,
+            style = MaterialTheme.typography.titleSmall,
+            color = VdaaTextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
     }
 }

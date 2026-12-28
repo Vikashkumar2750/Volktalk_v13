@@ -1,15 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,16 +29,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
@@ -52,7 +48,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -60,6 +55,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +66,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -81,21 +79,18 @@ import com.example.data.firebase.UiState
 import com.example.data.model.VdaaCatalog
 import com.example.data.model.VdaaProgression
 import com.example.data.model.VoiceRoom
-import com.example.ui.components.RoomThemeCatalog
 import com.example.ui.components.RoomThemeThumbnail
-import com.example.ui.components.ThemeModeToggleButton
-import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaStudioCard
-import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
-import com.example.ui.theme.VdaaMidnightDeep
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
+import com.example.ui.theme.VdaaSurfaceHighest
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
@@ -103,10 +98,11 @@ import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.viewmodel.HomeDiscoverViewModel
 
 enum class RoomLobbyFilter(val label: String, val testTag: String) {
-    ALL("All Active", "lobby_filter_all"),
-    OPEN_SEATS("Open Seats", "lobby_filter_open_seats"),
+    ALL("All", "lobby_filter_all"),
+    OPEN_SEATS("Open seats", "lobby_filter_open_seats"),
+    WATCHING("Watching videos", "lobby_filter_watching"),
     PUBLIC("Public", "lobby_filter_public"),
-    MY_ROOMS("My Rooms", "lobby_filter_my_rooms")
+    MY_ROOMS("My rooms", "lobby_filter_my_rooms")
 }
 
 @Composable
@@ -115,6 +111,9 @@ fun RoomLobbyScreen(
     currentUserId: String,
     onEnterRoom: (roomId: String, stealth: Boolean) -> Unit,
     onNavigateToProfile: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {},
     onRoomTapped: (room: VoiceRoom, stealth: Boolean, jwtOnly: Boolean) -> Unit = { _, _, _ -> },
     onRoomCodeSubmitted: (code: String, stealth: Boolean) -> Unit = { _, _ -> },
     onRoomCodeJoinFailed: (code: String) -> Unit = {},
@@ -177,6 +176,9 @@ fun RoomLobbyScreen(
             onRetry = viewModel::retryRooms,
             onOpenCreateDialog = { showCreateDialog = true },
             onOpenJoinByCode = { showJoinCodeDialog = true },
+            onBack = onBack,
+            focusSearch = focusSearch,
+            onSearchFocused = onSearchFocused,
             onRoomSelected = { room ->
                 if (viewModel.isSafetyAdmin) {
                     onRoomTapped(room, true, false)
@@ -249,23 +251,11 @@ fun RoomLobbyScreen(
     }
 
     if (showCreateDialog) {
-        CreateRoomDialog(
-            userLevel = currentProfile?.level ?: 1L,
-            minLevelRequired = minLvl,
-            isSafetyAdmin = viewModel.isSafetyAdmin,
-            isNormalFeatureUnlocked = viewModel.hasAllNormalUserFeatures,
-            isBusy = isBusy,
+        StartRoomDialog(
+            viewModel = viewModel,
             onDismiss = { showCreateDialog = false },
-            onGoToProfile = {
-                showCreateDialog = false
-                onNavigateToProfile()
-            },
-            onCreate = { title, desc, cat, vis, themeId ->
-                viewModel.createRoom(title, desc, cat, vis, themeId) { roomId ->
-                    showCreateDialog = false
-                    onEnterRoom(roomId, false)
-                }
-            }
+            onGoToProfile = onNavigateToProfile,
+            onRoomCreated = { roomId -> onEnterRoom(roomId, false) }
         )
     }
 }
@@ -289,14 +279,25 @@ fun RoomLobbyContent(
     onOpenCreateDialog: () -> Unit,
     onOpenJoinByCode: () -> Unit,
     onRoomSelected: (VoiceRoom) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {}
 ) {
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(focusSearch) {
+        if (focusSearch) {
+            searchFocus.requestFocus()
+            onSearchFocused()
+        }
+    }
     val activeRooms = remember(roomsState, lobbyFilter, currentUserId) {
         val all = (roomsState as? UiState.Success)?.data ?: emptyList()
         all.filter { room ->
             when (lobbyFilter) {
                 RoomLobbyFilter.ALL -> true
                 RoomLobbyFilter.OPEN_SEATS -> room.speakerCount < room.maxSpeakers.coerceAtLeast(10L)
+                RoomLobbyFilter.WATCHING -> room.hasActiveYouTubeVideo
                 RoomLobbyFilter.PUBLIC -> room.visibility.equals("public", ignoreCase = true)
                 RoomLobbyFilter.MY_ROOMS -> room.ownerId == currentUserId || currentUserId in room.adminUids || currentUserId in room.approvedMemberUids
             }
@@ -318,136 +319,68 @@ fun RoomLobbyContent(
                 .fillMaxSize()
                 .widthIn(max = 1040.dp)
                 .testTag("room_lobby_screen_list"),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 28.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Clean Top Header (Zero text cutoffs on any width)
             item(key = "lobby_header") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    if (onBack != null) {
+                        Surface(
+                            onClick = onBack,
+                            shape = CircleShape,
+                            color = VdaaSurfaceElevated,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("lobby_back_btn")
                         ) {
-                            Text(
-                                text = "Voice Rooms",
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = VdaaTextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Surface(
-                                color = VdaaTeal.copy(alpha = 0.14f),
-                                shape = RoundedCornerShape(999.dp),
-                                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.45f))
-                            ) {
-                                Text(
-                                    text = "$totalLiveCount Live",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                    color = VdaaTeal,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Back to Home",
+                                    tint = VdaaTextPrimary,
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
-                        Text(
-                            text = "10-seat live voice stages",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VdaaTextSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    ThemeModeToggleButton()
-                }
-            }
-
-            // 2. Quick Actions Strip (Join by ID + Create Room)
-            item(key = "lobby_actions") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedButton(
+                    Text(
+                        text = "All rooms",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = VdaaTextPrimary,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
                         onClick = onOpenJoinByCode,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.60f)),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp),
                         modifier = Modifier
-                            .weight(1f)
                             .heightIn(min = 48.dp)
                             .testTag("lobby_join_code_btn")
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
-                            tint = VdaaTeal,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Join by ID",
                             style = MaterialTheme.typography.labelLarge,
-                            color = VdaaTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
+                            color = VdaaAccent,
                             maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Button(
-                        onClick = onOpenCreateDialog,
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = VdaaAccent,
-                            contentColor = Color.White
-                        ),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("lobby_create_room_btn")
-                    ) {
-                        Icon(
-                            imageVector = if (canCreateRoom) Icons.Rounded.Add else Icons.Rounded.Lock,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(17.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (canCreateRoom) "Create Room" else "Lv.$minLevelRequired Host",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
+                            softWrap = false
                         )
                     }
                 }
             }
 
-            // 3. Search Bar
             item(key = "lobby_search") {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchQueryChange,
                     placeholder = {
                         Text(
-                            text = "Search rooms, hosts, or Room ID...",
+                            text = "Room name, host or room ID",
                             color = VdaaTextMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -456,8 +389,8 @@ fun RoomLobbyContent(
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search voice rooms",
-                            tint = VdaaTextMuted
+                            contentDescription = "Search rooms",
+                            tint = VdaaTextSecondary
                         )
                     },
                     trailingIcon = {
@@ -475,96 +408,49 @@ fun RoomLobbyContent(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = VdaaCorners.pill,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = VdaaSurface,
                         unfocusedContainerColor = VdaaSurface,
                         focusedBorderColor = VdaaAccent,
-                        unfocusedBorderColor = VdaaOutline.copy(alpha = 0.45f),
+                        unfocusedBorderColor = Color.Transparent,
                         focusedTextColor = VdaaTextPrimary,
                         unfocusedTextColor = VdaaTextPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .focusRequester(searchFocus)
                         .testTag("lobby_search_input")
                 )
             }
 
-            // 4. Quick Filter Strip (All Active / Open Seats / Public / My Rooms)
-            item(key = "lobby_quick_filters") {
+            // Kinds of room first, then topics. "All" clears both.
+            item(key = "lobby_filters") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(RoomLobbyFilter.entries, key = { it.name }) { filter ->
-                        val selected = lobbyFilter == filter
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onSelectLobbyFilter(filter) },
-                            shape = RoundedCornerShape(999.dp),
-                            label = {
-                                Text(
-                                    text = filter.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                        val isAll = filter == RoomLobbyFilter.ALL
+                        LobbyFilterChip(
+                            label = filter.label,
+                            selected = lobbyFilter == filter && (!isAll || selectedCategory == "All"),
+                            onClick = {
+                                if (isAll) onSelectCategory("All")
+                                onSelectLobbyFilter(if (lobbyFilter == filter) RoomLobbyFilter.ALL else filter)
                             },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = VdaaTeal,
-                                selectedLabelColor = Color.White,
-                                containerColor = VdaaSurface,
-                                labelColor = VdaaTextSecondary
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = selected,
-                                borderColor = VdaaOutline.copy(alpha = 0.45f),
-                                selectedBorderColor = Color.Transparent
-                            ),
-                            modifier = Modifier.testTag(filter.testTag)
+                            testTag = filter.testTag
+                        )
+                    }
+                    items(VdaaCatalog.roomCategories.filter { it != "All" }, key = { "category_$it" }) { category ->
+                        val selected = selectedCategory == category
+                        LobbyFilterChip(
+                            label = category,
+                            selected = selected,
+                            onClick = { onSelectCategory(if (selected) "All" else category) },
+                            testTag = "lobby_cat_$category"
                         )
                     }
                 }
             }
 
-            // 5. Category Chips
-            item(key = "lobby_categories") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(VdaaCatalog.roomCategories, key = { it }) { cat ->
-                        val selected = selectedCategory == cat
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onSelectCategory(cat) },
-                            shape = RoundedCornerShape(999.dp),
-                            label = {
-                                Text(
-                                    text = cat,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = VdaaAccent,
-                                selectedLabelColor = Color.White,
-                                containerColor = VdaaSurface,
-                                labelColor = VdaaTextSecondary
-                            ),
-                            border = FilterChipDefaults.filterChipBorder(
-                                enabled = true,
-                                selected = selected,
-                                borderColor = VdaaOutline.copy(alpha = 0.45f),
-                                selectedBorderColor = Color.Transparent
-                            ),
-                            modifier = Modifier.testTag("lobby_cat_$cat")
-                        )
-                    }
-                }
-            }
-
-            // 6. Four-State Room Directory (Loading Shimmer / Error / Empty / Populated 10-Seat Rooms)
             when (roomsState) {
                 is UiState.Loading -> {
                     item(key = "lobby_loading_skeleton") {
@@ -630,139 +516,118 @@ fun RoomLobbyContent(
 }
 
 @Composable
+private fun LobbyFilterChip(label: String, selected: Boolean, onClick: () -> Unit, testTag: String) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        shape = VdaaCorners.pill,
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = VdaaTextPrimary,
+            selectedLabelColor = VdaaMidnight,
+            containerColor = VdaaSurface,
+            labelColor = VdaaTextSecondary
+        ),
+        border = null,
+        modifier = Modifier.testTag(testTag)
+    )
+}
+
+@Composable
 fun TenSeatLobbyRoomCard(
     room: VoiceRoom,
     isBusy: Boolean = false,
     onJoin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val theme = RoomThemeCatalog.resolve(room.backgroundThemeId)
-    val isDark = LocalVdaaDarkTheme.current
     val maxSeats = room.maxSpeakers.coerceAtLeast(10L).toInt().coerceAtMost(10)
     val filledSeats = room.speakerCount.toInt().coerceIn(0, maxSeats)
     val openSeats = (maxSeats - filledSeats).coerceAtLeast(0)
     val isLocked = room.status == "locked"
     val isPrivate = room.visibility.equals("private", ignoreCase = true)
 
-    Card(
+    Surface(
+        onClick = onJoin,
+        enabled = !isBusy,
+        shape = VdaaCorners.extraLarge,
+        color = VdaaSurface,
         modifier = modifier
             .fillMaxWidth()
-            .clickable(enabled = !isBusy, onClick = onJoin)
-            .testTag("lobby_room_card_${room.id}"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
-        border = BorderStroke(
-            0.75.dp,
-            if (isLocked) VdaaGold.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = if (isDark) 0.50f else 0.72f)
-        )
+            .testTag("lobby_room_card_${room.id}")
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Top Row: Theme Thumbnail + Room Details + Single-line Join CTA
             Row(
-                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, theme.accentColor.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    RoomThemeThumbnail(
-                        themeId = room.backgroundThemeId,
-                        cornerRadius = 12.dp,
-                        scrimAlpha = 0.3f,
-                        modifier = Modifier.matchParentSize()
-                    )
-                    Icon(
-                        imageVector = if (isLocked) Icons.Rounded.Lock else Icons.Rounded.GraphicEq,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-
+                RoomThemeThumbnail(
+                    themeId = room.backgroundThemeId,
+                    seed = room.id,
+                    cornerRadius = 16.dp,
+                    scrimAlpha = 0f,
+                    modifier = Modifier.size(64.dp)
+                )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        VdaaLiveBadge(
-                            label = if (isLocked) "LOCKED" else "LIVE",
-                            color = if (isLocked) VdaaGold else VdaaAccent
-                        )
-                        Surface(
-                            color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                text = room.category,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = theme.accentColor,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                        if (isPrivate) {
+                        if (isLocked || isPrivate) {
                             Icon(
                                 imageVector = Icons.Rounded.Lock,
-                                contentDescription = "Private room",
+                                contentDescription = if (isLocked) "Locked room" else "Private room",
                                 tint = VdaaGold,
-                                modifier = Modifier.size(13.dp)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Rounded.Public,
-                                contentDescription = "Public room",
-                                tint = VdaaTextMuted,
-                                modifier = Modifier.size(13.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                         }
+                        Text(
+                            text = room.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = VdaaTextPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-
                     Text(
-                        text = room.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = VdaaTextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    Text(
-                        text = "Host: ${room.ownerUsername.ifBlank { "Host" }} · ${room.roomCode}",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = "Hosted by ${room.ownerUsername.ifBlank { "Voktalk" }}",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = VdaaTextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    Text(
+                        text = "${room.category} · ${room.roomCode}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = VdaaTextMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-
                 Button(
                     onClick = onJoin,
                     enabled = !isBusy,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.pill,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        containerColor = VdaaSurfaceHighest,
+                        contentColor = VdaaTextPrimary
                     ),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp),
                     modifier = Modifier
-                        .heightIn(min = 42.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("lobby_join_btn_${room.id}")
                 ) {
                     Text(
@@ -778,94 +643,52 @@ fun TenSeatLobbyRoomCard(
             if (room.description.isNotBlank()) {
                 Text(
                     text = room.description,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = VdaaTextSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            // Visual 10-Seat Stage Occupancy Bar + Live Counts
-            Surface(
-                color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.35f)),
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                Row(
+                    modifier = Modifier.testTag("lobby_seat_strip_${room.id}"),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Mic,
-                                contentDescription = null,
-                                tint = VdaaTeal,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "$filledSeats/$maxSeats seats · $openSeats open",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                color = if (openSeats > 0) VdaaTeal else VdaaGold,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Groups,
-                                contentDescription = null,
-                                tint = VdaaTextSecondary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "${room.memberCount}/${room.maxMembers.coerceAtLeast(50L)}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                                color = VdaaTextSecondary,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-
-                    // 10-seat visual dots strip
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("lobby_seat_strip_${room.id}"),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        repeat(maxSeats) { seatIdx ->
-                            val isFilled = seatIdx < filledSeats
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(7.dp)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(
-                                        if (isFilled) theme.accentColor else VdaaOutline.copy(alpha = 0.45f)
-                                    )
-                            )
-                        }
+                    repeat(maxSeats) { seat ->
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(if (seat < filledSeats) VdaaTeal else VdaaOutline)
+                        )
                     }
                 }
+                Text(
+                    text = "$filledSeats/$maxSeats seats · $openSeats open",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = VdaaTextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Rounded.Groups,
+                    contentDescription = "People inside",
+                    tint = VdaaTextSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = "${room.memberCount}/${room.maxMembers.coerceAtLeast(50L)}",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = VdaaTextSecondary,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
     }
@@ -891,9 +714,8 @@ private fun RoomLobbySkeletonList() {
     ) {
         repeat(4) {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -908,7 +730,7 @@ private fun RoomLobbySkeletonList() {
                         Box(
                             modifier = Modifier
                                 .size(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaSurfaceElevated.copy(alpha = alpha))
                         )
                         Column(
@@ -919,14 +741,14 @@ private fun RoomLobbySkeletonList() {
                                 modifier = Modifier
                                     .fillMaxWidth(0.55f)
                                     .height(14.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(VdaaCorners.small)
                                     .background(VdaaSurfaceElevated.copy(alpha = alpha))
                             )
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(0.85f)
                                     .height(16.dp)
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(VdaaCorners.small)
                                     .background(VdaaSurfaceElevated.copy(alpha = alpha))
                             )
                         }
@@ -934,7 +756,7 @@ private fun RoomLobbySkeletonList() {
                             modifier = Modifier
                                 .width(64.dp)
                                 .height(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(VdaaCorners.medium)
                                 .background(VdaaSurfaceElevated.copy(alpha = alpha))
                         )
                     }
@@ -942,7 +764,7 @@ private fun RoomLobbySkeletonList() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(38.dp)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(VdaaCorners.medium)
                             .background(VdaaSurfaceElevated.copy(alpha = alpha))
                     )
                 }
@@ -976,18 +798,18 @@ private fun RoomLobbyEmptyCard(
                 modifier = Modifier
                     .size(56.dp)
                     .clip(CircleShape)
-                    .background(VdaaTeal.copy(alpha = 0.14f)),
+                    .background(VdaaAccent.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.GraphicEq,
                     contentDescription = null,
-                    tint = VdaaTeal,
+                    tint = VdaaAccent,
                     modifier = Modifier.size(28.dp)
                 )
             }
             Text(
-                text = if (hasActiveFilters) "No matching voice rooms" else "No active voice rooms yet",
+                text = if (hasActiveFilters) "No room matches" else "No one is talking yet",
                 style = MaterialTheme.typography.titleLarge,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.Bold,
@@ -1007,9 +829,9 @@ private fun RoomLobbyEmptyCard(
             )
             Spacer(modifier = Modifier.height(4.dp))
             if (hasActiveFilters) {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = onResetFilters,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
@@ -1017,7 +839,7 @@ private fun RoomLobbyEmptyCard(
                 ) {
                     Text(
                         text = "Reset Filters",
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false
@@ -1026,10 +848,10 @@ private fun RoomLobbyEmptyCard(
             } else {
                 Button(
                     onClick = onCreateRoom,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = VdaaCorners.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        contentColor = VdaaOnAccent
                     ),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                     modifier = Modifier
@@ -1037,7 +859,7 @@ private fun RoomLobbyEmptyCard(
                         .testTag("lobby_empty_create_btn")
                 ) {
                     Text(
-                        text = if (canCreateRoom) "Create Voice Room" else "Check Hosting Info",
+                        text = if (canCreateRoom) "Start a room" else "Check Hosting Info",
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false
@@ -1054,9 +876,8 @@ private fun RoomLobbyErrorCard(
     onRetry: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = VdaaErrorContainer.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
+        shape = VdaaCorners.large,
+        color = VdaaSurface,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("room_lobby_error_state")
@@ -1075,7 +896,7 @@ private fun RoomLobbyErrorCard(
                 modifier = Modifier.size(30.dp)
             )
             Text(
-                text = "Could not load voice rooms",
+                text = "Rooms did not load",
                 style = MaterialTheme.typography.titleMedium,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.Bold,
@@ -1087,26 +908,12 @@ private fun RoomLobbyErrorCard(
                 color = VdaaTextSecondary,
                 textAlign = TextAlign.Center
             )
-            Surface(
-                color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(999.dp),
-                border = BorderStroke(0.75.dp, VdaaError.copy(alpha = 0.45f))
-            ) {
-                Text(
-                    text = "ERR_ROOM_LOBBY",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = VdaaError,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
             Button(
                 onClick = onRetry,
-                shape = RoundedCornerShape(10.dp),
+                shape = VdaaCorners.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = VdaaAccent,
-                    contentColor = Color.White
+                    contentColor = VdaaOnAccent
                 ),
                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                 modifier = Modifier

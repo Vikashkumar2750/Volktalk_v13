@@ -53,6 +53,7 @@ private data class CachedGuestCredentials(
 
 object AuthManager {
     private const val TAG = "VdaaAuth"
+    // An internal label for guest accounts, never shown and never emailed. Changing it signs old guests out.
     internal const val GUEST_EMAIL_DOMAIN = "@guest.voktalk.app"
     private const val GUEST_CACHE_FILENAME = "voktalk_guest_identity.json"
     private const val PASSWORD_ALPHABET =

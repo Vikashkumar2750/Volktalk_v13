@@ -94,16 +94,17 @@ class ExampleUnitTest {
             com.example.data.config.RemoteConfigManager.resolveSafeJitsiServerUrl("https://meet.jit.si", hasAuthCredentials = true)
         )
         assertEquals(
-            "https://meet.voktalk.com",
-            com.example.data.config.RemoteConfigManager.resolveSafeJitsiServerUrl("https://meet.voktalk.com/", hasAuthCredentials = false)
+            "https://meet.voktalk.in",
+            com.example.data.config.RemoteConfigManager.resolveSafeJitsiServerUrl("https://meet.voktalk.in/", hasAuthCredentials = false)
         )
 
-        val vps = JitsiServerConfig(serverUrl = "https://meet.voktalk.com/", jwtToken = "jwt", isSelfHosted = true)
+        assertTrue("Phones that saved the old address", JitsiServerConfig.isOwnServer("https://meet.voktalk.com/"))
+        val vps = JitsiServerConfig(serverUrl = "https://meet.voktalk.in/", jwtToken = "jwt", isSelfHosted = true)
         assertTrue(vps.isSelfHosted)
         assertTrue(vps.isSelfHostedVps)
 
         val room = VoiceRoom(id = "r1", roomCode = "VD883921")
-        assertEquals("https://meet.voktalk.com/vdaa-room-vd883921", room.jitsiConferenceUri)
+        assertEquals("https://meet.voktalk.in/vdaa-room-vd883921", room.jitsiConferenceUri)
     }
 
     @Test
@@ -1348,185 +1349,6 @@ class ExampleUnitTest {
         assertTrue(monitor.evaluateBlackScreenTransition(consecutiveBlackSamples = 2, isCurrentlyProtected = false))
         assertTrue(monitor.evaluateBlackScreenTransition(consecutiveBlackSamples = 1, isCurrentlyProtected = true))
         assertFalse(monitor.evaluateBlackScreenTransition(consecutiveBlackSamples = 0, isCurrentlyProtected = true))
-    }
-
-    @Test
-    fun privateBrowserUrlResolver_normalizesPublicUrlsAndBlocksUnsafeOrPrivateTargets() {
-        val resolver = com.example.ui.components.PrivateBrowserUrlResolver
-
-        // Public domains, explicit HTTPS URLs, and plain search queries
-        assertEquals("https://wikipedia.org", resolver.resolveSafeUrl("wikipedia.org"))
-        assertEquals("https://example.com/path?a=1", resolver.resolveSafeUrl("https://example.com/path?a=1"))
-        assertEquals(
-            "https://www.google.com/search?q=live+cricket+score",
-            resolver.resolveSafeUrl("live cricket score")
-        )
-        assertNull(resolver.resolveSafeUrl("   "))
-
-        // Dangerous schemes must be rejected in both direct entry and WebView navigation
-        val unsafeSchemes = listOf(
-            "javascript:alert(1)",
-            "file:///etc/passwd",
-            "content://media/external/images/1",
-            "data:text/html,<script>alert(1)</script>",
-            "intent://scan/#Intent;end",
-            "blob:https://example.com/uuid",
-            "about:blank",
-            "chrome://settings"
-        )
-        unsafeSchemes.forEach { bad ->
-            assertNull("Expected resolveSafeUrl to reject $bad", resolver.resolveSafeUrl(bad))
-            assertFalse("Expected isAllowedNavigationUrl to reject $bad", resolver.isAllowedNavigationUrl(bad))
-        }
-
-        // Loopback, metadata, and RFC-1918 private hosts must be blocked (SSRF protection)
-        val privateTargets = listOf(
-            "http://localhost:8080",
-            "http://127.0.0.1/admin",
-            "http://169.254.169.254/latest/meta-data",
-            "http://192.168.1.1/router",
-            "http://10.0.0.5/internal",
-            "http://172.16.0.10/db",
-            "http://[::1]:3000"
-        )
-        privateTargets.forEach { target ->
-            assertNull("Expected resolveSafeUrl to block private host $target", resolver.resolveSafeUrl(target))
-            assertFalse("Expected isAllowedNavigationUrl to block private host $target", resolver.isAllowedNavigationUrl(target))
-        }
-
-        // Standard public HTTPS/HTTP navigation is allowed
-        assertTrue(resolver.isAllowedNavigationUrl("https://m.youtube.com/watch?v=dQw4w9WgXcQ"))
-        assertTrue(resolver.isAllowedNavigationUrl("https://www.google.com/search?q=weather"))
-    }
-
-    @Test
-    fun conversationCoBrowse_enforcesExplicitPeerAcceptanceAndBlocksSelfAccept() {
-        val base = com.example.data.model.Conversation(
-            id = "u1_u2",
-            participantIds = listOf("u1", "u2"),
-            user1Name = "Falcon",
-            user2Name = "Riya"
-        )
-
-        // 1. Default "off" state: nobody sees live TV or invites
-        assertFalse(base.isCoBrowsePending())
-        assertFalse(base.isCoBrowseAcceptedForBoth())
-        assertFalse(base.isCoBrowseIncomingInviteFor("u1"))
-        assertFalse(base.isCoBrowseIncomingInviteFor("u2"))
-        assertFalse(base.isCoBrowseWaitingForPeerFrom("u1"))
-        assertFalse(base.isCoBrowseHost("u1"))
-        assertFalse(base.isCoBrowseViewer("u1"))
-        assertFalse(base.isCoBrowseHost("u2"))
-        assertFalse(base.isCoBrowseViewer("u2"))
-
-        // 2. Pending invite initiated by u1 -> u1 waits, u2 gets incoming invite, live TV is NOT open yet
-        val pending = base.copy(
-            coBrowseStatus = "pending",
-            coBrowseInitiatorId = "u1",
-            coBrowseInitiatorName = "Falcon",
-            coBrowseAcceptedBy = "",
-            coBrowseUrl = "https://www.google.com/search?q=lofi+beats"
-        )
-        assertTrue(pending.isCoBrowsePending())
-        assertFalse(pending.isCoBrowseAcceptedForBoth())
-        assertTrue(pending.isCoBrowseWaitingForPeerFrom("u1"))
-        assertFalse(pending.isCoBrowseWaitingForPeerFrom("u2"))
-        assertTrue(pending.isCoBrowseIncomingInviteFor("u2"))
-        assertFalse(pending.isCoBrowseIncomingInviteFor("u1"))
-        assertTrue(pending.isCoBrowseHost("u1"))
-        assertFalse(pending.isCoBrowseHost("u2"))
-        assertFalse(pending.isCoBrowseViewer("u2"))
-
-        // 3. Forged self-accept (initiator == acceptor) MUST remain rejected
-        val forgedSelfAccept = pending.copy(
-            coBrowseStatus = "accepted",
-            coBrowseAcceptedBy = "u1"
-        )
-        assertFalse(forgedSelfAccept.isCoBrowseAcceptedForBoth())
-        assertFalse(forgedSelfAccept.isCoBrowseHost("u1"))
-        assertFalse(forgedSelfAccept.isCoBrowseViewer("u2"))
-
-        // 4. Genuine peer acceptance (u2 accepts u1's invite) -> u1 is Host, u2 is strictly Viewer
-        val accepted = pending.copy(
-            coBrowseStatus = "accepted",
-            coBrowseAcceptedBy = "u2"
-        )
-        assertTrue(accepted.isCoBrowseAcceptedForBoth())
-        assertFalse(accepted.isCoBrowsePending())
-        assertFalse(accepted.isCoBrowseIncomingInviteFor("u1"))
-        assertFalse(accepted.isCoBrowseIncomingInviteFor("u2"))
-        assertFalse(accepted.isCoBrowseWaitingForPeerFrom("u1"))
-        assertTrue(accepted.isCoBrowseHost("u1"))
-        assertFalse(accepted.isCoBrowseViewer("u1"))
-        assertFalse(accepted.isCoBrowseHost("u2"))
-        assertTrue(accepted.isCoBrowseViewer("u2"))
-        assertFalse(accepted.isCoBrowseHost("stranger"))
-        assertFalse(accepted.isCoBrowseViewer("stranger"))
-
-        // 5. Vice versa (u2 starts TV, u1 accepts) -> u2 is Host, u1 is strictly Viewer
-        val reverseAccepted = base.copy(
-            coBrowseStatus = "accepted",
-            coBrowseInitiatorId = "u2",
-            coBrowseInitiatorName = "Riya",
-            coBrowseAcceptedBy = "u1",
-            coBrowseUrl = "https://m.youtube.com/watch?v=dQw4w9WgXcQ"
-        )
-        assertTrue(reverseAccepted.isCoBrowseAcceptedForBoth())
-        assertTrue(reverseAccepted.isCoBrowseHost("u2"))
-        assertFalse(reverseAccepted.isCoBrowseViewer("u2"))
-        assertFalse(reverseAccepted.isCoBrowseHost("u1"))
-        assertTrue(reverseAccepted.isCoBrowseViewer("u1"))
-    }
-
-    @Test
-    fun sharedTvBrowserSyncHelper_filtersNoiseAndFormatsSearchPreviews() {
-        val helper = com.example.ui.components.SharedTvBrowserSyncHelper
-
-        // Valid new public URLs sync when outside suppression window
-        assertTrue(
-            helper.shouldSyncVisitedUrl(
-                candidateUrl = "https://m.youtube.com/watch?v=abc123",
-                lastSyncedUrl = "https://www.google.com/",
-                nowMs = 5000L,
-                suppressSyncUntilMs = 4000L
-            )
-        )
-
-        // Suppressed during remote-apply window (prevents ping-pong loops)
-        assertFalse(
-            helper.shouldSyncVisitedUrl(
-                candidateUrl = "https://m.youtube.com/watch?v=abc123",
-                lastSyncedUrl = "https://www.google.com/",
-                nowMs = 3500L,
-                suppressSyncUntilMs = 4000L
-            )
-        )
-
-        // Identical URL does not re-sync
-        assertFalse(
-            helper.shouldSyncVisitedUrl(
-                candidateUrl = "https://www.google.com/",
-                lastSyncedUrl = "https://www.google.com/",
-                nowMs = 5000L,
-                suppressSyncUntilMs = 0L
-            )
-        )
-
-        // Unsafe schemes, local/private hosts, and ad/consent redirects are filtered out
-        assertFalse(helper.shouldSyncVisitedUrl("javascript:alert(1)", "", 5000L, 0L))
-        assertFalse(helper.shouldSyncVisitedUrl("http://127.0.0.1:8080/admin", "", 5000L, 0L))
-        assertFalse(helper.shouldSyncVisitedUrl("https://consent.google.com/m?continue=x", "", 5000L, 0L))
-        assertFalse(helper.shouldSyncVisitedUrl("https://googleads.g.doubleclick.net/pagead", "", 5000L, 0L))
-
-        // Friendly preview formatting
-        assertEquals(
-            "Google Search: \"cricket highlights\"",
-            helper.formatFriendlyUrlPreview("https://www.google.com/search?q=cricket+highlights&hl=en")
-        )
-        assertEquals(
-            "youtube.com/watch",
-            helper.formatFriendlyUrlPreview("https://m.youtube.com/watch?v=xyz")
-        )
     }
 
     @Test

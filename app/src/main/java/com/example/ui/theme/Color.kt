@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 @Immutable
 data class VdaaPalette(
@@ -26,60 +27,59 @@ data class VdaaPalette(
     val textSecondary: Color,
     val textMuted: Color,
     val error: Color,
+    val onError: Color,
     val errorContainer: Color,
     val green: Color
 )
 
-/**
- * Refined Matte Charcoal Dark Palette (#333333 canvas + lifted charcoal cards + crisp neutral borders + blue/teal accents)
- */
+/** Warm plum night palette: coral for actions, green for live audio. */
 val VdaaDarkPalette = VdaaPalette(
     isDark = true,
-    midnight = Color(0xFF333333),
-    midnightDeep = Color(0xFF2B2B2B),
-    surface = Color(0xFF3D3D3D),
-    surfaceElevated = Color(0xFF474747),
-    surfaceHighest = Color(0xFF525252),
-    outline = Color(0xFF5A5A5A),
-    accent = Color(0xFF3B82F6),
-    accentContainer = Color(0xFF264066),
-    onAccent = Color(0xFFFFFFFF),
-    teal = Color(0xFF2DD4BF),
-    tealContainer = Color(0xFF1E4A4A),
-    gold = Color(0xFFF5BE4F),
-    goldContainer = Color(0xFF4E3D1C),
-    textPrimary = Color(0xFFF8FAFC),
-    textSecondary = Color(0xFFD0D7E2),
-    textMuted = Color(0xFFADB6C4),
-    error = Color(0xFFFF6B87),
-    errorContainer = Color(0xFF592531),
-    green = Color(0xFF22C55E)
+    midnight = Color(0xFF15111F),
+    midnightDeep = Color(0xFF100C18),
+    surface = Color(0xFF211B2F),
+    surfaceElevated = Color(0xFF2E2640),
+    surfaceHighest = Color(0xFF3A3150),
+    outline = Color(0xFF4A4062),
+    accent = Color(0xFFFF8F66),
+    accentContainer = Color(0xFF4A2A22),
+    onAccent = Color(0xFF2A0F05),
+    teal = Color(0xFF5FE0B0),
+    tealContainer = Color(0xFF1B4337),
+    gold = Color(0xFFF2C14E),
+    goldContainer = Color(0xFF463718),
+    textPrimary = Color(0xFFF7F3FB),
+    textSecondary = Color(0xFFB9AFCB),
+    textMuted = Color(0xFFA093B6),
+    error = Color(0xFFFF7D8E),
+    onError = Color(0xFF3A0612),
+    errorContainer = Color(0xFF522433),
+    green = Color(0xFF5FE0B0)
 )
 
-/**
- * Crisp Daylight Light Palette (soft alabaster canvas + pure white elevated cards + subtle hairline borders)
- */
+/** The same hues on a pale lilac canvas, darkened so text and icons keep a 4.5:1 contrast. */
 val VdaaLightPalette = VdaaPalette(
     isDark = false,
-    midnight = Color(0xFFF5F7FA),
+    midnight = Color(0xFFF8F5FB),
     midnightDeep = Color(0xFFFFFFFF),
     surface = Color(0xFFFFFFFF),
-    surfaceElevated = Color(0xFFEEF2F6),
-    surfaceHighest = Color(0xFFE2E8F0),
-    outline = Color(0xFFD6DEE8),
-    accent = Color(0xFF2563EB),
-    accentContainer = Color(0xFFDBEAFE),
+    surfaceElevated = Color(0xFFF0EAF6),
+    surfaceHighest = Color(0xFFE4DBEE),
+    outline = Color(0xFFD3C8E0),
+    accent = Color(0xFFB93C0B),
+    accentContainer = Color(0xFFFFE3D6),
     onAccent = Color(0xFFFFFFFF),
-    teal = Color(0xFF0D9488),
-    tealContainer = Color(0xFFCCFBF1),
-    gold = Color(0xFFC26D0A),
-    goldContainer = Color(0xFFFEF3C7),
-    textPrimary = Color(0xFF0F172A),
-    textSecondary = Color(0xFF475569),
-    textMuted = Color(0xFF64748B),
-    error = Color(0xFFDC2626),
-    errorContainer = Color(0xFFFEE2E2),
-    green = Color(0xFF16A34A)
+    teal = Color(0xFF08735A),
+    tealContainer = Color(0xFFD2F3E7),
+    gold = Color(0xFF855600),
+    goldContainer = Color(0xFFFBECC8),
+    textPrimary = Color(0xFF1E1730),
+    textSecondary = Color(0xFF574C6B),
+    textMuted = Color(0xFF6A5F7E),
+    error = Color(0xFFC01F3C),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFE1E6),
+    green = Color(0xFF08735A)
 )
 
 /**
@@ -110,22 +110,28 @@ val VdaaTextSecondary: Color get() = activeVdaaPalette.textSecondary
 val VdaaTextMuted: Color get() = activeVdaaPalette.textMuted
 
 val VdaaError: Color get() = activeVdaaPalette.error
+val VdaaOnError: Color get() = activeVdaaPalette.onError
 val VdaaErrorContainer: Color get() = activeVdaaPalette.errorContainer
 val VdaaGreen: Color get() = activeVdaaPalette.green
 
-// Avatar palette for persistent anonymous personas
+// Surfaces that stay dark in both modes, such as video stages, call screens and image scrims
+val VdaaInk = Color(0xFF15111F)
+val VdaaInkDeep = Color(0xFF100C18)
+val VdaaInkSurface = Color(0xFF211B2F)
+val VdaaLiveOnInk = Color(0xFF5FE0B0)
+
+/** Text or icon colour that stays readable on a solid [background] of any brightness. */
+fun vdaaReadableOn(background: Color): Color =
+    if (background.luminance() > 0.18f) VdaaInk else Color.White
+
+// Avatar colours. All are light enough for VdaaInk initials.
 val AvatarPalette = listOf(
-    Color(0xFF2563EB),
-    Color(0xFF23B9B7),
-    Color(0xFFF4B942),
-    Color(0xFF7C6BFF),
-    Color(0xFF38BDF8),
-    Color(0xFFFF7A59),
-    Color(0xFF34D399),
-    Color(0xFFC084FC),
-    Color(0xFF60A5FA),
-    Color(0xFF2DD4BF),
-    Color(0xFFFBBF24)
+    Color(0xFF7B6CF6),
+    Color(0xFFE0679A),
+    Color(0xFF3FA7D6),
+    Color(0xFFD9A13B),
+    Color(0xFF4DAF7C),
+    Color(0xFFB565D8)
 )
 
 // Velvet Sofa Lounge ambient & upholstery palette tokens

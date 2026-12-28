@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +27,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -36,7 +40,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,17 +66,19 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.data.auth.AuthManager
+import com.example.ui.theme.VdaaLiveOnInk
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaSurface
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -90,6 +95,10 @@ fun AuthScreen(
     var isGoogleLoading by remember { mutableStateOf(false) }
     var isGuestLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showTerms by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
+    if (showTerms) TermsAndGuidelinesDialog(onDismiss = { showTerms = false })
+    if (showPrivacy) PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
     val isAnyLoading = isGoogleLoading || isGuestLoading
 
     Box(
@@ -126,8 +135,8 @@ fun AuthScreen(
                     Box(
                         modifier = Modifier
                             .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF333333)),
+                            .clip(VdaaCorners.medium)
+                            .background(VdaaInk),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
@@ -163,7 +172,7 @@ fun AuthScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(250.dp)
-                        .clip(RoundedCornerShape(26.dp))
+                        .clip(VdaaCorners.extraLarge)
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.img_vdaa_hero_banner),
@@ -177,8 +186,8 @@ fun AuthScreen(
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        Color(0xFF333333).copy(alpha = 0.20f),
-                                        Color(0xFF333333).copy(alpha = 0.88f)
+                                        VdaaInk.copy(alpha = 0.20f),
+                                        VdaaInk.copy(alpha = 0.88f)
                                     )
                                 )
                             )
@@ -188,7 +197,7 @@ fun AuthScreen(
                             .align(Alignment.BottomStart)
                             .padding(22.dp)
                     ) {
-                        VdaaLiveBadge("LIVE AUDIO")
+                        VdaaLiveBadge("Live audio", VdaaLiveOnInk)
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "Your voice.\nYour people.",
@@ -198,7 +207,7 @@ fun AuthScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Live voice rooms & 1-to-1 calls.",
+                            text = "Live voice rooms and one-to-one calls.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = Color.White.copy(alpha = 0.82f),
                             maxLines = 1,
@@ -218,17 +227,17 @@ fun AuthScreen(
                     AuthFeaturePill(
                         icon = Icons.Rounded.Groups,
                         tint = VdaaAccent,
-                        label = "Voice Rooms"
+                        label = "Voice rooms"
                     )
                     AuthFeaturePill(
                         icon = Icons.Rounded.PhoneInTalk,
-                        tint = VdaaTeal,
-                        label = "1-to-1 Calls"
+                        tint = VdaaAccent,
+                        label = "One-to-one calls"
                     )
                     AuthFeaturePill(
                         icon = Icons.Rounded.LockPerson,
                         tint = VdaaGold,
-                        label = "Private Alias"
+                        label = "Hide your name"
                     )
                 }
             }
@@ -243,8 +252,7 @@ fun AuthScreen(
                 if (errorMessage != null) {
                     Surface(
                         color = VdaaErrorContainer,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.45f)),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
@@ -284,16 +292,16 @@ fun AuthScreen(
                         .fillMaxWidth()
                         .height(54.dp)
                         .testTag("google_sign_in_button"),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.pill,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        contentColor = VdaaOnAccent
                     )
                 ) {
                     if (isGoogleLoading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = Color.White,
+                            color = VdaaOnAccent,
                             strokeWidth = 2.5.dp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
@@ -313,7 +321,7 @@ fun AuthScreen(
                             Icon(
                                 imageVector = Icons.Rounded.GraphicEq,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = VdaaOnAccent,
                                 modifier = Modifier.size(17.dp)
                             )
                         }
@@ -329,7 +337,7 @@ fun AuthScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = {
                         errorMessage = null
                         isGuestLoading = true
@@ -351,9 +359,8 @@ fun AuthScreen(
                         .fillMaxWidth()
                         .height(50.dp)
                         .testTag("anonymous_sign_in_button"),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
+                    shape = VdaaCorners.pill,
+                    colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = VdaaSurface.copy(alpha = 0.65f),
                         contentColor = VdaaTextPrimary
                     )
@@ -387,6 +394,11 @@ fun AuthScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(16.dp))
+                SignInTerms(
+                    onOpenTerms = { showTerms = true },
+                    onOpenPrivacy = { showPrivacy = true }
+                )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -395,7 +407,7 @@ fun AuthScreen(
                     Icon(
                         imageVector = Icons.Rounded.VerifiedUser,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -413,6 +425,25 @@ fun AuthScreen(
     }
 }
 
+/** Google Play asks for this before anyone can post or talk: the age limit and the rules, both readable here. */
+@Composable
+private fun SignInTerms(onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
+    val linkStyle = TextLinkStyles(style = SpanStyle(color = VdaaTextPrimary, fontWeight = FontWeight.SemiBold))
+    Text(
+        text = buildAnnotatedString {
+            append("By continuing, you say that you are 18 or older and agree to our ")
+            withLink(LinkAnnotation.Clickable("terms", linkStyle) { onOpenTerms() }) { append("Terms and rules") }
+            append(" and ")
+            withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
+            append(".")
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = VdaaTextSecondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().testTag("sign_in_terms")
+    )
+}
+
 @Composable
 private fun AuthFeaturePill(
     icon: ImageVector,
@@ -421,8 +452,7 @@ private fun AuthFeaturePill(
 ) {
     Surface(
         color = VdaaSurface,
-        shape = RoundedCornerShape(999.dp),
-        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f))
+        shape = VdaaCorners.pill,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),

@@ -2,7 +2,7 @@
 
 **App Name:** Voktalk  
 **Developer:** Techaasvik  
-**Support Emails:** `support@volktalk.com`, `support@techaasvik.com`  
+**Support Email:** `support@voktalk.in`  
 **Target Package Name:** `com.voktalk.app`  
 **Billing Library:** Google Play Billing `9.2.1` (meets Google Play's v8+ requirement)
 
@@ -55,13 +55,18 @@ Click **Create subscription** for each VIP tier (also saved in `play-console-rea
 ---
 
 ## Step 4: Host Privacy Policy & Account Deletion Pages
-Upload these two ready-made files to any free HTTPS host (GitHub Pages, Firebase Hosting, Netlify, or `volktalk.com`):
-- `play-console-ready/privacy-policy.html` → e.g. `https://volktalk.com/privacy-policy.html`
-- `play-console-ready/account-deletion.html` → e.g. `https://volktalk.com/account-deletion.html`
+Run `firebase deploy --only hosting` and connect `voktalk.in` in **Firebase Console → Hosting → Add custom domain**. The pages in `public/` are then at:
+- Privacy policy: `https://voktalk.in/privacy.html`
+- Account deletion: `https://voktalk.in/delete-account.html`
+- Child safety: `https://voktalk.in/child-safety.html`
+- Terms: `https://voktalk.in/terms.html`
+
+Open each address in a browser before you paste it. If you host somewhere else, use the three copies in `play-console-ready/`.
 
 Paste them into:
 - **Policy → App content → Privacy policy**
 - **Policy → App content → Data safety → Delete account URL**
+- **Policy → App content → Child safety standards → Standards URL**
 
 ---
 
@@ -91,21 +96,29 @@ Select these data types:
 | Personal info | Email address | Yes | No | No | Required | Account management, App functionality |
 | Personal info | User IDs (Firebase UID) | Yes | No | No | Required | App functionality, Fraud prevention |
 | Financial info | Purchase history | Yes | No | No | Optional | App functionality (Play Billing) |
-| Messages | Other in-app messages | Yes | No | No | Optional | App functionality |
+| Messages | Other in-app messages (private chat and room chat, stored) | Yes | No | No | Optional | App functionality |
 | Photos and videos | Photos (profile avatar / optional image) | Yes | No | No | Optional | App functionality |
-| Audio | Voice or sound recordings (live room mic) | Yes (live stream) | No | Yes | Optional | App functionality |
+| Audio | Voice or sound recordings (voice notes are stored; live voice is not) | Yes | No | No | Optional | App functionality |
 | App activity | App interactions | Yes | Yes (AdMob when enabled) | No | Required | Analytics, App functionality, Advertising |
-| Device or other IDs | Device or other IDs (`AD_ID`) | Yes | Yes (AdMob when enabled) | No | Required | Advertising, Analytics, Fraud prevention |
+| Device or other IDs | Device or other IDs (`AD_ID`, and a hashed device ID used to stop banned accounts) | Yes | Yes (AdMob when enabled) | No | Required | Advertising, Analytics, Fraud prevention |
 
 ### D. Content Rating (IARC Questionnaire)
-- **Email:** `support@volktalk.com`
+- **Email:** `support@voktalk.in`
 - **Category:** **Social Networking, Forums, Blogs, and UGC**
 - **User interaction / sharing:** **Yes** (users can chat, talk in live audio/video rooms, and follow/block/report others)
 - **Digital purchases:** **Yes** (Coins, Badges, Bundles, VIP Subscriptions)
 - **Violence / Sexual / Drugs / Gambling:** **No** (no simulated gambling or real-money cash payouts)
-- Expected rating: **Teen / Parental Guidance / 12+ / 16+** depending on region.
+- **Users can talk to strangers:** **Yes** (random calls and public rooms)
+- Expected rating: depends on the region. The rating is separate from the target age below.
 
-### E. Foreground Services (`Policy → App content → Foreground service permissions`)
+### E. Age limit and child safety
+Voktalk has random calls with strangers, so Google treats it as a random chat app.
+- **Target audience and content:** choose **18 and over** only.
+- **Restrict minor access:** turn it on, so Google Play does not offer the app to people it knows are under 18.
+- **Child safety standards:** give the `https://voktalk.in/child-safety.html` address, a contact email that someone reads, and confirm that people can report inside the app and that you follow child safety laws.
+- **App access:** give the review team a test account, or say that "Continue as Guest" opens the whole app.
+
+### F. Foreground Services (`Policy → App content → Foreground service permissions`)
 Your `AndroidManifest.xml` declares these 3 types:
 
 1. **`microphone`** (`VdaaVoiceCallService`)
@@ -123,8 +136,8 @@ Your `AndroidManifest.xml` declares these 3 types:
 3. **`mediaProjection`** (`com.oney.WebRTCModule.MediaProjectionService`, bundled via Jitsi Meet SDK)
    - *Use case:* User-initiated screen sharing inside a Jitsi/WebRTC call (optional user consent via Android MediaProjection prompt).
    - *Justification text (copy-paste):*  
-     `Provided by the integrated Jitsi Meet WebRTC SDK for optional user-initiated screen sharing inside live video rooms/calls. Only starts after the user explicitly accepts Android's system screen-capture consent dialog and stops immediately when sharing ends.`
-   - *Note:* If you do not offer screen-sharing in your release, you can also check whether Play requests a short demo video of the system share prompt or explain that it is part of the WebRTC conference SDK and inactive unless triggered.
+     `Provided by the integrated Jitsi Meet WebRTC SDK for optional screen sharing between friends in a one-to-one call. Only starts after the user explicitly accepts Android's system screen-capture consent dialog and stops immediately when sharing ends.`
+   - *Video:* Friend call, tap Share, accept Android's prompt, show the friend's phone, then tap Stop. The app really offers this, so do not say it is inactive.
 
 ---
 

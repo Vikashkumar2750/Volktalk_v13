@@ -1,7 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
@@ -35,7 +34,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -64,6 +62,7 @@ import com.example.data.learn.LearnDistributionEngine
 import com.example.data.learn.LearnLevel
 import com.example.data.learn.LearnVocabWord
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
@@ -159,7 +158,7 @@ private fun AdminOverviewTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = VdaaSurface)) {
+            Card(shape = VdaaCorners.large, colors = CardDefaults.cardColors(containerColor = VdaaSurface)) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Seed Verified Master Pack (4,204 Items)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(
@@ -184,9 +183,8 @@ private fun AdminOverviewTab(
         }
         items(state.shortageAlerts) { alert ->
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = VdaaSurface,
-                border = BorderStroke(1.dp, if (alert.isLow) VdaaGold.copy(alpha = 0.55f) else VdaaTeal.copy(alpha = 0.35f))
+                shape = VdaaCorners.medium,
+                color = VdaaSurface
             ) {
                 Row(
                     modifier = Modifier
@@ -355,7 +353,7 @@ private fun AdminBulkImportTab(
                     .testTag("learn_bulk_import_input")
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = { viewModel.previewBulkVocab(rawText) },
                 enabled = rawText.isNotBlank(),
                 modifier = Modifier
@@ -368,7 +366,7 @@ private fun AdminBulkImportTab(
 
         state.bulkPreview?.let { preview ->
             item {
-                Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = VdaaSurface)) {
+                Card(shape = VdaaCorners.medium, colors = CardDefaults.cardColors(containerColor = VdaaSurface)) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = "Preview: ${preview.validItems.size} valid · ${preview.duplicateCount} duplicates · ${preview.errors.size} issues (of ${preview.totalRows} rows)",
@@ -398,12 +396,12 @@ private fun AdminBulkImportTab(
 
         state.lastBulkResult?.let { result ->
             item {
-                Surface(shape = RoundedCornerShape(12.dp), color = VdaaTeal.copy(alpha = 0.14f)) {
+                Surface(shape = VdaaCorners.medium, color = VdaaAccent.copy(alpha = 0.14f)) {
                     Text(
                         text = "Last Import: ${result.successfulRecords}/${result.totalRecords} saved · ${result.duplicateRecords} duplicates · ${result.failedRecords} failed.",
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodySmall,
-                        color = VdaaTeal,
+                        color = VdaaAccent,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -425,7 +423,7 @@ private fun AdminManageTab(
             Text("Vocabulary Status & Scheduling (${state.library.vocabWords.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
         items(state.library.vocabWords.take(40), key = { it.id }) { word ->
-            Surface(shape = RoundedCornerShape(12.dp), color = VdaaSurface) {
+            Surface(shape = VdaaCorners.medium, color = VdaaSurface) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -463,7 +461,7 @@ private fun AdminManageTab(
                 Text("Content Version History", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
             items(state.versionHistory.take(15), key = { it.id }) { ver ->
-                Surface(shape = RoundedCornerShape(10.dp), color = VdaaSurface) {
+                Surface(shape = VdaaCorners.medium, color = VdaaSurface) {
                     Column(modifier = Modifier.padding(10.dp)) {
                         Text("${ver.entityType}:${ver.entityId} (v${ver.versionNumber})", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text("${ver.summary} · by ${ver.editedByEmail}", style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)

@@ -34,6 +34,7 @@ import com.example.data.model.PlatformSettings
 import com.example.data.model.PremiumProtectedException
 import com.example.data.model.RoomActiveGame
 import com.example.data.model.RoomHandRaise
+import com.example.data.model.RoomMentions
 import com.example.data.model.RoomMessage
 import com.example.data.model.RoomPresence
 import com.example.data.model.RoomSeat
@@ -75,6 +76,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -184,6 +187,7 @@ class VoiceRoomViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _localClearEpochMs.value to emptySet())
 
     private val preGhostVolumes = mutableMapOf<String, Float>()
+    private var silencedUids: Set<String> = emptySet()
 
     private fun loadLocalClearFloorMs(): Long = try {
         localRoomPrefs?.getLong(clearChatPrefKey, 0L) ?: 0L
@@ -302,8 +306,10 @@ class VoiceRoomViewModel(
     private val _isJoiningCall = MutableStateFlow(false)
     val isJoiningCall: StateFlow<Boolean> = _isJoiningCall.asStateFlow()
 
-    private val _isPreconnectingAudio = MutableStateFlow(false)
-    val isPreconnectingAudio: StateFlow<Boolean> = _isPreconnectingAudio.asStateFlow()
+
+    // Set when the user taps Enter before audio is live; they go in as soon as it connects
+    private val _enterWhenReady = MutableStateFlow(false)
+    val enterWhenReady: StateFlow<Boolean> = _enterWhenReady.asStateFlow()
 
     // Default ON ("Mic Ready on Entry") in the Room Preview Lobby
     private val _joinMuted = MutableStateFlow(false)
@@ -686,6 +692,20 @@ class VoiceRoomViewModel(
                     }
                 }
         }
+        // Take a waiting user into the room the moment preview audio is live
+        viewModelScope.launch {
+            combine(
+                _enterWhenReady,
+                jitsiState.map { it.phase == JitsiSessionPhase.CONNECTED }.distinctUntilChanged()
+            ) { waiting, connected -> waiting && connected }
+                .distinctUntilChanged()
+                .collect { shouldEnter -> if (shouldEnter) enterLiveAudioCall() }
+        }
+        viewModelScope.launch {
+            jitsiBridge.lastConnectTiming.drop(1).filterNotNull().collect { report ->
+                logJitsiEvent(JitsiLogLevel.INFO, "CONNECT_TIMING", report.summary())
+            }
+        }
         // Re-sync passive MIC monitor whenever Jitsi phase or confirmed SDK mute state transitions
         viewModelScope.launch {
             jitsiState
@@ -967,11 +987,20 @@ class VoiceRoomViewModel(
             ) { mutedUids, seatsUi, joined, _ ->
                 Triple(mutedUids, (seatsUi as? UiState.Success)?.data.orEmpty(), joined)
             }.collect { (mutedUids, seats, joined) ->
-                if (!joined || isExitingRoom || mutedUids.isEmpty()) return@collect
+                if (!joined || isExitingRoom) return@collect
+                // Unblocked somewhere else, such as Settings: bring the voice back.
+                (silencedUids - mutedUids).forEach { uid ->
+                    if (uid !in vipAutoMutedUids && (participantVolumes.value[uid] ?: 1f) <= 0.01f) {
+                        setParticipantVolume(uid, uid, preGhostVolumes.remove(uid) ?: 1f)
+                    }
+                }
+                silencedUids = mutedUids
                 val seatNameByUid = seats.filter { it.occupied }.associate { it.occupantId to it.occupantName }
                 mutedUids.forEach { uid ->
                     if (uid != currentUserId) {
-                        val displayName = seatNameByUid[uid] ?: uid
+                        val displayName = seatNameByUid[uid]
+                            ?: activeProfiles.value.firstOrNull { it.userId == uid || it.id == uid }?.publicPersonaName
+                            ?: uid
                         jitsiBridge.setParticipantVolume(uid, displayName, 0f)
                         liveKitAdapter.setParticipantVolume(uid, 0f)
                         agoraAdapter.setParticipantVolume(uid, 0f)
@@ -1071,7 +1100,8 @@ class VoiceRoomViewModel(
     fun onJitsiConferenceTerminated(errorMessage: String?) {
         if (!errorMessage.isNullOrBlank()) {
             logJitsiEvent(JitsiLogLevel.ERROR, "CONFERENCE_TERMINATED_ERROR", errorMessage)
-            showError("Audio disconnected: ${errorMessage.take(90)}")
+            // The preview screen has its own failed state with a retry
+            if (_hasJoinedLiveCall.value) showError("Audio disconnected: ${errorMessage.take(90)}")
         } else {
             logJitsiEvent(JitsiLogLevel.INFO, "CONFERENCE_TERMINATED", "Audio session ended cleanly")
         }
@@ -1088,7 +1118,7 @@ class VoiceRoomViewModel(
             errorMsg
         }
         logJitsiEvent(JitsiLogLevel.ERROR, "ON_CONFERENCE_ERROR", "source=$source | $details")
-        showError("Audio connection error: ${errorMsg.take(90)}")
+        if (_hasJoinedLiveCall.value) showError("Audio connection error: ${errorMsg.take(90)}")
     }
 
     fun onJitsiConnectionQualityChanged(data: Map<String, Any?>) {
@@ -1178,7 +1208,12 @@ class VoiceRoomViewModel(
     }
 
     fun toggleJoinMuted() {
-        _joinMuted.value = !_joinMuted.value
+        setJoinMuted(!_joinMuted.value)
+    }
+
+    fun setJoinMuted(muted: Boolean) {
+        _joinMuted.value = muted
+        if (!_hasJoinedLiveCall.value) syncMicMonitor(lastKnownHasAudioPermission, lastKnownMySeat)
     }
 
     private fun markSessionEnteredCleanly() {
@@ -1218,12 +1253,15 @@ class VoiceRoomViewModel(
         config: JitsiServerConfig
     ) {
         if (isExitingRoom || _hasJoinedLiveCall.value || room == null) return
-        if (room.status == "closed" || room.status == "suspended") return
-        val isBanned = !isSafetyAdmin &&
-            (currentUserId in room.bannedUids || (room.ownerId != currentUserId && room.isTempBanned(currentUserId)))
-        if (isBanned) return
-
         val jitsiRoomName = "vdaa-room-${room.roomCode.lowercase()}"
+        if (!room.canUserConnectAudio(currentUserId, isSafetyAdmin = isSafetyAdmin)) {
+            // The room was locked, closed or filled while the preview was open: drop its audio
+            _enterWhenReady.value = false
+            prewarmJob?.cancel()
+            prewarmJob = null
+            if (jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName)) jitsiBridge.leaveConference()
+            return
+        }
         com.example.data.jitsi.JitsiConnectionWarmer.warmEndpoints(
             scope = viewModelScope,
             serverUrl = config.serverUrl,
@@ -1246,10 +1284,12 @@ class VoiceRoomViewModel(
         } else {
             profile?.publicPersonaName ?: "Vdaa_Listener"
         }
-        if (jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName)) {
+        val needsMicReconnect = hasMicPermNow && !jitsiBridge.hasAudioPermissionAtJoin()
+        if (jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName) && !needsMicReconnect) {
             prewarmedRoomName = jitsiRoomName
             return
         }
+        jitsiBridge.markConnectRequested(jitsiRoomName)
         prewarmedRoomName = jitsiRoomName
 
         if (!config.hasDynamicTokenService) {
@@ -1316,38 +1356,56 @@ class VoiceRoomViewModel(
         }
 
         prewarmJob?.cancel()
-        _isPreconnectingAudio.value = true
         prewarmJob = viewModelScope.launch {
-            try {
-                val credResult = JitsiTokenFetcher.resolveMediaCredentials(config, jitsiRoomName, persona, role)
-                val resolved = credResult.getOrNull() ?: return@launch
-                if (isExitingRoom || _hasJoinedLiveCall.value) return@launch
-                if (credResult.isSuccess || resolved.jwtToken.isNotEmpty()) {
-                    val targetServer = resolved.serverUrlOverride.ifBlank { config.serverUrl }
-                    prewarmedTokenRoom = jitsiRoomName
-                    prewarmedJwtToken = resolved.jwtToken
-                    prewarmedServerUrl = targetServer
-                    prewarmedIceServers = resolved.iceServers
-                    if (!jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName)) {
-                        jitsiBridge.joinAudioConference(
-                            serverUrl = targetServer,
-                            roomName = jitsiRoomName,
-                            displayName = persona,
-                            jwtToken = resolved.jwtToken,
-                            startMuted = true,
-                            iceServers = resolved.iceServers,
-                            silentPreconnect = true,
-                            hasAudioPermission = hasMicPermNow
-                        )
-                    }
+            val credResult = JitsiTokenFetcher.resolveMediaCredentials(config, jitsiRoomName, persona, role)
+            val resolved = credResult.getOrNull() ?: return@launch
+            if (isExitingRoom || _hasJoinedLiveCall.value) return@launch
+            if (credResult.isSuccess || resolved.jwtToken.isNotEmpty()) {
+                val targetServer = resolved.serverUrlOverride.ifBlank { config.serverUrl }
+                prewarmedTokenRoom = jitsiRoomName
+                prewarmedJwtToken = resolved.jwtToken
+                prewarmedServerUrl = targetServer
+                prewarmedIceServers = resolved.iceServers
+                if (!jitsiBridge.isRoomJoinedOrConnecting(jitsiRoomName)) {
+                    jitsiBridge.joinAudioConference(
+                        serverUrl = targetServer,
+                        roomName = jitsiRoomName,
+                        displayName = persona,
+                        jwtToken = resolved.jwtToken,
+                        startMuted = true,
+                        iceServers = resolved.iceServers,
+                        silentPreconnect = true,
+                        hasAudioPermission = hasMicPermNow
+                    )
                 }
-            } finally {
-                _isPreconnectingAudio.value = false
             }
         }
     }
 
+    /** Preview button: go in if audio is live, otherwise wait for it (tap again to stop waiting). */
+    fun onPreviewEnterTapped() {
+        if (jitsiState.value.phase == JitsiSessionPhase.CONNECTED) {
+            enterLiveAudioCall()
+        } else {
+            _enterWhenReady.value = !_enterWhenReady.value
+        }
+    }
+
+    /** Drops a stuck preview connection and starts again with a fresh token. */
+    fun retryPreviewAudio() {
+        if (isExitingRoom || _hasJoinedLiveCall.value) return
+        val room = (roomState.value as? UiState.Success)?.data ?: return
+        prewarmJob?.cancel()
+        prewarmJob = null
+        prewarmedTokenRoom = null
+        prewarmedJwtToken = ""
+        JitsiTokenFetcher.clearCache()
+        jitsiBridge.leaveConference()
+        prewarmRoomAudio(room, myProfile.value, jitsiConfig.value)
+    }
+
     fun enterLiveAudioCall() {
+        _enterWhenReady.value = false
         if (isExitingRoom || _isJoiningCall.value) return
         val effectiveStealth = isSafetyAdmin && _isStealthMode.value
         val currentRoom = (roomState.value as? UiState.Success)?.data
@@ -1374,7 +1432,6 @@ class VoiceRoomViewModel(
         leaveRoomCompleted = false
         prewarmJob?.cancel()
         prewarmJob = null
-        _isPreconnectingAudio.value = false
         val cfgNow = jitsiConfig.value
         com.example.data.jitsi.JitsiConnectionWarmer.warmEndpoints(
             scope = viewModelScope,
@@ -1466,9 +1523,9 @@ class VoiceRoomViewModel(
     fun onScreenDisposed() {
         isExitingRoom = true
         _hasJoinedLiveCall.value = false
+        _enterWhenReady.value = false
         prewarmJob?.cancel()
         prewarmJob = null
-        _isPreconnectingAudio.value = false
         prewarmedRoomName = null
         if (prewarmDeafened) {
             prewarmDeafened = false
@@ -1539,7 +1596,19 @@ class VoiceRoomViewModel(
         lastKnownHasAudioPermission = hasAudioPermission
         lastKnownMySeat = mySeat
         if (isExitingRoom || !_hasJoinedLiveCall.value) {
-            audioEngine.stopMicMonitor()
+            if (!isExitingRoom && hasAudioPermission && !_joinMuted.value) {
+                // Preview mic check: read the level locally while the conference mic stays muted
+                audioEngine.startMicMonitor(
+                    scope = viewModelScope,
+                    hasPermission = true,
+                    useHardwareCapture = true,
+                    passiveCoexistMode = true,
+                    initialDelayMs = 300L,
+                    emitSpeakingLevel = true
+                )
+            } else {
+                audioEngine.stopMicMonitor()
+            }
             jitsiBridge.broadcastSpeakingState(currentUserId, false)
             jitsiBridge.syncAudioMuted(true)
             return
@@ -1646,6 +1715,9 @@ class VoiceRoomViewModel(
         audioRouteActive = true
         preconnector?.markRoomClaimed(jitsiRoomName)
         jitsiBridge.claimSilentPreconnect(jitsiRoomName)
+        if (!_isStealthMode.value) {
+            jitsiBridge.setLocalIdentity(currentUserId, jitsiRoomName)
+        }
 
         val persona = if (_isStealthMode.value && isSafetyAdmin) {
             "Vdaa_AudioMonitor"
@@ -1665,7 +1737,6 @@ class VoiceRoomViewModel(
         ) {
             prewarmJob?.cancel()
             prewarmJob = null
-            _isPreconnectingAudio.value = false
             roomJoinJob?.cancel()
             roomJoinJob = null
             prewarmedRoomName = null
@@ -1804,14 +1875,6 @@ class VoiceRoomViewModel(
         jitsiBridge.setParticipantVolume(userId, displayName, clamped)
         liveKitAdapter.setParticipantVolume(userId, clamped)
         agoraAdapter.setParticipantVolume(userId, clamped)
-        val activeSpeakers = (seatsState.value as? UiState.Success)?.data
-            ?.filter { it.occupied && it.canSpeak }
-            ?.map { it.occupantId }
-            .orEmpty()
-        val effectiveFactor = jitsiBridge.getEffectiveSpeakerVolumeFactor(activeSpeakers, currentUserId)
-        if (effectiveFactor != null) {
-            audioEngine.setMasterVolume(effectiveFactor)
-        }
     }
 
     fun toggleDeafen(mySeat: RoomSeat?) {
@@ -2758,7 +2821,6 @@ class VoiceRoomViewModel(
     }
 
     private fun resolveMentionedUserIds(content: String, room: VoiceRoom): List<String> {
-        val lowered = content.lowercase()
         val seats = (seatsState.value as? UiState.Success)?.data.orEmpty()
         val profileMap = activeProfiles.value.associateBy { it.userId.ifBlank { it.id } }
         val candidateIds = (room.memberUids + seats.filter { it.occupied }.map { it.occupantId } + room.ownerId)
@@ -2774,7 +2836,7 @@ class VoiceRoomViewModel(
                 prof?.displayName?.takeIf { it.isNotBlank() },
                 seat?.occupantName?.takeIf { it.isNotBlank() }
             ).distinct()
-            if (handles.any { handle -> lowered.contains("@${handle.lowercase()}") }) {
+            if (handles.any { handle -> RoomMentions.mentions(content, handle) }) {
                 matched.add(uid)
             }
         }
@@ -3373,6 +3435,7 @@ class VoiceRoomViewModel(
         isExitingRoom = true
         playedConnectChimeForJoin = false
         _hasJoinedLiveCall.value = false
+        _enterWhenReady.value = false
         prewarmJob?.cancel()
         prewarmJob = null
         prewarmedRoomName = null

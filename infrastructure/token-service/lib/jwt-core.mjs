@@ -16,7 +16,7 @@ export const DEFAULT_SAFETY_ADMIN_EMAILS = [
   "smuserd3@gmail.com",
   "smuserd31@gmail.com",
 ];
-export const DEFAULT_JITSI_DOMAIN = "meet.voktalk.com";
+export const DEFAULT_JITSI_DOMAIN = "meet.voktalk.in";
 export const DEFAULT_JITSI_APP_ID = "vdaa_talk";
 
 export function getAllowedSafetyAdminEmails(env = {}) {

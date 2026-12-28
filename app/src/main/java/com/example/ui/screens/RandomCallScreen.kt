@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CallReportSheet
+import androidx.compose.material.icons.rounded.Flag
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,7 +14,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,10 +38,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.VolumeDown
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -48,7 +47,6 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Mic
@@ -57,32 +55,22 @@ import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PhoneInTalk
-import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.ScreenShare
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.StopScreenShare
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -96,8 +84,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -116,24 +102,33 @@ import com.example.data.model.CallSession
 import com.example.data.model.Friendship
 import com.example.data.model.VdaaCatalog
 import com.example.data.model.filterEligibleCallHistory
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.ui.theme.VdaaGreen
+import com.example.ui.components.VoiceRingCover
+import com.example.ui.components.SettingsSwitchRow
+import com.example.ui.components.CallRoundActionControl
+import com.example.ui.components.CallAudioPanel
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.GiftOverlayComponent
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.components.VdaaEmptyStateCard
-import com.example.ui.components.VdaaGradientButton
+import com.example.ui.components.VdaaPrimaryButton
 import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaSectionHeader
 import com.example.ui.components.VdaaStudioCard
-import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaOnAccent
+import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -150,7 +145,6 @@ fun RandomCallScreen(
     isSelfHosted: Boolean = false,
     onCallEndedWithSummary: ((CallEndedSummaryData) -> Unit)? = null,
     onOpenRemoteScreenViewer: () -> Unit = {},
-    onOpenPrivateBrowser: () -> Unit = {},
     isInActiveRoom: Boolean = false,
     activeRoomTitle: String? = null,
     onExitRoomFirst: (() -> Unit)? = null,
@@ -296,14 +290,14 @@ fun RandomCallScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "1-to-1 Voice",
+                            text = "Calls",
                             style = MaterialTheme.typography.headlineMedium,
                             color = VdaaTextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Random & friend calls",
+                            text = "Meet someone new, one to one",
                             style = MaterialTheme.typography.bodySmall,
                             color = VdaaTextSecondary,
                             maxLines = 1,
@@ -337,98 +331,48 @@ fun RandomCallScreen(
                 if (inRoomGuardActive && activeCall == null) {
                     item(key = "active_room_guard_banner") {
                         VdaaStudioCard(
-                            accentBorder = VdaaGold.copy(alpha = 0.72f),
-                            containerColor = VdaaGold.copy(alpha = 0.12f),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("random_call_room_guard_card")
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Surface(
-                                        color = VdaaGold.copy(alpha = 0.2f),
-                                        shape = CircleShape,
-                                        modifier = Modifier.size(36.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Groups,
-                                                contentDescription = "Active voice room",
-                                                tint = VdaaGold,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                    }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Voice Room Active",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = VdaaGold,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            text = "You're staying in ${resolvedRoomTitle ?: "a voice room"}. Exit the room first before starting a random call.",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = VdaaTextPrimary
-                                        )
-                                    }
-                                }
+                                Text(
+                                    text = "You're in ${resolvedRoomTitle ?: "a voice room"}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = VdaaTextPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Leave the room to start a random call.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = VdaaTextSecondary
+                                )
                                 if (onExitRoomFirst != null || onReturnToRoom != null) {
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 8.dp)
                                     ) {
                                         if (onExitRoomFirst != null) {
-                                            Button(
+                                            VdaaPrimaryButton(
+                                                text = "Leave room",
                                                 onClick = onExitRoomFirst,
-                                                colors = ButtonDefaults.buttonColors(
-                                                    containerColor = VdaaGold,
-                                                    contentColor = VdaaMidnightDeep
-                                                ),
-                                                shape = RoundedCornerShape(12.dp),
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .height(48.dp)
-                                                    .testTag("random_call_exit_room_btn")
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(6.dp))
-                                                Text(
-                                                    text = "Exit Room",
-                                                    fontWeight = FontWeight.Bold,
-                                                    maxLines = 1,
-                                                    softWrap = false
-                                                )
-                                            }
+                                                modifier = Modifier.weight(1f),
+                                                testTag = "random_call_exit_room_btn"
+                                            )
                                         }
                                         if (onReturnToRoom != null) {
-                                            OutlinedButton(
+                                            VdaaPrimaryButton(
+                                                text = "Back to room",
                                                 onClick = onReturnToRoom,
-                                                border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.65f)),
-                                                shape = RoundedCornerShape(12.dp),
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .height(48.dp)
-                                                    .testTag("random_call_return_room_btn")
-                                            ) {
-                                                Text(
-                                                    text = "Back to Room",
-                                                    color = VdaaTextPrimary,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    maxLines = 1,
-                                                    softWrap = false
-                                                )
-                                            }
+                                                tonal = true,
+                                                modifier = Modifier.weight(1f),
+                                                testTag = "random_call_return_room_btn"
+                                            )
                                         }
                                     }
                                 }
@@ -470,7 +414,6 @@ fun RandomCallScreen(
                                 viewModel.toggleScreenShare(activeCall, combinedFriendIds)
                             },
                             onOpenRemoteScreenViewer = onOpenRemoteScreenViewer,
-                            onOpenPrivateBrowser = onOpenPrivateBrowser,
                             adsEnabled = adsEnabled,
                             onToggleMic = {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -497,6 +440,10 @@ fun RandomCallScreen(
                                 val partnerName = if (activeCall.callerId == currentUserId) activeCall.calleeName else activeCall.callerName
                                 viewModel.sendFriendRequest(partnerId, partnerName)
                             },
+                            onReport = { reason ->
+                                val partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId
+                                viewModel.reportUser(partnerId, "Voice call: $reason")
+                            },
                             onBlock = {
                                 val partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId
                                 val partnerName = if (activeCall.callerId == currentUserId) activeCall.calleeName else activeCall.callerName
@@ -504,6 +451,7 @@ fun RandomCallScreen(
                                 onCallEndedWithSummary?.invoke(
                                     CallEndedSummaryData(
                                         title = partnerName.ifBlank { "Voice Match" },
+                                        partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId,
                                         subtitle = "1-to-1 Random Voice Call",
                                         durationSeconds = callTimer,
                                         isVoiceRoom = false
@@ -528,6 +476,7 @@ fun RandomCallScreen(
                                 onCallEndedWithSummary?.invoke(
                                     CallEndedSummaryData(
                                         title = partnerName.ifBlank { "Voice Match" },
+                                        partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId,
                                         subtitle = "1-to-1 Random Voice Call",
                                         durationSeconds = callTimer,
                                         isVoiceRoom = false
@@ -560,162 +509,69 @@ fun RandomCallScreen(
                         )
                     }
                 } else {
+                    item(key = "find_call_card") {
+                        FindCallCard(
+                            enabled = !inRoomGuardActive,
+                            onFind = {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (!hasAudioPermission) {
+                                    permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                }
+                                viewModel.startMatching()
+                            }
+                        )
+                    }
+                    lastRandomCaller?.let { caller ->
+                        item(key = "reconnect_last_caller") {
+                            LastCallerCard(
+                                callerName = caller.partnerName.ifBlank { "Last caller" },
+                                isWaiting = isWaitingToReconnect,
+                                callerIsWaiting = isLastCallerTryingToReconnect,
+                                enabled = !inRoomGuardActive,
+                                onTap = {
+                                    if (!hasAudioPermission) {
+                                        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    }
+                                    if (isWaitingToReconnect) {
+                                        viewModel.cancelReconnectLastCaller()
+                                    } else {
+                                        viewModel.requestReconnectLastCaller()
+                                    }
+                                }
+                            )
+                        }
+                    }
                     item(key = "match_preferences_card") {
                         VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
                             Column(
-                                modifier = Modifier.padding(20.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    text = "Match Preferences",
-                                    style = MaterialTheme.typography.titleLarge,
+                                    text = "Who do you want to talk to?",
+                                    style = MaterialTheme.typography.titleMedium,
                                     color = VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
-
-                                Text("Preferred Language", style = MaterialTheme.typography.labelLarge, color = VdaaTextSecondary)
+                                Text("Language", style = MaterialTheme.typography.labelLarge, color = VdaaTextSecondary)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     VdaaCatalog.matchLanguages.forEach { (code, label) ->
-                                        val selected = selectedLanguage == code
-                                        FilterChip(
-                                            selected = selected,
-                                            onClick = { viewModel.setLanguage(code) },
-                                            shape = RoundedCornerShape(999.dp),
-                                            label = {
-                                                Text(
-                                                    text = label,
-                                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                                                )
-                                            },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = VdaaTeal,
-                                                selectedLabelColor = Color.White,
-                                                containerColor = VdaaSurfaceElevated,
-                                                labelColor = VdaaTextSecondary
-                                            ),
-                                            border = FilterChipDefaults.filterChipBorder(
-                                                enabled = true,
-                                                selected = selected,
-                                                borderColor = Color.Transparent,
-                                                selectedBorderColor = Color.Transparent
-                                            )
+                                        MatchChip(
+                                            label = label,
+                                            selected = selectedLanguage == code,
+                                            onClick = { viewModel.setLanguage(code) }
                                         )
                                     }
                                 }
-
-                                Text("Interests (1–5)", style = MaterialTheme.typography.labelLarge, color = VdaaTextSecondary)
+                                Text("Interests (pick 1 to 5)", style = MaterialTheme.typography.labelLarge, color = VdaaTextSecondary)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     VdaaCatalog.matchInterests.forEach { interest ->
-                                        val selected = interest in selectedInterests
-                                        FilterChip(
-                                            selected = selected,
-                                            onClick = { viewModel.toggleInterest(interest) },
-                                            shape = RoundedCornerShape(999.dp),
-                                            label = {
-                                                Text(
-                                                    text = interest,
-                                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                                                )
-                                            },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = VdaaAccent,
-                                                selectedLabelColor = Color.White,
-                                                containerColor = VdaaSurfaceElevated,
-                                                labelColor = VdaaTextSecondary
-                                            ),
-                                            border = FilterChipDefaults.filterChipBorder(
-                                                enabled = true,
-                                                selected = selected,
-                                                borderColor = Color.Transparent,
-                                                selectedBorderColor = Color.Transparent
-                                            )
+                                        MatchChip(
+                                            label = interest,
+                                            selected = interest in selectedInterests,
+                                            onClick = { viewModel.toggleInterest(interest) }
                                         )
                                     }
-                                }
-
-                                Spacer(modifier = Modifier.height(4.dp))
-                                VdaaGradientButton(
-                                    text = if (inRoomGuardActive) "Exit Room First" else "Find Random Call",
-                                    onClick = {
-                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        if (!hasAudioPermission) {
-                                            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                        }
-                                        viewModel.startMatching()
-                                    },
-                                    enabled = !inRoomGuardActive,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    testTag = "find_random_call_button"
-                                )
-
-                                if (lastRandomCaller != null) {
-                                    val callerName = lastRandomCaller?.partnerName ?: "Last Caller"
-                                    OutlinedButton(
-                                        onClick = {
-                                            if (!hasAudioPermission) {
-                                                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                            }
-                                            if (isWaitingToReconnect) {
-                                                viewModel.cancelReconnectLastCaller()
-                                            } else {
-                                                viewModel.requestReconnectLastCaller()
-                                            }
-                                        },
-                                        enabled = !inRoomGuardActive,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(48.dp)
-                                            .testTag("reconnect_last_caller_button"),
-                                        shape = RoundedCornerShape(14.dp),
-                                        border = BorderStroke(
-                                            1.25.dp,
-                                            when {
-                                                isLastCallerTryingToReconnect -> VdaaTeal
-                                                isWaitingToReconnect -> VdaaGold
-                                                else -> VdaaOutline
-                                            }
-                                        ),
-                                        colors = ButtonDefaults.outlinedButtonColors(
-                                            containerColor = when {
-                                                isLastCallerTryingToReconnect -> VdaaTeal.copy(alpha = 0.16f)
-                                                isWaitingToReconnect -> VdaaGold.copy(alpha = 0.12f)
-                                                else -> Color.Transparent
-                                            }
-                                        )
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Refresh,
-                                            contentDescription = null,
-                                            tint = when {
-                                                isLastCallerTryingToReconnect -> VdaaTeal
-                                                isWaitingToReconnect -> VdaaGold
-                                                else -> VdaaTextPrimary
-                                            },
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = when {
-                                                isWaitingToReconnect -> "Waiting for $callerName… (Tap to Cancel)"
-                                                isLastCallerTryingToReconnect -> "$callerName wants to reconnect! Tap Now"
-                                                else -> "Reconnect Last Caller"
-                                            },
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = when {
-                                                isLastCallerTryingToReconnect -> VdaaTeal
-                                                isWaitingToReconnect -> VdaaGold
-                                                else -> VdaaTextPrimary
-                                            },
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                    Text(
-                                        text = "Reconnects with $callerName only if both of you tap Reconnect.",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (isLastCallerTryingToReconnect) VdaaTeal else VdaaTextMuted
-                                    )
                                 }
                             }
                         }
@@ -726,9 +582,9 @@ fun RandomCallScreen(
             fun LazyListScope.addCallHistorySection() {
                 item(key = "call_history_header") {
                     VdaaSectionHeader(
-                        title = "Call History",
+                        title = "Recent calls",
                         badgeText = historyCalls.size.takeIf { it > 0 }?.toString(),
-                        badgeColor = VdaaTeal
+                        badgeColor = VdaaTextSecondary
                     )
                 }
 
@@ -737,8 +593,8 @@ fun RandomCallScreen(
                         VdaaEmptyStateCard(
                             icon = Icons.Rounded.History,
                             title = "No call history yet",
-                            subtitle = "Random calls appear here only after both users become friends.",
-                            accentColor = VdaaTeal
+                            subtitle = "A random call shows up here once you both become friends.",
+                            accentColor = VdaaAccent
                         )
                     }
                 } else {
@@ -748,7 +604,7 @@ fun RandomCallScreen(
                         val partnerName = if (isCaller) session.calleeName else session.callerName
                         VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
                             Row(
-                                modifier = Modifier.padding(14.dp),
+                                modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -756,7 +612,7 @@ fun RandomCallScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    AvatarBubble(name = partnerName, size = 38.dp)
+                                    AvatarBubble(name = partnerName, size = 44.dp)
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
                                         Text(
@@ -767,8 +623,8 @@ fun RandomCallScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${session.status.uppercase()} · ${session.durationSeconds}s",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                            text = callHistoryLine(session),
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                                             color = VdaaTextSecondary
                                         )
                                     }
@@ -784,24 +640,18 @@ fun RandomCallScreen(
                                             Icon(
                                                 imageVector = Icons.Rounded.PhoneInTalk,
                                                 contentDescription = "Call $partnerName again",
-                                                tint = VdaaTeal
+                                                tint = VdaaAccent
                                             )
                                         }
                                         if (partnerId in combinedFriendIds) {
-                                            Surface(
-                                                color = VdaaTeal.copy(alpha = 0.14f),
-                                                shape = RoundedCornerShape(999.dp),
-                                                border = BorderStroke(0.75.dp, VdaaTeal.copy(alpha = 0.5f)),
-                                                modifier = Modifier.testTag("history_friends_badge_${session.id}")
-                                            ) {
-                                                Text(
-                                                    text = "Friends ✓",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = VdaaTeal,
-                                                    fontWeight = FontWeight.Bold,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                                )
-                                            }
+                                            Text(
+                                                text = "Friends",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = VdaaTextSecondary,
+                                                modifier = Modifier
+                                                    .padding(start = 4.dp, end = 10.dp)
+                                                    .testTag("history_friends_badge_${session.id}")
+                                            )
                                         } else {
                                             IconButton(
                                                 onClick = { viewModel.sendFriendRequest(partnerId, partnerName) },
@@ -812,7 +662,7 @@ fun RandomCallScreen(
                                                 Icon(
                                                     imageVector = Icons.Rounded.PersonAdd,
                                                     contentDescription = "Add $partnerName as friend",
-                                                    tint = VdaaGold
+                                                    tint = VdaaTextPrimary
                                                 )
                                             }
                                         }
@@ -910,8 +760,7 @@ fun RandomCallScreen(
         ) {
             Surface(
                 color = VdaaSurface.copy(alpha = 0.96f),
-                shape = RoundedCornerShape(999.dp),
-                border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.7f)),
+                shape = VdaaCorners.pill,
                 modifier = Modifier.testTag("call_hardware_volume_hud")
             ) {
                 Row(
@@ -926,11 +775,11 @@ fun RandomCallScreen(
                             else -> Icons.AutoMirrored.Rounded.VolumeUp
                         },
                         contentDescription = "Hardware call volume",
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Call Vol ${(masterVolume * 100).roundToInt()}%",
+                        text = "Call volume ${(masterVolume * 100).roundToInt()}%",
                         style = MaterialTheme.typography.labelLarge,
                         color = VdaaTextPrimary,
                         fontWeight = FontWeight.Bold
@@ -976,227 +825,52 @@ internal fun CallSoundSettingsDialog(
         onDismissRequest = onDismiss,
         containerColor = VdaaSurface,
         title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(Icons.Rounded.Settings, contentDescription = null, tint = VdaaTeal)
-                Text(
-                    text = "Call Settings",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = VdaaTextPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            Text(
+                text = "Call settings",
+                style = MaterialTheme.typography.titleLarge,
+                color = VdaaTextPrimary,
+                fontWeight = FontWeight.Bold
+            )
         },
         text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .testTag("call_settings_dialog"),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .testTag("call_settings_dialog")
             ) {
-                Surface(
-                    color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.GraphicEq,
-                                contentDescription = null,
-                                tint = VdaaTeal,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Noise Cancellation",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = VdaaTextPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "Suppresses fan, AC & background noise on earphones & speaker",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaTextSecondary
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Switch(
-                            checked = noiseCancellationEnabled,
-                            onCheckedChange = onToggleNoiseCancellation,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = VdaaTeal
-                            ),
-                            modifier = Modifier.testTag("toggle_call_noise_cancellation_switch")
-                        )
-                    }
-                }
-                Surface(
-                    color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.RecordVoiceOver,
-                                contentDescription = null,
-                                tint = VdaaGold,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Far-Field Voice Boost",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = VdaaTextPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "Amplifies distant & quiet speech cleanly",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaTextSecondary
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Switch(
-                            checked = farFieldVoiceBoostEnabled,
-                            onCheckedChange = onToggleFarFieldVoiceBoost,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = VdaaGold
-                            ),
-                            modifier = Modifier.testTag("toggle_call_voice_boost_switch")
-                        )
-                    }
-                }
-                Surface(
-                    color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PhoneInTalk,
-                                contentDescription = null,
-                                tint = VdaaTeal,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Calling & Ringback Sound",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = VdaaTextPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "Random call background sound & outgoing friend ringtone",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaTextSecondary
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Switch(
-                            checked = callingSoundEnabled,
-                            onCheckedChange = onToggleCallingSound,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = VdaaTeal
-                            ),
-                            modifier = Modifier.testTag("toggle_calling_sound_switch")
-                        )
-                    }
-                }
-                Surface(
-                    color = VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.NotificationsActive,
-                                contentDescription = null,
-                                tint = VdaaAccent,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "Incoming Call Ringtone",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = VdaaTextPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = "Play receiving ringtone when a friend calls you",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaTextSecondary
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Switch(
-                            checked = receivingToneEnabled,
-                            onCheckedChange = onToggleReceivingTone,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = VdaaAccent
-                            ),
-                            modifier = Modifier.testTag("toggle_receiving_tone_switch")
-                        )
-                    }
-                }
+                CallSettingSwitch(
+                    icon = Icons.Rounded.GraphicEq,
+                    title = "Noise cancellation",
+                    subtitle = "Reduces fan, AC and background noise",
+                    checked = noiseCancellationEnabled,
+                    onCheckedChange = onToggleNoiseCancellation,
+                    testTag = "toggle_call_noise_cancellation_switch"
+                )
+                CallSettingSwitch(
+                    icon = Icons.Rounded.RecordVoiceOver,
+                    title = "Voice boost",
+                    subtitle = "Makes distant and quiet voices clearer",
+                    checked = farFieldVoiceBoostEnabled,
+                    onCheckedChange = onToggleFarFieldVoiceBoost,
+                    testTag = "toggle_call_voice_boost_switch"
+                )
+                CallSettingSwitch(
+                    icon = Icons.Rounded.PhoneInTalk,
+                    title = "Calling sound",
+                    subtitle = "Plays while you search or ring a friend",
+                    checked = callingSoundEnabled,
+                    onCheckedChange = onToggleCallingSound,
+                    testTag = "toggle_calling_sound_switch"
+                )
+                CallSettingSwitch(
+                    icon = Icons.Rounded.NotificationsActive,
+                    title = "Incoming ringtone",
+                    subtitle = "Plays when a friend calls you",
+                    checked = receivingToneEnabled,
+                    onCheckedChange = onToggleReceivingTone,
+                    testTag = "toggle_receiving_tone_switch"
+                )
             }
         },
         confirmButton = {
@@ -1204,10 +878,139 @@ internal fun CallSoundSettingsDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("close_call_settings_btn")
             ) {
-                Text("Done", color = VdaaTeal, fontWeight = FontWeight.Bold)
+                Text("Done", color = VdaaAccent, fontWeight = FontWeight.Bold)
             }
         }
     )
+}
+
+/** Drops the row's side padding, because the dialog already has its own. */
+@Composable
+private fun CallSettingSwitch(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String
+) {
+    SettingsSwitchRow(
+        icon = icon,
+        title = title,
+        subtitle = subtitle,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        contentPadding = PaddingValues(vertical = 8.dp),
+        testTag = testTag
+    )
+}
+
+@Composable
+private fun FindCallCard(enabled: Boolean, onFind: () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().clip(VdaaCorners.extraLarge)) {
+        VoiceRingCover(seed = "random-call", modifier = Modifier.matchParentSize(), centerY = 0.08f, reach = 0.42f)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "Talk to someone new",
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "We match you by language and interests. Calls last up to 60 minutes.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.86f)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            VdaaPrimaryButton(
+                text = "Find a call",
+                onClick = onFind,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "find_random_call_button"
+            )
+        }
+    }
+}
+
+@Composable
+private fun LastCallerCard(
+    callerName: String,
+    isWaiting: Boolean,
+    callerIsWaiting: Boolean,
+    enabled: Boolean,
+    onTap: () -> Unit
+) {
+    VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            AvatarBubble(name = callerName, size = 44.dp)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = callerName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = VdaaTextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = when {
+                        isWaiting -> "Waiting for them to tap Reconnect"
+                        callerIsWaiting -> "Wants to talk to you again"
+                        else -> "Your last call. Connects if you both tap."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (callerIsWaiting && !isWaiting) VdaaAccent else VdaaTextSecondary
+                )
+            }
+            Button(
+                onClick = onTap,
+                enabled = enabled,
+                shape = VdaaCorners.pill,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (callerIsWaiting && !isWaiting) VdaaAccent else VdaaSurfaceElevated,
+                    contentColor = if (callerIsWaiting && !isWaiting) VdaaOnAccent else VdaaTextPrimary
+                ),
+                modifier = Modifier
+                    .height(48.dp)
+                    .testTag("reconnect_last_caller_button")
+            ) {
+                Text(if (isWaiting) "Cancel" else "Reconnect", maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        shape = VdaaCorners.pill,
+        label = { Text(text = label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = VdaaAccent,
+            selectedLabelColor = VdaaOnAccent,
+            containerColor = VdaaSurfaceElevated,
+            labelColor = VdaaTextPrimary
+        ),
+        border = null
+    )
+}
+
+private fun callHistoryLine(session: CallSession): String {
+    val length = if (session.durationSeconds >= 60) "${session.durationSeconds / 60} min" else "${session.durationSeconds} sec"
+    val status = session.status.replace('_', ' ').replaceFirstChar { it.uppercase() }
+    return "$status, $length"
 }
 
 @Composable
@@ -1216,87 +1019,68 @@ internal fun SearchingRadarCard(
     onCancel: () -> Unit
 ) {
     val transition = rememberInfiniteTransition(label = "radar")
-    val outerPulse by transition.animateFloat(
-        initialValue = 0.88f,
-        targetValue = 1.24f,
-        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
-        label = "radar_outer_scale"
+    val spread by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
+        label = "radar_spread"
     )
-    val innerPulse by transition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.14f,
-        animationSpec = infiniteRepeatable(tween(780), RepeatMode.Reverse),
-        label = "radar_inner_scale"
-    )
-    VdaaStudioCard(
-        accentBorder = VdaaTeal.copy(alpha = 0.55f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    val languageName = VdaaCatalog.matchLanguages.firstOrNull { it.first == language }?.second ?: language.replaceFirstChar { it.uppercase() }
+    VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            val ringColor = VdaaAccent
             Box(
-                modifier = Modifier.size(104.dp),
+                modifier = Modifier
+                    .size(176.dp)
+                    .testTag("searching_random_loader")
+                    .drawBehind {
+                        repeat(3) { ring ->
+                            val progress = (spread + ring / 3f) % 1f
+                            drawCircle(
+                                color = ringColor.copy(alpha = 0.45f * (1f - progress)),
+                                radius = 36.dp.toPx() + (size.minDimension / 2f - 36.dp.toPx()) * progress,
+                                style = Stroke(width = 2.dp.toPx())
+                            )
+                        }
+                    },
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .scale(outerPulse)
-                        .clip(CircleShape)
-                        .background(VdaaTeal.copy(alpha = 0.10f))
-                )
-                CircularProgressIndicator(
-                    color = VdaaTeal,
-                    trackColor = VdaaTeal.copy(alpha = 0.20f),
-                    strokeWidth = 3.5.dp,
-                    modifier = Modifier
-                        .size(88.dp)
-                        .testTag("searching_random_loader")
-                )
-                Box(
-                    modifier = Modifier
-                        .size(68.dp)
-                        .scale(innerPulse)
-                        .clip(CircleShape)
-                        .background(VdaaTeal.copy(alpha = 0.22f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PhoneInTalk,
-                        contentDescription = "Searching for match",
-                        tint = VdaaTeal,
-                        modifier = Modifier.size(32.dp)
-                    )
+                Surface(color = VdaaAccent, shape = CircleShape, modifier = Modifier.size(72.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.PhoneInTalk,
+                            contentDescription = "Searching for match",
+                            tint = VdaaOnAccent,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
                 }
             }
-            Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = "Searching for a compatible voice...",
+                text = "Finding someone for you",
                 style = MaterialTheme.typography.titleLarge,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Language filter: ${language.uppercase()}",
+                text = "Language: $languageName",
                 style = MaterialTheme.typography.bodyMedium,
                 color = VdaaTextSecondary
             )
-            Spacer(modifier = Modifier.height(16.dp))
-            OutlinedButton(
+            Spacer(modifier = Modifier.height(10.dp))
+            VdaaPrimaryButton(
+                text = "Cancel",
                 onClick = onCancel,
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(0.75.dp, VdaaAccent.copy(alpha = 0.6f)),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("cancel_random_match_btn")
-            ) {
-                Text("Cancel Queue", color = VdaaAccent, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
-            }
+                tonal = true,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "cancel_random_match_btn"
+            )
         }
     }
 }
@@ -1313,25 +1097,20 @@ internal fun PendingMatchCard(
     val partnerName = if (session.callerId == currentUserId) session.calleeName else session.callerName
     val iAccepted = if (session.callerId == currentUserId) session.callerAccepted else session.calleeAccepted
     val isDirectCall = session.callType == "group"
-    Card(
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated),
-        border = BorderStroke(1.dp, VdaaGold),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             VdaaLiveBadge(
-                label = if (isDirectCall) "DIRECT VOICE CALL · ${secondsLeft}s" else "MATCH FOUND · ${secondsLeft}s",
-                color = VdaaGold
+                label = if (isDirectCall) "Friend call" else "Match found",
+                color = VdaaAccent
             )
-            Spacer(modifier = Modifier.height(12.dp))
-            AvatarBubble(name = partnerName, size = 60.dp)
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
+            AvatarBubble(name = partnerName, size = 96.dp)
             Text(
                 text = partnerName,
                 style = MaterialTheme.typography.headlineMedium,
@@ -1341,53 +1120,50 @@ internal fun PendingMatchCard(
             )
             Text(
                 text = when {
-                    acceptBlockedByRoom -> "Exit your current voice room first to join"
+                    acceptBlockedByRoom -> "Leave your voice room to take this call"
                     iAccepted -> "Ringing $partnerName..."
-                    else -> "Accept to start 1-to-1 voice call"
+                    else -> "Accept to start talking"
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (acceptBlockedByRoom) VdaaGold else VdaaTextSecondary
+                color = VdaaTextSecondary
             )
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Expires in ${secondsLeft}s",
-                style = MaterialTheme.typography.labelSmall,
-                color = VdaaGold,
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = VdaaTextMuted,
                 modifier = Modifier.testTag("pending_match_countdown")
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
+                VdaaPrimaryButton(
+                    text = if (iAccepted) "Cancel call" else "Decline",
                     onClick = onReject,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("pending_reject_call_btn"),
-                    border = BorderStroke(1.dp, VdaaError)
-                ) {
-                    Text(
-                        text = if (iAccepted) "Cancel Call" else "Decline",
-                        color = VdaaError,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                    tonal = true,
+                    modifier = Modifier.weight(1f),
+                    testTag = "pending_reject_call_btn"
+                )
                 if (!iAccepted) {
                     Button(
                         onClick = onAccept,
                         enabled = !acceptBlockedByRoom,
-                        colors = ButtonDefaults.buttonColors(containerColor = VdaaTeal, contentColor = VdaaMidnightDeep),
+                        shape = VdaaCorners.pill,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = VdaaGreen,
+                            contentColor = VdaaMidnightDeep,
+                            disabledContainerColor = VdaaSurfaceElevated,
+                            disabledContentColor = VdaaTextMuted
+                        ),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 50.dp)
                             .testTag("pending_accept_call_btn")
                     ) {
                         Text(
-                            text = if (acceptBlockedByRoom) "Exit Room First" else "Accept Call",
+                            text = "Accept",
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            softWrap = false,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -1417,7 +1193,6 @@ internal fun ActiveCallStageCard(
     isSelfHosted: Boolean = false,
     onToggleScreenShare: () -> Unit = {},
     onOpenRemoteScreenViewer: () -> Unit = {},
-    onOpenPrivateBrowser: () -> Unit = {},
     onToggleMic: () -> Unit,
     onToggleSpeaker: () -> Unit,
     onSelectSpeakerphone: (Boolean) -> Unit = { onToggleSpeaker() },
@@ -1429,6 +1204,7 @@ internal fun ActiveCallStageCard(
     onOpenGiftStore: () -> Unit = {},
     onAddFriend: () -> Unit,
     onBlock: () -> Unit,
+    onReport: (reason: String) -> Unit = {},
     onReconnectJitsi: () -> Unit = {},
     onEndCall: () -> Unit,
     adsEnabled: Boolean = true
@@ -1438,100 +1214,80 @@ internal fun ActiveCallStageCard(
     val secs = timerSeconds % 60
     val formatted = "%02d:%02d".format(mins, secs)
 
-    val isDark = LocalVdaaDarkTheme.current
-    val onTeal = if (isDark) VdaaMidnightDeep else Color.White
+    var reporting by remember(session.id) { mutableStateOf(false) }
+    if (reporting) {
+        CallReportSheet(onSubmit = onReport, onDismiss = { reporting = false })
+    }
 
-    VdaaStudioCard(
-        accentBorder = VdaaTeal.copy(alpha = 0.72f),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        if (isDark) listOf(VdaaMidnightDeep, VdaaSurface)
-                        else listOf(VdaaSurfaceElevated.copy(alpha = 0.5f), VdaaSurface)
-                    )
-                )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             VdaaLiveBadge(
                 label = when (jitsiState.phase) {
-                    JitsiSessionPhase.CONNECTED -> "CONNECTED · $formatted"
-                    JitsiSessionPhase.ERROR -> "AUDIO INTERRUPTED · $formatted"
-                    else -> "CONNECTING AUDIO... · $formatted"
+                    JitsiSessionPhase.CONNECTED -> "Connected · $formatted"
+                    JitsiSessionPhase.ERROR -> "Audio interrupted · $formatted"
+                    else -> "Connecting audio · $formatted"
                 },
                 color = when (jitsiState.phase) {
-                    JitsiSessionPhase.CONNECTED -> VdaaTeal
+                    JitsiSessionPhase.CONNECTED -> VdaaGreen
                     JitsiSessionPhase.ERROR -> VdaaError
-                    else -> VdaaGold
+                    else -> VdaaTextSecondary
                 }
             )
-            if (session.callType == "random") {
-                val remainingSec = (CallSession.MAX_RANDOM_CALL_SECONDS - timerSeconds).coerceAtLeast(0L)
-                val remMin = remainingSec / 60L
-                val remSec = remainingSec % 60L
-                Spacer(modifier = Modifier.height(6.dp))
-                Surface(
-                    color = if (remainingSec <= 300L) VdaaError.copy(alpha = 0.16f) else VdaaGold.copy(alpha = 0.14f),
-                    shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(
-                        0.75.dp,
-                        if (remainingSec <= 300L) VdaaError.copy(alpha = 0.6f) else VdaaGold.copy(alpha = 0.55f)
-                    ),
-                    modifier = Modifier.testTag("random_call_time_limit_notice")
-                ) {
-                    Text(
-                        text = "This call ends after 60 min · %02d:%02d left".format(remMin, remSec),
-                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        color = if (remainingSec <= 300L) VdaaError else VdaaGold,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(6.dp))
             com.example.ui.components.AdMobCompactBanner(
                 adsEnabled = adsEnabled,
                 adUnitId = com.example.data.ads.AdManager.callBannerAdUnitId,
-                placementTag = "admob_random_call_banner"
+                placementTag = "admob_random_call_banner",
+                modifier = Modifier.padding(top = 8.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             AvatarBubble(
                 name = partnerName,
-                size = 62.dp,
+                size = 96.dp,
                 isSpeaking = !isMicMuted,
                 audioLevel = micLevel
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = partnerName,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.headlineSmall,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(4.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (jitsiState.phase != JitsiSessionPhase.CONNECTED && jitsiState.phase != JitsiSessionPhase.ERROR) {
                     CircularProgressIndicator(
-                        color = VdaaGold,
+                        color = VdaaAccent,
                         strokeWidth = 2.dp,
                         modifier = Modifier
                             .size(14.dp)
                             .testTag("connecting_call_loader")
                     )
                 }
+                if (jitsiState.statusDetail != "Standby") {
+                    Text(
+                        text = jitsiState.statusDetail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (jitsiState.phase == JitsiSessionPhase.ERROR) VdaaError else VdaaTextSecondary
+                    )
+                }
+            }
+            if (session.callType == "random") {
+                val remainingSec = (CallSession.MAX_RANDOM_CALL_SECONDS - timerSeconds).coerceAtLeast(0L)
                 Text(
-                    text = jitsiState.statusDetail,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (jitsiState.phase == JitsiSessionPhase.ERROR) VdaaError else VdaaTextSecondary
+                    text = "%02d:%02d left of 60 minutes".format(remainingSec / 60L, remainingSec % 60L),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                    color = if (remainingSec <= 300L) VdaaError else VdaaTextMuted,
+                    modifier = Modifier.testTag("random_call_time_limit_notice")
                 )
             }
             if (jitsiState.phase == JitsiSessionPhase.ERROR || jitsiState.phase == JitsiSessionPhase.TERMINATED) {
@@ -1542,370 +1298,153 @@ internal fun ActiveCallStageCard(
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,
-                        tint = VdaaTeal,
-                        modifier = Modifier.size(16.dp)
+                        tint = VdaaAccent,
+                        modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Reconnect Audio", color = VdaaTeal)
+                    Text("Reconnect audio", color = VdaaAccent)
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Earpiece <-> Loudspeaker Switcher
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = { onSelectSpeakerphone(false) },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                        .testTag("call_earpiece_btn"),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (!speakerOn) VdaaTeal else VdaaSurfaceElevated,
-                        contentColor = if (!speakerOn) Color.White else VdaaTextPrimary
-                    )
-                ) {
-                    Icon(Icons.Rounded.Hearing, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = "Earpiece",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Button(
-                    onClick = { onSelectSpeakerphone(true) },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp)
-                        .testTag("call_speaker_btn"),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (speakerOn) VdaaAccent else VdaaSurfaceElevated,
-                        contentColor = if (speakerOn) Color.White else VdaaTextPrimary
-                    )
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(5.dp))
-                    Text(
-                        text = "Loudspeaker",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Noise Cancellation & Far-Field Voice Boost toggles (earphones + speaker)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    onClick = { onToggleFarFieldVoiceBoost(!farFieldVoiceBoostEnabled) },
-                    color = if (farFieldVoiceBoostEnabled) VdaaGold.copy(alpha = 0.20f) else VdaaSurfaceElevated,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(
-                        1.dp,
-                        if (farFieldVoiceBoostEnabled) VdaaGold.copy(alpha = 0.8f) else VdaaOutline.copy(alpha = 0.45f)
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .testTag("call_voice_boost_toggle")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.RecordVoiceOver,
-                            contentDescription = if (farFieldVoiceBoostEnabled) "Voice boost on" else "Voice boost off",
-                            tint = if (farFieldVoiceBoostEnabled) VdaaGold else VdaaTextMuted,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(5.dp))
-                        Text(
-                            text = if (farFieldVoiceBoostEnabled) "Voice Boost ON" else "Voice Boost OFF",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (farFieldVoiceBoostEnabled) VdaaGold else VdaaTextSecondary,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Fine-Grained Call Volume Slider (0%..100%)
-            Surface(
-                color = VdaaSurfaceElevated,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = when {
-                                    masterVolume <= 0.005f -> Icons.AutoMirrored.Rounded.VolumeOff
-                                    masterVolume < 0.4f -> Icons.AutoMirrored.Rounded.VolumeDown
-                                    else -> Icons.AutoMirrored.Rounded.VolumeUp
-                                },
-                                contentDescription = "Call volume",
-                                tint = if (masterVolume <= 0.005f) VdaaError else VdaaTeal,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Call Volume · $audioOutputLabel",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = VdaaTextPrimary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Text(
-                            text = if (masterVolume <= 0.005f) "Muted (0%)" else "${(masterVolume * 100).roundToInt()}%",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                            color = if (masterVolume <= 0.005f) VdaaError else VdaaGold,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Slider(
-                        value = masterVolume,
-                        onValueChange = onSetMasterVolume,
-                        valueRange = 0f..1f,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(34.dp)
-                            .testTag("call_volume_slider"),
-                        colors = SliderDefaults.colors(
-                            thumbColor = VdaaTeal,
-                            activeTrackColor = VdaaTeal,
-                            inactiveTrackColor = VdaaOutline.copy(alpha = 0.45f)
-                        )
-                    )
-                }
-            }
-
-            if (canShareScreen) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = onToggleScreenShare,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isLocalScreenSharing) VdaaAccent else VdaaTeal.copy(alpha = 0.18f),
-                            contentColor = if (isLocalScreenSharing) Color.White else VdaaTeal
-                        ),
-                        border = BorderStroke(
-                            1.dp,
-                            if (isLocalScreenSharing) VdaaAccent else VdaaTeal.copy(alpha = 0.65f)
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .testTag("active_call_screen_share_btn")
-                    ) {
-                        Icon(
-                            imageVector = if (isLocalScreenSharing) Icons.Rounded.StopScreenShare else Icons.Rounded.ScreenShare,
-                            contentDescription = if (isLocalScreenSharing) "Stop sharing screen" else "Share screen with friend",
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (isLocalScreenSharing) "Stop Sharing" else "Share Screen",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (!remoteScreenSharingName.isNullOrBlank()) {
-                        Button(
-                            onClick = onOpenRemoteScreenViewer,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = VdaaTeal,
-                                contentColor = VdaaMidnightDeep
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("active_call_watch_screen_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.ScreenShare,
-                                contentDescription = "Watch friend's shared screen",
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Watch Screen",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedButton(
-                    onClick = onOpenPrivateBrowser,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(44.dp)
-                        .testTag("active_call_private_browser_btn")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Public,
-                        contentDescription = "Open share-safe private browser",
-                        tint = VdaaTeal,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Private Browser (No Black Screen)",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = VdaaTextPrimary,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
-                IconButton(
+                CallRoundActionControl(
+                    icon = if (isMicMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                    label = if (isMicMuted) "Muted" else "Mic on",
+                    contentDescription = "Toggle mic",
+                    containerColor = if (isMicMuted) VdaaSurfaceElevated else VdaaGreen.copy(alpha = 0.18f),
+                    contentColor = if (isMicMuted) VdaaError else VdaaGreen,
                     onClick = onToggleMic,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(if (isMicMuted) VdaaSurfaceElevated else VdaaTeal)
-                ) {
-                    Icon(
-                        imageVector = if (isMicMuted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                        contentDescription = "Toggle mic",
-                        tint = if (isMicMuted) VdaaError else onTeal
-                    )
-                }
-                IconButton(
-                    onClick = onToggleSpeaker,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(VdaaSurfaceElevated)
-                ) {
-                    Icon(
-                        imageVector = if (speakerOn) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.Hearing,
-                        contentDescription = "Switch speaker or earpiece",
-                        tint = if (speakerOn) VdaaAccent else VdaaTeal
-                    )
-                }
-                if (!isAlreadyFriend) {
-                    Button(
-                        onClick = onAddFriend,
-                        shape = RoundedCornerShape(999.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = VdaaTeal.copy(alpha = 0.2f),
-                            contentColor = VdaaTeal
-                        ),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.65f)),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("active_call_add_friend_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PersonAdd,
-                            contentDescription = "Add friend",
-                            tint = VdaaTeal,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
+                    testTag = "active_call_mic_btn"
+                )
+                if (isAlreadyFriend) {
+                    Box(modifier = Modifier.height(56.dp), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "Add Friend",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = VdaaTeal,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
+                            text = "Friends ✓",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = VdaaTextSecondary,
+                            modifier = Modifier.testTag("active_call_friends_badge")
                         )
                     }
                 } else {
-                    Surface(
-                        color = VdaaTeal.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(999.dp),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
-                        modifier = Modifier.testTag("active_call_friends_badge")
-                    ) {
-                        Text(
-                            text = "Friends ✓",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = VdaaTeal,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                    CallRoundActionControl(
+                        icon = Icons.Rounded.PersonAdd,
+                        label = "Add friend",
+                        onClick = onAddFriend,
+                        testTag = "active_call_add_friend_btn"
+                    )
+                }
+                CallRoundActionControl(
+                    icon = Icons.Rounded.Flag,
+                    label = "Report",
+                    contentDescription = "Report $partnerName",
+                    onClick = { reporting = true },
+                    testTag = "active_call_report_btn"
+                )
+                CallRoundActionControl(
+                    icon = Icons.Rounded.Block,
+                    label = "Block",
+                    contentDescription = "Block user",
+                    onClick = onBlock,
+                    testTag = "active_call_block_btn"
+                )
+                CallRoundActionControl(
+                    icon = Icons.Rounded.CallEnd,
+                    label = "End",
+                    contentDescription = "End call",
+                    containerColor = VdaaError,
+                    contentColor = VdaaOnError,
+                    onClick = onEndCall,
+                    testTag = "end_random_call_button"
+                )
+            }
+            Spacer(modifier = Modifier.height(18.dp))
+            Surface(
+                color = VdaaSurfaceElevated,
+                shape = VdaaCorners.pill,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(modifier = Modifier.padding(4.dp)) {
+                    // The first option also covers a connected headset, so it takes the live route's name.
+                    AudioRouteOption(
+                        icon = Icons.Rounded.Hearing,
+                        label = audioOutputLabel.takeIf { !speakerOn && it.isNotBlank() } ?: "Earpiece",
+                        selected = !speakerOn,
+                        onClick = { onSelectSpeakerphone(false) },
+                        testTag = "call_earpiece_btn",
+                        modifier = Modifier.weight(1f)
+                    )
+                    AudioRouteOption(
+                        icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                        label = "Speaker",
+                        selected = speakerOn,
+                        onClick = { onSelectSpeakerphone(true) },
+                        testTag = "call_speaker_btn",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            CallAudioPanel(
+                volume = masterVolume,
+                onVolumeChange = onSetMasterVolume,
+                voiceBoostEnabled = farFieldVoiceBoostEnabled,
+                onToggleVoiceBoost = onToggleFarFieldVoiceBoost,
+                volumeTestTag = "call_volume_slider",
+                voiceBoostTestTag = "call_voice_boost_toggle",
+                containerColor = VdaaSurfaceElevated
+            )
+            if (canShareScreen) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!remoteScreenSharingName.isNullOrBlank()) {
+                        VdaaPrimaryButton(
+                            text = "Watch $remoteScreenSharingName's screen",
+                            onClick = onOpenRemoteScreenViewer,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "active_call_watch_screen_btn"
                         )
                     }
-                }
-                IconButton(
-                    onClick = onBlock,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(VdaaSurfaceElevated)
-                ) {
-                    Icon(Icons.Rounded.Block, contentDescription = "Block user", tint = VdaaTextMuted)
-                }
-                IconButton(
-                    onClick = onEndCall,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(VdaaError)
-                        .testTag("end_random_call_button")
-                ) {
-                    Icon(Icons.Rounded.CallEnd, contentDescription = "End call", tint = Color.White)
+                    VdaaPrimaryButton(
+                        text = if (isLocalScreenSharing) "Stop sharing" else "Share my screen",
+                        onClick = onToggleScreenShare,
+                        tonal = !isLocalScreenSharing,
+                        modifier = Modifier.fillMaxWidth(),
+                        testTag = "active_call_screen_share_btn"
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AudioRouteOption(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    testTag: String,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        shape = VdaaCorners.pill,
+        elevation = null,
+        contentPadding = PaddingValues(horizontal = 8.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) VdaaAccent else Color.Transparent,
+            contentColor = if (selected) VdaaOnAccent else VdaaTextPrimary
+        ),
+        modifier = modifier
+            .height(48.dp)
+            .testTag(testTag)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

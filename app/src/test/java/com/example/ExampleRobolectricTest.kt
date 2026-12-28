@@ -60,6 +60,7 @@ import com.example.ui.screens.PrivateChatThreadView
 import com.example.ui.screens.RoomChatBubble
 import com.example.ui.screens.RoomControlDock
 import com.example.ui.screens.RoomHeaderBar
+import com.example.ui.screens.RoomToolsRow
 import com.example.ui.screens.RoomInfoDialog
 import com.example.ui.screens.RoomSettingsDialog
 import com.example.ui.screens.SearchingRadarCard
@@ -103,11 +104,11 @@ class ExampleRobolectricTest {
         val initial = store.configFlow.first()
         assertEquals(JitsiServerConfig.DEFAULT_COMMUNITY_URL, initial.serverUrl)
 
-        store.saveConfig("meet.voktalk.com/", " token123 ", "token.voktalk.com/api/jitsi-token/")
+        store.saveConfig("meet.voktalk.in/", " token123 ", "token.voktalk.in/api/jitsi-token/")
         val updated = store.configFlow.first()
-        assertEquals("https://meet.voktalk.com", updated.serverUrl)
+        assertEquals("https://meet.voktalk.in", updated.serverUrl)
         assertEquals("token123", updated.jwtToken)
-        assertEquals("https://token.voktalk.com/api/jitsi-token", updated.tokenEndpointUrl)
+        assertEquals("https://token.voktalk.in/api/jitsi-token", updated.tokenEndpointUrl)
     }
 
     @Test
@@ -262,14 +263,31 @@ class ExampleRobolectricTest {
                         myMicLevel = 0.5f,
                         onSeatClick = {}
                     )
+                    RoomToolsRow(
+                        hasActiveGame = false,
+                        musicEnabled = false,
+                        musicQueueCount = 0,
+                        waitlistCount = 0,
+                        deafened = false,
+                        speakerphoneOn = true,
+                        masterVolume = 1f,
+                        unreadInboxCount = 0,
+                        onOpenGames = {},
+                        onOpenMusic = {},
+                        onOpenWaitlist = {},
+                        onToggleDeafen = {},
+                        onOpenAudioMixer = {},
+                        onToggleSpeaker = { speakerToggled = true },
+                        onOpenShare = {},
+                        onOpenInbox = null,
+                        onOpenClearChat = {}
+                    )
                     RoomControlDock(
                         mySeat = seats.first(),
-                        speakerphoneOn = true,
                         chatDraft = draft,
                         onChatDraftChange = { draft = it },
                         onSendChat = { sentChat = draft },
                         onToggleMic = { micToggled = true },
-                        onToggleSpeaker = { speakerToggled = true },
                         onOpenGifts = { giftsOpened = true }
                     )
                 }
@@ -281,6 +299,7 @@ class ExampleRobolectricTest {
             composeTestRule.onNodeWithTag("speaker_seat_$num").assertIsDisplayed()
         }
         composeTestRule.onNodeWithTag("room_mic_toggle").performClick()
+        composeTestRule.onNodeWithTag("room_more_btn").performClick()
         composeTestRule.onNodeWithTag("room_speaker_toggle").performClick()
         composeTestRule.onNodeWithTag("room_gift_button").performClick()
         composeTestRule.onNodeWithTag("room_chat_input").performTextInput("Great room!")
@@ -328,8 +347,8 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Admin Locked").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Admin Locked").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Mic off by safety team").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Mic off by safety team").assertIsNotEnabled()
     }
 
     @Test
@@ -391,9 +410,9 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("cancel_random_match_btn").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("DIRECT VOICE CALL", substring = true).performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Accept Call").performScrollTo().performClick()
-        composeTestRule.onNodeWithText("CONNECTED · 01:05").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Friend call", substring = true).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Accept").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Connected · 01:05").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Voice audio live").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("end_random_call_button").performScrollTo().performClick()
 
@@ -433,7 +452,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("incoming_call_banner").assertIsDisplayed()
-        composeTestRule.onNodeWithText("INCOMING VOICE CALL · 30s").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Incoming call · 30s").assertIsDisplayed()
         composeTestRule.onNodeWithText("Aarav").assertIsDisplayed()
         composeTestRule.onNodeWithTag("incoming_call_accept_btn").performClick()
         composeTestRule.onNodeWithTag("incoming_call_decline_btn").performClick()
@@ -499,7 +518,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Ringing Meera...").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Cancel Call").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Cancel call").performScrollTo().performClick()
         composeTestRule.onNodeWithText("ICE connection interrupted").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("reconnect_jitsi_call_btn").performScrollTo().performClick()
 
@@ -551,10 +570,11 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("L35").assertIsDisplayed()
-        composeTestRule.onNodeWithText("OWNER").assertIsDisplayed()
-        composeTestRule.onNodeWithText("HostOne: Welcome everyone!").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Host").assertIsDisplayed()
+        composeTestRule.onNodeWithText("HostOne").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Welcome everyone!").assertIsDisplayed()
         composeTestRule.onNodeWithText("BIG BOSS").assertIsDisplayed()
-        composeTestRule.onNodeWithText("BigBoss: Keep the stage respectful.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Keep the stage respectful.").assertIsDisplayed()
         composeTestRule.onNodeWithText("Fan: Sent Neon Rose to HostOne").assertIsDisplayed()
         composeTestRule.onNodeWithText("Seat #1 is now open").assertIsDisplayed()
     }
@@ -687,7 +707,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         assertTrue(settingsOpened)
 
-        composeTestRule.onNodeWithTag("edit_room_visibility_private").performClick()
+        composeTestRule.onNodeWithTag("edit_room_visibility_private").performScrollTo().performClick()
         composeTestRule.onNodeWithTag("edit_room_title_input").performTextReplacement("Indie Lounge 2")
         composeTestRule.onNodeWithTag("save_room_settings_btn").performClick()
         composeTestRule.waitForIdle()
@@ -716,6 +736,7 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("call_friend_u2").performClick()
         composeTestRule.onNodeWithTag("message_friend_u2").performClick()
+        composeTestRule.onNodeWithTag("friend_more_u2").performClick()
         composeTestRule.onNodeWithTag("unfriend_btn_u2").performClick()
         composeTestRule.waitForIdle()
 
@@ -796,8 +817,8 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("notifications_dialog").assertIsDisplayed()
-        composeTestRule.onNodeWithText("FRIEND REQ").assertIsDisplayed()
-        composeTestRule.onNodeWithText("GIFT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Friend Request").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Gift Received").assertIsDisplayed()
         composeTestRule.onNodeWithTag("notification_item_n1").performClick()
         composeTestRule.onNodeWithTag("mark_all_notifications_read_btn").performClick()
         composeTestRule.waitForIdle()
@@ -845,16 +866,31 @@ class ExampleRobolectricTest {
                         onAccept = {},
                         onReject = {}
                     )
+                    RoomToolsRow(
+                        hasActiveGame = false,
+                        musicEnabled = false,
+                        musicQueueCount = 0,
+                        waitlistCount = 0,
+                        deafened = true,
+                        speakerphoneOn = true,
+                        masterVolume = 1f,
+                        unreadInboxCount = 0,
+                        onOpenGames = {},
+                        onOpenMusic = {},
+                        onOpenWaitlist = {},
+                        onToggleDeafen = { deafenClicked = true },
+                        onOpenAudioMixer = {},
+                        onToggleSpeaker = {},
+                        onOpenShare = {},
+                        onOpenInbox = null,
+                        onOpenClearChat = {}
+                    )
                     RoomControlDock(
                         mySeat = RoomSeat(seatNumber = 1L, occupantId = "u1", occupantName = "Me", micPermission = "self_muted"),
-                        speakerphoneOn = true,
-                        deafened = true,
                         chatDraft = "",
                         onChatDraftChange = {},
                         onSendChat = {},
                         onToggleMic = {},
-                        onToggleSpeaker = {},
-                        onToggleDeafen = { deafenClicked = true },
                         onOpenGifts = {}
                     )
                     StatSummaryPill(label = "Friends", value = "4", accentColor = VdaaTeal)
@@ -864,7 +900,7 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("MATCH FOUND · 18s").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Match found").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("pending_match_countdown").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("Expires in 18s").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_deafen_toggle").performScrollTo().performClick()
@@ -1091,18 +1127,14 @@ class ExampleRobolectricTest {
             VdaaTalkTheme {
                 RoomHeaderBar(
                     room = room,
-                    jitsiState = bridge.state.value,
-                    callStatusLabel = statusLabel,
-                    isOwnerOrAdmin = true,
-                    onToggleLock = {},
                     onShowInfo = {},
                     onLeave = {}
                 )
             }
         }
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("room_header_room_id_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Room ID = VD998811").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("room_header_room_id_badge", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("ID VD998811", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("jitsi_call_status_text").assertDoesNotExist()
         composeTestRule.onNodeWithText("LIVE").assertDoesNotExist()
         assertEquals("Standby", statusLabel)
@@ -1213,19 +1245,14 @@ class ExampleRobolectricTest {
             VdaaTalkTheme {
                 RoomHeaderBar(
                     room = room,
-                    jitsiState = bridge.state.value,
-                    callStatusLabel = "Audio Joined · Live",
-                    activeParticipantsCount = activeParticipants,
-                    isOwnerOrAdmin = true,
-                    onToggleLock = {},
                     onShowInfo = {},
                     onLeave = {}
                 )
             }
         }
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("room_header_room_id_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Room ID = VD776655").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("room_header_room_id_badge", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("ID VD776655", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("active_participants_indicator").assertDoesNotExist()
         composeTestRule.onNodeWithTag("jitsi_call_status_text").assertDoesNotExist()
 
@@ -1407,6 +1434,7 @@ class ExampleRobolectricTest {
                     memberProfiles = profiles,
                     currentUserId = "me_3",
                     activeParticipantsCount = 3,
+                    onlineMemberUids = setOf("host_1", "speaker_2", "me_3"),
                     joinMuted = joinMuted,
                     onToggleJoinMuted = { joinMuted = !joinMuted },
                     onJoinCall = { joinedCall = true },
@@ -1418,12 +1446,12 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("room_lobby_component").assertIsDisplayed()
         composeTestRule.onNodeWithText("Midnight Acoustic Jam").assertIsDisplayed()
+        composeTestRule.onNodeWithText("3 live").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_topic_text").assertIsDisplayed()
         composeTestRule.onNodeWithText("Share your favorite late-night tracks live on stage.").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("room_lobby_participants_preview"))
         composeTestRule.onNodeWithTag("room_lobby_participants_preview").assertIsDisplayed()
-        composeTestRule.onNodeWithText("3 Live").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_participant_host_1"))
         composeTestRule.onNodeWithTag("lobby_participant_host_1").assertIsDisplayed()
@@ -1438,7 +1466,7 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("room_lobby_mic_toggle").performClick()
         composeTestRule.waitForIdle()
         assertFalse(joinMuted)
-        composeTestRule.onNodeWithText("Mic Ready on Entry").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Mic on").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("room_lobby_back_btn").performClick()
         assertTrue(backedOut)
@@ -1673,10 +1701,10 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("room_owner_analytics_dialog").assertIsDisplayed()
         composeTestRule.onNodeWithTag("kpi_peak_listeners").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Peak Concurrent Listeners").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Most people at once").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("24").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("kpi_avg_seat_time").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Avg Time on Seat").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Average time on seat").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("kpi_total_joins").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("41").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("analytics_live_speakers_card").performScrollTo().assertIsDisplayed()
@@ -1858,13 +1886,13 @@ class ExampleRobolectricTest {
         activeView = 1
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("seat_already_friends_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Add Friend").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Add friend").assertDoesNotExist()
 
-        // 3. UserProfileReportDialog hides "Add Friend" and shows "Friends ✓" badge
+        // 3. UserProfileReportDialog hides "Add friend" and shows "Friends ✓" badge
         activeView = 2
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("profile_dialog_friends_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Add Friend").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Add friend").assertDoesNotExist()
 
         // 4. ActiveCallStageCard hides "Add Friend" and shows "Friends ✓" badge
         activeView = 3
@@ -1970,20 +1998,8 @@ class ExampleRobolectricTest {
                 } else {
                     RoomHeaderBar(
                         room = room,
-                        jitsiState = JitsiBridgeState(
-                            phase = JitsiSessionPhase.CONNECTED,
-                            roomName = "vdaa-room-vd884422"
-                        ),
-                        callStatusLabel = "Live Audio",
-                        activeParticipantsCount = 19,
-                        isOwnerOrAdmin = true,
-                        canCustomizeTheme = true,
-                        canViewOwnerAnalytics = true,
                         onMinimize = {},
-                        onOpenThemePicker = {},
-                        onOpenOwnerAnalytics = {},
                         onShowPresentUsers = {},
-                        onToggleLock = {},
                         onShowInfo = {},
                         onLeave = {}
                     )
@@ -1994,9 +2010,9 @@ class ExampleRobolectricTest {
 
         // Minimal, sleek launch screen assertions
         composeTestRule.onNodeWithTag("theme_mode_toggle_btn").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Voice Rooms").assertIsDisplayed()
-        composeTestRule.onNodeWithText("1-to-1 Calls").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Private Alias").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Voice rooms").assertIsDisplayed()
+        composeTestRule.onNodeWithText("One-to-one calls").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hide your name").assertIsDisplayed()
         composeTestRule.onNodeWithTag("google_sign_in_button").assertIsDisplayed()
         // Old verbose paragraphs must not exist
         composeTestRule.onNodeWithText("10-Seat Social Voice Rooms").assertDoesNotExist()
@@ -2005,8 +2021,8 @@ class ExampleRobolectricTest {
         showHeader = true
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("room_eye_users_btn").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("room_header_room_id_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Room ID = VD884422").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("room_header_room_id_badge", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithText("ID VD884422", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("active_participants_indicator").assertDoesNotExist()
         composeTestRule.onNodeWithTag("jitsi_call_status_text").assertDoesNotExist()
         composeTestRule.onNodeWithTag("room_info_button").assertIsDisplayed()
@@ -2156,9 +2172,7 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         // Strictly 0 Live when nobody is online; offline owner MUST NOT appear as a live participant
-        composeTestRule.onNodeWithTag("room_lobby_lazy_list")
-            .performScrollToNode(hasTestTag("room_lobby_participants_preview"))
-        composeTestRule.onNodeWithText("0 Live").assertIsDisplayed()
+        composeTestRule.onNodeWithText("0 live").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("room_lobby_empty_live"))
         composeTestRule.onNodeWithTag("room_lobby_empty_live").assertIsDisplayed()
@@ -2173,15 +2187,15 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_staff_owner_1"))
         composeTestRule.onNodeWithTag("lobby_staff_owner_1").assertIsDisplayed()
-        composeTestRule.onNodeWithText("OWNER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Host").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_staff_admin_2"))
         composeTestRule.onNodeWithTag("lobby_staff_admin_2").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ADMIN").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Admin").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_staff_member_3"))
         composeTestRule.onNodeWithTag("lobby_staff_member_3").assertIsDisplayed()
-        composeTestRule.onNodeWithText("MEMBER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Member").assertIsDisplayed()
     }
 
     @Test
@@ -2229,7 +2243,7 @@ class ExampleRobolectricTest {
 
         showNotifs = true
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("MENTION").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Aria mentioned you").assertIsDisplayed()
         composeTestRule.onNodeWithTag("notification_item_notif_m1").performClick()
         assertEquals("notif_m1", markedReadId)
         assertEquals("room_deep_99", openedRoomId)
@@ -2339,7 +2353,6 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("room_lobby_screen_list")
             .performScrollToNode(hasTestTag("room_lobby_error_state"))
         composeTestRule.onNodeWithTag("room_lobby_error_state").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ERR_ROOM_LOBBY").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_retry_btn").performClick()
         composeTestRule.waitForIdle()
         assertTrue(retryClicked)
@@ -2365,11 +2378,11 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         // Normal user title (NOT BIG BOSS)
-        composeTestRule.onNodeWithText("Create Voice Room").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start a room").assertIsDisplayed()
         composeTestRule.onNodeWithText("BIG BOSS").assertDoesNotExist()
         composeTestRule.onNodeWithTag("create_room_title_input").performTextInput("Tester Stage")
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("confirm_create_room_button").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithTag("confirm_create_room_button").performScrollTo().assertIsEnabled().performClick()
         composeTestRule.waitForIdle()
         assertEquals("Tester Stage", createdTitle)
     }

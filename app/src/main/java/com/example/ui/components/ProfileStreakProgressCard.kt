@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -39,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
@@ -50,14 +47,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.UserProfile
 import com.example.data.model.VdaaProgression
+import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
-import com.example.ui.theme.VdaaTealContainer
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
@@ -108,12 +106,8 @@ fun ProfileStreakProgressCard(
             .semantics {
                 contentDescription = "Login streak $cappedCycleDays of 30 days, total ${profile.totalXp} experience points, Level ${profile.level}"
             },
-        shape = RoundedCornerShape(20.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isSafetyAdmin) VdaaGold.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.55f)
-        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -145,7 +139,7 @@ fun ProfileStreakProgressCard(
                         }
                     }
                     Text(
-                        text = "Streak & Level",
+                        text = "Streak and level",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = VdaaTextPrimary,
@@ -157,9 +151,8 @@ fun ProfileStreakProgressCard(
                 if (isSafetyAdmin) {
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(999.dp),
+                        shape = VdaaCorners.pill,
                         color = VdaaGoldContainer,
-                        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.7f))
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -173,7 +166,7 @@ fun ProfileStreakProgressCard(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "ADMIN",
+                                text = "Admin",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = VdaaGold,
@@ -237,7 +230,7 @@ fun ProfileStreakProgressCard(
                             maxLines = 1
                         )
                         Text(
-                            text = "DAYS",
+                            text = "days",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = VdaaTextSecondary,
@@ -252,9 +245,8 @@ fun ProfileStreakProgressCard(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         color = VdaaSurfaceElevated,
-                        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f))
                     ) {
                         Row(
                             modifier = Modifier
@@ -274,7 +266,7 @@ fun ProfileStreakProgressCard(
                                     text = "${profile.totalXp} XP",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.testTag("profile_total_xp_text")
@@ -282,8 +274,8 @@ fun ProfileStreakProgressCard(
                             }
                             Spacer(modifier = Modifier.width(6.dp))
                             Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = VdaaTealContainer
+                                shape = VdaaCorners.pill,
+                                color = VdaaAccentContainer
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
@@ -293,14 +285,14 @@ fun ProfileStreakProgressCard(
                                     Icon(
                                         imageVector = Icons.Rounded.AutoAwesome,
                                         contentDescription = null,
-                                        tint = VdaaTeal,
+                                        tint = VdaaAccent,
                                         modifier = Modifier.size(13.dp)
                                     )
                                     Text(
-                                        text = "Lv.${profile.level}",
+                                        text = "Level ${profile.level}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = VdaaTeal,
+                                        color = VdaaAccent,
                                         maxLines = 1
                                     )
                                 }
@@ -314,18 +306,18 @@ fun ProfileStreakProgressCard(
                     ) {
                         Surface(
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = VdaaCorners.medium,
                             color = VdaaSurfaceElevated
                         ) {
                             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                                 Text(
-                                    text = "Check-Ins",
+                                    text = "Days claimed",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextMuted,
                                     maxLines = 1
                                 )
                                 Text(
-                                    text = "${profile.totalCheckIns}d",
+                                    text = "${profile.totalCheckIns}",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = VdaaTextPrimary,
@@ -335,18 +327,18 @@ fun ProfileStreakProgressCard(
                         }
                         Surface(
                             modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = VdaaCorners.medium,
                             color = VdaaSurfaceElevated
                         ) {
                             Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                                 Text(
-                                    text = "Next Level",
+                                    text = "To next level",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextMuted,
                                     maxLines = 1
                                 )
                                 Text(
-                                    text = "+$xpRemaining XP",
+                                    text = "$xpRemaining XP",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = VdaaGold,
@@ -366,7 +358,7 @@ fun ProfileStreakProgressCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "30-Day Goal",
+                        text = "30-day goal",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = VdaaTextSecondary,
@@ -390,7 +382,7 @@ fun ProfileStreakProgressCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp)
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(VdaaCorners.pill)
                         .background(VdaaSurfaceElevated)
                         .testTag("profile_streak_progress_bar")
                 ) {
@@ -398,7 +390,7 @@ fun ProfileStreakProgressCard(
                         modifier = Modifier
                             .fillMaxWidth(fraction = streakFraction.coerceAtLeast(if (cappedCycleDays > 0L) 0.04f else 0f))
                             .height(10.dp)
-                            .clip(RoundedCornerShape(999.dp))
+                            .clip(VdaaCorners.pill)
                             .background(
                                 Brush.horizontalGradient(
                                     colors = listOf(VdaaGold, VdaaAccent, VdaaTeal)
@@ -447,9 +439,8 @@ fun ProfileStreakProgressCard(
                 if (claimedToday) {
                     val tomorrowReward = VdaaProgression.calculateDailyLoginReward(profile.dailyStreak + 1L)
                     Surface(
-                        color = VdaaTeal.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.4f)),
+                        color = VdaaAccent.copy(alpha = 0.12f),
+                        shape = VdaaCorners.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("daily_checkin_card")
@@ -468,12 +459,12 @@ fun ProfileStreakProgressCard(
                                 Icon(
                                     imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Day $cycleDay Claimed",
+                                    text = "Day $cycleDay claimed",
                                     style = MaterialTheme.typography.labelLarge,
                                     color = VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold,
@@ -483,9 +474,9 @@ fun ProfileStreakProgressCard(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Tomorrow +${tomorrowReward.totalXp} XP · +${tomorrowReward.totalCoins}c",
+                                text = "Tomorrow +${tomorrowReward.totalXp} XP · +${tomorrowReward.totalCoins} coins",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTeal,
+                                color = VdaaAccent,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -500,17 +491,17 @@ fun ProfileStreakProgressCard(
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("daily_checkin_claim_btn"),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.pill,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VdaaGold,
-                            contentColor = Color(0xFF0A0F1A)
+                            contentColor = VdaaMidnightDeep
                         )
                     ) {
                         if (isClaimingDailyExp) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
-                                color = Color(0xFF0A0F1A)
+                                color = VdaaMidnightDeep
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Claiming...", fontWeight = FontWeight.Bold, maxLines = 1)
@@ -523,7 +514,7 @@ fun ProfileStreakProgressCard(
                             Spacer(modifier = Modifier.width(8.dp))
                             val coinSuffix = if (todayReward.totalCoins > 0L) " + ${todayReward.totalCoins}c" else ""
                             Text(
-                                text = "Claim Day ${todayReward.dayNumber} · +${todayReward.totalXp} XP$coinSuffix",
+                                text = "Claim today's reward",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 maxLines = 1,

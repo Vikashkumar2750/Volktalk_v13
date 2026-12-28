@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.VdaaTextPrimary
+import com.example.ui.theme.VdaaOnAccent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -13,7 +15,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DailyCheckInOutcome
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaSurface
@@ -310,9 +311,8 @@ fun DailyRewardCelebrationOverlay(
 
             // Celebration Card
             Card(
-                shape = RoundedCornerShape(26.dp),
+                shape = VdaaCorners.extraLarge,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.5.dp, VdaaGold.copy(alpha = 0.85f)),
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .widthIn(max = 380.dp)
@@ -361,8 +361,7 @@ fun DailyRewardCelebrationOverlay(
                     // Streak pill
                     Surface(
                         color = VdaaGold.copy(alpha = 0.18f),
-                        shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, VdaaGold.copy(alpha = 0.7f))
+                        shape = VdaaCorners.pill,
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -376,7 +375,7 @@ fun DailyRewardCelebrationOverlay(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "DAY ${outcome.reward.dayNumber} / 30 STREAK CLAIMED",
+                                text = "Day ${outcome.reward.dayNumber} of 30",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = VdaaGold,
                                 fontWeight = FontWeight.ExtraBold
@@ -385,9 +384,9 @@ fun DailyRewardCelebrationOverlay(
                     }
 
                     Text(
-                        text = if (outcome.leveledUp) "LEVEL UP! LV.${outcome.newLevel}" else "Daily Reward Claimed!",
+                        text = if (outcome.leveledUp) "You reached level ${outcome.newLevel}" else "Daily reward claimed",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White,
+                        color = VdaaTextPrimary,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center
                     )
@@ -395,8 +394,7 @@ fun DailyRewardCelebrationOverlay(
                     // Animated XP & Virtual Coins Gain Banner
                     Surface(
                         color = VdaaSurfaceElevated,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, VdaaTeal.copy(alpha = 0.55f)),
+                        shape = VdaaCorners.large,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -419,7 +417,7 @@ fun DailyRewardCelebrationOverlay(
                                     softWrap = false
                                 )
                                 Text(
-                                    text = "Daily XP",
+                                    text = "XP today",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextSecondary,
                                     maxLines = 1
@@ -430,7 +428,7 @@ fun DailyRewardCelebrationOverlay(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = "+${coinsCounter.value.roundToInt()}c",
+                                    text = "+${coinsCounter.value.roundToInt()}",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = VdaaGold,
                                     fontWeight = FontWeight.ExtraBold,
@@ -439,7 +437,7 @@ fun DailyRewardCelebrationOverlay(
                                     modifier = Modifier.testTag("celebration_coins_earned")
                                 )
                                 Text(
-                                    text = "Gift Coins",
+                                    text = "Coins",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextSecondary,
                                     maxLines = 1
@@ -452,7 +450,7 @@ fun DailyRewardCelebrationOverlay(
                                 Text(
                                     text = "${outcome.newTotalXp} XP",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = Color.White,
+                                    color = VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     softWrap = false
@@ -471,8 +469,7 @@ fun DailyRewardCelebrationOverlay(
                     if (outcome.reward.milestoneCoins > 0L) {
                         Surface(
                             color = VdaaAccent.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, VdaaAccent),
+                            shape = VdaaCorners.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -488,9 +485,9 @@ fun DailyRewardCelebrationOverlay(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "${outcome.reward.milestoneLabel ?: "Milestone Chest"}: +${outcome.reward.milestoneCoins} Coins!",
+                                    text = "${outcome.reward.milestoneLabel ?: "Milestone Chest"}: +${outcome.reward.milestoneCoins} coins",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = Color.White,
+                                    color = VdaaTextPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -500,9 +497,9 @@ fun DailyRewardCelebrationOverlay(
                     val daysLeft = (30L - outcome.newStreak.coerceAtMost(30L)).coerceAtLeast(0L)
                     Text(
                         text = if (daysLeft == 0L) {
-                            "30-Day Streak Mastered! Spend your coins on gifts during voice calls & rooms."
+                            "You finished the 30-day streak. Use your coins for gifts in calls and rooms."
                         } else {
-                            "Spend your coins on call & room gifts · $daysLeft day${if (daysLeft == 1L) "" else "s"} to Level 30!"
+                            "Use your coins for gifts in calls and rooms. Come back tomorrow for more."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextSecondary,
@@ -514,17 +511,17 @@ fun DailyRewardCelebrationOverlay(
                     Button(
                         onClick = onDismiss,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = VdaaGold,
-                            contentColor = VdaaMidnightDeep
+                            containerColor = VdaaAccent,
+                            contentColor = VdaaOnAccent
                         ),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = VdaaCorners.pill,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
                             .testTag("celebration_dismiss_btn")
                     ) {
                         Text(
-                            text = "Awesome! Keep Going",
+                            text = "Done",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold
                         )

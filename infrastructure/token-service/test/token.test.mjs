@@ -94,7 +94,7 @@ test("signJitsiJwt generates valid HS256 JWT with moderator flags and disabled r
   const jwt = await signJitsiJwt({
     secret,
     appId: "vdaa_talk",
-    domain: "meet.voktalk.com",
+    domain: "meet.voktalk.in",
     userId: "user_1",
     username: "Aria",
     roomName: "vdaa-room-vd112233",
@@ -104,7 +104,7 @@ test("signJitsiJwt generates valid HS256 JWT with moderator flags and disabled r
   const payload = await verifyHs256(jwt, secret);
   assert.equal(payload.aud, "vdaa_talk");
   assert.equal(payload.iss, "vdaa_talk");
-  assert.equal(payload.sub, "meet.voktalk.com");
+  assert.equal(payload.sub, "meet.voktalk.in");
   assert.equal(payload.room, "vdaa-room-vd112233");
   assert.equal(payload.moderator, true);
   assert.equal(payload.context.user.moderator, true);
@@ -136,9 +136,9 @@ test("handleTokenRequest verifies Firebase RS256 ID token, downgrades spoofed sa
     env: {
       FIREBASE_PROJECT_ID: projectId,
       JITSI_JWT_SECRET: secret,
-      JITSI_DOMAIN: "meet.voktalk.com",
+      JITSI_DOMAIN: "meet.voktalk.in",
       SAFETY_ADMIN_EMAILS: "smuserd3@gmail.com,smuserd31@gmail.com",
-      TURN_HOST: "turn.voktalk.com",
+      TURN_HOST: "turn.voktalk.in",
       TURN_CREDENTIALS: "turn_static_secret_123456",
       ALLOWED_ORIGINS: "https://valktalkv8.vercel.app",
     },
@@ -147,7 +147,7 @@ test("handleTokenRequest verifies Firebase RS256 ID token, downgrades spoofed sa
 
   assert.equal(res.status, 200);
   assert.equal(res.json.role, "speaker");
-  assert.equal(res.json.serverUrl, "https://meet.voktalk.com");
+  assert.equal(res.json.serverUrl, "https://meet.voktalk.in");
   assert.equal(res.json.ttlSeconds, 600);
   assert.equal(Array.isArray(res.json.iceServers), true);
   assert.equal(res.json.iceServers.length, 2);
@@ -319,7 +319,7 @@ test("handleVoiceTokenRequest cascades LIVEKIT -> AGORA -> JITSI at 90% monthly 
     AGORA_APP_CERTIFICATE: "5cfd2fd1755d40ecb72977518be15d3b",
     AGORA_MONTHLY_QUOTA_MINS: "2000",
     JITSI_JWT_SECRET: "super_secret_voktalk_test_key_123456",
-    JITSI_DOMAIN: "meet.voktalk.com",
+    JITSI_DOMAIN: "meet.voktalk.in",
   };
 
   // 1. Fresh month -> routes to LIVEKIT
@@ -362,7 +362,7 @@ test("handleVoiceTokenRequest cascades LIVEKIT -> AGORA -> JITSI at 90% monthly 
   });
   assert.equal(r3.status, 200);
   assert.equal(r3.json.provider, "JITSI");
-  assert.equal(r3.json.serverUrl, "https://meet.voktalk.com");
+  assert.equal(r3.json.serverUrl, "https://meet.voktalk.in");
 
   // 4. Verify /api/voice-usage endpoint updates quota snapshot cleanly
   const usageRes = await handleVoiceUsageRequest({
@@ -380,7 +380,7 @@ test("handleTurnCredentialsRequest generates RFC HMAC-SHA1 CoTURN credentials fo
   const projectId = "gen-lang-client-0098159683";
   const { idToken, jwks } = await createMockFirebasePair(projectId, {
     uid: "jio_user_99",
-    email: "learner@voktalk.com",
+    email: "learner@voktalk.in",
     emailVerified: true,
     name: "Learner",
   });
@@ -399,10 +399,10 @@ test("handleTurnCredentialsRequest generates RFC HMAC-SHA1 CoTURN credentials fo
   // Missing auth returns 401
   const env = {
     FIREBASE_PROJECT_ID: projectId,
-    TURN_HOST: "turn.voktalk.com",
+    TURN_HOST: "turn.voktalk.in",
     TURN_PORT: "3478",
     TURNS_PORT: "443",
-    TURN_BACKUP_HOSTS: "turn2.voktalk.com",
+    TURN_BACKUP_HOSTS: "turn2.voktalk.in",
     TURN_CREDENTIALS: "super_secret_coturn_key",
   };
   const noAuth = await handleTurnCredentialsRequest({
@@ -447,10 +447,10 @@ test("handleTurnCredentialsRequest generates RFC HMAC-SHA1 CoTURN credentials fo
   assert.equal(res.json.credential, expectedCred);
 
   const turnEntry = res.json.iceServers.find((s) => s.username);
-  assert.ok(turnEntry.urls.includes("turn:turn.voktalk.com:3478?transport=udp"));
-  assert.ok(turnEntry.urls.includes("turn:turn.voktalk.com:3478?transport=tcp"));
-  assert.ok(turnEntry.urls.includes("turns:turn.voktalk.com:443?transport=tcp"));
-  assert.ok(turnEntry.urls.includes("turns:turn2.voktalk.com:443?transport=tcp"));
+  assert.ok(turnEntry.urls.includes("turn:turn.voktalk.in:3478?transport=udp"));
+  assert.ok(turnEntry.urls.includes("turn:turn.voktalk.in:3478?transport=tcp"));
+  assert.ok(turnEntry.urls.includes("turns:turn.voktalk.in:443?transport=tcp"));
+  assert.ok(turnEntry.urls.includes("turns:turn2.voktalk.in:443?transport=tcp"));
 });
 
 function createMockFirestore() {
@@ -529,8 +529,8 @@ test("handleAdminRoomEntryRequest enforces RBAC, mints safety_admin JWT, and tri
   const env = {
     FIREBASE_PROJECT_ID: projectId,
     JITSI_JWT_SECRET: secret,
-    JITSI_DOMAIN: "meet.voktalk.com",
-    TURN_HOST: "turn.voktalk.com",
+    JITSI_DOMAIN: "meet.voktalk.in",
+    TURN_HOST: "turn.voktalk.in",
     TURN_CREDENTIALS: "coturn_secret_test",
   };
   const mockFs = createMockFirestore();
@@ -711,8 +711,8 @@ test("handleAdminJitsiMonitorRequest aggregates live rooms, reads Colibri stats,
   const env = {
     FIREBASE_PROJECT_ID: projectId,
     JITSI_JWT_SECRET: secret,
-    JITSI_DOMAIN: "meet.voktalk.com",
-    JITSI_COLIBRI_STATS_URL: "https://meet.voktalk.com/colibri/stats",
+    JITSI_DOMAIN: "meet.voktalk.in",
+    JITSI_COLIBRI_STATS_URL: "https://meet.voktalk.in/colibri/stats",
   };
   const mockFs = createMockFirestore();
   mockFs.docs.set("rooms/r1", { roomCode: "VD100", title: "Music", status: "active", voiceProvider: "JITSI", memberCount: 8, speakerCount: 3 });

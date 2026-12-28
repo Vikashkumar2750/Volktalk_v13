@@ -19,7 +19,7 @@ data class JitsiServerConfig(
     val isSelfHosted: Boolean = RemoteConfigManager.DEFAULT_IS_SELF_HOSTED
 ) {
     val isSelfHostedVps: Boolean
-        get() = isSelfHosted || serverUrl.trimEnd('/') == SELF_HOSTED_VPS_URL
+        get() = isSelfHosted || isOwnServer(serverUrl)
 
     val isCommunityLive: Boolean
         get() = serverUrl.trimEnd('/') == DEFAULT_COMMUNITY_URL
@@ -34,8 +34,13 @@ data class JitsiServerConfig(
         // Open community Jitsi instance supporting instant WebRTC rooms without moderator login walls
         const val DEFAULT_COMMUNITY_URL = "https://meet.ffmuc.net"
         // Self-hosted docker-jitsi-meet VPS endpoint from Blueprint §8.1
-        const val SELF_HOSTED_VPS_URL = "https://meet.voktalk.com"
+        const val SELF_HOSTED_VPS_URL = "https://meet.voktalk.in"
+        // Phones that saved the server before the move to voktalk.in
+        private const val OLD_SELF_HOSTED_URL = "https://meet.voktalk.com"
         const val PUBLIC_SANDBOX_URL = "https://meet.jit.si"
+
+        fun isOwnServer(url: String): Boolean =
+            url.trimEnd('/').let { it == SELF_HOSTED_VPS_URL || it == OLD_SELF_HOSTED_URL }
     }
 }
 
@@ -62,7 +67,7 @@ class JitsiConfigStore(context: Context) {
         val resolvedSelfHosted = if (rawUrl.isBlank()) {
             remoteCfg.isSelfHosted
         } else {
-            (resolvedUrl == JitsiServerConfig.SELF_HOSTED_VPS_URL) ||
+            JitsiServerConfig.isOwnServer(resolvedUrl) ||
                 (remoteCfg.isSelfHosted && resolvedUrl == remoteCfg.jitsiServerUrl)
         }
         JitsiServerConfig(

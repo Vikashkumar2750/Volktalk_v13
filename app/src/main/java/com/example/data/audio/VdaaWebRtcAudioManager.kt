@@ -25,6 +25,24 @@ object VdaaWebRtcAudioManager {
     @Volatile
     private var sampleConsumer: ((pcmBytes: ByteArray, sampleRate: Int, channelCount: Int) -> Unit)? = null
 
+    private val playoutLock = Any()
+    private var audioDeviceModule: JavaAudioDeviceModule? = null
+    private var playoutMuted: Boolean = false
+
+    /**
+     * Silences only this app's incoming WebRTC audio, without touching the phone's volume or mute
+     * state. Used while a room is connected behind the preview screen but not entered yet.
+     */
+    fun setPlayoutMuted(muted: Boolean) {
+        synchronized(playoutLock) {
+            playoutMuted = muted
+            runCatching { audioDeviceModule?.setSpeakerMute(muted) }
+                .onFailure { err -> Log.w(TAG, "Could not change WebRTC playout mute: ${err.message}") }
+        }
+    }
+
+    internal fun isPlayoutMuted(): Boolean = synchronized(playoutLock) { playoutMuted }
+
     fun setSampleConsumer(
         consumer: ((pcmBytes: ByteArray, sampleRate: Int, channelCount: Int) -> Unit)?
     ) {
@@ -117,6 +135,10 @@ object VdaaWebRtcAudioManager {
                 .createAudioDeviceModule()
 
             WebRTCModuleOptions.getInstance().audioDeviceModule = adm
+            synchronized(playoutLock) {
+                audioDeviceModule = adm
+                adm.setSpeakerMute(playoutMuted)
+            }
             Log.i(
                 TAG,
                 "Configured WebRTC JavaAudioDeviceModule (aecHw=$aecSupported, nsHw=$nsSupported, " +
@@ -129,6 +151,7 @@ object VdaaWebRtcAudioManager {
 
     fun clearOnDestroy() {
         sampleConsumer = null
+        synchronized(playoutLock) { audioDeviceModule = null }
         runCatching {
             WebRTCModuleOptions.getInstance().audioDeviceModule = null
         }

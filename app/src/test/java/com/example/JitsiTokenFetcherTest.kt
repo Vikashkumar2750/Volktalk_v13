@@ -50,14 +50,14 @@ class JitsiTokenFetcherTest {
         val fullPayload = """
             {
               "token": "eyJhbGciOiJIUzI1NiJ9.payload.sig",
-              "serverUrl": "https://meet.voktalk.com",
+              "serverUrl": "https://meet.voktalk.in",
               "ttlSeconds": 1800,
               "iceServers": [
-                { "urls": "stun:turn.vdaatalk.com:3478" },
+                { "urls": "stun:turn.voktalk.in:3478" },
                 {
                   "urls": [
-                    "turn:turn.vdaatalk.com:3478?transport=udp",
-                    "turns:turn.vdaatalk.com:5349?transport=tcp"
+                    "turn:turn.voktalk.in:3478?transport=udp",
+                    "turns:turn.voktalk.in:5349?transport=tcp"
                   ],
                   "username": "1799999999:user_123",
                   "credential": "hmac_secret_value"
@@ -68,14 +68,14 @@ class JitsiTokenFetcherTest {
 
         val parsed = JitsiTokenFetcher.parseMediaCredentialsJson(fullPayload)
         assertEquals("eyJhbGciOiJIUzI1NiJ9.payload.sig", parsed.jwtToken)
-        assertEquals("https://meet.voktalk.com", parsed.serverUrlOverride)
+        assertEquals("https://meet.voktalk.in", parsed.serverUrlOverride)
         assertEquals(1800L, parsed.ttlSeconds)
         assertEquals(2, parsed.iceServers.size)
-        assertEquals(listOf("stun:turn.vdaatalk.com:3478"), parsed.iceServers[0].urls)
+        assertEquals(listOf("stun:turn.voktalk.in:3478"), parsed.iceServers[0].urls)
         assertEquals(
             listOf(
-                "turn:turn.vdaatalk.com:3478?transport=udp",
-                "turns:turn.vdaatalk.com:5349?transport=tcp"
+                "turn:turn.voktalk.in:3478?transport=udp",
+                "turns:turn.voktalk.in:5349?transport=tcp"
             ),
             parsed.iceServers[1].urls
         )
@@ -110,10 +110,10 @@ class JitsiTokenFetcherTest {
 
         val fetchCount = AtomicInteger(0)
         val gate = CompletableDeferred<Unit>()
-        val endpoint = "https://tokens.vdaatalk.com/jitsi"
+        val endpoint = "https://tokens.voktalk.in/jitsi"
         val roomName = "vdaa-room-vd123456"
         val config = JitsiServerConfig(
-            serverUrl = "https://meet.voktalk.com",
+            serverUrl = "https://meet.voktalk.in",
             tokenEndpointUrl = endpoint,
             isSelfHosted = true
         )
@@ -130,7 +130,7 @@ class JitsiTokenFetcherTest {
                 gate.await()
                 JitsiMediaCredentials(
                     jwtToken = "jwt_v1",
-                    serverUrlOverride = "https://meet.voktalk.com",
+                    serverUrlOverride = "https://meet.voktalk.in",
                     ttlSeconds = 300L
                 )
             }
@@ -219,7 +219,7 @@ class JitsiTokenFetcherTest {
         assertEquals(JitsiSessionPhase.CONNECTING, bridge.state.value.phase)
         assertEquals("vdaa-room-vd998877", bridge.state.value.roomName)
         assertTrue(bridge.state.value.isSilentPreconnect)
-        assertEquals("Audio ready", bridge.state.value.statusDetail)
+        assertEquals("Connecting audio...", bridge.state.value.statusDetail)
         assertTrue(bridge.state.value.sdkAudioMuted)
 
         // 2. Unclaimed abort (e.g., invalid code or user cancelled before entering) tears down cleanly
