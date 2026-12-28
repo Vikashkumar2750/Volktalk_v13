@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -56,8 +55,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,11 +85,9 @@ import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaSurfaceHighest
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
-import kotlin.math.roundToInt
 
 private const val SEARCH_FROM_PEOPLE = 8
 
@@ -564,7 +559,7 @@ private fun PersonActions(
         PersonActionPill(Icons.Rounded.AlternateEmail, "Mention", { onMention(name) }, "present_mention_$uid", primary = true)
         PersonActionPill(
             icon = if (isMutedForMe) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-            label = if (isMutedForMe) "Unmute & unblock" else "Mute & block for me",
+            label = if (isMutedForMe) "Unmute for me" else "Mute for me",
             onClick = { onToggleGhostMute(uid, name) },
             testTag = "present_ghost_mute_$uid",
             tint = if (isMutedForMe) VdaaTextPrimary else VdaaError
@@ -638,41 +633,5 @@ private fun PersonActions(
                 tint = VdaaError
             )
         }
-    }
-}
-
-/** How loud this person is on this phone only. */
-@Composable
-private fun PersonVolumeRow(name: String, volume: Float, onChange: (Float) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Icon(
-            imageVector = if (volume <= 0.01f) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-            contentDescription = null,
-            tint = VdaaTextSecondary,
-            modifier = Modifier.size(20.dp)
-        )
-        Slider(
-            value = volume,
-            onValueChange = onChange,
-            valueRange = 0f..1f,
-            colors = SliderDefaults.colors(
-                thumbColor = VdaaAccent,
-                activeTrackColor = VdaaAccent,
-                inactiveTrackColor = VdaaSurfaceHighest
-            ),
-            modifier = Modifier
-                .weight(1f)
-                .semantics { contentDescription = "Volume of $name for you" }
-        )
-        Text(
-            text = "${(volume * 100).roundToInt()}%",
-            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-            color = VdaaTextSecondary,
-            modifier = Modifier.width(44.dp)
-        )
     }
 }

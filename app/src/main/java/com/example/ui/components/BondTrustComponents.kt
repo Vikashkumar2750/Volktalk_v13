@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +48,6 @@ import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTextMuted
@@ -241,10 +238,6 @@ fun OneBondManagerCard(
     Surface(
         color = VdaaSurface,
         shape = VdaaCorners.large,
-        border = BorderStroke(
-            1.dp,
-            if (activeBond != null) VdaaAccent.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.45f)
-        ),
         modifier = modifier
             .fillMaxWidth()
             .testTag("one_bond_manager_card")
@@ -317,15 +310,17 @@ fun OneBondManagerCard(
                             color = VdaaTextSecondary
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(
+                            Button(
                                 onClick = { onCancelUnlink(activeBond) },
+                                shape = VdaaCorners.pill,
+                                colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                                 contentPadding = PaddingValues(horizontal = 10.dp),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(48.dp)
                                     .testTag("cancel_bond_unlink_btn")
                             ) {
-                                Text("Keep Bond", color = VdaaAccent, maxLines = 1, softWrap = false)
+                                Text("Stay together", maxLines = 1, softWrap = false)
                             }
                             if (isPartnerMutual || remainingMs <= 0L) {
                                 Button(
@@ -361,16 +356,18 @@ fun OneBondManagerCard(
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text("Couple Sanctuary", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
-                            OutlinedButton(
+                            Button(
                                 onClick = { onInitiateUnlink(activeBond) },
+                                shape = VdaaCorners.pill,
+                                colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                                 contentPadding = PaddingValues(horizontal = 10.dp),
                                 modifier = Modifier
                                     .height(48.dp)
                                     .testTag("initiate_bond_unlink_btn")
                             ) {
-                                Icon(Icons.Rounded.HourglassTop, contentDescription = null, tint = VdaaGold, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.HourglassTop, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("24h Unlink", color = VdaaGold, maxLines = 1, softWrap = false)
+                                Text("Unlink", maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -391,16 +388,18 @@ fun OneBondManagerCard(
                                 .height(48.dp)
                                 .testTag("accept_bond_request_btn")
                         ) {
-                            Text("Accept Bond", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text("Accept", fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                         }
-                        OutlinedButton(
+                        Button(
                             onClick = { onDeclineBond(incomingPendingBond) },
+                            shape = VdaaCorners.pill,
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
                                 .testTag("decline_bond_request_btn")
                         ) {
-                            Text("Decline", color = VdaaTextSecondary, maxLines = 1, softWrap = false)
+                            Text("Decline", maxLines = 1, softWrap = false)
                         }
                     }
                 }

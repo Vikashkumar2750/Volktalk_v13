@@ -45,12 +45,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -235,40 +230,15 @@ fun WalletAndVipStoreScreen(
                             }
                         }
 
-                        TabRow(
-                            selectedTabIndex = selectedTab,
-                            containerColor = VdaaSurface,
-                            contentColor = VdaaAccent,
+                        VdaaSegmentedTabs(
+                            options = categories.map { VdaaTabOption(it.label, testTag = "store_tab_${it.name.lowercase()}") },
+                            selectedIndex = selectedTab,
+                            onSelect = { selectedTab = it },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .widthIn(max = 720.dp),
-                            indicator = { positions ->
-                                if (selectedTab < positions.size) {
-                                    TabRowDefaults.SecondaryIndicator(
-                                        modifier = Modifier.tabIndicatorOffset(positions[selectedTab]),
-                                        color = VdaaAccent
-                                    )
-                                }
-                            }
-                        ) {
-                            categories.forEachIndexed { index, category ->
-                                Tab(
-                                    selected = selectedTab == index,
-                                    onClick = { selectedTab = index },
-                                    modifier = Modifier.testTag("store_tab_${category.name.lowercase()}"),
-                                    text = {
-                                        Text(
-                                            text = category.label,
-                                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selectedTab == index) VdaaAccent else VdaaTextSecondary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                        HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
+                                .widthIn(max = 720.dp)
+                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                            container = VdaaSurfaceElevated
+                        )
                     }
                 }
 
@@ -365,11 +335,11 @@ fun WalletAndVipStoreScreen(
                                         }
                                     }
                                     Spacer(modifier = Modifier.width(10.dp))
-                                    OutlinedButton(
+                                    Button(
                                         onClick = onWatchRewardedAd,
-                                        border = BorderStroke(1.dp, VdaaAccent),
                                         shape = VdaaCorners.pill,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                                         modifier = Modifier
                                             .minimumInteractiveComponentSize()
                                             .testTag("store_watch_ad_btn")
@@ -412,7 +382,7 @@ fun WalletAndVipStoreScreen(
 
                     if (activeCategory == StoreCategory.VIP) {
                         item(key = "manage_play_subscriptions") {
-                            OutlinedButton(
+                            Button(
                                 onClick = {
                                     val subUrl = "https://play.google.com/store/account/subscriptions?package=${context.packageName}"
                                     runCatching {
@@ -420,7 +390,7 @@ fun WalletAndVipStoreScreen(
                                     }
                                 },
                                 shape = VdaaCorners.pill,
-                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.6f)),
+                                colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .minimumInteractiveComponentSize()
@@ -690,11 +660,11 @@ private fun StoreItemCard(
                 when {
                     isOwnedBadge -> {
                         if (isEquippedBadge) {
-                            OutlinedButton(
+                            Button(
                                 onClick = onToggleEquip,
-                                border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.7f)),
                                 shape = VdaaCorners.pill,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
                                     .testTag("store_equip_${item.id}")
@@ -730,11 +700,11 @@ private fun StoreItemCard(
                         }
                     }
                     isActiveVipTier -> {
-                        OutlinedButton(
+                        Button(
                             onClick = onBuy,
-                            border = BorderStroke(1.dp, VdaaGreen.copy(alpha = 0.7f)),
                             shape = VdaaCorners.pill,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = VdaaSurfaceElevated, contentColor = VdaaTextPrimary),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .testTag("store_buy_${item.id}")

@@ -1526,8 +1526,8 @@ object MicPrecedence {
         "announcement_locked" -> "Locked for Announcement"
         "owner_muted" -> "Muted by Owner"
         "admin_muted" -> "Muted by Room Admin"
-        "self_muted" -> "Self Muted"
-        "allowed" -> "Mic Live"
+        "self_muted" -> "Mic off"
+        "allowed" -> "Mic on"
         else -> "Muted"
     }
 

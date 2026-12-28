@@ -42,8 +42,6 @@ import androidx.compose.material.icons.rounded.Weekend
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -644,81 +642,26 @@ fun VelvetMoodAndSofaDialog(
     onSelectSofa: (String, String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        modifier = Modifier.testTag("velvet_mood_sofa_dialog"),
-        title = {
-            Text(
-                text = "Room Mood Lighting & Sofa",
-                color = VdaaTextPrimary,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Mood Lighting",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = VdaaGold,
-                    fontWeight = FontWeight.SemiBold
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    VelvetLoungeEngine.moodLightingOptions(isMidnightLive).forEach { opt ->
-                        FilterChip(
-                            selected = currentMoodId == opt.id,
-                            onClick = { onSelectMood(opt.id, opt.label) },
-                            label = { Text(opt.label, maxLines = 1, softWrap = false) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = VdaaAccent.copy(alpha = 0.25f),
-                                selectedLabelColor = VdaaTextPrimary
-                            ),
-                            modifier = Modifier.height(48.dp)
-                        )
-                    }
-                }
-                Text(
-                    text = "Sofa Color & Finish",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = VdaaAccent,
-                    fontWeight = FontWeight.SemiBold
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    VelvetLoungeEngine.SOFA_COLOR_PRESETS.forEach { sofa ->
-                        val swatch = resolveSofaAccentColor(sofa.id)
-                        FilterChip(
-                            selected = currentSofaId == sofa.id,
-                            onClick = { onSelectSofa(sofa.id, sofa.label) },
-                            leadingIcon = {
-                                Surface(
-                                    color = swatch,
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(12.dp)
-                                ) {}
-                            },
-                            label = { Text(sofa.label, maxLines = 1, softWrap = false) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = swatch.copy(alpha = 0.28f),
-                                selectedLabelColor = VdaaTextPrimary
-                            ),
-                            modifier = Modifier.height(48.dp)
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.height(48.dp)) {
-                Text("Done", color = VdaaAccent, maxLines = 1, softWrap = false)
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "velvet_mood_sofa_dialog") {
+        Text("Room look", style = MaterialTheme.typography.headlineSmall, color = VdaaTextPrimary)
+        Text("Light", style = MaterialTheme.typography.titleSmall, color = VdaaTextSecondary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            VelvetLoungeEngine.moodLightingOptions(isMidnightLive).forEach { mood ->
+                VdaaChoiceChip(mood.label, selected = currentMoodId == mood.id, onClick = { onSelectMood(mood.id, mood.label) })
             }
         }
-    )
+        Text("Sofa", style = MaterialTheme.typography.titleSmall, color = VdaaTextSecondary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            VelvetLoungeEngine.SOFA_COLOR_PRESETS.forEach { sofa ->
+                VdaaChoiceChip(
+                    label = sofa.label,
+                    selected = currentSofaId == sofa.id,
+                    onClick = { onSelectSofa(sofa.id, sofa.label) },
+                    swatch = resolveSofaAccentColor(sofa.id)
+                )
+            }
+        }
+    }
 }
 
 @Composable

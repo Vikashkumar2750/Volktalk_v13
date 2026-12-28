@@ -372,7 +372,7 @@ fun RoomOwnerAnalyticsDialog(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "LIVE STAGE SPEAKERS (${occupiedSeats.size}/${room.maxSpeakers})",
+                                            text = "On stage ${occupiedSeats.size} of ${room.maxSpeakers}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = VdaaTextMuted,
                                             letterSpacing = 0.8.sp,
@@ -451,7 +451,7 @@ fun RoomOwnerAnalyticsDialog(
                                                             overflow = TextOverflow.Ellipsis
                                                         )
                                                         Text(
-                                                            text = "Lv.${seat.occupantLevel} · ${if (seat.canSpeak) "Mic Live" else "Muted"}",
+                                                            text = "Lv.${seat.occupantLevel} · ${if (seat.canSpeak) "Mic on" else "Muted"}",
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = if (seat.canSpeak) VdaaTeal else VdaaTextMuted
                                                         )
@@ -534,7 +534,7 @@ fun RoomOwnerAnalyticsDialog(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Text(
-                                            text = "OWNER GROWTH INSIGHTS",
+                                            text = "Tips for your room",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = VdaaGold,
                                             letterSpacing = 0.8.sp,

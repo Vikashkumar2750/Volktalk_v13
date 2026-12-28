@@ -1,68 +1,35 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Hearing
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.NoiseAware
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.RoomSeat
-import com.example.ui.theme.VdaaAccent
-import com.example.ui.theme.VdaaCorners
-import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaGold
-import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
-import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
-import kotlin.math.roundToInt
+import kotlin.math.abs
 
-/**
- * Audio Output (Earpiece <-> Loudspeaker) & Fine-Grained Volume Mixer dialog
- * allowing users to set Master Call Volume down to 0% (silent) or whisper-low (5%-20%)
- * and control each individual speaker's volume from 0% to 100%.
- */
+/** Sound for this phone only: where it plays, how loud the room and each speaker are, and mic help. */
 @Composable
 fun RoomAudioMixerDialog(
     speakerphoneOn: Boolean,
@@ -86,398 +53,134 @@ fun RoomAudioMixerDialog(
 ) {
     val otherSpeakers = seats.filter { it.occupied && it.occupantId != myUserId }.sortedBy { it.seatNumber }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        title = {
-            Column {
-                Text(
-                    text = "Audio Output & Volume Mixer",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = VdaaTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "Active Output: $audioOutputLabel",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = VdaaAccent,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        },
-        text = {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 420.dp)
-                    .testTag("audio_mixer_dialog"),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Earpiece vs Loudspeaker Switcher
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = "AUDIO OUTPUT",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = VdaaTextSecondary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = { onSelectSpeakerphone(false) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("audio_route_earpiece_btn"),
-                                shape = VdaaCorners.medium,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (!speakerphoneOn) VdaaAccent else VdaaSurfaceElevated,
-                                    contentColor = if (!speakerphoneOn) VdaaOnAccent else VdaaTextPrimary
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Hearing,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Earpiece",
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Button(
-                                onClick = { onSelectSpeakerphone(true) },
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("audio_route_speaker_btn"),
-                                shape = VdaaCorners.medium,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (speakerphoneOn) VdaaAccent else VdaaSurfaceElevated,
-                                    contentColor = if (speakerphoneOn) VdaaOnAccent else VdaaTextPrimary
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.VolumeUp,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "Speaker",
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Master Room Volume Slider (0%..100%) with quick low-volume presets
-                item {
-                    Surface(
-                        color = VdaaSurfaceElevated,
-                        shape = VdaaCorners.medium,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Master Room Volume",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = VdaaTextPrimary,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = if (masterVolume <= 0.005f) "Muted (0%)" else "${(masterVolume * 100).roundToInt()}%",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (masterVolume <= 0.005f) VdaaError else VdaaGold,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-                            Slider(
-                                value = masterVolume,
-                                onValueChange = onSetMasterVolume,
-                                valueRange = 0f..1f,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("master_volume_slider"),
-                                colors = SliderDefaults.colors(
-                                    thumbColor = VdaaAccent,
-                                    activeTrackColor = VdaaAccent,
-                                    inactiveTrackColor = VdaaMidnightDeep
-                                )
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                listOf(
-                                    "Mute" to 0f,
-                                    "2%" to 0.02f,
-                                    "25%" to 0.25f,
-                                    "100%" to 1.0f
-                                ).forEach { (label, level) ->
-                                    OutlinedButton(
-                                        onClick = { onSetMasterVolume(level) },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(34.dp),
-                                        shape = VdaaCorners.medium,
-                                        contentPadding = PaddingValues(horizontal = 4.dp),
-                                        border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f))
-                                    ) {
-                                        Text(
-                                            text = label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = VdaaTextPrimary,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Noise Cancellation, Far-Field Voice Boost & Hold-to-Speak Toggles
-                item {
-                    Surface(
-                        color = VdaaSurfaceElevated,
-                        shape = VdaaCorners.medium,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Noise Cancellation (Anti-Fan)",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = "Cuts fan, AC & street noise on earphones & speaker",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTextSecondary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = antiFanClarityEnabled,
-                                    onCheckedChange = onToggleAntiFanClarity,
-                                    modifier = Modifier.testTag("anti_fan_clarity_switch"),
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = VdaaOnAccent,
-                                        checkedTrackColor = VdaaAccent
-                                    )
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Far-Field Voice Boost (+Gain)",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = "Amplifies distant & quiet voices cleanly",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTextSecondary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = farFieldVoiceBoostEnabled,
-                                    onCheckedChange = onToggleFarFieldVoiceBoost,
-                                    modifier = Modifier.testTag("far_field_voice_boost_switch"),
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = VdaaOnAccent,
-                                        checkedTrackColor = VdaaGold
-                                    )
-                                )
-                            }
-                            HorizontalDivider(color = VdaaOutline.copy(alpha = 0.25f))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Hold-to-Speak (Push-to-Talk)",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = "Press & hold Mic button to talk, release to mute",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = VdaaTextSecondary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                Switch(
-                                    checked = pushToTalkEnabled,
-                                    onCheckedChange = onTogglePushToTalk,
-                                    modifier = Modifier.testTag("push_to_talk_switch"),
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = VdaaOnAccent,
-                                        checkedTrackColor = VdaaAccent
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Individual Per-Speaker Volume Sliders
-                item {
+    VdaaBottomSheet(onDismiss = onDismiss, scrollable = false) {
+        Text("Sound", style = MaterialTheme.typography.headlineSmall, color = VdaaTextPrimary)
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("audio_mixer_dialog"),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item(key = "output") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VdaaSegmentedTabs(
+                        options = listOf(
+                            VdaaTabOption("Phone", testTag = "audio_route_earpiece_btn"),
+                            VdaaTabOption("Speaker", testTag = "audio_route_speaker_btn")
+                        ),
+                        selectedIndex = if (speakerphoneOn) 1 else 0,
+                        onSelect = { onSelectSpeakerphone(it == 1) },
+                        container = VdaaSurfaceElevated
+                    )
                     Text(
-                        text = "PER-SPEAKER VOLUME (${otherSpeakers.size})",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = VdaaAccent,
-                        fontWeight = FontWeight.Bold
+                        text = "Playing on: $audioOutputLabel",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VdaaTextSecondary
                     )
                 }
-
-                if (otherSpeakers.isEmpty()) {
-                    item {
-                        Text(
-                            text = "No other speakers on stage right now. Use Master Volume above.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VdaaTextMuted
-                        )
-                    }
-                } else {
-                    items(otherSpeakers, key = { "vol_${it.occupantId}" }) { seat ->
-                        val vol = participantVolumes[seat.occupantId] ?: 1f
-                        val isGhost = seat.occupantId in ghostMutedUids
-                        Surface(
-                            color = VdaaSurfaceElevated,
-                            shape = VdaaCorners.medium,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Seat #${seat.seatNumber} • ${seat.occupantName}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = VdaaTextPrimary,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = when {
-                                            isGhost -> "Ghost Muted"
-                                            vol <= 0.01f -> "Muted"
-                                            else -> "${(vol * 100).roundToInt()}%"
-                                        },
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (isGhost || vol <= 0.01f) VdaaError else VdaaAccent,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    OutlinedButton(
-                                        onClick = { onToggleGhostMute(seat.occupantId, seat.occupantName) },
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                        shape = VdaaCorners.small,
-                                        border = BorderStroke(1.dp, if (isGhost) VdaaError else VdaaOutline.copy(alpha = 0.55f)),
-                                        modifier = Modifier
-                                            .height(26.dp)
-                                            .testTag("mixer_ghost_mute_${seat.seatNumber}")
-                                    ) {
-                                        Text(
-                                            text = if (isGhost) "Unblock" else "Mute & Block",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (isGhost) VdaaError else VdaaTextSecondary,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
-                                Slider(
-                                    value = if (isGhost) 0f else vol,
-                                    onValueChange = { onSetUserVolume(seat.occupantId, seat.occupantName, it) },
-                                    valueRange = 0f..1f,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("speaker_volume_slider_${seat.seatNumber}"),
-                                    colors = SliderDefaults.colors(
-                                        thumbColor = VdaaAccent,
-                                        activeTrackColor = VdaaAccent,
-                                        inactiveTrackColor = VdaaMidnightDeep
-                                    )
-                                )
-                            }
+            }
+            item(key = "room_volume") {
+                Column {
+                    Text("Room volume", style = MaterialTheme.typography.titleMedium, color = VdaaTextPrimary)
+                    PersonVolumeRow("the room", masterVolume, onSetMasterVolume, sliderTestTag = "master_volume_slider")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        QuickVolumes.forEach { (label, level) ->
+                            VdaaChoiceChip(
+                                label = label,
+                                selected = abs(masterVolume - level) < 0.005f,
+                                onClick = { onSetMasterVolume(level) },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Done", color = VdaaAccent, fontWeight = FontWeight.Bold)
+            item(key = "speakers_title") {
+                Text("Speakers", style = MaterialTheme.typography.titleMedium, color = VdaaTextPrimary)
+            }
+            if (otherSpeakers.isEmpty()) {
+                item(key = "no_speakers") {
+                    Text(
+                        text = "No one else is on stage.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = VdaaTextSecondary
+                    )
+                }
+            }
+            items(otherSpeakers, key = { "vol_${it.occupantId}" }) { seat ->
+                SpeakerVolume(
+                    seat = seat,
+                    volume = participantVolumes[seat.occupantId] ?: 1f,
+                    isMutedForMe = seat.occupantId in ghostMutedUids,
+                    onVolume = { onSetUserVolume(seat.occupantId, seat.occupantName, it) },
+                    onToggleMute = { onToggleGhostMute(seat.occupantId, seat.occupantName) }
+                )
+            }
+            item(key = "mic_help") {
+                SettingsGroup(title = "Your mic") {
+                    SettingsSwitchRow(
+                        icon = Icons.Rounded.NoiseAware,
+                        title = "Cut background noise",
+                        subtitle = "Fan, AC and street noise",
+                        checked = antiFanClarityEnabled,
+                        onCheckedChange = onToggleAntiFanClarity,
+                        testTag = "anti_fan_clarity_switch"
+                    )
+                    SettingsSwitchRow(
+                        icon = Icons.Rounded.GraphicEq,
+                        title = "Boost quiet voices",
+                        subtitle = "Helps when the phone is far from you",
+                        checked = farFieldVoiceBoostEnabled,
+                        onCheckedChange = onToggleFarFieldVoiceBoost,
+                        testTag = "far_field_voice_boost_switch"
+                    )
+                    SettingsSwitchRow(
+                        icon = Icons.Rounded.TouchApp,
+                        title = "Hold to speak",
+                        subtitle = "Your mic is on only while you press it",
+                        checked = pushToTalkEnabled,
+                        onCheckedChange = onTogglePushToTalk,
+                        testTag = "push_to_talk_switch"
+                    )
+                }
             }
         }
-    )
+    }
+}
+
+private val QuickVolumes = listOf("Mute" to 0f, "Low" to 0.02f, "25%" to 0.25f, "Full" to 1f)
+
+@Composable
+private fun SpeakerVolume(
+    seat: RoomSeat,
+    volume: Float,
+    isMutedForMe: Boolean,
+    onVolume: (Float) -> Unit,
+    onToggleMute: () -> Unit
+) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            AvatarBubble(name = seat.occupantName, colorSeed = seat.occupantId.hashCode(), size = 36.dp)
+            Text(
+                text = seat.occupantName,
+                style = MaterialTheme.typography.titleSmall,
+                color = VdaaTextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            PersonActionPill(
+                icon = if (isMutedForMe) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                label = if (isMutedForMe) "Unmute for me" else "Mute for me",
+                onClick = onToggleMute,
+                testTag = "mixer_ghost_mute_${seat.seatNumber}"
+            )
+        }
+        PersonVolumeRow(
+            name = seat.occupantName,
+            volume = if (isMutedForMe) 0f else volume,
+            onChange = onVolume,
+            sliderTestTag = "speaker_volume_slider_${seat.seatNumber}"
+        )
+    }
 }

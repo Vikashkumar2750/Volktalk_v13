@@ -2114,7 +2114,7 @@ fun VoiceRoomScreen(
                             )
                             PersonActionPill(
                                 icon = if (isMutedOrBlocked) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
-                                label = if (isMutedOrBlocked) "Unmute & unblock" else "Mute & block for me",
+                                label = if (isMutedOrBlocked) "Unmute for me" else "Mute for me",
                                 onClick = {
                                     tappedChatUser = null
                                     viewModel.toggleGhostMute(targetUid, targetName)

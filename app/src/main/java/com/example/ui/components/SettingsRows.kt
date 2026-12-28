@@ -74,13 +74,14 @@ fun SettingsRow(
     titleColor: Color = VdaaTextPrimary,
     testTag: String = "",
     contentPadding: PaddingValues = SettingsRowPadding,
+    enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
             .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier)
             .heightIn(min = 60.dp)
             .padding(contentPadding),
@@ -89,14 +90,14 @@ fun SettingsRow(
     ) {
         Surface(color = VdaaSurfaceElevated, shape = VdaaCorners.small, modifier = Modifier.size(36.dp)) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(imageVector = icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+                Icon(imageVector = icon, contentDescription = null, tint = if (enabled) iconTint else VdaaTextMuted, modifier = Modifier.size(20.dp))
             }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = titleColor,
+                color = if (enabled) titleColor else VdaaTextMuted,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

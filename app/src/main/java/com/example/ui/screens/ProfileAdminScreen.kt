@@ -23,16 +23,18 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -65,7 +67,6 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -101,9 +102,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -121,12 +127,6 @@ import com.example.data.payments.StoreItem
 import com.example.data.payments.StoreOwnershipState
 import com.example.data.payments.StoreOwnershipStore
 import com.example.data.payments.VoktalkStoreCatalog
-import com.example.ui.theme.VdaaAccentContainer
-import com.example.ui.theme.VdaaGoldContainer
-import com.example.ui.components.VdaaPrimaryButton
-import com.example.ui.components.SettingsSwitchRow
-import com.example.ui.components.SettingsRow
-import com.example.ui.components.SettingsGroup
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.BigBossAdsStudioPanel
 import com.example.ui.components.BigBossEntryVoicePanel
@@ -137,20 +137,29 @@ import com.example.ui.components.FollowersFollowingDialog
 import com.example.ui.components.OwnedRoomsAnalyticsSection
 import com.example.ui.components.ProfileStreakProgressCard
 import com.example.ui.components.RoomOwnerAnalyticsDialog
+import com.example.ui.components.SettingsGroup
+import com.example.ui.components.SettingsRow
+import com.example.ui.components.SettingsSwitchRow
 import com.example.ui.components.ThemeModeToggleButton
 import com.example.ui.components.UserProfileReportDialog
 import com.example.ui.components.VdaaFeedSkeletonList
+import com.example.ui.components.VdaaPrimaryButton
 import com.example.ui.components.VdaaShimmerBox
 import com.example.ui.components.VdaaStudioCard
+import com.example.ui.components.VdaaTopBar
 import com.example.ui.components.WalletAndVipStoreScreen
 import com.example.ui.components.rememberVdaaShimmerBrush
+import com.example.ui.components.vdaaFieldColors
+import com.example.ui.components.windowInsetsTopAndSides
 import com.example.ui.theme.AvatarPalette
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaGoldContainer
 import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
@@ -216,6 +225,7 @@ fun ProfileAdminScreen(
     var announceRoomId by remember { mutableStateOf<String?>(null) }
     var showGlobalAnnounceDialog by remember { mutableStateOf(false) }
     var inspectedLeaderboardUser by remember { mutableStateOf<UserProfile?>(null) }
+    var openedConnection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showAllLeaderboard by remember { mutableStateOf(false) }
     var showWalletHistory by remember { mutableStateOf(false) }
     var showPrivacyPolicyDialog by remember { mutableStateOf(false) }
@@ -1546,7 +1556,23 @@ fun ProfileAdminScreen(
                 onDismiss = {
                     viewModel.clearFeedback()
                     followersDialogInitialTab = null
-                }
+                },
+                profilesByUid = remember(leaderboard) { leaderboard.associateBy { it.userId.ifBlank { it.id } } },
+                onOpenProfile = { uid, name -> openedConnection = uid to name }
+            )
+        }
+
+        openedConnection?.let { (uid, name) ->
+            UserProfileReportDialog(
+                targetUserId = uid,
+                displayName = name,
+                profile = leaderboard.firstOrNull { it.userId.ifBlank { it.id } == uid },
+                isAlreadyFriend = allFriendships.any { uid in listOf(it.user1Id, it.user2Id) && it.isMutualFollow() },
+                onSubmitReport = { reason ->
+                    openedConnection = null
+                    viewModel.submitReport(uid, reason)
+                },
+                onDismiss = { openedConnection = null }
             )
         }
 
@@ -1720,104 +1746,129 @@ internal fun EditProfileDialog(
 
     val previewName = if (anonymousMode) username.ifBlank { profile.username } else displayName.ifBlank { profile.displayName }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        title = { Text("Edit profile", color = VdaaTextPrimary) },
-        text = {
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Scaffold(
+            containerColor = VdaaMidnight,
+            modifier = Modifier.testTag("edit_profile_page"),
+            topBar = {
+                VdaaTopBar(title = "Edit profile", onBack = onDismiss, modifier = Modifier.windowInsetsTopAndSides())
+            },
+            bottomBar = {
+                VdaaPrimaryButton(
+                    text = "Save",
+                    onClick = { onSave(username, displayName, bio, anonymousMode, selectedColorIndex) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    testTag = "save_profile_btn"
+                )
+            }
+        ) { innerPadding ->
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    AvatarBubble(
-                        name = previewName,
-                        colorSeed = selectedColorIndex.toInt(),
-                        size = 48.dp,
-                        isPremium = profile.premiumMember
-                    )
-                    Column {
-                        Text(previewName, style = MaterialTheme.typography.titleMedium, color = VdaaTextPrimary)
-                        Text("Choose a colour", style = MaterialTheme.typography.bodySmall, color = VdaaTextMuted)
-                    }
-                }
-
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsIndexed(AvatarPalette) { index, swatchColor ->
-                        val isSelected = selectedColorIndex == index.toLong()
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(CircleShape)
-                                .background(swatchColor)
-                                .border(
-                                    width = if (isSelected) 3.dp else 1.dp,
-                                    color = if (isSelected) VdaaTextPrimary else VdaaOutline,
-                                    shape = CircleShape
-                                )
-                                .clickable { selectedColorIndex = index.toLong() }
-                                .testTag("avatar_color_$index"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = "Selected avatar color $index",
-                                    tint = VdaaInk,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it.take(30) },
-                    label = { Text("Anonymous Alias (@)") },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("edit_profile_username_input")
+                AvatarBubble(
+                    name = previewName,
+                    colorSeed = selectedColorIndex.toInt(),
+                    size = 88.dp,
+                    isPremium = profile.premiumMember
                 )
-                OutlinedTextField(
-                    value = displayName,
-                    onValueChange = { displayName = it.take(50) },
-                    label = { Text("Display Name") },
-                    singleLine = true,
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(previewName, style = MaterialTheme.typography.headlineSmall, color = VdaaTextPrimary, maxLines = 1)
+                    Text("This is how others see you", style = MaterialTheme.typography.bodyMedium, color = VdaaTextSecondary)
+                }
+                AvatarColourPicker(selectedColorIndex) { selectedColorIndex = it }
+                SettingsSwitchRow(
+                    icon = Icons.Rounded.VisibilityOff,
+                    title = "Hide my real name",
+                    subtitle = "People see your username instead.",
+                    checked = anonymousMode,
+                    onCheckedChange = { anonymousMode = it },
+                    testTag = "edit_profile_anonymous_switch",
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("edit_profile_display_input")
+                        .clip(VdaaCorners.large)
+                        .background(VdaaSurface)
                 )
-                OutlinedTextField(
+                ProfileField(username, { username = it.take(30) }, "Username", "edit_profile_username_input")
+                ProfileField(displayName, { displayName = it.take(50) }, "Name", "edit_profile_display_input")
+                ProfileField(
                     value = bio,
-                    onValueChange = { bio = it.take(250) },
-                    label = { Text("Bio") },
-                    maxLines = 2,
-                    modifier = Modifier.fillMaxWidth()
+                    onChange = { bio = it.take(BIO_LIMIT) },
+                    label = "About you",
+                    testTag = "edit_profile_bio_input",
+                    singleLine = false,
+                    help = "${bio.length} of $BIO_LIMIT"
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            }
+        }
+    }
+}
+
+private const val BIO_LIMIT = 250
+
+@Composable
+private fun AvatarColourPicker(selected: Long, onSelect: (Long) -> Unit) {
+    Row(
+        modifier = Modifier
+            .selectableGroup()
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+    ) {
+        AvatarPalette.forEachIndexed { index, colour ->
+            val isSelected = selected == index.toLong()
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(index.toLong()) }
+                    .semantics { contentDescription = "Avatar colour ${index + 1}" }
+                    .testTag("avatar_color_$index"),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (isSelected) 44.dp else 34.dp)
+                        .background(colour, CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Anonymous Mode (show @alias)", color = VdaaTextSecondary, style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = anonymousMode, onCheckedChange = { anonymousMode = it })
+                    if (isSelected) Icon(Icons.Rounded.Check, contentDescription = null, tint = VdaaInk)
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onSave(username, displayName, bio, anonymousMode, selectedColorIndex) },
-                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent),
-                modifier = Modifier.testTag("save_profile_btn")
-            ) { Text("Save") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel", color = VdaaTextSecondary) }
         }
+    }
+}
+
+@Composable
+private fun ProfileField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    testTag: String,
+    singleLine: Boolean = true,
+    help: String? = null
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = singleLine,
+        maxLines = if (singleLine) 1 else 4,
+        supportingText = help?.let { { Text(it, color = VdaaTextMuted) } },
+        shape = VdaaCorners.medium,
+        colors = vdaaFieldColors(container = VdaaSurface),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(testTag)
     )
 }

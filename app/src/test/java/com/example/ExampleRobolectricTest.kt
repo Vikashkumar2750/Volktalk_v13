@@ -347,8 +347,8 @@ class ExampleRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithText("Admin Locked").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Admin Locked").assertIsNotEnabled()
+        composeTestRule.onNodeWithText("Mic off by safety team").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Mic off by safety team").assertIsNotEnabled()
     }
 
     @Test
@@ -817,8 +817,8 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("notifications_dialog").assertIsDisplayed()
-        composeTestRule.onNodeWithText("FRIEND REQ").assertIsDisplayed()
-        composeTestRule.onNodeWithText("GIFT").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Friend Request").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Gift Received").assertIsDisplayed()
         composeTestRule.onNodeWithTag("notification_item_n1").performClick()
         composeTestRule.onNodeWithTag("mark_all_notifications_read_btn").performClick()
         composeTestRule.waitForIdle()
@@ -1886,13 +1886,13 @@ class ExampleRobolectricTest {
         activeView = 1
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("seat_already_friends_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Add Friend").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Add friend").assertDoesNotExist()
 
-        // 3. UserProfileReportDialog hides "Add Friend" and shows "Friends ✓" badge
+        // 3. UserProfileReportDialog hides "Add friend" and shows "Friends ✓" badge
         activeView = 2
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("profile_dialog_friends_badge").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Add Friend").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Add friend").assertDoesNotExist()
 
         // 4. ActiveCallStageCard hides "Add Friend" and shows "Friends ✓" badge
         activeView = 3
@@ -2243,7 +2243,7 @@ class ExampleRobolectricTest {
 
         showNotifs = true
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText("MENTION").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Aria mentioned you").assertIsDisplayed()
         composeTestRule.onNodeWithTag("notification_item_notif_m1").performClick()
         assertEquals("notif_m1", markedReadId)
         assertEquals("room_deep_99", openedRoomId)
