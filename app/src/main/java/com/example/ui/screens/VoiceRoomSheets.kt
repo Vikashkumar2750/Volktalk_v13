@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -95,7 +94,6 @@ import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGoldContainer
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
@@ -612,7 +610,6 @@ fun JitsiDebugLogsDialog(
                 Surface(
                     color = VdaaMidnightDeep,
                     shape = VdaaCorners.medium,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -664,7 +661,6 @@ fun JitsiDebugLogsDialog(
                             Surface(
                                 color = VdaaSurfaceElevated,
                                 shape = VdaaCorners.medium,
-                                border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(8.dp)) {

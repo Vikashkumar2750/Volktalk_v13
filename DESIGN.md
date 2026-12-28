@@ -105,7 +105,7 @@ Check this list first. Build something new only when nothing here fits, then put
 | Main action | `VdaaPrimaryButton` |
 | Any other action | `VdaaTonalButton`, with `danger = true` for block, remove and delete |
 | Actions on a person | `PersonActionPill` inside a `FlowRow` |
-| Pick one of a few | `VdaaChoiceChip` |
+| Pick one of a few | `VdaaChoiceChip`. A `FilterChip` with its own content takes `vdaaChipColors()`, a pill shape and no border |
 | Settings | `SettingsGroup` with `SettingsRow`, `SettingsSwitchRow` or `SettingsChoiceRow` |
 | Quick actions or a picker over a screen | `VdaaBottomSheet` |
 | "Are you sure?" | `VdaaConfirmDialog` |
@@ -117,7 +117,7 @@ Check this list first. Build something new only when nothing here fits, then put
 | Empty list | `VdaaEmptyList`, or `VdaaEmptyStateCard` inside a page with other content |
 | Loading list | `VdaaFeedSkeletonList` or `VdaaShimmerBox`, not a spinner on an empty page |
 
-Do not use `OutlinedButton`, `TabRow`, `FilterChip` or a long `AlertDialog` in new code.
+Do not use `OutlinedButton`, `TabRow` or a long `AlertDialog` in new code.
 
 ## Which container
 
@@ -159,9 +159,20 @@ Do not use `OutlinedButton`, `TabRow`, `FilterChip` or a long `AlertDialog` in n
 4. New words follow the rules above.
 5. This guide is updated if you added or changed a shared part.
 
+## Google Play rules we must keep
+
+Google can remove the app when one of these is missing. `PlayPolicyTest` checks part of this.
+
+- The sign-in page shows the 18+ limit and links to the terms and the privacy policy.
+- Every person, caller and private message can be reported, and every person can be blocked.
+- No in-app browser that friends share. It could open adult sites and we removed it for that reason.
+- The pages in `public` match the app: privacy, terms, child safety and delete account.
+- When a feature stores something new, update the privacy policy in the app, the page in `public` and the Data safety form.
+- Voice needs a visible notification while it runs in the background. Screen sharing starts only from the user's tap.
+
 ## Still in the old style
 
 These parts work but do not follow the guide yet. Bring them over when you touch them:
-the super admin panels, Learn screens, the call screen for friends, ad cards, the floating mini room, the shared TV
-browser, the entrance banner for the super admin, and the lounge cards.
+the super admin panels, the editor for Learn lessons, and the entrance banner for the super admin.
+The lounge cards are not reachable from any screen.
 The app also still asks for the microphone right after sign-in.

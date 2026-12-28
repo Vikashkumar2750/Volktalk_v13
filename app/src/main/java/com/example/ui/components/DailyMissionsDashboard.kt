@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -7,7 +8,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -199,7 +198,7 @@ fun DailyMissionsEntryCard(
                         )
                         Column {
                             Text(
-                                text = "Daily Missions unavailable",
+                                text = "Missions did not load",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = VdaaTextPrimary,
                                 fontWeight = FontWeight.SemiBold
@@ -214,10 +213,9 @@ fun DailyMissionsEntryCard(
                         }
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = onRetry,
                         shape = VdaaCorners.small,
-                        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.6f)),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
@@ -291,7 +289,7 @@ fun DailyMissionsEntryCard(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        text = "Daily Missions",
+                                        text = "Daily missions",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = VdaaTextPrimary,
                                         fontWeight = FontWeight.SemiBold,
@@ -304,7 +302,7 @@ fun DailyMissionsEntryCard(
                                             shape = VdaaCorners.pill
                                         ) {
                                             Text(
-                                                text = "$claimable Ready",
+                                                text = "$claimable ready",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = VdaaMidnightDeep,
                                                 fontWeight = FontWeight.Bold,
@@ -434,7 +432,7 @@ fun DailyMissionsDashboardDialog(
                         }
                         Column {
                             Text(
-                                text = "Daily Missions",
+                                text = "Daily missions",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = VdaaTextPrimary,
                                 fontWeight = FontWeight.SemiBold
@@ -450,7 +448,7 @@ fun DailyMissionsDashboardDialog(
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Text(
-                                    text = "Resets in $resetCountdown (UTC) · Up to +${DailyMissionCatalog.maxDailyMissionXp} XP",
+                                    text = "New missions in $resetCountdown",
                                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                     color = VdaaTextSecondary
                                 )
@@ -630,7 +628,7 @@ fun DailyMissionsDashboardDialog(
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
-                                            text = "Fresh day! Progress tracks automatically as you share rooms, join lounges, chat, take seats, and send gifts.",
+                                            text = "Join rooms, chat, take a seat or send a gift. Your progress counts by itself.",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = VdaaTextPrimary
                                         )
@@ -668,13 +666,13 @@ fun DailyMissionsDashboardDialog(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "All-Clear Daily Mastery",
+                                            text = "Finish all missions",
                                             style = MaterialTheme.typography.titleSmall,
                                             color = if (allDone) VdaaGold else VdaaTextPrimary,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
-                                            text = "Finish all 5 missions for +${DailyMissionCatalog.ALL_CLEAR_BONUS_XP} XP & +${DailyMissionCatalog.ALL_CLEAR_BONUS_COINS} Coins",
+                                            text = "Extra ${DailyMissionCatalog.ALL_CLEAR_BONUS_XP} XP and ${DailyMissionCatalog.ALL_CLEAR_BONUS_COINS} coins",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = VdaaTextSecondary
                                         )
@@ -729,7 +727,7 @@ fun DailyMissionsDashboardDialog(
                                                     )
                                                 } else {
                                                     Text(
-                                                        text = "Claim Bonus",
+                                                        text = "Claim bonus",
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = FontWeight.Bold
                                                     )
@@ -1095,27 +1093,16 @@ private fun DailyMissionsErrorBody(
                 )
             }
             Text(
-                text = "Could not load Daily Missions",
+                text = "Missions did not load",
                 style = MaterialTheme.typography.titleMedium,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = message.ifBlank { "Check your internet connection and retry syncing your daily progress." },
+                text = message.ifBlank { "Check your internet and try again." },
                 style = MaterialTheme.typography.bodySmall,
                 color = VdaaTextSecondary
             )
-            Surface(
-                color = VdaaSurfaceElevated,
-                shape = VdaaCorners.pill,
-            ) {
-                Text(
-                    text = "ERR_DAILY_MISSIONS_SYNC",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = VdaaError,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
             Button(
                 onClick = onRetry,
                 shape = VdaaCorners.small,
@@ -1126,7 +1113,7 @@ private fun DailyMissionsErrorBody(
             ) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Retry", modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Retry Sync", fontWeight = FontWeight.SemiBold)
+                Text("Try again", fontWeight = FontWeight.SemiBold)
             }
         }
     }

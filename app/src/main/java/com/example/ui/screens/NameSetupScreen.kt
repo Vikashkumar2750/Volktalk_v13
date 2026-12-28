@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.vdaaFieldColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -215,6 +216,7 @@ fun NameSetupScreen(
 
                     // Required Display Name Field
                     OutlinedTextField(
+                        colors = vdaaFieldColors(),
                         value = displayName,
                         onValueChange = {
                             displayName = it.take(50)
@@ -236,6 +238,7 @@ fun NameSetupScreen(
 
                     // Optional Handle Field
                     OutlinedTextField(
+                        colors = vdaaFieldColors(),
                         value = username,
                         onValueChange = { username = it.replace(" ", "").take(30) },
                         label = { Text("Handle (optional)") },

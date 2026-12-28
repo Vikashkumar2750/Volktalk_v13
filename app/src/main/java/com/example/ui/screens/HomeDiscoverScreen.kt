@@ -1,8 +1,13 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import com.example.ui.components.VdaaTabOption
+import androidx.compose.foundation.layout.heightIn
+import com.example.ui.components.VdaaBottomSheet
+import com.example.ui.components.VdaaChoiceChip
+import com.example.ui.components.VdaaSegmentedTabs
+import com.example.ui.components.vdaaFieldColors
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -28,7 +33,6 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MonetizationOn
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.School
@@ -36,16 +40,13 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Weekend
-import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -97,7 +98,6 @@ import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
-import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import com.example.ui.viewmodel.HomeDiscoverViewModel
@@ -599,14 +599,14 @@ internal fun BigBossRoomEntryDialog(
                     Icon(Icons.Rounded.RecordVoiceOver, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Grand Entry",
+                        text = "Grand entry",
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = onEnterQuiet,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                     modifier = Modifier
@@ -616,7 +616,7 @@ internal fun BigBossRoomEntryDialog(
                     Icon(Icons.Rounded.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Enter Visibly (Quiet)",
+                        text = "Enter quietly",
                         color = VdaaTextPrimary,
                         maxLines = 1,
                         softWrap = false,
@@ -644,69 +644,50 @@ internal fun JoinByCodeDialog(
     var code by remember { mutableStateOf("") }
     var stealthEntry by remember { mutableStateOf(false) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        title = {
-            Text(
-                text = "Join by Room Code",
-                color = VdaaTextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "join_by_code_sheet") {
+        Text("Join with a code", style = MaterialTheme.typography.titleLarge, color = VdaaTextPrimary)
+        Text(
+            "Type the room code or invite code you got from a friend.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = VdaaTextSecondary
+        )
+        OutlinedTextField(
+            value = code,
+            onValueChange = { code = it.uppercase().take(16) },
+            label = { Text("Code") },
+            placeholder = { Text("VD883921") },
+            singleLine = true,
+            shape = VdaaCorners.medium,
+            colors = vdaaFieldColors(),
+            modifier = Modifier.fillMaxWidth().testTag("room_code_input")
+        )
+        if (isSafetyAdmin) {
+            VdaaChoiceChip(
+                label = "Join without being seen",
+                selected = stealthEntry,
+                onClick = { stealthEntry = !stealthEntry }
             )
-        },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    "Enter a Room Code (e.g. VD883921) or Private Invite (e.g. VDINV482910).",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VdaaTextSecondary
-                )
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it.uppercase().take(16) },
-                    label = { Text("Room / Invite Code") },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("room_code_input")
-                )
-                if (isSafetyAdmin) {
-                    FilterChip(
-                        selected = stealthEntry,
-                        onClick = { stealthEntry = !stealthEntry },
-                        label = {
-                            Text(
-                                text = "Silent Ghost Entry",
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { onJoin(code, stealthEntry) },
-                enabled = !isBusy && code.trim().length >= 4,
-                colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                modifier = Modifier.testTag("confirm_join_code_button")
-            ) {
-                Text("Join Room", maxLines = 1, softWrap = false)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel", color = VdaaTextSecondary, maxLines = 1, softWrap = false)
-            }
         }
-    )
+        SheetMainButton(
+            text = "Join room",
+            enabled = !isBusy && code.trim().length >= 4,
+            onClick = { onJoin(code, stealthEntry) },
+            testTag = "confirm_join_code_button"
+        )
+    }
+}
+
+@Composable
+private fun SheetMainButton(text: String, enabled: Boolean = true, onClick: () -> Unit, testTag: String) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = VdaaCorners.pill,
+        colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(testTag)
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 @Composable
@@ -733,151 +714,69 @@ internal fun CreateRoomDialog(
     var visibility by remember { mutableStateOf("public") }
     var selectedThemeId by remember { mutableStateOf(RoomThemeCatalog.DEFAULT_THEME_ID) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = VdaaSurface,
-        title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = if (unlocked) Icons.Rounded.WorkspacePremium else Icons.Rounded.Lock,
-                    contentDescription = null,
-                    tint = if (unlocked) VdaaGold else VdaaAccent
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = when {
-                        isSafetyAdmin -> "Create Voice Room (BIG BOSS)"
-                        unlocked -> "Create Voice Room"
-                        else -> "Level $minLevelRequired Required"
-                    },
-                    color = VdaaTextPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "create_room_sheet") {
+        if (!unlocked) {
+            Text("Rooms open at level $minLevelRequired", style = MaterialTheme.typography.titleLarge, color = VdaaTextPrimary)
+            Text(
+                text = "You are at level $userLevel. Join rooms, make calls and claim your daily rewards to level up.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = VdaaTextSecondary
+            )
+            LinearProgressIndicator(
+                progress = { (userLevel.toFloat() / minLevelRequired.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(VdaaCorners.pill),
+                color = VdaaAccent,
+                trackColor = VdaaSurfaceElevated
+            )
+            if (onGoToProfile != null) {
+                SheetMainButton(text = "See my level", onClick = onGoToProfile, testTag = "go_to_profile_xp_button")
             }
-        },
-        text = {
-            if (!unlocked) {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "Per platform rules, creating a 50-member / 10-speaker room unlocks at Level $minLevelRequired.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VdaaTextSecondary
-                    )
-                    Text(
-                        text = "Current Level: $userLevel / $minLevelRequired",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = VdaaGold
-                    )
-                    LinearProgressIndicator(
-                        progress = { (userLevel.toFloat() / minLevelRequired.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .clip(VdaaCorners.pill),
-                        color = VdaaGold,
-                        trackColor = VdaaSurfaceElevated
-                    )
-                    Text(
-                        text = "Complete voice calls or claim XP milestones in your Profile tab to unlock room hosting.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VdaaTextMuted
-                    )
-                }
-            } else {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedTextField(
-                        value = title,
-                        onValueChange = { title = it.take(80) },
-                        label = { Text("Room Title") },
-                        placeholder = { Text("e.g. Night Talks & Indie Beats") },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("create_room_title_input")
-                    )
-                    OutlinedTextField(
-                        value = description,
-                        onValueChange = { description = it.take(300) },
-                        label = { Text("Topic / Description") },
-                        maxLines = 2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text("Category", style = MaterialTheme.typography.labelLarge, color = VdaaTextSecondary)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(VdaaCatalog.roomCategories.filter { it != "All" }) { cat ->
-                            FilterChip(
-                                selected = selectedCategory == cat,
-                                onClick = { selectedCategory = cat },
-                                label = {
-                                    Text(
-                                        text = cat,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            )
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = visibility == "public",
-                            onClick = { visibility = "public" },
-                            label = { Text("Public", maxLines = 1, softWrap = false) }
-                        )
-                        FilterChip(
-                            selected = visibility == "private",
-                            onClick = { visibility = "private" },
-                            label = { Text("Private", maxLines = 1, softWrap = false) }
-                        )
-                    }
-                    RoomThemePickerRow(
-                        selectedThemeId = selectedThemeId,
-                        onSelectTheme = { selectedThemeId = it.id }
-                    )
+        } else {
+            Text("Start a room", style = MaterialTheme.typography.titleLarge, color = VdaaTextPrimary)
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it.take(80) },
+                label = { Text("Room name") },
+                placeholder = { Text("Night talks and indie songs") },
+                singleLine = true,
+                shape = VdaaCorners.medium,
+                colors = vdaaFieldColors(),
+                modifier = Modifier.fillMaxWidth().testTag("create_room_title_input")
+            )
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it.take(300) },
+                label = { Text("What will you talk about? (optional)") },
+                maxLines = 2,
+                shape = VdaaCorners.medium,
+                colors = vdaaFieldColors(),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text("Topic", style = MaterialTheme.typography.titleSmall, color = VdaaTextPrimary)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(VdaaCatalog.roomCategories.filter { it != "All" }) { cat ->
+                    VdaaChoiceChip(label = cat, selected = selectedCategory == cat, onClick = { selectedCategory = cat })
                 }
             }
-        },
-        confirmButton = {
-            if (unlocked) {
-                Button(
-                    onClick = { onCreate(title, description, selectedCategory, visibility, selectedThemeId) },
-                    enabled = !isBusy && title.trim().length >= 3,
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    modifier = Modifier.testTag("confirm_create_room_button")
-                ) {
-                    Text("Open Room", maxLines = 1, softWrap = false)
-                }
-            } else if (onGoToProfile != null) {
-                Button(
-                    onClick = onGoToProfile,
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaGold, contentColor = VdaaMidnightDeep),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                    modifier = Modifier.testTag("go_to_profile_xp_button")
-                ) {
-                    Text(
-                        text = "Earn XP",
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close", color = VdaaTextSecondary, maxLines = 1, softWrap = false)
-            }
+            Text("Who can join", style = MaterialTheme.typography.titleSmall, color = VdaaTextPrimary)
+            VdaaSegmentedTabs(
+                options = listOf(VdaaTabOption("Everyone"), VdaaTabOption("Only with a code")),
+                selectedIndex = if (visibility == "public") 0 else 1,
+                onSelect = { visibility = if (it == 0) "public" else "private" },
+                container = VdaaSurfaceElevated
+            )
+            RoomThemePickerRow(
+                selectedThemeId = selectedThemeId,
+                onSelectTheme = { selectedThemeId = it.id }
+            )
+            SheetMainButton(
+                text = "Start room",
+                enabled = !isBusy && title.trim().length >= 3,
+                onClick = { onCreate(title, description, selectedCategory, visibility, selectedThemeId) },
+                testTag = "confirm_create_room_button"
+            )
         }
-    )
+    }
 }
 
 @Composable
@@ -917,8 +816,7 @@ private fun HomeUpcomingRemindersStrip(
                 )
                 Surface(
                     color = VdaaGold.copy(alpha = 0.16f),
-                    shape = VdaaCorners.pill,
-                    border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.45f))
+                    shape = VdaaCorners.pill
                 ) {
                     Text(
                         text = "${reminders.size} set",
@@ -984,7 +882,7 @@ private fun HomeUpcomingRemindersStrip(
 
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = reminder.roomTitle.ifBlank { "Scheduled Voice Room" },
+                                text = reminder.roomTitle.ifBlank { "Voice room" },
                                 style = MaterialTheme.typography.titleSmall,
                                 color = VdaaTextPrimary,
                                 fontWeight = FontWeight.Bold,
@@ -993,7 +891,7 @@ private fun HomeUpcomingRemindersStrip(
                             )
                             if (reminder.roomCode.isNotBlank()) {
                                 Text(
-                                    text = "Room Code: ${reminder.roomCode}",
+                                    text = "Code ${reminder.roomCode}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextSecondary,
                                     maxLines = 1,
@@ -1052,7 +950,7 @@ private fun LearnAndGrowHomeCard(onClick: () -> Unit) {
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Learn & Grow",
+                    text = "Learn and grow",
                     style = MaterialTheme.typography.titleMedium,
                     color = VdaaTextPrimary
                 )

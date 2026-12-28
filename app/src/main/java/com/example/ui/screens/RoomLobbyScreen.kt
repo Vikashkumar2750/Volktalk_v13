@@ -1,12 +1,12 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +48,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -85,7 +84,6 @@ import com.example.ui.components.VdaaStudioCard
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaErrorContainer
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaOnAccent
@@ -718,7 +716,6 @@ private fun RoomLobbySkeletonList() {
             Card(
                 shape = VdaaCorners.large,
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -832,7 +829,7 @@ private fun RoomLobbyEmptyCard(
             )
             Spacer(modifier = Modifier.height(4.dp))
             if (hasActiveFilters) {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = onResetFilters,
                     shape = VdaaCorners.medium,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
@@ -862,7 +859,7 @@ private fun RoomLobbyEmptyCard(
                         .testTag("lobby_empty_create_btn")
                 ) {
                     Text(
-                        text = if (canCreateRoom) "Create Voice Room" else "Check Hosting Info",
+                        text = if (canCreateRoom) "Start a room" else "Check Hosting Info",
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false
@@ -880,8 +877,7 @@ private fun RoomLobbyErrorCard(
 ) {
     Surface(
         shape = VdaaCorners.large,
-        color = VdaaErrorContainer.copy(alpha = 0.55f),
-        border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.55f)),
+        color = VdaaSurface,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("room_lobby_error_state")
@@ -900,7 +896,7 @@ private fun RoomLobbyErrorCard(
                 modifier = Modifier.size(30.dp)
             )
             Text(
-                text = "Could not load voice rooms",
+                text = "Rooms did not load",
                 style = MaterialTheme.typography.titleMedium,
                 color = VdaaTextPrimary,
                 fontWeight = FontWeight.Bold,
@@ -912,20 +908,6 @@ private fun RoomLobbyErrorCard(
                 color = VdaaTextSecondary,
                 textAlign = TextAlign.Center
             )
-            Surface(
-                color = VdaaSurfaceElevated,
-                shape = VdaaCorners.pill,
-                border = BorderStroke(0.75.dp, VdaaError.copy(alpha = 0.45f))
-            ) {
-                Text(
-                    text = "ERR_ROOM_LOBBY",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = VdaaError,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
             Button(
                 onClick = onRetry,
                 shape = VdaaCorners.medium,

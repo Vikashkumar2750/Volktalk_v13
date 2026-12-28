@@ -1188,11 +1188,20 @@ class SocialInboxViewModel(
         }
     }
 
+    /** Sends the message text along, so the safety team can see what was said. */
+    fun reportMessage(message: PrivateMessage, reason: String) {
+        val quoted = when (message.messageType) {
+            "text" -> message.content
+            else -> "[${message.messageType}] ${message.content}"
+        }.trim().take(140)
+        submitReport(message.senderId, "${reason.take(150)} | Message: $quoted")
+    }
+
     fun submitReport(targetId: String, reason: String) {
         viewModelScope.launch {
             socialRepo.submitReport(targetId, "", reason)
                 .onSuccess {
-                    _feedback.value = "Safety report sent to BIG BOSS Safety Admins."
+                    _feedback.value = "Report sent. Our safety team will look at it."
                 }
                 .onFailure { _feedback.value = it.message ?: "Report failed" }
         }
@@ -1243,64 +1252,6 @@ class SocialInboxViewModel(
             socialRepo.unblockUser(blockedUid)
                 .onSuccess { _feedback.value = "User unblocked" }
                 .onFailure { _feedback.value = it.message }
-        }
-    }
-
-    fun startCoBrowse(
-        conversation: Conversation,
-        initialUrlOrQuery: String = com.example.ui.components.PrivateBrowserUrlResolver.DEFAULT_HOME_URL
-    ) {
-        viewModelScope.launch {
-            val profile = resolveMyProfile()
-            if (profile == null) {
-                _feedback.value = "Please sign in to open Shared TV Browser."
-                return@launch
-            }
-            socialRepo.startCoBrowseRequest(conversation, profile, initialUrlOrQuery)
-                .onSuccess {
-                    _feedback.value = "Shared TV invite sent! Both screens will sync once your friend accepts."
-                }
-                .onFailure { _feedback.value = it.message ?: "Could not start Shared TV Browser" }
-        }
-    }
-
-    fun acceptCoBrowse(conversation: Conversation) {
-        viewModelScope.launch {
-            val profile = resolveMyProfile()
-            if (profile == null) {
-                _feedback.value = "Please sign in to accept Shared TV Browser."
-                return@launch
-            }
-            socialRepo.acceptCoBrowseRequest(conversation, profile)
-                .onSuccess {
-                    val hostName = conversation.coBrowseInitiatorName.ifBlank { "Your friend" }
-                    _feedback.value = "Shared TV connected! You are watching $hostName's TV (Viewer Only)."
-                }
-                .onFailure { _feedback.value = it.message ?: "Could not accept Shared TV Browser" }
-        }
-    }
-
-    fun navigateCoBrowse(conversation: Conversation, rawUrlOrQuery: String) {
-        viewModelScope.launch {
-            val profile = resolveMyProfile() ?: return@launch
-            socialRepo.updateCoBrowseUrl(conversation, profile, rawUrlOrQuery)
-                .onFailure { _feedback.value = it.message ?: "Could not open URL" }
-        }
-    }
-
-    fun syncCoBrowsePlayback(conversation: Conversation, playing: Boolean, positionSec: Long) {
-        viewModelScope.launch {
-            val profile = resolveMyProfile() ?: return@launch
-            socialRepo.syncCoBrowsePlayback(conversation, profile, playing, positionSec)
-        }
-    }
-
-    fun closeCoBrowse(conversation: Conversation) {
-        viewModelScope.launch {
-            val profile = resolveMyProfile() ?: return@launch
-            socialRepo.closeCoBrowseSession(conversation, profile)
-                .onSuccess { _feedback.value = "Shared TV Browser closed." }
-                .onFailure { _feedback.value = it.message ?: "Could not close Shared TV Browser" }
         }
     }
 

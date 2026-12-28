@@ -99,14 +99,14 @@ class InboxVoiceNoteAndAdPolicyTest {
                 recentShownTimestampsMs = listOf(now - 130_000L)
             )
         )
-        // Browser close requires >= 60s browsing session
+        // A longer minimum session is respected
         assertFalse(
             AdManager.canShowInterstitial(
                 sessionDurationSeconds = 45L,
                 adsEnabled = true,
                 nowMs = now,
                 lastShownMs = 0L,
-                minDurationSeconds = AdManager.MIN_BROWSER_SESSION_SECONDS,
+                minDurationSeconds = 60L,
                 recentShownTimestampsMs = emptyList()
             )
         )
@@ -116,7 +116,7 @@ class InboxVoiceNoteAndAdPolicyTest {
                 adsEnabled = true,
                 nowMs = now,
                 lastShownMs = 0L,
-                minDurationSeconds = AdManager.MIN_BROWSER_SESSION_SECONDS,
+                minDurationSeconds = 60L,
                 recentShownTimestampsMs = emptyList()
             )
         )

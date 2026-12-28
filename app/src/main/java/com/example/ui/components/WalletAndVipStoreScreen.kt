@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.screens.SupportEmail
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -424,7 +425,7 @@ fun WalletAndVipStoreScreen(
 
                     item(key = "store_footer_note") {
                         Text(
-                            text = "Payments secured by Google Play Billing. Prices include applicable taxes where required. Refunds follow Google Play policies.\nContact: contact@voktalk.com · Support: support@techaasvik.com\nPowered by Techaasvik",
+                            text = "Google Play takes the payment and handles refunds. Prices include tax where needed. Coins have no cash value.\nNeed help? $SupportEmail",
                             style = MaterialTheme.typography.labelSmall,
                             color = VdaaTextMuted,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)

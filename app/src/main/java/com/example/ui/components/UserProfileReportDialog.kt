@@ -213,3 +213,19 @@ internal fun BlockPersonDialog(name: String, onConfirm: () -> Unit, onDismiss: (
         confirmTestTag = "confirm_block_btn"
     )
 }
+
+/** Report the person you are talking to, or have just talked to. */
+@Composable
+internal fun CallReportSheet(onSubmit: (reason: String) -> Unit, onDismiss: () -> Unit) {
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "call_report_sheet") {
+        VdaaReportForm(
+            reasons = PersonReportReasons,
+            onSubmit = {
+                onSubmit(it)
+                onDismiss()
+            },
+            detailsTestTag = "call_report_details_input",
+            submitTestTag = "call_report_submit_btn"
+        )
+    }
+}

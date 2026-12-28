@@ -1,9 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.material3.FilledTonalButton
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +35,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -247,7 +246,7 @@ fun BigBossEntryVoicePanel(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { audioPicker.launch(arrayOf("audio/*")) },
                             modifier = Modifier
                                 .weight(1f)
@@ -258,7 +257,7 @@ fun BigBossEntryVoicePanel(
                             Text("Upload Audio")
                         }
                         if (!localCustomAudioName.isNullOrBlank()) {
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = onClearLocalAudio,
                                 modifier = Modifier.testTag("big_boss_clear_audio_btn")
                             ) {
@@ -286,7 +285,7 @@ fun BigBossEntryVoicePanel(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = { onTestSound(phrase, audioUrl) },
                     modifier = Modifier
                         .weight(1f)
@@ -546,11 +545,7 @@ fun BigBossAdsStudioPanel(
                 ads.forEach { ad ->
                     Surface(
                         shape = VdaaCorners.medium,
-                        color = VdaaSurfaceElevated,
-                        border = BorderStroke(
-                            1.dp,
-                            if (ad.active) parseAccentHexSafe(ad.accentHex).copy(alpha = 0.55f) else VdaaOutline
-                        )
+                        color = VdaaSurfaceElevated
                     ) {
                         Row(
                             modifier = Modifier

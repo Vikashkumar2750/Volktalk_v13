@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.EditMessageSheet
+import com.example.ui.components.GifPermissionSheet
+import com.example.ui.components.MessageOptionsSheet
+import com.example.ui.components.VdaaConfirmDialog
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -15,7 +19,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -81,7 +84,6 @@ import androidx.compose.material.icons.rounded.CallMissed
 import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Edit
@@ -100,8 +102,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -109,7 +109,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -173,8 +172,6 @@ import com.example.ui.components.AnimatedGifMedia
 import com.example.ui.components.AvatarBubble
 import com.example.ui.components.InboxFriendProfileScreen
 import com.example.ui.components.InboxGifPicker
-import com.example.ui.components.InboxSharedTvBrowserWindow
-import com.example.ui.components.IncomingSharedTvInviteCard
 import com.example.ui.components.LinkifiedMessageText
 import com.example.ui.components.RoomEmojiPicker
 import com.example.ui.components.RoomThemeCatalog
@@ -184,9 +181,7 @@ import com.example.ui.components.TypingIndicatorBar
 import com.example.ui.components.UserProfileReportDialog
 import com.example.ui.components.VdaaEmptyStateCard
 import com.example.ui.components.VdaaFeedSkeletonList
-import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.components.VdaaStudioCard
-import com.example.ui.components.WaitingForPeerSharedTvPanel
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaCorners
@@ -198,7 +193,6 @@ import com.example.ui.theme.VdaaInkDeep
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOnError
 import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
@@ -238,7 +232,6 @@ fun SocialInboxScreen(
     var selectedTab by remember { mutableIntStateOf(0) }
     var pendingUnfriend by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var inspectedUser by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
-    var tvIconEnabledByConvId by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(feedback) {
@@ -261,7 +254,6 @@ fun SocialInboxScreen(
         else conv.participantIds.firstOrNull().orEmpty()
         val otherName = if (isFirst) conv.user2Name else conv.user1Name
         val otherProfile = profilesByUid[otherId]
-        val isTvIconEnabled = tvIconEnabledByConvId[conv.id] ?: true
         val isBlockedByMe = conv.blockedByUid == currentUserId
         val isBlockedByPeer = conv.blockedByUid.isNotBlank() && conv.blockedByUid != currentUserId
         val hasFriendshipRecord = friendships.any { f ->
@@ -278,20 +270,7 @@ fun SocialInboxScreen(
                 profile = if (uid == otherId) otherProfile else profilesByUid[uid],
                 isBlockedByMe = isBlockedByMe,
                 isBlockedByPeer = isBlockedByPeer,
-                isTvIconEnabled = isTvIconEnabled,
                 startWithReportExpanded = startReport,
-                onToggleTvIconEnabled = { enabled ->
-                    tvIconEnabledByConvId = tvIconEnabledByConvId + (conv.id to enabled)
-                },
-                onOpenSharedTvNow = {
-                    tvIconEnabledByConvId = tvIconEnabledByConvId + (conv.id to true)
-                    inspectedUser = null
-                    if (conv.coBrowseStatus == "off") {
-                        viewModel.startCoBrowse(conv)
-                    } else if (conv.isCoBrowseIncomingInviteFor(currentUserId)) {
-                        viewModel.acceptCoBrowse(conv)
-                    }
-                },
                 onStartCall = {
                     inspectedUser = null
                     if (otherId.isNotBlank()) {
@@ -325,15 +304,8 @@ fun SocialInboxScreen(
                 otherProfile = otherProfile,
                 typingUsers = activeTypingUsers,
                 snackbarHostState = snackbarHostState,
-                isTvIconEnabled = isTvIconEnabled,
                 hasFriendshipRecord = hasFriendshipRecord,
-                onStartCoBrowse = { viewModel.startCoBrowse(conv) },
-                onAcceptCoBrowse = { viewModel.acceptCoBrowse(conv) },
-                onNavigateCoBrowse = { url -> viewModel.navigateCoBrowse(conv, url) },
-                onSyncCoBrowsePlayback = { playing, posSec ->
-                    viewModel.syncCoBrowsePlayback(conv, playing, posSec)
-                },
-                onCloseCoBrowse = { viewModel.closeCoBrowse(conv) },
+                onReportMessage = { message, reason -> viewModel.reportMessage(message, reason) },
                 onBack = { viewModel.selectConversation(null) },
                 onStartCall = {
                     if (otherId.isNotBlank()) {
@@ -821,13 +793,7 @@ fun SocialInboxScreen(
                             profile = profilesByUid[uid],
                             isBlockedByMe = uid in blockedIds,
                             isBlockedByPeer = false,
-                            isTvIconEnabled = true,
                             startWithReportExpanded = startReport,
-                            onToggleTvIconEnabled = {},
-                            onOpenSharedTvNow = {
-                                inspectedUser = null
-                                viewModel.startConversationWithFriend(uid, name)
-                            },
                             onStartCall = {
                                 inspectedUser = null
                                 if (onStartDirectFriendCall != null) {
@@ -861,7 +827,7 @@ fun SocialInboxScreen(
                             VdaaEmptyStateCard(
                                 icon = Icons.Rounded.ChatBubbleOutline,
                                 title = "Select a conversation",
-                                subtitle = "Pick a friend or chat thread on the left to message privately, send voice notes, or launch Shared TV.",
+                                subtitle = "Pick a friend or chat thread on the left to message them or send a voice note.",
                                 accentColor = VdaaAccent,
                                 modifier = Modifier.widthIn(max = 420.dp)
                             )
@@ -882,13 +848,7 @@ fun SocialInboxScreen(
                     profile = profilesByUid[uid],
                     isBlockedByMe = isBlockedByMe,
                     isBlockedByPeer = false,
-                    isTvIconEnabled = true,
                     startWithReportExpanded = startReport,
-                    onToggleTvIconEnabled = {},
-                    onOpenSharedTvNow = {
-                        inspectedUser = null
-                        viewModel.startConversationWithFriend(uid, name)
-                    },
                     onStartCall = {
                         inspectedUser = null
                         if (onStartDirectFriendCall != null) {
@@ -919,34 +879,16 @@ fun SocialInboxScreen(
     }
 
     pendingUnfriend?.let { (friendshipId, _, friendName) ->
-        AlertDialog(
-            onDismissRequest = { pendingUnfriend = null },
-            containerColor = VdaaSurface,
-            title = { Text("Unfollow $friendName?", color = VdaaTextPrimary) },
-            text = {
-                Text(
-                    text = "This only unfollows $friendName on your side — they will still see you in their list. After unfollowing, only 3 messages can be sent until you follow again.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VdaaTextSecondary
-                )
+        VdaaConfirmDialog(
+            title = "Unfollow $friendName?",
+            text = "They will still see you in their list. You can send 3 more messages before you need to follow them again.",
+            confirmLabel = "Unfollow",
+            onConfirm = {
+                pendingUnfriend = null
+                viewModel.removeFriend(friendshipId, friendName)
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        pendingUnfriend = null
-                        viewModel.removeFriend(friendshipId, friendName)
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaError),
-                    modifier = Modifier.testTag("confirm_unfriend_btn")
-                ) {
-                    Text("Unfollow")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingUnfriend = null }) {
-                    Text("Cancel", color = VdaaTextSecondary)
-                }
-            }
+            onDismiss = { pendingUnfriend = null },
+            confirmTestTag = "confirm_unfriend_btn"
         )
     }
 }
@@ -1159,6 +1101,7 @@ internal fun PrivateChatThreadView(
     onDisableGifApproval: () -> Unit = {},
     onEditMessage: (message: PrivateMessage, newText: String, isLatest: Boolean) -> Unit = { _, _, _ -> },
     onDeleteMessageForEveryone: (message: PrivateMessage, isLatest: Boolean) -> Unit = { _, _ -> },
+    onReportMessage: (message: PrivateMessage, reason: String) -> Unit = { _, _ -> },
     onSendVoiceMessage: (audioBase64: String, durationMs: Long, mimeType: String) -> Unit = { _, _, _ -> },
     onSendKeyboardMedia: (contentUri: Uri?, linkUri: Uri?, mimeType: String?, label: String, preOpenedStream: InputStream?) -> Unit = { _, _, _, _, stream ->
         try {
@@ -1171,13 +1114,7 @@ internal fun PrivateChatThreadView(
     activeRoomForSharing: VoiceRoom? = null,
     onShareActiveRoom: (VoiceRoom) -> Unit = {},
     onJoinSharedRoom: (roomId: String) -> Unit = {},
-    isTvIconEnabled: Boolean = true,
     hasFriendshipRecord: Boolean = true,
-    onStartCoBrowse: () -> Unit = {},
-    onAcceptCoBrowse: () -> Unit = {},
-    onNavigateCoBrowse: (String) -> Unit = {},
-    onSyncCoBrowsePlayback: (playing: Boolean, positionSec: Long) -> Unit = { _, _ -> },
-    onCloseCoBrowse: () -> Unit = {},
     adsEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -1204,25 +1141,6 @@ internal fun PrivateChatThreadView(
     val isGifApproved = !isBlockedByMe && !isBlockedByPeer && conversation.isGifApprovedForBoth()
     val isGifIncoming = !isBlockedByMe && !isBlockedByPeer && conversation.isGifIncomingRequestFor(currentUserId)
     val isGifWaiting = !isBlockedByMe && !isBlockedByPeer && conversation.isGifWaitingForPeerFrom(currentUserId)
-
-    val isCoBrowseAccepted = !isBlockedByMe && !isBlockedByPeer && conversation.isCoBrowseAcceptedForBoth()
-    val isCoBrowseIncoming = !isBlockedByMe && !isBlockedByPeer && conversation.isCoBrowseIncomingInviteFor(currentUserId)
-    val isCoBrowseWaiting = !isBlockedByMe && !isBlockedByPeer && conversation.isCoBrowseWaitingForPeerFrom(currentUserId)
-    var isTvExpandedFullscreen by remember(conversation.id) { mutableStateOf(false) }
-    var isTvPanelHiddenLocally by remember(conversation.id) { mutableStateOf(false) }
-
-    LaunchedEffect(conversation.coBrowseStatus) {
-        if (!conversation.isCoBrowseAcceptedForBoth()) {
-            isTvExpandedFullscreen = false
-        }
-        if (conversation.coBrowseStatus != "off") {
-            isTvPanelHiddenLocally = false
-        }
-    }
-
-    BackHandler(enabled = isCoBrowseAccepted && !isTvPanelHiddenLocally && isTvExpandedFullscreen) {
-        isTvExpandedFullscreen = false
-    }
 
     val draftState = rememberTextFieldState()
     var hasTypedInThread by remember(conversation.id) { mutableStateOf(false) }
@@ -1524,45 +1442,6 @@ internal fun PrivateChatThreadView(
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if ((isTvIconEnabled || conversation.coBrowseStatus != "off") && !isBlockedByMe && !isBlockedByPeer) {
-                            val tvIconTint = when {
-                                isCoBrowseAccepted -> VdaaGreen
-                                isCoBrowseIncoming || isCoBrowseWaiting -> VdaaGold
-                                else -> VdaaTextPrimary
-                            }
-                            IconButton(
-                                onClick = {
-                                    when {
-                                        conversation.coBrowseStatus == "off" -> onStartCoBrowse()
-                                        isCoBrowseIncoming -> onAcceptCoBrowse()
-                                        else -> isTvPanelHiddenLocally = !isTvPanelHiddenLocally
-                                    }
-                                },
-                                modifier = Modifier.testTag("private_chat_tv_btn")
-                            ) {
-                                Box(contentAlignment = Alignment.TopEnd) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Tv,
-                                        contentDescription = when {
-                                            isCoBrowseAccepted -> "Toggle Shared TV browser"
-                                            isCoBrowseIncoming -> "Accept Shared TV invite"
-                                            isCoBrowseWaiting -> "Shared TV waiting for $otherName"
-                                            else -> "Start Shared TV browser with $otherName"
-                                        },
-                                        tint = tvIconTint
-                                    )
-                                    if (isCoBrowseAccepted || isCoBrowseIncoming || isCoBrowseWaiting) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(if (isCoBrowseAccepted) VdaaGreen else VdaaGold)
-                                                .border(1.dp, VdaaMidnightDeep, CircleShape)
-                                        )
-                                    }
-                                }
-                            }
-                        }
                         IconButton(onClick = onStartCall, modifier = Modifier.testTag("private_chat_call_btn")) {
                             Icon(Icons.Rounded.PhoneInTalk, contentDescription = "Voice call $otherName", tint = VdaaTextPrimary)
                         }
@@ -1573,46 +1452,6 @@ internal fun PrivateChatThreadView(
                             Icon(Icons.Rounded.Flag, contentDescription = "Report $otherName", tint = VdaaTextSecondary)
                         }
                     }
-                }
-            }
-
-            // Shared TV Co-Browse Area: gated strictly on BOTH friends accepting
-            val showActiveTvWindow = isCoBrowseAccepted && !isTvPanelHiddenLocally
-            when {
-                isCoBrowseIncoming -> {
-                    IncomingSharedTvInviteCard(
-                        initiatorName = conversation.coBrowseInitiatorName.ifBlank { otherName },
-                        requestedUrl = conversation.coBrowseUrl,
-                        onAccept = onAcceptCoBrowse,
-                        onDecline = onCloseCoBrowse
-                    )
-                }
-                isCoBrowseWaiting && !isTvPanelHiddenLocally -> {
-                    WaitingForPeerSharedTvPanel(
-                        friendName = otherName,
-                        currentRequestedUrl = conversation.coBrowseUrl,
-                        onUpdatePendingUrl = onNavigateCoBrowse,
-                        onCancelRequest = onCloseCoBrowse
-                    )
-                }
-                showActiveTvWindow -> {
-                    InboxSharedTvBrowserWindow(
-                        conversation = conversation,
-                        currentUserId = currentUserId,
-                        friendName = otherName,
-                        isExpandedFullscreen = isTvExpandedFullscreen,
-                        onToggleExpandedFullscreen = { isTvExpandedFullscreen = !isTvExpandedFullscreen },
-                        onNavigateUrl = onNavigateCoBrowse,
-                        onSyncPlayback = onSyncCoBrowsePlayback,
-                        onCloseTv = {
-                            isTvExpandedFullscreen = false
-                            onCloseCoBrowse()
-                        },
-                        adsEnabled = adsEnabled,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(if (isTvExpandedFullscreen) 1f else if (isKeyboardOpen) 0.42f else 0.56f)
-                    )
                 }
             }
 
@@ -1720,17 +1559,10 @@ internal fun PrivateChatThreadView(
                 }
             }
 
-            if (!(showActiveTvWindow && isTvExpandedFullscreen)) {
-            val messagesWeight = if (showActiveTvWindow) {
-                if (isKeyboardOpen) 0.58f else 0.44f
-            } else {
-                1f
-            }
-
             if (messages.isEmpty()) {
                 Box(
                     modifier = Modifier
-                        .weight(messagesWeight)
+                        .weight(1f)
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 12.dp),
                     contentAlignment = Alignment.Center
@@ -1745,7 +1577,7 @@ internal fun PrivateChatThreadView(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
-                        .weight(messagesWeight)
+                        .weight(1f)
                         .fillMaxWidth()
                         .testTag("private_chat_messages_list"),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
@@ -1907,10 +1739,6 @@ internal fun PrivateChatThreadView(
                                 if (msg.deletedForEveryone) {
                                     Surface(
                                         color = if (mine) SentBubble.copy(alpha = 0.65f) else VdaaSurfaceElevated.copy(alpha = 0.72f),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (mine) SentBubbleBorder.copy(alpha = 0.7f) else VdaaOutline.copy(alpha = 0.35f)
-                                        ),
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -1949,8 +1777,8 @@ internal fun PrivateChatThreadView(
                                 } else if (msg.messageType == "room_invite" && msg.roomId.isNotBlank()) {
                                     Box(
                                         modifier = Modifier.combinedClickable(
-                                            onClick = { if (mine) messageOptionsTarget = msg },
-                                            onLongClick = { if (mine) messageOptionsTarget = msg }
+                                            onClick = { messageOptionsTarget = msg },
+                                            onLongClick = { messageOptionsTarget = msg }
                                         )
                                     ) {
                                         RoomInviteMessageCard(
@@ -1972,7 +1800,6 @@ internal fun PrivateChatThreadView(
                                     }
                                     Surface(
                                         color = if (mine) SentBubble else VdaaSurfaceElevated,
-                                        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else null,
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -1983,7 +1810,7 @@ internal fun PrivateChatThreadView(
                                             .widthIn(max = 260.dp)
                                             .combinedClickable(
                                                 onClick = { fullscreenImageBase64 = msg.imageDataBase64 },
-                                                onLongClick = { if (mine) messageOptionsTarget = msg }
+                                                onLongClick = { messageOptionsTarget = msg }
                                             )
                                             .testTag("private_image_bubble_${msg.id}")
                                     ) {
@@ -2042,7 +1869,6 @@ internal fun PrivateChatThreadView(
                                     var gifAspectRatio by remember(msg.id) { mutableStateOf<Float?>(null) }
                                     Surface(
                                         color = if (mine) SentBubble else VdaaSurfaceElevated,
-                                        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else null,
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -2053,7 +1879,7 @@ internal fun PrivateChatThreadView(
                                             .widthIn(min = 150.dp, max = 260.dp)
                                             .combinedClickable(
                                                 onClick = { fullscreenGifMedia = msg.gifUrl to msg.imageDataBase64 },
-                                                onLongClick = { if (mine) messageOptionsTarget = msg }
+                                                onLongClick = { messageOptionsTarget = msg }
                                             )
                                             .testTag("private_gif_bubble_${msg.id}")
                                     ) {
@@ -2140,8 +1966,8 @@ internal fun PrivateChatThreadView(
                                 } else if (msg.isVoiceMessage) {
                                     Box(
                                         modifier = Modifier.combinedClickable(
-                                            onClick = { if (mine) messageOptionsTarget = msg },
-                                            onLongClick = { if (mine) messageOptionsTarget = msg }
+                                            onClick = { messageOptionsTarget = msg },
+                                            onLongClick = { messageOptionsTarget = msg }
                                         )
                                     ) {
                                         InboxVoiceNoteBubble(
@@ -2162,7 +1988,6 @@ internal fun PrivateChatThreadView(
                                 } else {
                                     Surface(
                                         color = if (mine) SentBubble else VdaaSurfaceElevated,
-                                        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else null,
                                         shape = RoundedCornerShape(
                                             topStart = 16.dp,
                                             topEnd = 16.dp,
@@ -2172,8 +1997,8 @@ internal fun PrivateChatThreadView(
                                         modifier = Modifier
                                             .widthIn(max = 285.dp)
                                             .combinedClickable(
-                                                onClick = { if (mine) messageOptionsTarget = msg },
-                                                onLongClick = { if (mine) messageOptionsTarget = msg }
+                                                onClick = { messageOptionsTarget = msg },
+                                                onLongClick = { messageOptionsTarget = msg }
                                             )
                                             .testTag("private_message_bubble_${msg.id}")
                                     ) {
@@ -2324,10 +2149,6 @@ internal fun PrivateChatThreadView(
             } else if (isUnfollowActive) {
                 Surface(
                     color = if (isUnfollowLimitReached) VdaaError.copy(alpha = 0.12f) else VdaaAccent.copy(alpha = 0.10f),
-                    border = BorderStroke(
-                        1.dp,
-                        if (isUnfollowLimitReached) VdaaError.copy(alpha = 0.45f) else VdaaAccent.copy(alpha = 0.45f)
-                    ),
                     shape = VdaaCorners.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2507,10 +2328,6 @@ internal fun PrivateChatThreadView(
                             Surface(
                                 color = if (isSlidingToCancelVoice) VdaaError.copy(alpha = 0.18f) else VdaaSurface,
                                 shape = VdaaCorners.extraLarge,
-                                border = BorderStroke(
-                                    width = 1.5.dp,
-                                    color = if (isSlidingToCancelVoice) VdaaError else VdaaError.copy(alpha = 0.7f)
-                                ),
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = 52.dp)
@@ -2846,7 +2663,6 @@ internal fun PrivateChatThreadView(
                     onClose = { showGifPicker = false }
                 )
             }
-            } // end if (!(showActiveTvWindow && isTvExpandedFullscreen))
         }
     }
 
@@ -2884,7 +2700,6 @@ internal fun PrivateChatThreadView(
                         Surface(
                             color = if (sendImageAsHd) VdaaAccent.copy(alpha = 0.22f) else VdaaSurfaceElevated,
                             shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, if (sendImageAsHd) VdaaAccent else VdaaOutline),
                             modifier = Modifier
                                 .minimumInteractiveComponentSize()
                                 .clip(VdaaCorners.pill)
@@ -3007,243 +2822,65 @@ internal fun PrivateChatThreadView(
 
     // Mutual GIF Approval Request / Status Dialog
     if (showGifApprovalDialog) {
-        AlertDialog(
-            onDismissRequest = { showGifApprovalDialog = false },
-            containerColor = VdaaSurface,
-            title = {
-                Text(
-                    text = when {
-                        isGifIncoming -> "Approve GIFs with $otherName?"
-                        isGifWaiting -> "Waiting for $otherName"
-                        else -> "Request GIFs with $otherName?"
-                    },
-                    color = VdaaTextPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = when {
-                        isGifIncoming -> "${conversation.gifRequesterName.ifBlank { otherName }} wants to enable GIFs. Once approved, BOTH of you can send GIFs in this chat."
-                        isGifWaiting -> "Your GIF approval request has been sent to $otherName. Once they approve, both of you can send GIFs."
-                        else -> "GIFs require mutual approval. Send a request to $otherName — once they approve, both of you can send GIFs."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VdaaTextSecondary
-                )
-            },
-            confirmButton = {
-                when {
-                    isGifIncoming -> {
-                        Button(
-                            onClick = {
-                                showGifApprovalDialog = false
-                                onRespondGifApproval(true)
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
-                            modifier = Modifier.testTag("dialog_gif_approve_btn")
-                        ) {
-                            Text("Approve GIFs", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    isGifWaiting -> {
-                        TextButton(onClick = { showGifApprovalDialog = false }) {
-                            Text("OK", color = VdaaAccent, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    else -> {
-                        Button(
-                            onClick = {
-                                showGifApprovalDialog = false
-                                onRequestGifApproval()
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
-                            modifier = Modifier.testTag("dialog_gif_request_btn")
-                        ) {
-                            Text("Request GIFs", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            },
-            dismissButton = {
-                when {
-                    isGifIncoming -> {
-                        TextButton(
-                            onClick = {
-                                showGifApprovalDialog = false
-                                onRespondGifApproval(false)
-                            }
-                        ) {
-                            Text("Decline", color = VdaaError)
-                        }
-                    }
-                    isGifWaiting -> {
-                        TextButton(
-                            onClick = {
-                                showGifApprovalDialog = false
-                                onDisableGifApproval()
-                            }
-                        ) {
-                            Text("Cancel Request", color = VdaaError)
-                        }
-                    }
-                    else -> {
-                        TextButton(onClick = { showGifApprovalDialog = false }) {
-                            Text("Cancel", color = VdaaTextSecondary)
-                        }
-                    }
-                }
-            }
+        GifPermissionSheet(
+            otherName = otherName,
+            incoming = isGifIncoming,
+            waiting = isGifWaiting,
+            onAsk = onRequestGifApproval,
+            onRespond = onRespondGifApproval,
+            onCancelRequest = onDisableGifApproval,
+            onDismiss = { showGifApprovalDialog = false }
         )
     }
 
-    // Message Actions (5-minute WhatsApp-style Edit & Delete for Everyone)
+    // Hold a message: change or delete your own, report someone else's.
     messageOptionsTarget?.let { target ->
-        val nowMs = System.currentTimeMillis()
-        val canEdit = target.canEditBy(currentUserId, nowMs)
-        val canDelete = target.canDeleteForEveryoneBy(currentUserId, nowMs)
-        AlertDialog(
-            onDismissRequest = { messageOptionsTarget = null },
-            containerColor = VdaaSurface,
-            title = {
-                Text(
-                    text = "Message Options",
-                    color = VdaaTextPrimary,
-                    fontWeight = FontWeight.Bold
-                )
+        MessageOptionsSheet(
+            mine = target.senderId == currentUserId,
+            canEdit = target.canEditBy(currentUserId, System.currentTimeMillis()),
+            canDelete = target.canDeleteForEveryoneBy(currentUserId, System.currentTimeMillis()),
+            onEdit = {
+                editDraftText = target.content
+                editingMessageTarget = target
+                messageOptionsTarget = null
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (canEdit) {
-                        OutlinedButton(
-                            onClick = {
-                                editDraftText = target.content
-                                editingMessageTarget = target
-                                messageOptionsTarget = null
-                            },
-                            border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.7f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("msg_option_edit_btn")
-                        ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = null, tint = VdaaAccent, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Edit Message (within 5 min)", color = VdaaAccent, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    if (canDelete) {
-                        OutlinedButton(
-                            onClick = {
-                                deleteConfirmTarget = target
-                                messageOptionsTarget = null
-                            },
-                            border = BorderStroke(1.dp, VdaaError.copy(alpha = 0.7f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("msg_option_delete_everyone_btn")
-                        ) {
-                            Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = VdaaError, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Delete for Everyone", color = VdaaError, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    if (!canEdit && !canDelete) {
-                        Text(
-                            text = "Edit & Delete for Everyone are only available within 5 minutes of sending a message.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = VdaaTextSecondary
-                        )
-                    }
-                }
+            onDelete = {
+                deleteConfirmTarget = target
+                messageOptionsTarget = null
             },
-            confirmButton = {
-                TextButton(onClick = { messageOptionsTarget = null }) {
-                    Text("Close", color = VdaaTextSecondary)
-                }
-            }
+            onReport = { reason ->
+                onReportMessage(target, reason)
+                messageOptionsTarget = null
+            },
+            onDismiss = { messageOptionsTarget = null }
         )
     }
 
     // Edit Message Dialog (within 5 min)
     editingMessageTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { editingMessageTarget = null },
-            containerColor = VdaaSurface,
-            title = {
-                Text("Edit Message", color = VdaaTextPrimary, fontWeight = FontWeight.Bold)
+        EditMessageSheet(
+            text = editDraftText,
+            onTextChange = { editDraftText = it.take(500) },
+            onSave = {
+                onEditMessage(target, editDraftText.trim(), target.id == messages.lastOrNull()?.id)
+                editingMessageTarget = null
             },
-            text = {
-                OutlinedTextField(
-                    value = editDraftText,
-                    onValueChange = { editDraftText = it.take(500) },
-                    label = { Text("Updated message") },
-                    singleLine = false,
-                    maxLines = 4,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = VdaaAccent,
-                        unfocusedBorderColor = VdaaOutline
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("edit_private_message_input")
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val cleaned = editDraftText.trim()
-                        if (cleaned.isNotEmpty()) {
-                            onEditMessage(target, cleaned, target.id == messages.lastOrNull()?.id)
-                        }
-                        editingMessageTarget = null
-                    },
-                    enabled = editDraftText.trim().isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
-                    modifier = Modifier.testTag("edit_private_message_save_btn")
-                ) {
-                    Text("Save", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { editingMessageTarget = null }) {
-                    Text("Cancel", color = VdaaTextSecondary)
-                }
-            }
+            onDismiss = { editingMessageTarget = null }
         )
     }
 
     // Confirm Delete for Everyone Dialog
     deleteConfirmTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { deleteConfirmTarget = null },
-            containerColor = VdaaSurface,
-            title = {
-                Text("Delete for Everyone?", color = VdaaTextPrimary, fontWeight = FontWeight.Bold)
+        VdaaConfirmDialog(
+            title = "Delete for everyone?",
+            text = "You and $otherName will see \"This message was deleted\" in its place.",
+            confirmLabel = "Delete",
+            onConfirm = {
+                onDeleteMessageForEveryone(target, target.id == messages.lastOrNull()?.id)
+                deleteConfirmTarget = null
             },
-            text = {
-                Text(
-                    text = "This will remove the message for both you and $otherName and show \"This message was deleted\".",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VdaaTextSecondary
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        onDeleteMessageForEveryone(target, target.id == messages.lastOrNull()?.id)
-                        deleteConfirmTarget = null
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = VdaaError, contentColor = VdaaOnError),
-                    modifier = Modifier.testTag("confirm_delete_for_everyone_btn")
-                ) {
-                    Text("Delete for Everyone", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleteConfirmTarget = null }) {
-                    Text("Cancel", color = VdaaTextSecondary)
-                }
-            }
+            onDismiss = { deleteConfirmTarget = null },
+            confirmTestTag = "confirm_delete_for_everyone_btn"
         )
     }
 
@@ -3357,6 +2994,19 @@ internal fun PrivateChatThreadView(
     }
 }
 
+/** A label on a room picture. The picture is dark in both modes, so the label is too. */
+@Composable
+private fun CoverPill(label: String) {
+    Surface(color = VdaaInk.copy(alpha = 0.75f), shape = VdaaCorners.pill) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+        )
+    }
+}
+
 @Composable
 internal fun RoomInviteMessageCard(
     message: PrivateMessage,
@@ -3407,20 +3057,9 @@ internal fun RoomInviteMessageCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    VdaaLiveBadge("Voice room", VdaaAccent)
+                    CoverPill("Voice room")
                     if (message.roomCategory.isNotBlank()) {
-                        Surface(
-                            color = VdaaMidnightDeep.copy(alpha = 0.75f),
-                            shape = VdaaCorners.pill,
-                        ) {
-                            Text(
-                                text = message.roomCategory,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = theme.accentColor,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                            )
-                        }
+                        CoverPill(message.roomCategory)
                     }
                 }
                 Column(
@@ -3429,7 +3068,7 @@ internal fun RoomInviteMessageCard(
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = message.roomTitle.ifBlank { "Live Voice Room" },
+                        text = message.roomTitle.ifBlank { "Voice room" },
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
@@ -3439,7 +3078,7 @@ internal fun RoomInviteMessageCard(
                     Text(
                         text = buildString {
                             if (message.roomCode.isNotBlank()) append("Code ${message.roomCode} · ")
-                            append("${message.roomMemberCount.coerceAtLeast(1)}/50 listeners")
+                            append("${message.roomMemberCount.coerceAtLeast(1)} here")
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.8f)
@@ -3531,7 +3170,6 @@ private fun InboxVoiceNoteBubble(
 
     Surface(
         color = if (mine) SentBubble else VdaaSurfaceElevated,
-        border = if (mine) BorderStroke(1.dp, SentBubbleBorder) else BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
         shape = RoundedCornerShape(
             topStart = 16.dp,
             topEnd = 16.dp,

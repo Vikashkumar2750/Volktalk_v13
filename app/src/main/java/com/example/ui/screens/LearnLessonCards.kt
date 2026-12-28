@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +26,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -102,7 +101,7 @@ internal fun InlineMiniQuiz(
     options: List<String>,
     correctOptionIndex: Int,
     explanation: String,
-    label: String = "Quick Check"
+    label: String = "Quick check"
 ) {
     if (prompt.isBlank() || options.size < 2) return
     var selectedIdx by remember(questionKey) { mutableIntStateOf(-1) }
@@ -112,14 +111,6 @@ internal fun InlineMiniQuiz(
     Surface(
         shape = VdaaCorners.medium,
         color = VdaaSurfaceElevated,
-        border = BorderStroke(
-            1.dp,
-            when {
-                !answered -> VdaaOutline.copy(alpha = 0.35f)
-                isCorrect -> VdaaTeal.copy(alpha = 0.55f)
-                else -> VdaaError.copy(alpha = 0.55f)
-            }
-        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -181,7 +172,7 @@ internal fun InlineMiniQuiz(
             }
             if (answered) {
                 Text(
-                    text = if (isCorrect) "Correct!" else "Not quite — correct answer is ${('A' + correctOptionIndex)}.",
+                    text = if (isCorrect) "Correct!" else "Not right. The answer is ${('A' + correctOptionIndex)}.",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = if (isCorrect) VdaaTeal else VdaaGold
@@ -218,7 +209,6 @@ internal fun VocabWordCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, if (isLearned) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onLearn)
@@ -275,7 +265,6 @@ internal fun VocabWordCard(
             Surface(
                 shape = VdaaCorners.medium,
                 color = VdaaSurfaceElevated,
-                border = BorderStroke(0.6.dp, if (revealHindi) VdaaAccent.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.3f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -286,7 +275,7 @@ internal fun VocabWordCard(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = if (revealHindi) "हिन्दी: ${word.hindiMeaning}" else "हिन्दी: Hidden for active recall",
+                        text = if (revealHindi) "हिन्दी: ${word.hindiMeaning}" else "हिन्दी: tap to check",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = if (revealHindi) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (revealHindi) VdaaAccent else VdaaTextMuted,
@@ -294,7 +283,7 @@ internal fun VocabWordCard(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = { revealHindi = !revealHindi },
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         modifier = Modifier.testTag("learn_reveal_hindi_${word.id}")
@@ -305,7 +294,7 @@ internal fun VocabWordCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(4.dp))
-                        Text(if (revealHindi) "Hide" else "Reveal Hindi", style = MaterialTheme.typography.labelSmall)
+                        Text(if (revealHindi) "Hide" else "Show Hindi", style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
@@ -318,11 +307,11 @@ internal fun VocabWordCard(
                 if (isLearned) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = VdaaTeal, modifier = Modifier.size(18.dp))
-                        Text("Learned ✓", style = MaterialTheme.typography.labelMedium, color = VdaaTeal, fontWeight = FontWeight.Bold)
+                        Text("Learned", style = MaterialTheme.typography.labelMedium, color = VdaaTeal, fontWeight = FontWeight.Bold)
                     }
                 } else {
                     Text(
-                        text = "${word.examples.size} examples · Quiz inside",
+                        text = "${word.examples.size} examples",
                         style = MaterialTheme.typography.labelSmall,
                         color = VdaaTextMuted
                     )
@@ -350,7 +339,6 @@ internal fun GrammarLessonCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, if (isCompleted) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onLearn)
@@ -362,8 +350,8 @@ internal fun GrammarLessonCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                BadgePill("Ch.${lesson.chapterOrder} · ${lesson.level.replaceFirstChar { it.uppercase() }}", VdaaAccent)
-                if (isCompleted) BadgePill("Completed ✓", VdaaTeal)
+                BadgePill("Chapter ${lesson.chapterOrder} · ${lesson.level.replaceFirstChar { it.uppercase() }}", VdaaAccent)
+                if (isCompleted) BadgePill("Done", VdaaTeal)
             }
             Text(lesson.topic, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
@@ -379,7 +367,7 @@ internal fun GrammarLessonCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${lesson.rules.size} rules · ${lesson.examples.size} examples · 700 MCQs",
+                    text = "${lesson.rules.size} rules · ${lesson.examples.size} examples",
                     style = MaterialTheme.typography.labelSmall,
                     color = VdaaAccent,
                     modifier = Modifier.weight(1f)
@@ -405,7 +393,6 @@ internal fun IntellectualTopicCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, if (isCompleted) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.35f)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onLearn)
@@ -421,7 +408,7 @@ internal fun IntellectualTopicCard(
                     BadgePill(topic.topicCategory, VdaaAccent)
                     BadgePill(topic.level.replaceFirstChar { it.uppercase() }, VdaaAccent)
                 }
-                if (isCompleted) BadgePill("Completed ✓", VdaaTeal)
+                if (isCompleted) BadgePill("Done", VdaaTeal)
             }
             Text(topic.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
@@ -437,7 +424,7 @@ internal fun IntellectualTopicCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${topic.facts.size} facts · 360 MCQs / 36 tests",
+                    text = "${topic.facts.size} facts",
                     style = MaterialTheme.typography.labelSmall,
                     color = VdaaAccent,
                     modifier = Modifier.weight(1f)
@@ -463,7 +450,6 @@ internal fun SanatanLessonCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, if (isCompleted) VdaaTeal.copy(alpha = 0.5f) else VdaaGold.copy(alpha = 0.38f)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onLearn)
@@ -476,7 +462,7 @@ internal fun SanatanLessonCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 BadgePill("${lesson.sourceScripture} · ${lesson.reference}", VdaaGold)
-                if (isCompleted) BadgePill("Completed ✓", VdaaTeal) else if (lesson.verified) BadgePill("Verified", VdaaTeal)
+                if (isCompleted) BadgePill("Done", VdaaTeal) else if (lesson.verified) BadgePill("Verified", VdaaTeal)
             }
             Text(lesson.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
@@ -492,7 +478,7 @@ internal fun SanatanLessonCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${lesson.takeaways.size} takeaways · 360 MCQs / 36 tests",
+                    text = "${lesson.takeaways.size} takeaways",
                     style = MaterialTheme.typography.labelSmall,
                     color = VdaaGold,
                     modifier = Modifier.weight(1f)

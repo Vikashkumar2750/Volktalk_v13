@@ -261,13 +261,6 @@ fun RoomYouTubePickerDialog(
                             }
                         }
 
-                        // YouTube's policy allows an ad here, but never over a playing video.
-                        AdMobCompactBanner(
-                            adsEnabled = adsEnabled,
-                            adUnitId = com.example.data.ads.AdManager.youtubePickerBannerAdUnitId,
-                            placementTag = "admob_youtube_picker_banner"
-                        )
-
                         when {
                             isSearching -> YouTubeSearchSkeletonList(modifier = Modifier.weight(1f))
 

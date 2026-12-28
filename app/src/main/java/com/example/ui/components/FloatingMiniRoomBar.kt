@@ -6,14 +6,11 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,8 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
@@ -39,12 +34,10 @@ import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,8 +54,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.Friendship
 import com.example.data.model.RoomSeat
 import com.example.data.model.VoiceRoom
@@ -73,19 +64,12 @@ import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
-import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
-import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
-/**
- * Sleek glassmorphic Floating Mini-Room Player Capsule docked above the bottom NavigationBar
- * whenever a user minimizes their live Voice Room to chat in Inbox, browse Discover, or share invites.
- * Keeps Jitsi audio live and seat intact.
- */
+/** The room you are still in, shown above the navigation bar while you use other pages. */
 @Composable
 fun FloatingMiniRoomBar(
     room: VoiceRoom,
@@ -98,7 +82,6 @@ fun FloatingMiniRoomBar(
     onLeaveRoom: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val theme = RoomThemeCatalog.resolve(room.backgroundThemeId)
     val isDark = LocalVdaaDarkTheme.current
     val transition = rememberInfiniteTransition(label = "mini_eq")
     val bar1 by transition.animateFloat(
@@ -145,7 +128,7 @@ fun FloatingMiniRoomBar(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(VdaaCorners.medium)
-                        .border(0.75.dp, theme.accentColor.copy(alpha = 0.55f), VdaaCorners.medium),
+                        ,
                     contentAlignment = Alignment.Center
                 ) {
                     RoomThemeThumbnail(
@@ -195,7 +178,7 @@ fun FloatingMiniRoomBar(
                                 .background(if (isDeafened) VdaaError else VdaaTeal)
                         )
                         Text(
-                            text = room.title.ifBlank { "Live Voice Room" },
+                            text = room.title.ifBlank { "Voice room" },
                             style = MaterialTheme.typography.titleSmall,
                             color = VdaaTextPrimary,
                             fontWeight = FontWeight.Bold,
@@ -205,8 +188,8 @@ fun FloatingMiniRoomBar(
                     }
                     Text(
                         text = buildString {
-                            append(if (mySeat != null) "Seat #${mySeat.seatNumber}" else "Listening")
-                            append(" · ${room.memberCount}/50")
+                            append(if (mySeat != null) "Seat ${mySeat.seatNumber}" else "Listening")
+                            append(" · ${room.memberCount} here")
                         },
                         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         color = VdaaTextSecondary,
@@ -227,7 +210,7 @@ fun FloatingMiniRoomBar(
                     ) {
                         Icon(
                             if (isMicLive) Icons.Rounded.Mic else Icons.Rounded.MicOff,
-                            contentDescription = if (isMicLive) "Mute Mic" else "Unmute Mic",
+                            contentDescription = if (isMicLive) "Turn mic off" else "Turn mic on",
                             tint = if (isMicLive) VdaaTeal else VdaaTextSecondary,
                             modifier = Modifier.size(20.dp)
                         )
@@ -237,12 +220,12 @@ fun FloatingMiniRoomBar(
                 IconButton(
                     onClick = onShareRoom,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(44.dp)
                         .testTag("mini_room_share_button")
                 ) {
                     Icon(
                         Icons.Rounded.Share,
-                        contentDescription = "Share Room to Friends",
+                        contentDescription = "Invite friends",
                         tint = VdaaTextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -251,12 +234,12 @@ fun FloatingMiniRoomBar(
                 IconButton(
                     onClick = onExpand,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(44.dp)
                         .testTag("mini_room_expand_button")
                 ) {
                     Icon(
                         Icons.Rounded.OpenInFull,
-                        contentDescription = "Expand Room",
+                        contentDescription = "Open room",
                         tint = VdaaTextSecondary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -265,12 +248,12 @@ fun FloatingMiniRoomBar(
                 IconButton(
                     onClick = onLeaveRoom,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(44.dp)
                         .testTag("mini_room_leave_button")
                 ) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ExitToApp,
-                        contentDescription = "Leave Room",
+                        contentDescription = "Leave room",
                         tint = VdaaError,
                         modifier = Modifier.size(20.dp)
                     )
@@ -280,10 +263,7 @@ fun FloatingMiniRoomBar(
     }
 }
 
-/**
- * Rich in-room Share Sheet allowing any user staying inside a Voice Room to send a rich
- * Room Invite Card (thumbnail + room name + "Join Room" button) directly to any friend's Inbox.
- */
+/** Send the room you are in to friends as a card they can tap to join. */
 @Composable
 fun ShareRoomToFriendsDialog(
     room: VoiceRoom,
@@ -295,291 +275,110 @@ fun ShareRoomToFriendsDialog(
 ) {
     var noteText by remember { mutableStateOf("") }
     val sentFriendIds = remember { mutableStateMapOf<String, Boolean>() }
-    val theme = RoomThemeCatalog.resolve(room.backgroundThemeId)
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .clip(VdaaCorners.extraLarge)
-                .testTag("share_room_friends_dialog"),
-            color = VdaaSurface,
-            shape = VdaaCorners.extraLarge,
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.8f))
-        ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Rounded.Share, contentDescription = null, tint = VdaaAccent)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "Share Room to Friends",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = VdaaTextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                "Sends a rich Join Room card with thumbnail",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTextSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = VdaaTextSecondary)
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                // Rich Room Invite Card Preview
-                Surface(
-                    shape = VdaaCorners.large,
-                    color = VdaaSurfaceElevated,
-                    border = BorderStroke(1.dp, theme.accentColor.copy(alpha = 0.5f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RoomThemeThumbnail(
-                            themeId = room.backgroundThemeId,
-                            seed = room.id,
-                            cornerRadius = 12.dp,
-                            modifier = Modifier.size(62.dp)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                MiniTagPill("LIVE", VdaaTeal)
-                                MiniTagPill(room.category, theme.accentColor)
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                room.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = VdaaTextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                "Code ${room.roomCode} • ${room.memberCount}/50",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaTextSecondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Surface(
-                            color = VdaaAccent,
-                            shape = VdaaCorners.medium
-                        ) {
-                            Text(
-                                "Join Room",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = VdaaOnAccent,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(10.dp))
-
-                OutlinedTextField(
-                    value = noteText,
-                    onValueChange = { noteText = it.take(140) },
-                    label = { Text("Add an invite note (optional)") },
-                    placeholder = { Text("Come hang out on stage with us!") },
-                    singleLine = true,
-                    shape = VdaaCorners.medium,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = VdaaAccent,
-                        unfocusedBorderColor = VdaaOutline
-                    ),
-                    modifier = Modifier.fillMaxWidth()
+    VdaaBottomSheet(onDismiss = onDismiss, testTag = "share_room_friends_dialog", scrollable = false) {
+        Text("Invite friends", style = MaterialTheme.typography.titleLarge, color = VdaaTextPrimary)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RoomThemeThumbnail(
+                themeId = room.backgroundThemeId,
+                seed = room.id,
+                cornerRadius = 12.dp,
+                modifier = Modifier.size(56.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = room.title.ifBlank { "Voice room" },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = VdaaTextPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-
-                Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = VdaaOutline.copy(alpha = 0.45f))
-                Spacer(Modifier.height(10.dp))
-
-                if (friendships.isEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            Icons.Rounded.People,
-                            contentDescription = null,
-                            tint = VdaaTextMuted,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "No friends added yet",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = VdaaTextPrimary
-                        )
-                        Text(
-                            "Add friends from rooms or Random Call to share room invites.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VdaaTextSecondary
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 260.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(friendships, key = { it.id }) { friend ->
-                            val friendId = if (friend.user1Id == currentUserId) friend.user2Id else friend.user1Id
-                            val friendName = if (friend.user1Id == currentUserId) friend.user2Name else friend.user1Name
-                            val isSent = sentFriendIds[friendId] == true
-                            Surface(
-                                shape = VdaaCorners.medium,
-                                color = VdaaSurfaceElevated.copy(alpha = 0.7f),
-                                border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.4f))
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 9.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    AvatarBubble(
-                                        name = friendName,
-                                        colorSeed = kotlin.math.abs(friendId.hashCode()),
-                                        size = 38.dp
-                                    )
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            friendName,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = VdaaTextPrimary,
-                                            fontWeight = FontWeight.SemiBold,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            if (isSent) "Room invite card sent" else "Tap to send Join Room card",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (isSent) VdaaTeal else VdaaTextMuted
-                                        )
-                                    }
-                                    Button(
-                                        onClick = {
-                                            if (!isSent) {
-                                                onShareToFriend(friendId, friendName, noteText) { ok ->
-                                                    if (ok) sentFriendIds[friendId] = true
-                                                }
-                                            }
-                                        },
-                                        enabled = !isSent,
-                                        shape = VdaaCorners.medium,
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (isSent) VdaaTeal.copy(alpha = 0.25f) else VdaaAccent,
-                                            disabledContainerColor = VdaaAccent.copy(alpha = 0.22f)
-                                        ),
-                                        modifier = Modifier.testTag("share_room_send_$friendId")
-                                    ) {
-                                        Icon(
-                                            if (isSent) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.Send,
-                                            contentDescription = null,
-                                            tint = if (isSent) VdaaTeal else VdaaOnAccent,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(
-                                            if (isSent) "Sent" else "Send",
-                                            color = if (isSent) VdaaTeal else VdaaOnAccent,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1,
-                                            softWrap = false
-                                        )
-                                    }
-                                }
+                Text(
+                    text = "${room.category} · Code ${room.roomCode}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VdaaTextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        OutlinedTextField(
+            value = noteText,
+            onValueChange = { noteText = it.take(140) },
+            label = { Text("Add a note (optional)") },
+            singleLine = true,
+            shape = VdaaCorners.medium,
+            colors = vdaaFieldColors(),
+            modifier = Modifier.fillMaxWidth()
+        )
+        if (friendships.isEmpty()) {
+            VdaaEmptyList(
+                icon = Icons.Rounded.People,
+                title = "No friends yet",
+                text = "Add people you meet in rooms and calls. Then you can invite them here."
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(friendships, key = { it.id }) { friend ->
+                    val friendId = if (friend.user1Id == currentUserId) friend.user2Id else friend.user1Id
+                    val friendName = if (friend.user1Id == currentUserId) friend.user2Name else friend.user1Name
+                    InviteFriendRow(
+                        friendId = friendId,
+                        name = friendName,
+                        sent = sentFriendIds[friendId] == true,
+                        onSend = {
+                            onShareToFriend(friendId, friendName, noteText) { ok ->
+                                if (ok) sentFriendIds[friendId] = true
                             }
                         }
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-                Button(
-                    onClick = {
-                        onDismiss()
-                        onOpenInboxWhileStaying()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = VdaaAccent.copy(alpha = 0.18f),
-                        contentColor = VdaaAccent
-                    ),
-                    border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.5f)),
-                    shape = VdaaCorners.medium,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("share_dialog_open_inbox_button")
-                ) {
-                    Text(
-                        text = "Open Full Inbox (Stay Live)",
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun MiniTagPill(label: String, color: Color) {
-    Surface(
-        color = color.copy(alpha = 0.18f),
-        shape = VdaaCorners.pill,
-        border = BorderStroke(1.dp, color.copy(alpha = 0.5f))
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = color,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+        VdaaTonalButton(
+            text = "Open inbox",
+            onClick = {
+                onDismiss()
+                onOpenInboxWhileStaying()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            testTag = "share_dialog_open_inbox_button"
         )
     }
 }
 
+@Composable
+private fun InviteFriendRow(friendId: String, name: String, sent: Boolean, onSend: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        AvatarBubble(name = name, colorSeed = kotlin.math.abs(friendId.hashCode()), size = 40.dp)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            color = VdaaTextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Button(
+            onClick = onSend,
+            enabled = !sent,
+            shape = VdaaCorners.pill,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = VdaaAccent,
+                contentColor = VdaaOnAccent,
+                disabledContainerColor = VdaaSurfaceElevated,
+                disabledContentColor = VdaaTextSecondary
+            ),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("share_room_send_$friendId")
+        ) {
+            Text(if (sent) "Sent" else "Invite", style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}

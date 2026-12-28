@@ -2,10 +2,8 @@ package com.example.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -199,9 +197,9 @@ fun RoomLobbyComponent(
             val isOwner = uid == room.ownerId
             val isAdmin = uid in room.adminUids
             val roleLabel = when {
-                isOwner -> "OWNER"
-                isAdmin -> "ADMIN"
-                else -> "MEMBER"
+                isOwner -> "Host"
+                isAdmin -> "Admin"
+                else -> "Member"
             }
             val name = prof?.publicPersonaName
                 ?: if (isOwner && room.ownerUsername.isNotBlank()) room.ownerUsername else "Voktalk_${uid.take(5)}"
@@ -687,10 +685,6 @@ private fun LobbyStaffRow(entry: LobbyStaffEntry) {
     Surface(
         color = VdaaSurface,
         shape = VdaaCorners.large,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (entry.isOnline) VdaaTeal.copy(alpha = 0.45f) else VdaaOutline.copy(alpha = 0.3f)
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("lobby_staff_${entry.uid}")
@@ -742,8 +736,7 @@ private fun LobbyStaffRow(entry: LobbyStaffEntry) {
             }
             Surface(
                 color = roleColor.copy(alpha = 0.16f),
-                shape = VdaaCorners.small,
-                border = BorderStroke(1.dp, roleColor.copy(alpha = 0.45f))
+                shape = VdaaCorners.small
             ) {
                 Text(
                     text = entry.roleLabel,
@@ -760,9 +753,9 @@ private fun LobbyStaffRow(entry: LobbyStaffEntry) {
 @Composable
 private fun LobbyParticipantRow(participant: LobbyParticipantPreview) {
     val roleLabel = when {
-        participant.isHost -> "HOST"
-        participant.seatNumber != null -> "STAGE #${participant.seatNumber}"
-        else -> "LISTENER"
+        participant.isHost -> "Host"
+        participant.seatNumber != null -> "Seat ${participant.seatNumber}"
+        else -> "Listening"
     }
     val roleColor = when {
         participant.isHost -> VdaaAccent
@@ -773,10 +766,6 @@ private fun LobbyParticipantRow(participant: LobbyParticipantPreview) {
     Surface(
         color = VdaaSurface,
         shape = VdaaCorners.large,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (participant.isSpeaking) VdaaTeal.copy(alpha = 0.55f) else VdaaOutline.copy(alpha = 0.35f)
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("lobby_participant_${participant.uid}")
@@ -810,7 +799,7 @@ private fun LobbyParticipantRow(participant: LobbyParticipantPreview) {
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "LVL ${participant.level}",
+                            text = "Level ${participant.level}",
                             style = MaterialTheme.typography.labelSmall,
                             color = VdaaTextSecondary
                         )
@@ -835,8 +824,7 @@ private fun LobbyParticipantRow(participant: LobbyParticipantPreview) {
 
             Surface(
                 color = roleColor.copy(alpha = 0.16f),
-                shape = VdaaCorners.small,
-                border = BorderStroke(1.dp, roleColor.copy(alpha = 0.45f))
+                shape = VdaaCorners.small
             ) {
                 Text(
                     text = roleLabel,

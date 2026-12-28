@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -251,6 +253,17 @@ fun VdaaTonalButton(
         Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** Colours for a [FilterChip] with its own content. Use it with a pill shape and no border. */
+@Composable
+fun vdaaChipColors(): SelectableChipColors = FilterChipDefaults.filterChipColors(
+    containerColor = VdaaSurfaceElevated,
+    labelColor = VdaaTextPrimary,
+    iconColor = VdaaTextSecondary,
+    selectedContainerColor = VdaaAccent,
+    selectedLabelColor = VdaaOnAccent,
+    selectedLeadingIconColor = VdaaOnAccent
+)
 
 /** One of a few choices, such as a filter or a person. */
 @Composable

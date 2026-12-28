@@ -1633,14 +1633,14 @@ fun VoiceRoomScreen(
             containerColor = VdaaSurface,
             title = {
                 Text(
-                    text = "Speaker Seat Invitation",
+                    text = "Take a seat?",
                     color = VdaaTextPrimary,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
-                    text = "${offer.offeredByName} invited you to take Seat #${offer.seatNumber} on stage.",
+                    text = "${offer.offeredByName} offered you seat ${offer.seatNumber}. Everyone can hear you there.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = VdaaTextSecondary
                 )
@@ -1663,7 +1663,7 @@ fun VoiceRoomScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                     modifier = Modifier.testTag("accept_seat_offer_btn")
                 ) {
-                    Text("Accept Seat #${offer.seatNumber}", fontWeight = FontWeight.Bold)
+                    Text("Take seat")
                 }
             },
             dismissButton = {
@@ -1671,7 +1671,7 @@ fun VoiceRoomScreen(
                     onClick = { viewModel.declineSeatOffer() },
                     modifier = Modifier.testTag("decline_seat_offer_btn")
                 ) {
-                    Text("Decline", color = VdaaTextSecondary)
+                    Text("Not now", color = VdaaTextSecondary)
                 }
             }
         )
@@ -2035,14 +2035,14 @@ fun VoiceRoomScreen(
                 containerColor = VdaaSurface,
                 title = {
                     Text(
-                        text = "Clear Chat on Your Device?",
+                        text = "Clear chat?",
                         color = VdaaTextPrimary,
                         fontWeight = FontWeight.Bold
                     )
                 },
                 text = {
                     Text(
-                        text = "This clears room messages only on your device. Other members in the room still see the chat, and any new messages sent afterwards will appear here.",
+                        text = "Messages are cleared only for you. Others still see them.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = VdaaTextSecondary
                     )
@@ -2056,7 +2056,7 @@ fun VoiceRoomScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = VdaaAccent, contentColor = VdaaOnAccent),
                         modifier = Modifier.testTag("confirm_room_clear_chat_btn")
                     ) {
-                        Text("Clear for Me", fontWeight = FontWeight.Bold)
+                        Text("Clear for me")
                     }
                 },
                 dismissButton = {

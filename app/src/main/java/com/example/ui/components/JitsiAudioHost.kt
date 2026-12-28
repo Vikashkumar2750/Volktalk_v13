@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material3.FilledTonalButton
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -7,7 +8,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -200,14 +199,13 @@ fun JitsiBridgeStatusPill(
         else -> Triple(
             VdaaTextSecondary,
             Icons.Rounded.GraphicEq,
-            "Standby"
+            "Ready"
         )
     }
 
     Surface(
         color = VdaaSurfaceElevated,
         shape = VdaaCorners.pill,
-        border = BorderStroke(1.dp, tint.copy(alpha = 0.45f)),
         modifier = modifier
             .testTag("jitsi_bridge_status_pill")
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -257,7 +255,7 @@ fun JitsiEndpointDialog(
                     color = VdaaTextSecondary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = {
                             serverUrl = config.serverUrl.ifBlank { JitsiServerConfig.SELF_HOSTED_VPS_URL }
                         },
@@ -265,7 +263,7 @@ fun JitsiEndpointDialog(
                     ) {
                         Text("Voktalk Server", style = MaterialTheme.typography.labelSmall)
                     }
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = { jwtToken = "" },
                         modifier = Modifier.weight(1f)
                     ) {

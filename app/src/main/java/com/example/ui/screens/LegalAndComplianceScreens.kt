@@ -1,11 +1,13 @@
 package com.example.ui.screens
 
+import com.example.ui.components.VdaaTonalButton
+import com.example.ui.components.VdaaTopBar
+import com.example.ui.components.vdaaFieldColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,21 +20,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Policy
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -41,189 +33,186 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaErrorContainer
-import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaOnError
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
+/** Where people can reach us. The web pages in `public` show the same address. */
+const val SupportEmail = "support@volktalk.com"
+
 @Composable
 fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
-    LegalDocumentFullScreenDialog(
-        title = "Privacy Policy",
-        icon = Icons.Rounded.Policy,
-        iconTint = VdaaAccent,
-        testTag = "privacy_policy_dialog",
-        onDismiss = onDismiss
-    ) {
-        LegalSectionHeading("1. Microphone, Live Voice Audio & Inbox Voice Messages")
+    LegalDocumentFullScreenDialog(title = "Privacy policy", testTag = "privacy_policy_dialog", onDismiss = onDismiss) {
+        LegalSectionHeading("What this covers")
         LegalBodyText(
-            "Voktalk uses Android's Microphone permission (RECORD_AUDIO) for two distinct purposes:\n" +
-                "• Live 1-to-1 Voice Calls & 10-Seat Audio Rooms: Live voice audio is streamed in real " +
-                "time over encrypted WebRTC channels and is NEVER recorded, archived, or stored on our servers.\n" +
-                "• Inbox Voice Messages: When you intentionally press and hold the Mic button in a private " +
-                "1-to-1 friend chat, Voktalk records a short compressed audio clip (up to 60 seconds) and " +
-                "stores it inside that private conversation in Cloud Firestore so both participants can play it " +
-                "back. Voice notes are deleted when the conversation or account is deleted."
-        )
-        LegalBodyText(
-            "Bluetooth headset permissions and the active-call foreground notification are used " +
-                "only to route call audio cleanly to wired/Bluetooth earphones and keep audio stable " +
-                "when you lock your screen or switch apps. They stop immediately when you tap Leave Room or End Call."
+            "Voktalk is a voice app by Techaasvik for people aged 18 and over. This page says what we " +
+                "collect, why, and how you can remove it."
         )
 
-        LegalSectionHeading("2. Firebase Authentication, Guest Sessions & Firestore")
+        LegalSectionHeading("Your account")
         LegalBodyText(
-            "We use Firebase Authentication (Google Sign-In and optional cache-backed Guest Login) " +
-                "to manage your account. Guest sessions remain linked to your device cache so you keep " +
-                "your guest profile until you clear app cache or delete your account. Cloud Firestore stores " +
-                "your public profile (username, display name, bio, XP/level), room metadata, seats, safety " +
-                "reports, block lists, friendships, and private inbox messages (text, photos, GIFs, and voice notes). " +
-                "Firebase Remote Config delivers non-personal runtime configuration such as voice server URLs and ad switches."
+            "When you sign in with Google we keep your name, email and account ID. A guest account " +
+                "has an ID only. We also keep what you add to your profile, such as your name, bio, level " +
+                "and photo colour."
+        )
+        LegalBodyText(
+            "Other people can see your profile, but never your email."
         )
 
-        LegalSectionHeading("3. YouTube Watch-Together Player in Voice Rooms")
+        LegalSectionHeading("Your voice")
         LegalBodyText(
-            "Voice Room hosts may enable the embedded YouTube Watch-Together stage, which uses the " +
-                "official YouTube IFrame Player API (youtube-nocookie.com) to play public YouTube videos " +
-                "in sync for room listeners. By using this feature, you agree to be bound by the YouTube " +
-                "Terms of Service (https://www.youtube.com/t/terms) and acknowledge Google's Privacy Policy " +
-                "(https://policies.google.com/privacy). Voktalk never downloads, caches, strips ads from, " +
-                "or extracts audio/video streams from YouTube."
+            "We use the microphone only while you are in a room, on a call or recording a voice note."
+        )
+        LegalBodyText(
+            "Live voice is sent over an encrypted connection and we do not record it. It passes " +
+                "through a voice server, which may be run by another company."
+        )
+        LegalBodyText(
+            "Trained safety staff may listen in a room without showing in the people list, to check " +
+                "reports and stop abuse."
         )
 
-        LegalSectionHeading("4. Friends-Only Private & Shared TV Browser")
+        LegalSectionHeading("Messages")
         LegalBodyText(
-            "Friends in 1-to-1 Inbox chats or active 1-to-1 friend voice calls may use the built-in " +
-                "Private Browser or mutually consented Shared TV Browser (Android WebView) to search " +
-                "the web or watch public websites together:\n" +
-                "• Mutual Consent: Shared TV Co-Browse in Inbox only starts after the invited friend taps Accept.\n" +
-                "• Ephemeral Call Browser: The in-call Share-Safe Private Browser clears browsing history, " +
-                "cookies, and web storage when closed.\n" +
-                "• Third-Party Sites: Websites you visit inside the browser operate under their own privacy " +
-                "policies and cookies. Voktalk does not inspect, log, or collect passwords, payment details, " +
-                "or form inputs entered on third-party websites."
+            "Private messages, photos, GIFs and voice notes are stored so that both people can open " +
+                "them later. Room chat is stored too. Automatic filters hide abusive words."
         )
 
-        LegalSectionHeading("5. Google AdMob Advertising SDK")
+        LegalSectionHeading("Screen sharing")
         LegalBodyText(
-            "Voktalk displays policy-compliant ads using the Google Mobile Ads (AdMob) SDK in clearly " +
-                "separated, non-intrusive placements: Discovery lobby banners and native cards, the YouTube " +
-                "video search picker, the Shared/Private Browser toolbar, a slim compact banner during " +
-                "1-to-1 calls (never overlapping incoming answer controls or active video viewports), " +
-                "voluntary rewarded coin ads in Wallet, and frequency-capped interstitials on call or " +
-                "browser disconnect. AdMob may collect your device's Advertising ID (AD_ID), IP address, " +
-                "coarse device diagnostics, and ad interaction metrics. You can reset or opt out of " +
-                "personalized ads anytime in Android Settings > Google > Ads."
+            "In a call with a friend you can share your screen. It starts only after you agree on " +
+                "Android's own screen, and your friend sees everything on it until you stop."
         )
 
-        LegalSectionHeading("6. Google Play Billing & Virtual Purchases")
+        LegalSectionHeading("Your phone")
         LegalBodyText(
-            "All digital purchases in Voktalk—including Coin packs, VIP auto-renewing subscriptions, " +
-                "Profile Badges, and Value Bundles—are processed exclusively through Google Play Billing. " +
-                "Voktalk does not collect or store your card, bank, or UPI details."
+            "We keep a scrambled code made from your phone's ID. It helps us stop banned people from " +
+                "opening new accounts. We do not collect your location or contacts."
         )
 
-        LegalSectionHeading("7. Account & Data Deletion")
+        LegalSectionHeading("YouTube")
         LegalBodyText(
-            "You can permanently delete your Voktalk account (Google or Guest) and personal data at " +
-                "any time via Profile > Legal, Privacy & Account > Delete Account & Data. For deletion " +
-                "or privacy requests after uninstalling, contact support@volktalk.com or support@techaasvik.com."
+            "Rooms can play videos with the YouTube player. When you use it, the YouTube Terms of " +
+                "Service (youtube.com/t/terms) and the Google Privacy Policy " +
+                "(policies.google.com/privacy) apply."
         )
 
-        LegalSectionHeading("8. Contact & Publisher")
+        LegalSectionHeading("Ads")
         LegalBodyText(
-            "Voktalk — Powered by Techaasvik\n" +
-                "Contact: contact@voktalk.com\n" +
-                "Support: support@volktalk.com\n" +
-                "Techaasvik: support@techaasvik.com"
+            "We show ads with Google AdMob. AdMob may use your advertising ID, IP address and what " +
+                "you do with an ad. You can reset or delete your advertising ID in Android settings, " +
+                "under Google and then Ads."
+        )
+
+        LegalSectionHeading("Payments")
+        LegalBodyText(
+            "Google Play handles every payment. We see what you bought, but never your card, bank or " +
+                "UPI details."
+        )
+
+        LegalSectionHeading("Reports and blocks")
+        LegalBodyText(
+            "When you report someone we keep the report, who sent it, who it is about and when. We " +
+                "use it to act on abuse, and we keep it even if one of the accounts is deleted."
+        )
+
+        LegalSectionHeading("Deleting your data")
+        LegalBodyText(
+            "You can delete your account in Profile, under Legal and account. This removes your " +
+                "sign-in, profile, coins, friends, blocks and notifications."
+        )
+        LegalBodyText(
+            "Messages you already sent stay in the other person's chat, and rooms you made may stay " +
+                "for a while. Write to us if you want these removed too. We reply within 7 working days."
+        )
+
+        LegalSectionHeading("Contact")
+        LegalBodyText(
+            "Write to $SupportEmail. Voktalk is made by Techaasvik."
         )
     }
 }
 
 @Composable
 fun TermsAndGuidelinesDialog(onDismiss: () -> Unit) {
-    LegalDocumentFullScreenDialog(
-        title = "Terms & Community Guidelines",
-        icon = Icons.Rounded.Gavel,
-        iconTint = VdaaGold,
-        testTag = "terms_guidelines_dialog",
-        onDismiss = onDismiss
-    ) {
-        LegalSectionHeading("1. 10-Seat Audio Room & 1-to-1 Call Community Rules")
+    LegalDocumentFullScreenDialog(title = "Terms and rules", testTag = "terms_guidelines_dialog", onDismiss = onDismiss) {
+        LegalSectionHeading("Who can use Voktalk")
         LegalBodyText(
-            "Voktalk is a live community voice platform. To keep every 10-seat discussion room, " +
-                "1-to-1 voice call, and private inbox thread safe, the following behavior is strictly prohibited:"
-        )
-        LegalBodyText(
-            "• Hate speech, slurs, or discrimination based on race, religion, gender, nationality, " +
-                "ethnicity, sexual orientation, or disability.\n" +
-                "• Harassment, bullying, threats, doxxing, or targeted disruption of speakers.\n" +
-                "• Sexually explicit audio, voice notes, images, or non-consensual content.\n" +
-                "• Spam, scams, phishing links, impersonation, or illegal activity."
+            "You must be 18 or older. We close accounts of people who are younger."
         )
 
-        LegalSectionHeading("2. YouTube Watch-Together Compliance")
+        LegalSectionHeading("Be kind")
         LegalBodyText(
-            "Room Hosts who play YouTube videos inside a Voice Room are solely responsible for ensuring " +
-                "selected videos are appropriate for all room listeners and comply with YouTube's Terms of " +
-                "Service and applicable copyright laws. Circumventing YouTube playback restrictions or " +
-                "playing restricted/abusive content is prohibited."
+            "These things are not allowed anywhere in Voktalk, in voice, chat, photos, GIFs, profiles " +
+                "or a shared screen:"
+        )
+        LegalBodyText(
+            "• Hate or insults about someone's religion, caste, race, gender, sexuality, country or disability\n" +
+                "• Bullying, threats, or sharing someone's private details\n" +
+                "• Nudity, porn or sexual talk, and asking for it\n" +
+                "• Spam, scams, fake accounts or anything against the law"
         )
 
-        LegalSectionHeading("3. Private & Shared Browser Conduct")
+        LegalSectionHeading("Child safety")
         LegalBodyText(
-            "The Friends-Only Private Browser and Inbox Shared TV Browser are provided strictly for " +
-                "lawful, consensual co-browsing between accepted friends. You must not navigate to " +
-                "malicious, phishing, sexually explicit, pirated, or illegal websites during a shared session. " +
-                "Either friend may immediately leave or close a Shared TV session at any time."
+            "We have zero tolerance for child sexual abuse or exploitation. This includes sexual " +
+                "content about children, grooming and asking a child for photos."
+        )
+        LegalBodyText(
+            "We remove it, close the account and report it to the authorities. If you see it, use " +
+                "Report in the app or write to $SupportEmail."
         )
 
-        LegalSectionHeading("4. Inbox Voice Notes, Moderation & Enforcement")
+        LegalSectionHeading("Rooms and hosts")
         LegalBodyText(
-            "Do not send abusive, harassing, or unsolicited explicit voice messages, photos, or GIFs in " +
-                "private chats. Room Hosts and Admins may mute speakers, lock seats, and remove disruptive " +
-                "users. Any user can Block another account or submit a Safety Report from any room, profile, " +
-                "or chat thread. Voktalk reserves the right to restrict, suspend, or permanently ban accounts " +
-                "that violate these Community Guidelines."
+            "Hosts and admins can mute people, remove them from a seat or from the room, and lock " +
+                "seats. People in the room can also vote to remove someone."
         )
 
-        LegalSectionHeading("5. Virtual Coins, VIP Subscriptions & Refunds")
+        LegalSectionHeading("Report and block")
         LegalBodyText(
-            "Virtual coins, badges, and bundles are digital items with no cash value and cannot be " +
-                "transferred or redeemed for real currency. VIP subscriptions automatically renew via " +
-                "Google Play unless cancelled at least 24 hours before the current period ends. " +
-                "Manage subscriptions or request refunds directly in Google Play."
+            "You can report or block a person from a room, a call, a chat or their profile. You can " +
+                "also report a single message: press and hold it."
+        )
+        LegalBodyText(
+            "Our team checks reports. We may remove content, limit an account or close it."
         )
 
-        LegalSectionHeading("6. Network & Audio Quality Disclaimer")
+        LegalSectionHeading("Videos in rooms")
         LegalBodyText(
-            "Real-time WebRTC audio quality and embedded playback depend on your network connection " +
-                "and device hardware. Voktalk is provided on an \"as is\" basis."
+            "The person who plays a video is responsible for it. It must be fine for everyone in the " +
+                "room and follow YouTube's Terms of Service."
         )
 
-        LegalSectionHeading("7. Support & Publisher")
+        LegalSectionHeading("Coins and VIP")
         LegalBodyText(
-            "Voktalk — Powered by Techaasvik\n" +
-                "Contact: contact@voktalk.com\n" +
-                "Support: support@volktalk.com · support@techaasvik.com"
+            "Coins, badges and gifts have no cash value. You can't sell them or turn them into money."
+        )
+        LegalBodyText(
+            "VIP renews on its own through Google Play until you cancel it there. Google Play also " +
+                "handles refunds."
+        )
+
+        LegalSectionHeading("Good to know")
+        LegalBodyText(
+            "Voice quality depends on your phone and internet. We can't promise that Voktalk always " +
+                "works without a break."
+        )
+
+        LegalSectionHeading("Contact")
+        LegalBodyText(
+            "Write to $SupportEmail. Voktalk is made by Techaasvik."
         )
     }
 }
@@ -231,20 +220,18 @@ fun TermsAndGuidelinesDialog(onDismiss: () -> Unit) {
 @Composable
 fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
     LegalDocumentFullScreenDialog(
-        title = "Open Source Licenses",
-        icon = Icons.Rounded.Description,
-        iconTint = VdaaAccent,
+        title = "Open source licences",
         testTag = "open_source_licenses_dialog",
         onDismiss = onDismiss
     ) {
-        LegalSectionHeading("Jitsi Meet SDK & WebRTC Attribution")
+        LegalSectionHeading("Jitsi Meet and WebRTC")
         LegalBodyText(
             "Copyright 8x8, Inc. and the Jitsi community.\n" +
                 "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use " +
                 "this component except in compliance with the License."
         )
 
-        LegalSectionHeading("Third-Party SDKs, APIs & Open Source Libraries")
+        LegalSectionHeading("Other libraries")
         LegalBodyText(
             "• AndroidX & Jetpack Compose — Copyright The Android Open Source Project (Apache 2.0)\n" +
                 "• Firebase Android SDK (Auth, Firestore, Remote Config) — Copyright Google LLC (Apache 2.0)\n" +
@@ -254,7 +241,7 @@ fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
                 "• WebRTC Project — BSD 3-Clause License"
         )
 
-        LegalSectionHeading("Apache License, Version 2.0 (Full Text)")
+        LegalSectionHeading("Apache License 2.0")
         Surface(
             color = VdaaSurfaceElevated,
             shape = VdaaCorners.medium,
@@ -282,58 +269,23 @@ fun DeleteAccountDialog(
     val canConfirm = confirmInput.trim().equals("DELETE", ignoreCase = true) && !isDeleting
 
     LegalDocumentFullScreenDialog(
-        title = "Delete Account & Data",
-        icon = Icons.Rounded.DeleteForever,
-        iconTint = VdaaError,
+        title = "Delete account",
         testTag = "delete_account_dialog",
         onDismiss = { if (!isDeleting) onDismiss() }
     ) {
-        Surface(
-            color = VdaaErrorContainer,
-            shape = VdaaCorners.large,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.padding(14.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Warning,
-                    contentDescription = null,
-                    tint = VdaaError,
-                    modifier = Modifier.size(22.dp)
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "Permanent & Irreversible Action",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = VdaaError,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Deleting your Voktalk account permanently removes your Firebase " +
-                            "Authentication credentials, profile, private wallet/account records, " +
-                            "notifications, block list, and friendships.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = VdaaTextPrimary
-                    )
-                }
-            }
-        }
-
-        if (!userEmail.isNullOrBlank()) {
-            Text(
-                text = "Signed in as: $userEmail",
-                style = MaterialTheme.typography.labelMedium,
-                color = VdaaAccent
-            )
-        }
-
-        LegalBodyText(
-            "For your security, Google Sign-In re-authentication may be requested before final " +
-                "deletion. Type DELETE below to confirm."
+        Text(
+            text = "This can't be undone",
+            style = MaterialTheme.typography.titleLarge,
+            color = VdaaTextPrimary
         )
+        LegalBodyText("Your sign-in, profile, coins, friends, blocks and notifications are removed for good.")
+        LegalBodyText(
+            "Messages you already sent stay in the other person's chat. To remove them too, write to $SupportEmail " +
+                "before you delete your account."
+        )
+        if (!userEmail.isNullOrBlank()) {
+            LegalBodyText("You are signed in as $userEmail. Google may ask you to sign in once more.")
+        }
 
         OutlinedTextField(
             value = confirmInput,
@@ -341,6 +293,8 @@ fun DeleteAccountDialog(
             label = { Text("Type DELETE to confirm") },
             singleLine = true,
             enabled = !isDeleting,
+            shape = VdaaCorners.medium,
+            colors = vdaaFieldColors(),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("delete_account_confirm_input")
@@ -376,32 +330,24 @@ fun DeleteAccountDialog(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Deleting Account...")
+                Text("Deleting")
             } else {
-                Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Permanently Delete Account", fontWeight = FontWeight.Bold)
+                Text("Delete my account", style = MaterialTheme.typography.labelLarge)
             }
         }
 
-        OutlinedButton(
+        VdaaTonalButton(
+            text = "Keep my account",
             onClick = onDismiss,
             enabled = !isDeleting,
-            shape = VdaaCorners.pill,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Text("Cancel", color = VdaaTextSecondary)
-        }
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
 @Composable
 private fun LegalDocumentFullScreenDialog(
     title: String,
-    icon: ImageVector,
-    iconTint: Color,
     testTag: String,
     onDismiss: () -> Unit,
     content: @Composable () -> Unit
@@ -419,37 +365,7 @@ private fun LegalDocumentFullScreenDialog(
                 .testTag(testTag)
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.testTag("${testTag}_back_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
-                            tint = VdaaTextPrimary
-                        )
-                    }
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = VdaaTextPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                HorizontalDivider(color = VdaaOutline.copy(alpha = 0.35f))
+                VdaaTopBar(title = title, onBack = onDismiss, backTestTag = "${testTag}_back_btn")
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -470,8 +386,8 @@ private fun LegalSectionHeading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        color = VdaaAccent,
-        fontWeight = FontWeight.Bold
+        color = VdaaTextPrimary,
+        modifier = Modifier.padding(top = 8.dp)
     )
 }
 

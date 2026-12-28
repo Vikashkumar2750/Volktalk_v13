@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -158,8 +157,7 @@ private fun BannerPlatformAdCard(
             .fillMaxWidth()
             .testTag("platform_ad_banner_${ad.id}"),
         shape = VdaaCorners.medium,
-        colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.65f))
+        colors = CardDefaults.cardColors(containerColor = VdaaSurface)
     ) {
         Row(
             modifier = Modifier
@@ -197,7 +195,7 @@ private fun BannerPlatformAdCard(
                         color = accent.copy(alpha = 0.2f)
                     ) {
                         Text(
-                            text = "AD • BANNER",
+                            text = "Ad",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = accent,
@@ -285,8 +283,7 @@ private fun VideoPlatformAdCard(
             .fillMaxWidth()
             .testTag("platform_ad_video_${ad.id}"),
         shape = VdaaCorners.large,
-        colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.7f))
+        colors = CardDefaults.cardColors(containerColor = VdaaSurface)
     ) {
         Column {
             // Video Viewport
@@ -385,8 +382,7 @@ private fun VideoPlatformAdCard(
                 ) {
                     Surface(
                         shape = VdaaCorners.pill,
-                        color = VdaaMidnightDeep.copy(alpha = 0.85f),
-                        border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))
+                        color = VdaaMidnightDeep.copy(alpha = 0.85f)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -400,7 +396,7 @@ private fun VideoPlatformAdCard(
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "VIDEO AD",
+                                text = "Video ad",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = accent
@@ -507,11 +503,7 @@ private fun InStylePlatformAdCard(
             .fillMaxWidth()
             .testTag("platform_ad_instyle_${ad.id}"),
         shape = VdaaCorners.large,
-        colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated),
-        border = BorderStroke(
-            width = 1.5.dp,
-            brush = Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.3f), accent))
-        )
+        colors = CardDefaults.cardColors(containerColor = VdaaSurfaceElevated)
     ) {
         Column(
             modifier = Modifier
@@ -531,8 +523,7 @@ private fun InStylePlatformAdCard(
             ) {
                 Surface(
                     shape = VdaaCorners.pill,
-                    color = accent.copy(alpha = 0.22f),
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))
+                    color = accent.copy(alpha = 0.22f)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -546,7 +537,7 @@ private fun InStylePlatformAdCard(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "BIG BOSS SPOTLIGHT • IN-STYLE",
+                            text = "Ad",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = accent

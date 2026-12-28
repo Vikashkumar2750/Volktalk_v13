@@ -1701,10 +1701,10 @@ class ExampleRobolectricTest {
 
         composeTestRule.onNodeWithTag("room_owner_analytics_dialog").assertIsDisplayed()
         composeTestRule.onNodeWithTag("kpi_peak_listeners").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Peak Concurrent Listeners").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Most people at once").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("24").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("kpi_avg_seat_time").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Avg Time on Seat").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Average time on seat").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("kpi_total_joins").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("41").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("analytics_live_speakers_card").performScrollTo().assertIsDisplayed()
@@ -2010,9 +2010,9 @@ class ExampleRobolectricTest {
 
         // Minimal, sleek launch screen assertions
         composeTestRule.onNodeWithTag("theme_mode_toggle_btn").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Voice Rooms").assertIsDisplayed()
-        composeTestRule.onNodeWithText("1-to-1 Calls").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Private Alias").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Voice rooms").assertIsDisplayed()
+        composeTestRule.onNodeWithText("One-to-one calls").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Hide your name").assertIsDisplayed()
         composeTestRule.onNodeWithTag("google_sign_in_button").assertIsDisplayed()
         // Old verbose paragraphs must not exist
         composeTestRule.onNodeWithText("10-Seat Social Voice Rooms").assertDoesNotExist()
@@ -2187,15 +2187,15 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_staff_owner_1"))
         composeTestRule.onNodeWithTag("lobby_staff_owner_1").assertIsDisplayed()
-        composeTestRule.onNodeWithText("OWNER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Host").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_staff_admin_2"))
         composeTestRule.onNodeWithTag("lobby_staff_admin_2").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ADMIN").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Admin").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_lazy_list")
             .performScrollToNode(hasTestTag("lobby_staff_member_3"))
         composeTestRule.onNodeWithTag("lobby_staff_member_3").assertIsDisplayed()
-        composeTestRule.onNodeWithText("MEMBER").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Member").assertIsDisplayed()
     }
 
     @Test
@@ -2353,7 +2353,6 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("room_lobby_screen_list")
             .performScrollToNode(hasTestTag("room_lobby_error_state"))
         composeTestRule.onNodeWithTag("room_lobby_error_state").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ERR_ROOM_LOBBY").assertIsDisplayed()
         composeTestRule.onNodeWithTag("room_lobby_retry_btn").performClick()
         composeTestRule.waitForIdle()
         assertTrue(retryClicked)
@@ -2379,11 +2378,11 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
 
         // Normal user title (NOT BIG BOSS)
-        composeTestRule.onNodeWithText("Create Voice Room").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start a room").assertIsDisplayed()
         composeTestRule.onNodeWithText("BIG BOSS").assertDoesNotExist()
         composeTestRule.onNodeWithTag("create_room_title_input").performTextInput("Tester Stage")
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("confirm_create_room_button").assertIsEnabled().performClick()
+        composeTestRule.onNodeWithTag("confirm_create_room_button").performScrollTo().assertIsEnabled().performClick()
         composeTestRule.waitForIdle()
         assertEquals("Tester Stage", createdTitle)
     }

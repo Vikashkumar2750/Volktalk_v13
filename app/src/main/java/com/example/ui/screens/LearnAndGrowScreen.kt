@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.vdaaChipColors
+import androidx.compose.material3.FilledTonalButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +51,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -193,14 +194,14 @@ fun LearnAndGrowScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Learn & Grow",
+                            text = "Learn and grow",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "1,000 words · 70 grammar tests · 3,120+ MCQs",
+                            text = "A few minutes of English every day",
                             style = MaterialTheme.typography.labelSmall,
                             color = VdaaTextMuted,
                             maxLines = 1,
@@ -216,7 +217,7 @@ fun LearnAndGrowScreen(
                         ) {
                             Icon(
                                 Icons.Rounded.AdminPanelSettings,
-                                contentDescription = "Open Learn Admin CMS",
+                                contentDescription = "Manage lessons",
                                 tint = VdaaGold
                             )
                         }
@@ -247,7 +248,7 @@ fun LearnAndGrowScreen(
                     Triple(1, "Vocab", Icons.Rounded.Translate),
                     Triple(2, "Grammar", Icons.Rounded.MenuBook),
                     Triple(3, "Wisdom", Icons.Rounded.SelfImprovement),
-                    Triple(4, "Syn & Ant", Icons.Rounded.CompareArrows),
+                    Triple(4, "Synonyms", Icons.Rounded.CompareArrows),
                     Triple(5, "Tests", Icons.Rounded.Quiz)
                 )
                 LazyRow(
@@ -259,13 +260,16 @@ fun LearnAndGrowScreen(
                 ) {
                     items(tabs) { (idx, label, icon) ->
                         FilterChip(
+                            shape = VdaaCorners.pill,
+                            border = null,
+                            colors = vdaaChipColors(),
                             selected = selectedSection == idx,
                             onClick = { selectedSection = idx },
                             leadingIcon = {
                                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
                             },
                             label = { Text(label, fontWeight = FontWeight.SemiBold) },
-                            modifier = Modifier.testTag("learn_tab_${label.lowercase().replace(" ", "_").replace("&", "and")}")
+                            modifier = Modifier.testTag(if (idx == 4) "learn_tab_syn_and_ant" else "learn_tab_${label.lowercase()}")
                         )
                     }
                 }
@@ -337,13 +341,13 @@ private fun EmptyLearnLibraryState(
             }
         }
         Spacer(Modifier.height(16.dp))
-        Text("Database Library Not Seeded Yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("Lessons are not ready yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         Text(
             text = if (isAdmin) {
                 "Tap below to upload the deep v4 verified bilingual Master Pack (1,000 vocabulary words, 24 English-teacher grammar chapters, 24 researched intellectual essays, 24 verified Sanatan lessons, 3,120 balanced Hindi/English MCQs, and 12 verified sources — 4,204 records) into Firestore."
             } else {
-                "Your administrator is preparing today's verified learning library. Please check back shortly."
+                "We are preparing the lessons. Please come back soon."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = VdaaTextMuted
@@ -357,11 +361,11 @@ private fun EmptyLearnLibraryState(
                 modifier = Modifier.testTag("learn_seed_starter_btn")
             ) {
                 if (isBusy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = VdaaOnAccent)
-                else Text("Seed Master Pack (4,204)")
+                else Text("Add starter lessons")
             }
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = onOpenAdmin, modifier = Modifier.testTag("learn_empty_open_cms_btn")) {
-                Text("Open Admin CMS")
+            FilledTonalButton(onClick = onOpenAdmin, modifier = Modifier.testTag("learn_empty_open_cms_btn")) {
+                Text("Manage lessons")
             }
         }
     }
@@ -415,16 +419,16 @@ private fun TodaySection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Your Daily Progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Your progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(
-                                assignment?.dateIso?.let { "Fixed assignment for $it" } ?: "Daily assignment",
+                                assignment?.dateIso?.let { "Lessons for $it" } ?: "Today's lessons",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = VdaaTextMuted
                             )
                         }
                         Surface(shape = VdaaCorners.medium, color = VdaaGold.copy(alpha = 0.18f)) {
                             Text(
-                                text = "🔥 ${state.profile.dailyStreak}d streak",
+                                text = "${state.profile.dailyStreak}-day streak",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
@@ -440,18 +444,18 @@ private fun TodaySection(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         LearnMetricPill("Learned", "${state.profile.learnedWordIds.size}", VdaaTextPrimary, Modifier.weight(1f))
                         LearnMetricPill("Today", "$completedToday/${todayWords.size}", VdaaTextPrimary, Modifier.weight(1f))
-                        LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaTextPrimary, Modifier.weight(1f))
+                        LearnMetricPill("Tests", "${state.profile.completedTestIds.size}", VdaaTextPrimary, Modifier.weight(1f))
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         LearnMetricPill(
-                            "Today's Time",
+                            "Time today",
                             LearnQuestionTiming.formatDuration(todayStudySec),
                             VdaaTextPrimary,
                             Modifier.weight(1f)
                         )
                         LearnMetricPill(
-                            "Qs Today",
+                            "Questions",
                             "$todayQs",
                             VdaaTextPrimary,
                             Modifier.weight(1f)
@@ -465,7 +469,7 @@ private fun TodaySection(
                     }
 
                     LevelSelectorRow(
-                        label = "Vocabulary Level",
+                        label = "Your word level",
                         selected = state.profile.levelFor(LearnCategoryKey.VOCAB),
                         onSelect = { viewModel.setCategoryLevel(LearnCategoryKey.VOCAB, it) }
                     )
@@ -491,13 +495,13 @@ private fun TodaySection(
                         Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = VdaaAccent)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Ready to level up ${catKey.label}!",
+                                text = "Ready for a harder level in ${catKey.label}?",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = VdaaAccent
                             )
                             Text(
-                                text = "High auto-tracked accuracy detected. Move to ${nextLvl.label}?",
+                                text = "You answer most questions right. Try ${nextLvl.label}.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = VdaaTextMuted
                             )
@@ -561,7 +565,7 @@ private fun TodaySection(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Continue Learning",
+                                    text = "Continue",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaAccent,
                                     fontWeight = FontWeight.Bold
@@ -600,7 +604,7 @@ private fun TodaySection(
                     ) {
                         Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = VdaaGold)
                         Text(
-                            text = "Only ${todayWords.size} new ${state.profile.levelFor(LearnCategoryKey.VOCAB).label} words remain unlearned. Browse all 1,000 words in the Vocab tab or switch level.",
+                            text = "Only ${todayWords.size} new ${state.profile.levelFor(LearnCategoryKey.VOCAB).label} words are left. Try another level or see all words.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -614,9 +618,9 @@ private fun TodaySection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Daily 5 Words (Hindi Hidden)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                OutlinedButton(onClick = onOpenVocab, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
-                    Text("All 1,000", style = MaterialTheme.typography.labelSmall)
+                Text("Five words for today", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                FilledTonalButton(onClick = onOpenVocab, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                    Text("All words", style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
@@ -633,7 +637,7 @@ private fun TodaySection(
 
         if (revisionWords.isNotEmpty()) {
             item {
-                Text("Revision Queue", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = VdaaGold)
+                Text("Words to revise", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = VdaaGold)
             }
             items(revisionWords, key = { "rev_${it.id}" }) { word ->
                 VocabWordCard(
@@ -650,7 +654,7 @@ private fun TodaySection(
         if (todayIntel != null) {
             item {
                 PreviewHighlightCard(
-                    badge = "Intellectual Learning · 360 MCQs",
+                    badge = "Ideas",
                     title = todayIntel.title,
                     subtitle = todayIntel.explanation,
                     accentColor = VdaaAccent,
@@ -662,7 +666,7 @@ private fun TodaySection(
         if (todaySanatan != null) {
             item {
                 PreviewHighlightCard(
-                    badge = "Sanatan Wisdom · 360 MCQs",
+                    badge = "Sanatan wisdom",
                     title = todaySanatan.title,
                     subtitle = todaySanatan.hindiMeaning,
                     accentColor = VdaaGold,
@@ -673,9 +677,9 @@ private fun TodaySection(
 
         item {
             PreviewHighlightCard(
-                badge = "Synonyms & Antonyms · 700 MCQs",
-                title = "Practice 35 Synonym + 35 Antonym Tests",
-                subtitle = "10 questions per test with collapsed prefix & context guides.",
+                badge = "Synonyms and antonyms",
+                title = "Practise words that match and words that differ",
+                subtitle = "Short tests with 10 questions each.",
                 accentColor = VdaaAccent,
                 onLearn = onOpenSynAnt
             )
@@ -683,14 +687,14 @@ private fun TodaySection(
 
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = onOpenGrammar,
                     modifier = Modifier.weight(1f).testTag("learn_today_grammar_shortcut")
-                ) { Text("70 Grammar Tests") }
+                ) { Text("Grammar") }
                 Button(
                     onClick = onOpenTests,
                     modifier = Modifier.weight(1f).testTag("learn_open_weekly_test_shortcut")
-                ) { Text("All Test Banks") }
+                ) { Text("All tests") }
             }
         }
     }
@@ -731,11 +735,11 @@ private fun GrammarSection(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("English Grammar Academy", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                        BadgePill("$doneCount/${grammarTests.size} Tests Done", VdaaTeal)
+                        Text("English grammar", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        BadgePill("$doneCount/${grammarTests.size} tests", VdaaTeal)
                     }
                     Text(
-                        "Tap Learn on any chapter for a teacher-structured collapsible lesson + 700 MCQs (70 tests × 10 Qs).",
+                        "Open a chapter to read the lesson, then take its short tests.",
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextMuted
                     )
@@ -750,7 +754,7 @@ private fun GrammarSection(
         }
         item {
             LevelSelectorRow(
-                label = "Grammar Academy Level",
+                label = "Your grammar level",
                 selected = selectedLevel,
                 onSelect = { viewModel.setCategoryLevel(LearnCategoryKey.GRAMMAR, it) }
             )
@@ -788,17 +792,23 @@ private fun WisdomSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(
+                shape = VdaaCorners.pill,
+                border = null,
+                colors = vdaaChipColors(),
                 selected = subTab == 0,
                 onClick = { onSelectSubTab(0) },
                 leadingIcon = { Icon(Icons.Rounded.Psychology, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                label = { Text("Intellectual") },
+                label = { Text("Ideas") },
                 modifier = Modifier.testTag("learn_wisdom_intellectual_chip")
             )
             FilterChip(
+                shape = VdaaCorners.pill,
+                border = null,
+                colors = vdaaChipColors(),
                 selected = subTab == 1,
                 onClick = { onSelectSubTab(1) },
                 leadingIcon = { Icon(Icons.Rounded.AutoStories, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                label = { Text("Sanatan Wisdom") },
+                label = { Text("Sanatan wisdom") },
                 modifier = Modifier.testTag("learn_wisdom_sanatan_chip")
             )
         }
@@ -809,14 +819,20 @@ private fun WisdomSection(
         ) {
             item {
                 FilterChip(
+                    shape = VdaaCorners.pill,
+                    border = null,
+                    colors = vdaaChipColors(),
                     selected = levelFilter == null,
                     onClick = { levelFilter = null },
-                    label = { Text("All Levels", style = MaterialTheme.typography.labelSmall) },
+                    label = { Text("All levels", style = MaterialTheme.typography.labelSmall) },
                     modifier = Modifier.testTag("learn_wisdom_level_all")
                 )
             }
             items(LearnLevel.entries) { lvl ->
                 FilterChip(
+                    shape = VdaaCorners.pill,
+                    border = null,
+                    colors = vdaaChipColors(),
                     selected = levelFilter == lvl.wire,
                     onClick = { levelFilter = lvl.wire },
                     label = { Text(lvl.label, style = MaterialTheme.typography.labelSmall) },
@@ -862,6 +878,9 @@ private fun LevelSelectorRow(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LearnLevel.entries.forEach { lvl ->
                 FilterChip(
+                    shape = VdaaCorners.pill,
+                    border = null,
+                    colors = vdaaChipColors(),
                     selected = selected == lvl,
                     onClick = { onSelect(lvl) },
                     label = { Text(lvl.label, style = MaterialTheme.typography.labelSmall) }

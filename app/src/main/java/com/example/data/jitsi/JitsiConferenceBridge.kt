@@ -22,7 +22,6 @@ import org.jitsi.meet.sdk.JitsiMeetUserInfo
 import org.jitsi.meet.sdk.JitsiMeetView
 import com.example.data.audio.RemoteVoiceMixer
 import com.example.data.audio.VdaaWebRtcAudioManager
-import com.example.data.youtube.YouTubeRoomService
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URL
@@ -76,15 +75,6 @@ data class PeerCallAcceptedSignal(
     val receivedAtMs: Long = System.currentTimeMillis()
 )
 
-data class CallMediaAudioSync(
-    val senderUid: String,
-    val videoId: String,
-    val playing: Boolean,
-    val positionSeconds: Long,
-    val title: String = "",
-    val updatedAtEpochMs: Long = System.currentTimeMillis()
-)
-
 /**
  * Listener interface mirroring Jitsi Meet conference lifecycle callbacks for Compose screens
  * such as VoiceRoomScreen on top of jitsi-meet-sdk 11.x BroadcastEvents.
@@ -122,8 +112,6 @@ class JitsiConferenceBridge(context: Context) {
     private val _peerCallAccepted = MutableStateFlow<PeerCallAcceptedSignal?>(null)
     val peerCallAccepted: StateFlow<PeerCallAcceptedSignal?> = _peerCallAccepted.asStateFlow()
 
-    private val _remoteCallMediaAudio = MutableStateFlow<CallMediaAudioSync?>(null)
-    val remoteCallMediaAudio: StateFlow<CallMediaAudioSync?> = _remoteCallMediaAudio.asStateFlow()
 
     private val connectTiming = AudioConnectTiming()
     private val _lastConnectTiming = MutableStateFlow<AudioConnectTiming.Report?>(null)
@@ -334,7 +322,6 @@ class JitsiConferenceBridge(context: Context) {
         localJitsiParticipantId = null
         participantIdToDisplayName.clear()
         participantIdToUserId.clear()
-        _remoteCallMediaAudio.value = null
     }
 
     private fun pruneStaleRemoteSpeakers() {
@@ -863,7 +850,6 @@ class JitsiConferenceBridge(context: Context) {
                 learnParticipantIdentity(eventData["senderId"]?.toString(), rawText)
                 handleSpeakingEndpointPayload(rawText)
                 handleScreenShareEndpointPayload(rawText)
-                handleCallMediaAudioEndpointPayload(rawText)
                 handleCallAcceptedEndpointPayload(rawText)
                 val quality = extractQualityFromEndpointPayload(rawText) ?: eventData["connectionQuality"]?.toString()
                 if (!quality.isNullOrBlank()) {
@@ -1022,81 +1008,9 @@ class JitsiConferenceBridge(context: Context) {
                 )
                 if (sharing) {
                     ensureVideoReceptionEnabled()
-                } else {
-                    _remoteCallMediaAudio.value = null
                 }
             }
         } catch (_: Exception) {
-        }
-    }
-
-    internal fun handleCallMediaAudioEndpointPayload(rawText: String?) {
-        if (rawText.isNullOrBlank()) return
-        val trimmed = rawText.trim()
-        if (!trimmed.startsWith("{")) return
-        try {
-            val json = JSONObject(trimmed)
-            if (json.optString("type") == "vdaa_call_media_sync") {
-                val uid = json.optString("uid").trim()
-                if (uid.isNotBlank() && localShareUserId.isNotBlank() && uid == localShareUserId) {
-                    return
-                }
-                if (!_state.value.screenShareAllowed) return
-                val active = json.optBoolean("active", false)
-                val videoId = json.optString("videoId").trim()
-                if (!active || !YouTubeRoomService.isValidVideoId(videoId)) {
-                    _remoteCallMediaAudio.value = null
-                    return
-                }
-                val playing = json.optBoolean("playing", false)
-                val pos = json.optLong("pos", 0L).coerceIn(0L, 86_400L)
-                val title = json.optString("title").trim().take(120)
-                _remoteCallMediaAudio.value = CallMediaAudioSync(
-                    senderUid = uid.ifBlank { "remote" },
-                    videoId = videoId,
-                    playing = playing,
-                    positionSeconds = pos,
-                    title = title,
-                    updatedAtEpochMs = System.currentTimeMillis()
-                )
-            }
-        } catch (_: Exception) {
-        }
-    }
-
-    fun broadcastCallMediaAudioSync(
-        userId: String,
-        videoId: String?,
-        playing: Boolean,
-        positionSeconds: Long,
-        title: String = ""
-    ) {
-        if (_state.value.phase != JitsiSessionPhase.CONNECTED || !_state.value.screenShareAllowed) return
-        val cleanId = videoId?.trim().orEmpty()
-        val isActive = cleanId.isNotBlank() && YouTubeRoomService.isValidVideoId(cleanId)
-        val dispatch = Runnable {
-            try {
-                val payload = JSONObject().apply {
-                    put("type", "vdaa_call_media_sync")
-                    put("uid", userId.ifBlank { localShareUserId })
-                    put("active", isActive)
-                    if (isActive) {
-                        put("videoId", cleanId)
-                        put("playing", playing)
-                        put("pos", positionSeconds.coerceIn(0L, 86_400L))
-                        put("title", title.trim().take(120))
-                    }
-                }.toString()
-                broadcastManager.sendBroadcast(
-                    BroadcastIntentHelper.buildSendEndpointTextMessageIntent("", payload)
-                )
-            } catch (_: Exception) {
-            }
-        }
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            dispatch.run()
-        } else {
-            mainHandler.post(dispatch)
         }
     }
 

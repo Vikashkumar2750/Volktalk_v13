@@ -1,7 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,7 +34,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -185,8 +184,7 @@ private fun AdminOverviewTab(
         items(state.shortageAlerts) { alert ->
             Surface(
                 shape = VdaaCorners.medium,
-                color = VdaaSurface,
-                border = BorderStroke(1.dp, if (alert.isLow) VdaaGold.copy(alpha = 0.55f) else VdaaTeal.copy(alpha = 0.35f))
+                color = VdaaSurface
             ) {
                 Row(
                     modifier = Modifier
@@ -355,7 +353,7 @@ private fun AdminBulkImportTab(
                     .testTag("learn_bulk_import_input")
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = { viewModel.previewBulkVocab(rawText) },
                 enabled = rawText.isNotBlank(),
                 modifier = Modifier

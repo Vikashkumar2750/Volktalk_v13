@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.CardGiftcard
@@ -37,21 +34,16 @@ import androidx.compose.material.icons.rounded.Hearing
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ScreenShare
 import androidx.compose.material.icons.rounded.StopScreenShare
-import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,7 +62,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.ads.AdManager
-import com.example.data.jitsi.CallMediaAudioSync
 import com.example.data.jitsi.JitsiBridgeState
 import com.example.data.jitsi.JitsiSessionPhase
 import com.example.data.model.CallSession
@@ -86,7 +77,6 @@ import com.example.ui.components.VdaaLiveBadge
 import com.example.ui.theme.VdaaAccent
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
-import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaInkSurface
@@ -145,13 +135,6 @@ fun PrivateFriendCallScreen(
     onToggleScreenShare: () -> Unit = {},
     onSetRemoteScreenViewerMinimized: (Boolean) -> Unit = {},
     onRefreshRemoteScreen: () -> Unit = {},
-    onOpenPrivateBrowser: () -> Unit = {},
-    remoteCallMediaAudio: CallMediaAudioSync? = null,
-    sharedMediaMuted: Boolean = false,
-    sharedMediaVolume: Float = 1.0f,
-    onToggleSharedMediaMuted: () -> Unit = {},
-    onSetSharedMediaVolume: (Float) -> Unit = {},
-    onResyncSharedMedia: () -> Unit = {},
     noiseCancellationEnabled: Boolean = true,
     farFieldVoiceBoostEnabled: Boolean = true,
     onToggleNoiseCancellation: (Boolean) -> Unit = {},
@@ -210,7 +193,7 @@ fun PrivateFriendCallScreen(
         val sharerLabel = remoteScreenSharingName?.ifBlank { partnerName.ifBlank { "Friend" } } ?: "Friend"
         // Always use dark obsidian glass for video viewer HUD so buttons/labels stay crisp in
         // BOTH Light and Dark mode, and dock controls at the bottom so the sharer's top bar
-        // (Private Browser URL bar, Stop button, YouTube header) is 100% unobstructed.
+        // stays clear.
         val hudSurface = VdaaInk
         val hudSurfaceElevated = VdaaInkSurface
         Box(
@@ -237,10 +220,6 @@ fun PrivateFriendCallScreen(
                     Surface(
                         color = hudSurface.copy(alpha = 0.90f),
                         shape = VdaaCorners.medium,
-                        border = BorderStroke(
-                            1.dp,
-                            if (isRemoteScreenProtected) VdaaGold.copy(alpha = 0.65f) else VdaaAccent.copy(alpha = 0.55f)
-                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("remote_screen_status_banner")
@@ -254,9 +233,9 @@ fun PrivateFriendCallScreen(
                         ) {
                             Text(
                                 text = if (isRemoteScreenProtected) {
-                                    "Protected app detected — ask $sharerLabel to use Private Browser"
+                                    "This app can't be shown. Android hides it."
                                 } else {
-                                    "Syncing $sharerLabel's HD screen..."
+                                    "Loading $sharerLabel's screen"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White.copy(alpha = 0.94f),
@@ -283,91 +262,6 @@ fun PrivateFriendCallScreen(
                 }
 
                 if (showViewerHud) {
-                    // Synced YouTube Song Audio Bar (when friend is playing YouTube in Private Browser)
-                    if (remoteCallMediaAudio != null) {
-                        val effectiveVol = if (sharedMediaMuted) 0f else sharedMediaVolume.coerceIn(0f, 1f)
-                        Surface(
-                            color = hudSurface.copy(alpha = 0.92f),
-                            shape = VdaaCorners.large,
-                            border = BorderStroke(1.dp, VdaaLiveOnInk.copy(alpha = 0.60f)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("remote_screen_synced_audio_bar")
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.MusicNote,
-                                    contentDescription = "Synced song audio",
-                                    tint = if (sharedMediaMuted) Color(0xFF94A3B8) else VdaaLiveOnInk,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = remoteCallMediaAudio.title.ifBlank { "Song Audio" },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.widthIn(max = 110.dp)
-                                )
-                                Slider(
-                                    value = effectiveVol,
-                                    onValueChange = onSetSharedMediaVolume,
-                                    valueRange = 0f..1f,
-                                    colors = SliderDefaults.colors(
-                                        thumbColor = VdaaLiveOnInk,
-                                        activeTrackColor = VdaaLiveOnInk,
-                                        inactiveTrackColor = Color.White.copy(alpha = 0.24f)
-                                    ),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(28.dp)
-                                        .testTag("remote_screen_song_volume_slider")
-                                )
-                                Surface(
-                                    onClick = onToggleSharedMediaMuted,
-                                    color = if (sharedMediaMuted) VdaaError.copy(alpha = 0.28f) else hudSurfaceElevated,
-                                    shape = CircleShape,
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .testTag("remote_screen_song_mute_btn")
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = if (sharedMediaMuted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                                            contentDescription = if (sharedMediaMuted) "Unmute synced song" else "Mute synced song",
-                                            tint = if (sharedMediaMuted) Color(0xFFFF8FA3) else VdaaLiveOnInk,
-                                            modifier = Modifier.size(17.dp)
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    onClick = onResyncSharedMedia,
-                                    color = hudSurfaceElevated,
-                                    shape = CircleShape,
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .testTag("remote_screen_song_resync_btn")
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Refresh,
-                                            contentDescription = "Re-sync song audio",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
                     // Viewer Status + Refresh + Audio View Strip (neatly stacked right above call controls)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -377,7 +271,6 @@ fun PrivateFriendCallScreen(
                         Surface(
                             color = hudSurface.copy(alpha = 0.90f),
                             shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, VdaaLiveOnInk.copy(alpha = 0.55f)),
                             modifier = Modifier.weight(1f, fill = false)
                         ) {
                             Row(
@@ -392,7 +285,7 @@ fun PrivateFriendCallScreen(
                                     modifier = Modifier.size(15.dp)
                                 )
                                 Text(
-                                    text = "$sharerLabel's Screen · $formattedDuration",
+                                    text = "$sharerLabel's screen · $formattedDuration",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold,
@@ -411,7 +304,6 @@ fun PrivateFriendCallScreen(
                             Surface(
                                 color = hudSurface.copy(alpha = 0.90f),
                                 shape = CircleShape,
-                                border = BorderStroke(1.dp, VdaaLiveOnInk.copy(alpha = 0.50f)),
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
@@ -431,7 +323,6 @@ fun PrivateFriendCallScreen(
                             Surface(
                                 color = hudSurface.copy(alpha = 0.90f),
                                 shape = VdaaCorners.pill,
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.24f)),
                                 modifier = Modifier
                                     .clip(VdaaCorners.pill)
                                     .clickable { onSetRemoteScreenViewerMinimized(true) }
@@ -449,7 +340,7 @@ fun PrivateFriendCallScreen(
                                         modifier = Modifier.size(15.dp)
                                     )
                                     Text(
-                                        text = "Audio View",
+                                        text = "Hide screen",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = Color.White,
                                         fontWeight = FontWeight.SemiBold,
@@ -465,7 +356,6 @@ fun PrivateFriendCallScreen(
                     Surface(
                         color = hudSurface.copy(alpha = 0.92f),
                         shape = VdaaCorners.extraLarge,
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -535,11 +425,10 @@ fun PrivateFriendCallScreen(
                     ) {
                         Surface(
                             color = hudSurface.copy(alpha = 0.72f),
-                            shape = VdaaCorners.pill,
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
+                            shape = VdaaCorners.pill
                         ) {
                             Text(
-                                text = "LIVE · $formattedDuration · Tap for controls",
+                                text = "$formattedDuration · Tap for controls",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White.copy(alpha = 0.9f),
                                 fontWeight = FontWeight.Medium,
@@ -736,64 +625,6 @@ fun PrivateFriendCallScreen(
                                 }
                             }
                         }
-
-                        Button(
-                            onClick = onOpenPrivateBrowser,
-                            shape = VdaaCorners.pill,
-                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = VdaaSurfaceElevated,
-                                contentColor = VdaaTextPrimary
-                            ),
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("private_call_open_private_browser_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Tv,
-                                contentDescription = "Open share-safe private browser TV",
-                                tint = VdaaAccent,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Private browser (YouTube with sound)",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = VdaaTextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                } else if (stage == PrivateCallStage.CONNECTED && canShareScreen) {
-                    Button(
-                        onClick = onOpenPrivateBrowser,
-                        shape = VdaaCorners.pill,
-                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = VdaaSurfaceElevated,
-                            contentColor = VdaaTextPrimary
-                        ),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("private_call_open_private_browser_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tv,
-                            contentDescription = "Open share-safe private browser TV",
-                            tint = VdaaAccent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Private browser",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = VdaaTextPrimary,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
                 }
 

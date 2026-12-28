@@ -1,11 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +35,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -87,10 +86,6 @@ internal fun CollapsibleDescriptionCard(
     Card(
         shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (expanded) accentColor.copy(alpha = 0.55f) else accentColor.copy(alpha = 0.28f)
-        ),
         modifier = modifier
             .fillMaxWidth()
             .testTag("learn_detail_accordion_card")
@@ -141,7 +136,7 @@ internal fun CollapsibleDescriptionCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (expanded) "Tap arrow to collapse lesson" else summaryHint,
+                        text = if (expanded) "Tap to close" else summaryHint,
                         style = MaterialTheme.typography.labelSmall,
                         color = VdaaTextMuted
                     )
@@ -193,7 +188,7 @@ internal fun CollapsibleDescriptionCard(
 private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
     var showAnswer by remember(lesson.id) { mutableStateOf(false) }
 
-    TeacherStepBadge(step = "Step 1", title = "Concept Overview (English)", color = VdaaAccent)
+    TeacherStepBadge(step = "Step 1", title = "The idea", color = VdaaAccent)
     StructuredParagraphs(lesson.englishExplanation, lineHeightSp = 22)
 
     if (lesson.hindiExplanation.isNotBlank()) {
@@ -216,7 +211,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TeacherStepBadge(step = "Step 3", title = "Formulas & Classroom Rules", color = VdaaAccent)
+                TeacherStepBadge(step = "Step 3", title = "Rules", color = VdaaAccent)
                 lesson.rules.forEachIndexed { idx, rule ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                         BadgePill("${idx + 1}", VdaaAccent)
@@ -234,7 +229,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
 
     if (lesson.examples.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TeacherStepBadge(step = "Step 4", title = "Worked Bilingual Examples (${lesson.examples.size})", color = VdaaAccent)
+            TeacherStepBadge(step = "Step 4", title = "Examples", color = VdaaAccent)
             lesson.examples.forEachIndexed { idx, ex ->
                 Surface(
                     shape = VdaaCorners.medium,
@@ -264,7 +259,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = VdaaGold, modifier = Modifier.size(18.dp))
-                    TeacherStepBadge(step = "Step 5", title = "Common Mistakes & Teacher Tip", color = VdaaGold)
+                    TeacherStepBadge(step = "Step 5", title = "Common mistakes", color = VdaaGold)
                 }
                 lesson.commonMistakes.forEach { mistake ->
                     Text(
@@ -284,7 +279,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = VdaaAccent, modifier = Modifier.size(18.dp))
-                TeacherStepBadge(step = "Step 6", title = "Daily Speaking & Writing Uses", color = VdaaTeal)
+                TeacherStepBadge(step = "Step 6", title = "Where to use it", color = VdaaTeal)
             }
             lesson.dailyApplications.forEach { useCase ->
                 Text(
@@ -303,7 +298,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TeacherStepBadge(step = "Step 7", title = "Guided Practice Drill", color = VdaaAccent)
+                TeacherStepBadge(step = "Step 7", title = "Try it", color = VdaaAccent)
                 Text(
                     text = lesson.exercisePrompt,
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 20.sp),
@@ -321,7 +316,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
                     onClick = { showAnswer = !showAnswer },
                     modifier = Modifier.testTag("learn_grammar_drill_toggle_${lesson.id}")
                 ) {
-                    Text(if (showAnswer) "Hide Answer" else "Reveal Step-by-Step Answer")
+                    Text(if (showAnswer) "Hide answer" else "Show answer")
                 }
             }
         }
@@ -330,7 +325,7 @@ private fun GrammarTeacherDescriptionBody(lesson: LearnGrammarLesson) {
 
 @Composable
 private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
-    TeacherStepBadge(step = "Deep Study", title = topic.topicCategory, color = VdaaAccent)
+    TeacherStepBadge(step = "Read", title = topic.topicCategory, color = VdaaAccent)
     StructuredParagraphs(topic.explanation, lineHeightSp = 22)
 
     if (topic.facts.isNotEmpty()) {
@@ -340,7 +335,7 @@ private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionBlockHeader("Verified Key Facts (${topic.facts.size})", VdaaAccent)
+                SectionBlockHeader("Key facts", VdaaAccent)
                 topic.facts.forEachIndexed { idx, fact ->
                     Text(
                         text = "${idx + 1}. $fact",
@@ -358,7 +353,7 @@ private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SectionBlockHeader("Practical Playbook", VdaaAccent)
+                SectionBlockHeader("How to use it", VdaaAccent)
                 StructuredParagraphs(
                     topic.practicalApplication,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -375,7 +370,7 @@ private fun IntellectualEssayDescriptionBody(topic: LearnIntellectualTopic) {
             options = q.options,
             correctOptionIndex = q.correctOptionIndex,
             explanation = q.explanation,
-            label = "Comprehension Check ${qIdx + 1}/${topic.questions.size}"
+            label = "Question ${qIdx + 1}/${topic.questions.size}"
         )
     }
 
@@ -421,7 +416,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
         }
     }
 
-    SectionBlockHeader("Context & Deep Meaning", VdaaAccent)
+    SectionBlockHeader("Meaning", VdaaAccent)
     StructuredParagraphs(lesson.englishExplanation, lineHeightSp = 22)
 
     if (lesson.commentaryNote.isNotBlank()) {
@@ -431,7 +426,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SectionBlockHeader("Traditional & Modern Commentary", VdaaGold)
+                SectionBlockHeader("Commentary", VdaaGold)
                 StructuredParagraphs(
                     lesson.commentaryNote,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -443,7 +438,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
 
     if (lesson.takeaways.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            SectionBlockHeader("Key Takeaways (${lesson.takeaways.size})", VdaaAccent)
+            SectionBlockHeader("Key points", VdaaAccent)
             lesson.takeaways.forEachIndexed { idx, take ->
                 Text(
                     text = "${idx + 1}. $take",
@@ -460,7 +455,7 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SectionBlockHeader("Daily Practice / Modern Application", VdaaAccent)
+                SectionBlockHeader("In daily life", VdaaAccent)
                 StructuredParagraphs(
                     lesson.practicalApplication,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -477,13 +472,13 @@ private fun SanatanStudyDescriptionBody(lesson: LearnSanatanLesson) {
             options = q.options,
             correctOptionIndex = q.correctOptionIndex,
             explanation = q.explanation,
-            label = "Reflection Check ${qIdx + 1}/${lesson.questions.size}"
+            label = "Question ${qIdx + 1}/${lesson.questions.size}"
         )
     }
 
     if (lesson.sourceEdition.isNotBlank()) {
         Text(
-            text = "Verified Edition: ${lesson.sourceEdition}",
+            text = "Edition: ${lesson.sourceEdition}",
             style = MaterialTheme.typography.labelSmall,
             color = VdaaTextMuted,
             fontStyle = FontStyle.Italic
@@ -529,13 +524,13 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("हिन्दी अर्थ", style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)
                 Text(
-                    text = if (revealHindi) word.hindiMeaning else "Tap button to recall meaning first",
+                    text = if (revealHindi) word.hindiMeaning else "Try to remember it first",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (revealHindi) FontWeight.Bold else FontWeight.Normal,
                     color = if (revealHindi) VdaaAccent else VdaaTextMuted
                 )
             }
-            OutlinedButton(
+            FilledTonalButton(
                 onClick = { revealHindi = !revealHindi },
                 modifier = Modifier.testTag("learn_detail_reveal_hindi_${word.id}")
             ) {
@@ -545,14 +540,14 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.size(6.dp))
-                Text(if (revealHindi) "Hide" else "Reveal Hindi")
+                Text(if (revealHindi) "Hide" else "Show Hindi")
             }
         }
     }
 
     if (word.examples.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            SectionBlockHeader("Real-Life Examples", VdaaAccent)
+            SectionBlockHeader("Examples", VdaaAccent)
             word.examples.forEachIndexed { idx, ex ->
                 Text(
                     text = "${idx + 1}. $ex",
@@ -620,20 +615,20 @@ private fun VocabWordDescriptionBody(word: LearnVocabWord) {
             options = word.practiceOptions,
             correctOptionIndex = word.correctOptionIndex,
             explanation = word.practiceExplanation,
-            label = "Word Check"
+            label = "Quick check"
         )
     }
 }
 
 @Composable
 private fun VocabTrackGuideBody() {
-    TeacherStepBadge(step = "Mastery Plan", title = "How to Master 1,000 Bilingual Words", color = VdaaAccent)
+    TeacherStepBadge(step = "Plan", title = "How to learn 1,000 words", color = VdaaAccent)
     StructuredParagraphs(
         "Active recall builds stronger memory than passive reading. For every word card, read the English word and say its Hindi meaning aloud before tapping Reveal Hindi.\n\nWork through the 100 structured 10-question vocabulary tests below in order. Each test blends meaning matching, Hindi-to-English recall, word-to-Hindi checks, and real-sentence usage so you can speak confidently in daily life, interviews, and exams.",
         lineHeightSp = 21
     )
     GuidePairCard(
-        title = "Daily 10-Word Formula",
+        title = "Ten words a day",
         accent = VdaaAccent,
         bullets = listOf(
             "1. Recall first — keep Hindi hidden for 3 seconds before revealing.",
@@ -646,13 +641,13 @@ private fun VocabTrackGuideBody() {
 
 @Composable
 private fun SynonymsTrackGuideBody() {
-    TeacherStepBadge(step = "Word Power", title = "How to Choose True Synonyms", color = VdaaAccent)
+    TeacherStepBadge(step = "Guide", title = "How to choose a synonym", color = VdaaAccent)
     StructuredParagraphs(
         "A true synonym shares the same core meaning AND the same part of speech (verb with verb, adjective with adjective, noun with noun). Two words may sit in the same topic without being interchangeable in a sentence.\n\nAlways check tone (formal vs casual), intensity (big vs enormous), and collocation (we say 'make a mistake', not 'create a mistake'). Use the 35 tests (350 MCQs) below to sharpen precision.",
         lineHeightSp = 21
     )
     GuidePairCard(
-        title = "Quick Synonym Pairs",
+        title = "Common pairs",
         accent = VdaaAccent,
         bullets = listOf(
             "Abundant ≈ Plentiful (adjective — more than enough)",
@@ -665,13 +660,13 @@ private fun SynonymsTrackGuideBody() {
 
 @Composable
 private fun AntonymsTrackGuideBody() {
-    TeacherStepBadge(step = "Contrast Drill", title = "Spotting Exact Antonyms & Prefixes", color = VdaaGold)
+    TeacherStepBadge(step = "Guide", title = "How to spot an antonym", color = VdaaGold)
     StructuredParagraphs(
         "Antonyms sharpen vocabulary fast because learning one word teaches its mirror opposite at the same time. Watch negative English prefixes closely — they flip meaning predictably when attached to the right root.\n\nAlways verify that the opposite matches the exact part of speech and context. Practice all 35 Antonym tests (350 MCQs) below to lock in contrast pairs.",
         lineHeightSp = 21
     )
     GuidePairCard(
-        title = "Common Negative Prefixes",
+        title = "Common prefixes",
         accent = VdaaGold,
         bullets = listOf(
             "un- : happy → unhappy, certain → uncertain, fair → unfair",
@@ -714,40 +709,40 @@ internal fun detailHeaderMeta(target: LearnDetailTarget): QuadMeta = when (targe
     is LearnDetailTarget.VocabWord -> QuadMeta(
         category = "vocab",
         title = target.word.word,
-        subtitle = "Vocabulary · ${target.word.level.replaceFirstChar { it.uppercase() }}",
-        eyebrow = "WORD LESSON & ACTIVE RECALL",
-        heading = "Meaning, Hindi Reveal, Examples & Quiz",
-        summaryHint = "Tap arrow to open pronunciation, examples & Reveal Hindi",
+        subtitle = "Word · ${target.word.level.replaceFirstChar { it.uppercase() }}",
+        eyebrow = "Word lesson",
+        heading = "Meaning, examples and a quick check",
+        summaryHint = "Tap to open",
         accent = VdaaAccent,
         icon = Icons.Rounded.Translate
     )
     LearnDetailTarget.VocabTrack -> QuadMeta(
         category = "vocab",
-        title = "Vocabulary Mastery (1,000 Words)",
-        subtitle = "100 Tests · 10 Qs each · Bilingual",
-        eyebrow = "STRUCTURED VOCABULARY GUIDE",
-        heading = "Active Recall Method for 1,000 Words",
-        summaryHint = "Tap arrow to read the step-by-step study method",
+        title = "All words",
+        subtitle = "100 short tests",
+        eyebrow = "Word guide",
+        heading = "How to learn 1,000 words",
+        summaryHint = "Tap to open",
         accent = VdaaAccent,
         icon = Icons.Rounded.Translate
     )
     is LearnDetailTarget.GrammarChapter -> QuadMeta(
         category = "grammar",
         title = target.lesson.topic,
-        subtitle = "Grammar Ch.${target.lesson.chapterOrder} · ${target.lesson.level.replaceFirstChar { it.uppercase() }}",
-        eyebrow = "ENGLISH TEACHER LESSON GUIDE",
-        heading = "Rules, Hindi Explanation, Examples & Drill",
-        summaryHint = "Tap arrow to read full teacher explanation & formulas",
+        subtitle = "Grammar chapter ${target.lesson.chapterOrder} · ${target.lesson.level.replaceFirstChar { it.uppercase() }}",
+        eyebrow = "Grammar lesson",
+        heading = "Rules, Hindi explanation and examples",
+        summaryHint = "Tap to read the lesson",
         accent = VdaaAccent,
         icon = Icons.Rounded.MenuBook
     )
     is LearnDetailTarget.IntellectualEssay -> QuadMeta(
         category = "gk",
         title = target.topic.title,
-        subtitle = "Intellectual · ${target.topic.topicCategory}",
-        eyebrow = "RESEARCHED DEEP ESSAY",
-        heading = "Full Article, Verified Facts & Playbook",
-        summaryHint = "Tap arrow to expand complete essay & sources",
+        subtitle = "Ideas · ${target.topic.topicCategory}",
+        eyebrow = "Essay",
+        heading = "Full essay and key facts",
+        summaryHint = "Tap to read",
         accent = VdaaAccent,
         icon = Icons.Rounded.Psychology
     )
@@ -755,29 +750,29 @@ internal fun detailHeaderMeta(target: LearnDetailTarget): QuadMeta = when (targe
         category = "sanatan",
         title = target.lesson.title,
         subtitle = "${target.lesson.sourceScripture} · ${target.lesson.reference}",
-        eyebrow = "VERIFIED SCRIPTURE STUDY",
-        heading = "मूल श्लोक, हिन्दी भावार्थ & Commentary",
-        summaryHint = "Tap arrow to expand verse, Hindi meaning & takeaways",
+        eyebrow = "Scripture lesson",
+        heading = "मूल श्लोक, हिन्दी भावार्थ",
+        summaryHint = "Tap to read",
         accent = VdaaGold,
         icon = Icons.Rounded.AutoStories
     )
     LearnDetailTarget.SynonymsTrack -> QuadMeta(
         category = "synonyms",
-        title = "Synonyms Practice (350+ Q&As)",
-        subtitle = "35 Tests · 10 Qs each · Same POS",
-        eyebrow = "SYNONYMS MASTERY GUIDE",
-        heading = "Tone, Context & Exact Word Matching",
-        summaryHint = "Tap arrow to read how to spot true synonyms",
+        title = "Synonyms",
+        subtitle = "35 short tests",
+        eyebrow = "Synonym guide",
+        heading = "Words with the same meaning",
+        summaryHint = "Tap to read",
         accent = VdaaAccent,
         icon = Icons.Rounded.CompareArrows
     )
     LearnDetailTarget.AntonymsTrack -> QuadMeta(
         category = "antonyms",
-        title = "Antonyms Practice (350+ Q&As)",
-        subtitle = "35 Tests · 10 Qs each · Opposite Pairs",
-        eyebrow = "ANTONYMS MASTERY GUIDE",
-        heading = "Negative Prefixes & Contrast Pairs",
-        summaryHint = "Tap arrow to read prefix rules & opposite strategies",
+        title = "Antonyms",
+        subtitle = "35 short tests",
+        eyebrow = "Antonym guide",
+        heading = "Words with the opposite meaning",
+        summaryHint = "Tap to read",
         accent = VdaaGold,
         icon = Icons.Rounded.CompareArrows
     )

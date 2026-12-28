@@ -966,16 +966,6 @@ data class Conversation(
     val lastChanceUsed: Boolean = false,
     val unfollowedByUids: List<String> = emptyList(),
     val postUnfollowMsgCounts: Map<String, Long> = emptyMap(),
-    val coBrowseStatus: String = "off", // "off", "pending", "accepted"
-    val coBrowseInitiatorId: String = "",
-    val coBrowseInitiatorName: String = "",
-    val coBrowseAcceptedBy: String = "",
-    val coBrowseUrl: String = "",
-    val coBrowseUpdatedBy: String = "",
-    val coBrowseUpdatedByName: String = "",
-    val coBrowseNonce: Long = 0L,
-    val coBrowsePlaying: Boolean = false,
-    val coBrowsePositionSec: Long = 0L,
     val gifApprovalStatus: String = "off", // "off", "pending", "accepted"
     val gifRequesterId: String = "",
     val gifRequesterName: String = "",
@@ -1004,34 +994,6 @@ data class Conversation(
 
     fun isPostUnfollowLimitReached(uid: String): Boolean =
         isUnfollowActive() && messagesSentAfterUnfollowBy(uid) >= MAX_MESSAGES_AFTER_UNFOLLOW
-
-    fun isCoBrowseAcceptedForBoth(): Boolean =
-        coBrowseStatus == "accepted" &&
-            coBrowseInitiatorId.isNotBlank() &&
-            coBrowseAcceptedBy.isNotBlank() &&
-            coBrowseInitiatorId != coBrowseAcceptedBy
-
-    fun isCoBrowsePending(): Boolean =
-        coBrowseStatus == "pending" && coBrowseInitiatorId.isNotBlank()
-
-    fun isCoBrowseIncomingInviteFor(uid: String): Boolean =
-        isCoBrowsePending() && uid.isNotBlank() && coBrowseInitiatorId != uid
-
-    fun isCoBrowseWaitingForPeerFrom(uid: String): Boolean =
-        isCoBrowsePending() && uid.isNotBlank() && coBrowseInitiatorId == uid
-
-    fun isCoBrowseHost(uid: String): Boolean =
-        uid.isNotBlank() &&
-            (participantIds.isEmpty() || uid in participantIds) &&
-            coBrowseInitiatorId == uid &&
-            (isCoBrowsePending() || isCoBrowseAcceptedForBoth())
-
-    fun isCoBrowseViewer(uid: String): Boolean =
-        isCoBrowseAcceptedForBoth() &&
-            uid.isNotBlank() &&
-            (participantIds.isEmpty() || uid in participantIds) &&
-            coBrowseAcceptedBy == uid &&
-            coBrowseInitiatorId != uid
 
     fun isGifApprovedForBoth(): Boolean =
         gifApprovalStatus == "accepted" &&

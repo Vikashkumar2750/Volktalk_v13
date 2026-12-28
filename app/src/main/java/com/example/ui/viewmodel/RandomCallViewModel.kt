@@ -1659,6 +1659,14 @@ class RandomCallViewModel(
         }
     }
 
+    fun reportUser(partnerId: String, reason: String) {
+        viewModelScope.launch {
+            socialRepo.submitReport(partnerId, "", reason)
+                .onSuccess { _feedback.value = "Report sent. Our safety team will look at it." }
+                .onFailure { _feedback.value = it.message ?: "Could not send the report" }
+        }
+    }
+
     fun blockUser(partnerId: String, partnerName: String) {
         viewModelScope.launch {
             val myName = myProfile.value?.publicPersonaName ?: ""

@@ -9,7 +9,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,7 +71,6 @@ import com.example.ui.theme.VdaaGreen
 import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTextMuted
@@ -249,17 +247,7 @@ fun RoomCard(
             .clickable(onClick = onClick),
         shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
-        border = BorderStroke(
-            width = 0.75.dp,
-            color = if (room.announcementLocked) {
-                VdaaGold.copy(alpha = 0.65f)
-            } else if (isDark) {
-                VdaaOutline.copy(alpha = 0.55f)
-            } else {
-                VdaaOutline.copy(alpha = 0.75f)
-            }
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp)
     ) {
         Column {
             // Clean Studio Artwork Header Strip
@@ -363,8 +351,7 @@ fun RoomCard(
                 if (room.announcementLocked && room.announcementText.isNotBlank()) {
                     Surface(
                         color = VdaaGold.copy(alpha = 0.12f),
-                        shape = VdaaCorners.medium,
-                        border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.35f))
+                        shape = VdaaCorners.medium
                     ) {
                         Row(
                             modifier = Modifier
@@ -548,7 +535,6 @@ fun ThemeModeToggleButton(
             Surface(
                 shape = CircleShape,
                 color = VdaaSurface,
-                border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.55f)),
                 modifier = Modifier.size(38.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -566,7 +552,6 @@ fun ThemeModeToggleButton(
             onClick = onToggle,
             shape = VdaaCorners.pill,
             color = VdaaSurface,
-            border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.55f)),
             modifier = modifier
                 .minimumInteractiveComponentSize()
                 .height(38.dp)

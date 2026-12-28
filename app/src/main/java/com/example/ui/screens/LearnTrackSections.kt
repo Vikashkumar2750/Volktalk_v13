@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.vdaaFieldColors
+import com.example.ui.components.vdaaChipColors
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,7 +32,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -112,13 +114,13 @@ internal fun VocabLibrarySection(
                     ) {
                         Icon(Icons.Rounded.Translate, contentDescription = null, tint = VdaaAccent)
                         Text(
-                            text = "${state.library.vocabWords.size} Bilingual Words · ${vocabTests.size} Tests",
+                            text = "${state.library.vocabWords.size} words · ${vocabTests.size} tests",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
                     }
                     Text(
-                        text = "Hindi meanings stay hidden behind Reveal Hindi for active recall. Open the full 100-test bank (10 words per test) or tap Learn on any word.",
+                        text = "Try to remember the Hindi meaning first, then tap to check it.",
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextMuted
                     )
@@ -129,7 +131,7 @@ internal fun VocabLibrarySection(
                             .fillMaxWidth()
                             .testTag("learn_open_vocab_track_btn")
                     ) {
-                        Text("Learn & Open ${vocabTests.size} Vocab Tests ($completedVocabTests/${vocabTests.size} Done)")
+                        Text("Open word tests ($completedVocabTests of ${vocabTests.size} done)")
                     }
                 }
             }
@@ -137,13 +139,14 @@ internal fun VocabLibrarySection(
 
         item {
             OutlinedTextField(
+                colors = vdaaFieldColors(),
                 value = searchQuery,
                 onValueChange = {
                     searchQuery = it
                     visibleCount = 40
                 },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                placeholder = { Text("Search 1,000 English words or meanings...") },
+                placeholder = { Text("Search words or meanings") },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -155,6 +158,9 @@ internal fun VocabLibrarySection(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     FilterChip(
+                        shape = VdaaCorners.pill,
+                        border = null,
+                        colors = vdaaChipColors(),
                         selected = levelFilter == null,
                         onClick = { levelFilter = null; visibleCount = 40 },
                         label = { Text("All (${state.library.vocabWords.size})") }
@@ -163,6 +169,9 @@ internal fun VocabLibrarySection(
                 items(LearnLevel.entries) { lvl ->
                     val count = state.library.vocabWords.count { it.level.equals(lvl.wire, ignoreCase = true) }
                     FilterChip(
+                        shape = VdaaCorners.pill,
+                        border = null,
+                        colors = vdaaChipColors(),
                         selected = levelFilter == lvl.wire,
                         onClick = { levelFilter = lvl.wire; visibleCount = 40 },
                         label = { Text("${lvl.label} ($count)") }
@@ -185,13 +194,13 @@ internal fun VocabLibrarySection(
         if (visibleCount < filtered.size) {
             item {
                 val left = filtered.size - visibleCount
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = { visibleCount += 40 },
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("learn_vocab_load_more_btn")
                 ) {
-                    Text("Load 40 More Words ($left remaining)")
+                    Text("Show 40 more ($left left)")
                 }
             }
         }
@@ -226,9 +235,9 @@ internal fun SynAntSection(
     ) {
         item {
             TrackHeroCard(
-                badge = "SYNONYMS BANK · $synQCount MCQs",
-                title = "Synonyms Mastery (${synTests.size} Tests × 10 Qs)",
-                description = "Open the collapsed teacher guide on tone, context, and part-of-speech matching, then practice $synQCount option-type synonym questions.",
+                badge = "$synQCount questions",
+                title = "Synonyms",
+                description = "Words with the same meaning. Read the guide, then take ${synTests.size} short tests.",
                 completed = synDone,
                 total = synTests.size,
                 accent = VdaaAccent,
@@ -238,9 +247,9 @@ internal fun SynAntSection(
         }
         item {
             TrackHeroCard(
-                badge = "ANTONYMS BANK · $antQCount MCQs",
-                title = "Antonyms Mastery (${antTests.size} Tests × 10 Qs)",
-                description = "Learn negative prefix rules (un-, in-, im-, il-, ir-, dis-) inside the collapsible lesson, then complete all ${antTests.size} contrast tests.",
+                badge = "$antQCount questions",
+                title = "Antonyms",
+                description = "Words with the opposite meaning. Read the guide, then take ${antTests.size} short tests.",
                 completed = antDone,
                 total = antTests.size,
                 accent = VdaaGold,
@@ -259,18 +268,18 @@ internal fun TestsAndProgressSection(
     val doneSet = state.profile.completedTestIds.toSet()
     val tracks = remember(state.library.questions, doneSet) {
         listOf(
-            Triple("grammar", "Grammar Tests", VdaaAccent to LearnDetailTarget.GrammarChapter(
-                state.library.grammarLessons.firstOrNull() ?: com.example.data.learn.LearnGrammarLesson(topic = "Grammar Academy")
+            Triple("grammar", "Grammar tests", VdaaAccent to LearnDetailTarget.GrammarChapter(
+                state.library.grammarLessons.firstOrNull() ?: com.example.data.learn.LearnGrammarLesson(topic = "Grammar")
             )),
-            Triple("vocab", "Vocabulary Tests", VdaaAccent to LearnDetailTarget.VocabTrack),
-            Triple("gk", "Intellectual Tests", VdaaAccent to LearnDetailTarget.IntellectualEssay(
-                state.library.intellectualTopics.firstOrNull() ?: com.example.data.learn.LearnIntellectualTopic(title = "Intellectual Wisdom")
+            Triple("vocab", "Word tests", VdaaAccent to LearnDetailTarget.VocabTrack),
+            Triple("gk", "Ideas tests", VdaaAccent to LearnDetailTarget.IntellectualEssay(
+                state.library.intellectualTopics.firstOrNull() ?: com.example.data.learn.LearnIntellectualTopic(title = "Ideas")
             )),
-            Triple("sanatan", "Sanatan Wisdom Tests", VdaaGold to LearnDetailTarget.SanatanStudy(
-                state.library.sanatanLessons.firstOrNull() ?: com.example.data.learn.LearnSanatanLesson(title = "Sanatan Wisdom")
+            Triple("sanatan", "Sanatan wisdom tests", VdaaGold to LearnDetailTarget.SanatanStudy(
+                state.library.sanatanLessons.firstOrNull() ?: com.example.data.learn.LearnSanatanLesson(title = "Sanatan wisdom")
             )),
-            Triple("synonyms", "Synonyms Tests", VdaaAccent to LearnDetailTarget.SynonymsTrack),
-            Triple("antonyms", "Antonyms Tests", VdaaGold to LearnDetailTarget.AntonymsTrack)
+            Triple("synonyms", "Synonym tests", VdaaAccent to LearnDetailTarget.SynonymsTrack),
+            Triple("antonyms", "Antonym tests", VdaaGold to LearnDetailTarget.AntonymsTrack)
         ).map { (cat, label, pair) ->
             val defs = LearnDistributionEngine.buildCategoryTests(cat, state.library.questions)
             val qCount = defs.sumOf { it.questions.size }
@@ -290,32 +299,32 @@ internal fun TestsAndProgressSection(
                 colors = CardDefaults.cardColors(containerColor = VdaaSurface)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Auto-Tracked Learning Progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Your progress", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill("Words", "${state.profile.learnedWordIds.size}", VdaaAccent, Modifier.weight(1f))
                         LearnMetricPill("Grammar", "${state.profile.completedGrammarIds.size}", VdaaAccent, Modifier.weight(1f))
-                        LearnMetricPill("Tests Done", "${state.profile.completedTestIds.size}", VdaaGold, Modifier.weight(1f))
+                        LearnMetricPill("Tests", "${state.profile.completedTestIds.size}", VdaaGold, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill(
-                            "Study Time",
+                            "Time",
                             LearnQuestionTiming.formatDuration(state.profile.totalStudySeconds.toInt()),
                             VdaaAccent,
                             Modifier.weight(1f)
                         )
                         LearnMetricPill("Accuracy", "${state.profile.overallAccuracyPercent}%", VdaaGold, Modifier.weight(1f))
-                        LearnMetricPill("Qs Answered", "${state.profile.totalQuestionsAnswered}", VdaaAccent, Modifier.weight(1f))
+                        LearnMetricPill("Questions", "${state.profile.totalQuestionsAnswered}", VdaaAccent, Modifier.weight(1f))
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LearnMetricPill("Intellectual", "${state.profile.completedIntellectualIds.size}", VdaaAccent, Modifier.weight(1f))
                         LearnMetricPill("Sanatan", "${state.profile.completedSanatanIds.size}", VdaaGold, Modifier.weight(1f))
-                        LearnMetricPill("Avg Score", "${state.profile.averageScorePercent}%", VdaaAccent, Modifier.weight(1f))
+                        LearnMetricPill("Average", "${state.profile.averageScorePercent}%", VdaaAccent, Modifier.weight(1f))
                     }
 
                     val catRows = listOf(
                         Triple("vocab", "Vocabulary", VdaaAccent),
                         Triple("grammar", "Grammar", VdaaAccent),
-                        Triple("gk", "Intellectual (हिन्दी)", VdaaAccent),
+                        Triple("gk", "Ideas (हिन्दी)", VdaaAccent),
                         Triple("sanatan", "Sanatan (हिन्दी)", VdaaGold),
                         Triple("synonyms", "Synonyms (हिन्दी)", VdaaAccent),
                         Triple("antonyms", "Antonyms (हिन्दी)", VdaaGold)
@@ -332,7 +341,7 @@ internal fun TestsAndProgressSection(
                                 ) {
                                     Text(label, style = MaterialTheme.typography.labelSmall, color = VdaaTextMuted)
                                     Text(
-                                        text = if (attempted > 0) "$acc% ($attempted Qs)" else "Not started",
+                                        text = if (attempted > 0) "$acc% ($attempted)" else "Not started",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (attempted > 0) color else VdaaTextMuted
@@ -356,7 +365,7 @@ internal fun TestsAndProgressSection(
 
         item {
             Text(
-                text = "Structured 10-Question Test Banks",
+                text = "Tests by subject",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -364,9 +373,9 @@ internal fun TestsAndProgressSection(
 
         items(tracks, key = { it.category }) { t ->
             TrackHeroCard(
-                badge = "${t.qCount} MCQs · ${t.total} TESTS",
-                title = "${t.label} (${t.completed}/${t.total} Completed)",
-                description = "Tap Learn to open the collapsible guide, browse all ${t.qCount} Q&As, or take 10-question tests.",
+                badge = "${t.completed} of ${t.total} done",
+                title = t.label,
+                description = "${t.qCount} questions in short tests of 10.",
                 completed = t.completed,
                 total = t.total,
                 accent = t.color,
@@ -383,10 +392,10 @@ internal fun TestsAndProgressSection(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Quiz, contentDescription = null, tint = VdaaAccent)
-                        Text("Weekly Vocabulary Test", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Weekly word test", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Text(
-                        text = "Built from approved database questions matching your assigned words.",
+                        text = "Questions about the words you learned this week.",
                         style = MaterialTheme.typography.bodySmall,
                         color = VdaaTextMuted
                     )
@@ -396,7 +405,7 @@ internal fun TestsAndProgressSection(
                             .fillMaxWidth()
                             .testTag("learn_start_vocab_test_btn")
                     ) {
-                        Text("Start Weekly Vocabulary Test")
+                        Text("Start weekly test")
                     }
                 }
             }
@@ -404,7 +413,7 @@ internal fun TestsAndProgressSection(
 
         if (state.testHistory.isNotEmpty()) {
             item {
-                Text("Recent Test History", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text("Recent tests", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
             items(state.testHistory.take(10), key = { it.id }) { attempt ->
                 Surface(shape = VdaaCorners.medium, color = VdaaSurface) {

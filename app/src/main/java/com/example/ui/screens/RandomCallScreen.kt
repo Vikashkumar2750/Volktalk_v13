@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CallReportSheet
+import androidx.compose.material.icons.rounded.Flag
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -143,7 +145,6 @@ fun RandomCallScreen(
     isSelfHosted: Boolean = false,
     onCallEndedWithSummary: ((CallEndedSummaryData) -> Unit)? = null,
     onOpenRemoteScreenViewer: () -> Unit = {},
-    onOpenPrivateBrowser: () -> Unit = {},
     isInActiveRoom: Boolean = false,
     activeRoomTitle: String? = null,
     onExitRoomFirst: (() -> Unit)? = null,
@@ -413,7 +414,6 @@ fun RandomCallScreen(
                                 viewModel.toggleScreenShare(activeCall, combinedFriendIds)
                             },
                             onOpenRemoteScreenViewer = onOpenRemoteScreenViewer,
-                            onOpenPrivateBrowser = onOpenPrivateBrowser,
                             adsEnabled = adsEnabled,
                             onToggleMic = {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -440,6 +440,10 @@ fun RandomCallScreen(
                                 val partnerName = if (activeCall.callerId == currentUserId) activeCall.calleeName else activeCall.callerName
                                 viewModel.sendFriendRequest(partnerId, partnerName)
                             },
+                            onReport = { reason ->
+                                val partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId
+                                viewModel.reportUser(partnerId, "Voice call: $reason")
+                            },
                             onBlock = {
                                 val partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId
                                 val partnerName = if (activeCall.callerId == currentUserId) activeCall.calleeName else activeCall.callerName
@@ -447,6 +451,7 @@ fun RandomCallScreen(
                                 onCallEndedWithSummary?.invoke(
                                     CallEndedSummaryData(
                                         title = partnerName.ifBlank { "Voice Match" },
+                                        partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId,
                                         subtitle = "1-to-1 Random Voice Call",
                                         durationSeconds = callTimer,
                                         isVoiceRoom = false
@@ -471,6 +476,7 @@ fun RandomCallScreen(
                                 onCallEndedWithSummary?.invoke(
                                     CallEndedSummaryData(
                                         title = partnerName.ifBlank { "Voice Match" },
+                                        partnerId = if (activeCall.callerId == currentUserId) activeCall.calleeId else activeCall.callerId,
                                         subtitle = "1-to-1 Random Voice Call",
                                         durationSeconds = callTimer,
                                         isVoiceRoom = false
@@ -1019,7 +1025,7 @@ internal fun SearchingRadarCard(
         animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
         label = "radar_spread"
     )
-    val languageName = VdaaCatalog.matchLanguages.firstOrNull { it.first == language }?.second ?: language.uppercase()
+    val languageName = VdaaCatalog.matchLanguages.firstOrNull { it.first == language }?.second ?: language.replaceFirstChar { it.uppercase() }
     VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -1187,7 +1193,6 @@ internal fun ActiveCallStageCard(
     isSelfHosted: Boolean = false,
     onToggleScreenShare: () -> Unit = {},
     onOpenRemoteScreenViewer: () -> Unit = {},
-    onOpenPrivateBrowser: () -> Unit = {},
     onToggleMic: () -> Unit,
     onToggleSpeaker: () -> Unit,
     onSelectSpeakerphone: (Boolean) -> Unit = { onToggleSpeaker() },
@@ -1199,6 +1204,7 @@ internal fun ActiveCallStageCard(
     onOpenGiftStore: () -> Unit = {},
     onAddFriend: () -> Unit,
     onBlock: () -> Unit,
+    onReport: (reason: String) -> Unit = {},
     onReconnectJitsi: () -> Unit = {},
     onEndCall: () -> Unit,
     adsEnabled: Boolean = true
@@ -1207,6 +1213,11 @@ internal fun ActiveCallStageCard(
     val mins = timerSeconds / 60
     val secs = timerSeconds % 60
     val formatted = "%02d:%02d".format(mins, secs)
+
+    var reporting by remember(session.id) { mutableStateOf(false) }
+    if (reporting) {
+        CallReportSheet(onSubmit = onReport, onDismiss = { reporting = false })
+    }
 
     VdaaStudioCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -1262,11 +1273,13 @@ internal fun ActiveCallStageCard(
                             .testTag("connecting_call_loader")
                     )
                 }
-                Text(
-                    text = jitsiState.statusDetail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (jitsiState.phase == JitsiSessionPhase.ERROR) VdaaError else VdaaTextSecondary
-                )
+                if (jitsiState.statusDetail != "Standby") {
+                    Text(
+                        text = jitsiState.statusDetail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (jitsiState.phase == JitsiSessionPhase.ERROR) VdaaError else VdaaTextSecondary
+                    )
+                }
             }
             if (session.callType == "random") {
                 val remainingSec = (CallSession.MAX_RANDOM_CALL_SECONDS - timerSeconds).coerceAtLeast(0L)
@@ -1324,6 +1337,13 @@ internal fun ActiveCallStageCard(
                         testTag = "active_call_add_friend_btn"
                     )
                 }
+                CallRoundActionControl(
+                    icon = Icons.Rounded.Flag,
+                    label = "Report",
+                    contentDescription = "Report $partnerName",
+                    onClick = { reporting = true },
+                    testTag = "active_call_report_btn"
+                )
                 CallRoundActionControl(
                     icon = Icons.Rounded.Block,
                     label = "Block",
@@ -1394,13 +1414,6 @@ internal fun ActiveCallStageCard(
                         tonal = !isLocalScreenSharing,
                         modifier = Modifier.fillMaxWidth(),
                         testTag = "active_call_screen_share_btn"
-                    )
-                    VdaaPrimaryButton(
-                        text = "Private browser (no black screen)",
-                        onClick = onOpenPrivateBrowser,
-                        tonal = true,
-                        modifier = Modifier.fillMaxWidth(),
-                        testTag = "active_call_private_browser_btn"
                     )
                 }
             }

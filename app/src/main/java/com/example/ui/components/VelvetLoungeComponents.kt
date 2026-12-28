@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -79,7 +78,6 @@ import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaMidnightNavy
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaRoyalPlum
 import com.example.ui.theme.VdaaSunsetAmber
 import com.example.ui.theme.VdaaSurface
@@ -202,10 +200,6 @@ fun ChemistryHeartbeatCard(
     Surface(
         color = VdaaSurfaceElevated,
         shape = VdaaCorners.large,
-        border = BorderStroke(
-            1.dp,
-            if (vipActive) VdaaGold.copy(alpha = 0.8f) else sofaColor.copy(alpha = 0.55f)
-        ),
         modifier = modifier
             .fillMaxWidth()
             .testTag("chemistry_heartbeat_card")
@@ -419,10 +413,6 @@ fun VelvetLoungeControlsBar(
                 Surface(
                     color = if (room.whisperModeEnabled) VdaaGold.copy(alpha = 0.22f) else VdaaSurfaceElevated,
                     shape = VdaaCorners.medium,
-                    border = BorderStroke(
-                        1.dp,
-                        if (isBondedBlocked && !room.whisperModeEnabled) VdaaOutline else if (room.whisperModeEnabled) VdaaGold else VdaaOutline.copy(alpha = 0.6f)
-                    ),
                     modifier = Modifier
                         .height(48.dp)
                         .clip(VdaaCorners.medium)
@@ -453,10 +443,6 @@ fun VelvetLoungeControlsBar(
                 Surface(
                     color = if (room.blindfoldFlirtEnabled) VdaaRoyalPlum.copy(alpha = 0.25f) else VdaaSurfaceElevated,
                     shape = VdaaCorners.medium,
-                    border = BorderStroke(
-                        1.dp,
-                        if (room.blindfoldFlirtEnabled) VdaaRoyalPlum else VdaaOutline.copy(alpha = 0.6f)
-                    ),
                     modifier = Modifier
                         .height(48.dp)
                         .clip(VdaaCorners.medium)
@@ -560,10 +546,6 @@ fun SpicyCardCenterDialog(
                 Surface(
                     color = if (revealed) VdaaAccent.copy(alpha = 0.14f) else VdaaSurfaceElevated,
                     shape = VdaaCorners.medium,
-                    border = BorderStroke(
-                        1.dp,
-                        if (revealed) VdaaAccent.copy(alpha = 0.65f) else VdaaOutline.copy(alpha = 0.5f)
-                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(

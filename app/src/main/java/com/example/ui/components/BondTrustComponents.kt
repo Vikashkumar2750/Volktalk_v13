@@ -180,7 +180,7 @@ fun VibeMeterCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.Verified,
-                        contentDescription = "Loyalty vs Flirt Vibe Meter",
+                        contentDescription = null,
                         tint = VdaaAccent,
                         modifier = Modifier.size(18.dp)
                     )
@@ -209,9 +209,9 @@ fun VibeMeterCard(
             )
             Text(
                 text = if (summary.loyalStreakDays > 0) {
-                    "Loyal Streak: ${summary.loyalStreakDays} day(s) · Flirt events: ${profile.flirtActivityCount}"
+                    "Loyal streak: ${summary.loyalStreakDays} days"
                 } else {
-                    "Lounge visits: ${profile.loungeSessionsCount} · Flirt events: ${profile.flirtActivityCount}"
+                    "Lounge visits: ${profile.loungeSessionsCount}"
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = VdaaTextSecondary

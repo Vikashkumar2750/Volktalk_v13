@@ -19,8 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -55,10 +53,7 @@ fun InboxFriendProfileScreen(
     profile: UserProfile?,
     isBlockedByMe: Boolean,
     isBlockedByPeer: Boolean,
-    isTvIconEnabled: Boolean,
     startWithReportExpanded: Boolean = false,
-    onToggleTvIconEnabled: (Boolean) -> Unit,
-    onOpenSharedTvNow: () -> Unit,
     onStartCall: () -> Unit,
     onBlockUser: () -> Unit,
     onUnblockUser: () -> Unit,
@@ -122,27 +117,6 @@ fun InboxFriendProfileScreen(
                     )
                 }
 
-                SettingsGroup(title = "Watch together") {
-                    SettingsSwitchRow(
-                        icon = Icons.Rounded.Tv,
-                        title = "Show TV in chat",
-                        subtitle = "Watch YouTube and other sites together. You both have to accept.",
-                        checked = isTvIconEnabled,
-                        onCheckedChange = onToggleTvIconEnabled,
-                        testTag = "friend_profile_tv_toggle"
-                    )
-                    if (isTvIconEnabled && canReach) {
-                        SettingsRow(
-                            icon = Icons.Rounded.PlayCircle,
-                            title = "Start watching now",
-                            testTag = "friend_profile_launch_tv_btn",
-                            onClick = {
-                                onBack()
-                                onOpenSharedTvNow()
-                            }
-                        )
-                    }
-                }
 
                 SettingsGroup(title = "Safety") {
                     if (isBlockedByMe) {

@@ -1,7 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.vdaaChipColors
+import androidx.compose.material3.FilledTonalButton
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -277,18 +276,18 @@ fun LearnTopicDetailScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "$completedTestCount / ${fixedTests.size} Tests Completed",
+                                    text = "$completedTestCount / ${fixedTests.size} tests done",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "${categoryQuestions.size} verified option-type Q&As in this section",
+                                    text = "${categoryQuestions.size} questions in this section",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextMuted
                                 )
                             }
                             if (isTopicMarkedDone) {
-                                BadgePill("Auto-saved ✓", VdaaTeal)
+                                BadgePill("Saved", VdaaTeal)
                             } else {
                                 Surface(
                                     shape = VdaaCorners.pill,
@@ -301,15 +300,15 @@ fun LearnTopicDetailScreen(
                                     ) {
                                         Icon(
                                             Icons.Rounded.Timer,
-                                            contentDescription = "Auto-tracking active",
+                                            contentDescription = "Study time is counted",
                                             tint = meta.accent,
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Text(
                                             text = if (trackIdentity.third > 0) {
-                                                "Auto-tracking • ${elapsedStudySec.coerceAtMost(trackIdentity.third)}/${trackIdentity.third}s"
+                                                "Study time ${elapsedStudySec.coerceAtMost(trackIdentity.third)}/${trackIdentity.third}s"
                                             } else {
-                                                "Auto-tracking • ${LearnQuestionTiming.formatDuration(elapsedStudySec)}"
+                                                "Study time ${LearnQuestionTiming.formatDuration(elapsedStudySec)}"
                                             },
                                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                             fontWeight = FontWeight.SemiBold,
@@ -339,6 +338,9 @@ fun LearnTopicDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     FilterChip(
+                        shape = VdaaCorners.pill,
+                        border = null,
+                        colors = vdaaChipColors(),
                         selected = modeTab == 0,
                         onClick = { modeTab = 0 },
                         leadingIcon = {
@@ -346,7 +348,7 @@ fun LearnTopicDetailScreen(
                         },
                         label = {
                             Text(
-                                "Tests (${fixedTests.size} × 10 Qs)",
+                                "Tests (${fixedTests.size})",
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
@@ -354,6 +356,9 @@ fun LearnTopicDetailScreen(
                         modifier = Modifier.testTag("learn_detail_mode_tests")
                     )
                     FilterChip(
+                        shape = VdaaCorners.pill,
+                        border = null,
+                        colors = vdaaChipColors(),
                         selected = modeTab == 1,
                         onClick = { modeTab = 1 },
                         leadingIcon = {
@@ -361,7 +366,7 @@ fun LearnTopicDetailScreen(
                         },
                         label = {
                             Text(
-                                "All Q&As (${categoryQuestions.size})",
+                                "All questions (${categoryQuestions.size})",
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
@@ -386,13 +391,13 @@ fun LearnTopicDetailScreen(
                 if (visibleTestCount < fixedTests.size) {
                     item {
                         val remaining = fixedTests.size - visibleTestCount
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { visibleTestCount += 25 },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("learn_detail_load_more_tests_btn")
                         ) {
-                            Text("Show More Tests ($remaining remaining)")
+                            Text("Show more tests ($remaining left)")
                         }
                     }
                 }
@@ -400,7 +405,7 @@ fun LearnTopicDetailScreen(
                 val shownQuestions = categoryQuestions.take(visibleQCount)
                 item {
                     Text(
-                        text = "Showing ${shownQuestions.size} of ${categoryQuestions.size} option-type questions",
+                        text = "Showing ${shownQuestions.size} of ${categoryQuestions.size} questions",
                         style = MaterialTheme.typography.labelSmall,
                         color = VdaaTextMuted
                     )
@@ -426,7 +431,7 @@ fun LearnTopicDetailScreen(
                                 .fillMaxWidth()
                                 .testTag("learn_detail_load_more_q_btn")
                         ) {
-                            Text("+ Show 25 More Q&As ($remaining left)")
+                            Text("Show 25 more ($remaining left)")
                         }
                     }
                 }
@@ -454,14 +459,6 @@ private fun FixedTestRowCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = when {
-                isCompleted -> VdaaTeal.copy(alpha = 0.55f)
-                isFailed -> VdaaGold.copy(alpha = 0.55f)
-                else -> VdaaOutline.copy(alpha = 0.35f)
-            }
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onStart)
@@ -514,9 +511,9 @@ private fun FixedTestRowCard(
                 )
                 Text(
                     text = when {
-                        isCompleted && lastScore != null -> "Passed ✓ · $lastScore/${testDef.questions.size} · ~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)}"
-                        isFailed && lastScore != null -> "Retry · $lastScore/${testDef.questions.size} (Need ${testDef.passingPercent}%)"
-                        else -> "~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)} · Pass ${testDef.passingPercent}% · ${testDef.questions.size} Qs"
+                        isCompleted && lastScore != null -> "Passed · $lastScore/${testDef.questions.size} · ~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)}"
+                        isFailed && lastScore != null -> "Retry · $lastScore/${testDef.questions.size} (${testDef.passingPercent}% needed)"
+                        else -> "~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)} · Pass ${testDef.passingPercent}% · ${testDef.questions.size} questions"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
@@ -527,7 +524,7 @@ private fun FixedTestRowCard(
                 )
             }
             when {
-                isCompleted -> BadgePill("Passed ✓", VdaaTeal)
+                isCompleted -> BadgePill("Passed", VdaaTeal)
                 isFailed -> Button(
                     onClick = onStart,
                     colors = ButtonDefaults.buttonColors(containerColor = VdaaGold, contentColor = VdaaMidnightDeep),
@@ -562,14 +559,6 @@ private fun InteractiveMcqCard(
     Card(
         shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = when {
-                !answered -> VdaaOutline.copy(alpha = 0.35f)
-                isCorrect -> VdaaTeal.copy(alpha = 0.65f)
-                else -> VdaaError.copy(alpha = 0.6f)
-            }
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("learn_mcq_${question.id}")
@@ -671,7 +660,7 @@ private fun InteractiveMcqCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isCorrect) "Correct! ✓" else "सही उत्तर: ${('A' + question.correctOptionIndex)}",
+                        text = if (isCorrect) "Correct" else "सही उत्तर: ${('A' + question.correctOptionIndex)}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (isCorrect) VdaaTeal else VdaaGold

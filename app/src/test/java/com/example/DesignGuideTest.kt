@@ -17,9 +17,9 @@ class DesignGuideTest {
 
     /** How often old-style code is still used in screens. Lower a number when you clean up. Never raise one. */
     private val oldStyleLimits = mapOf(
-        "OutlinedButton(" to 27,
-        "BorderStroke(" to 94,
-        "Color(0x" to 69,
+        "OutlinedButton(" to 0,
+        "BorderStroke(" to 14,
+        "Color(0x" to 67,
         "fontSize =" to 24
     )
 

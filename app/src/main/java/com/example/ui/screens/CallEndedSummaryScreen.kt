@@ -1,5 +1,12 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CallReportSheet
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -60,7 +67,9 @@ data class CallEndedSummaryData(
     val title: String,
     val subtitle: String,
     val durationSeconds: Long,
-    val isVoiceRoom: Boolean
+    val isVoiceRoom: Boolean,
+    /** The other person in a one-to-one call. Empty for a room. */
+    val partnerId: String = ""
 )
 
 /**
@@ -73,12 +82,25 @@ fun CallEndedSummaryScreen(
     summary: CallEndedSummaryData,
     adsEnabled: Boolean,
     onBackToLobby: () -> Unit,
+    onReport: (partnerId: String, reason: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
 
     BackHandler(onBack = onBackToLobby)
+
+    var reporting by remember { mutableStateOf(false) }
+    var reported by rememberSaveable(summary.partnerId) { mutableStateOf(false) }
+    if (reporting) {
+        CallReportSheet(
+            onSubmit = { reason ->
+                onReport(summary.partnerId, reason)
+                reported = true
+            },
+            onDismiss = { reporting = false }
+        )
+    }
 
     LaunchedEffect(summary) {
         AdManager.maybeShowPostCallInterstitial(
@@ -247,6 +269,19 @@ fun CallEndedSummaryScreen(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )
+                }
+                if (summary.partnerId.isNotBlank()) {
+                    TextButton(
+                        onClick = { reporting = true },
+                        enabled = !reported,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("summary_report_btn")
+                    ) {
+                        Text(
+                            text = if (reported) "Report sent" else "Report ${summary.title}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = VdaaTextSecondary
+                        )
+                    }
                 }
             }
         }

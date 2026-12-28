@@ -1,6 +1,11 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +40,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,7 +78,6 @@ import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnight
 import com.example.ui.theme.VdaaMidnightDeep
 import com.example.ui.theme.VdaaOnAccent
-import com.example.ui.theme.VdaaOutline
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
@@ -92,6 +95,10 @@ fun AuthScreen(
     var isGoogleLoading by remember { mutableStateOf(false) }
     var isGuestLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showTerms by remember { mutableStateOf(false) }
+    var showPrivacy by remember { mutableStateOf(false) }
+    if (showTerms) TermsAndGuidelinesDialog(onDismiss = { showTerms = false })
+    if (showPrivacy) PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
     val isAnyLoading = isGoogleLoading || isGuestLoading
 
     Box(
@@ -220,17 +227,17 @@ fun AuthScreen(
                     AuthFeaturePill(
                         icon = Icons.Rounded.Groups,
                         tint = VdaaAccent,
-                        label = "Voice Rooms"
+                        label = "Voice rooms"
                     )
                     AuthFeaturePill(
                         icon = Icons.Rounded.PhoneInTalk,
                         tint = VdaaAccent,
-                        label = "1-to-1 Calls"
+                        label = "One-to-one calls"
                     )
                     AuthFeaturePill(
                         icon = Icons.Rounded.LockPerson,
                         tint = VdaaGold,
-                        label = "Private Alias"
+                        label = "Hide your name"
                     )
                 }
             }
@@ -330,7 +337,7 @@ fun AuthScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = {
                         errorMessage = null
                         isGuestLoading = true
@@ -353,8 +360,7 @@ fun AuthScreen(
                         .height(50.dp)
                         .testTag("anonymous_sign_in_button"),
                     shape = VdaaCorners.pill,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.65f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
+                    colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = VdaaSurface.copy(alpha = 0.65f),
                         contentColor = VdaaTextPrimary
                     )
@@ -388,6 +394,11 @@ fun AuthScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(16.dp))
+                SignInTerms(
+                    onOpenTerms = { showTerms = true },
+                    onOpenPrivacy = { showPrivacy = true }
+                )
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -412,6 +423,25 @@ fun AuthScreen(
             }
         }
     }
+}
+
+/** Google Play asks for this before anyone can post or talk: the age limit and the rules, both readable here. */
+@Composable
+private fun SignInTerms(onOpenTerms: () -> Unit, onOpenPrivacy: () -> Unit) {
+    val linkStyle = TextLinkStyles(style = SpanStyle(color = VdaaTextPrimary, fontWeight = FontWeight.SemiBold))
+    Text(
+        text = buildAnnotatedString {
+            append("By continuing, you say that you are 18 or older and agree to our ")
+            withLink(LinkAnnotation.Clickable("terms", linkStyle) { onOpenTerms() }) { append("Terms and rules") }
+            append(" and ")
+            withLink(LinkAnnotation.Clickable("privacy", linkStyle) { onOpenPrivacy() }) { append("Privacy policy") }
+            append(".")
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = VdaaTextSecondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().testTag("sign_in_terms")
+    )
 }
 
 @Composable

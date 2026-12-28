@@ -1,11 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.FilledTonalButton
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,7 +75,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -386,7 +385,7 @@ fun ProfileAdminScreen(
                                 ) {
                                     Text("Retry Setup", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 }
-                                OutlinedButton(
+                                FilledTonalButton(
                                     onClick = { AuthManager.signOut(credentialManager, scope) },
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                                     modifier = Modifier
@@ -567,7 +566,6 @@ fun ProfileAdminScreen(
                                 Surface(
                                     color = if (isSuspended) VdaaErrorContainer else VdaaGold.copy(alpha = 0.16f),
                                     shape = VdaaCorners.medium,
-                                    border = BorderStroke(0.75.dp, if (isSuspended) VdaaError else VdaaGold),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("account_status_banner")
@@ -662,7 +660,7 @@ fun ProfileAdminScreen(
                         }
                         SettingsRow(
                             icon = Icons.Rounded.School,
-                            title = "Learn & Grow",
+                            title = "Learn and grow",
                             subtitle = "Daily words, grammar and tests",
                             testTag = "profile_open_learn_btn",
                             onClick = onOpenLearnAndGrow
@@ -814,9 +812,8 @@ fun ProfileAdminScreen(
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         listOf(1L, 15L, 30L).forEach { lvlPreset ->
                                             val isCurrent = platformSettings.roomCreationMinLevel == lvlPreset
-                                            OutlinedButton(
+                                            FilledTonalButton(
                                                 onClick = { viewModel.adminUpdateRoomMinLevel(lvlPreset) },
-                                                border = BorderStroke(1.dp, if (isCurrent) VdaaAccent else VdaaOutline.copy(alpha = 0.4f)),
                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                                                 modifier = Modifier
                                                     .weight(1f)
@@ -835,10 +832,6 @@ fun ProfileAdminScreen(
                                     Surface(
                                         color = VdaaSurfaceElevated,
                                         shape = VdaaCorners.medium,
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (platformSettings.roomLockEnabledForOwners) VdaaGold.copy(alpha = 0.6f) else VdaaOutline.copy(alpha = 0.35f)
-                                        ),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(
@@ -901,9 +894,8 @@ fun ProfileAdminScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        OutlinedButton(
+                                        FilledTonalButton(
                                             onClick = viewModel::adminEndAllAnnouncements,
-                                            border = BorderStroke(1.dp, VdaaAccent),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                             modifier = Modifier
                                                 .weight(0.8f)
@@ -1318,13 +1310,13 @@ fun ProfileAdminScreen(
                     )
                     SettingsRow(
                         icon = Icons.Rounded.Gavel,
-                        title = "Terms and community guidelines",
+                        title = "Terms and rules",
                         testTag = "open_terms_guidelines_btn",
                         onClick = { showTermsDialog = true }
                     )
                     SettingsRow(
                         icon = Icons.Rounded.Description,
-                        title = "Open source licenses",
+                        title = "Open source licences",
                         testTag = "open_licenses_btn",
                         onClick = { showLicensesDialog = true }
                     )
@@ -1347,7 +1339,7 @@ fun ProfileAdminScreen(
                     )
                 }
                 Text(
-                    text = "contact@voktalk.com\nsupport@techaasvik.com\nPowered by Techaasvik",
+                    text = "$SupportEmail\nMade by Techaasvik",
                     style = MaterialTheme.typography.bodySmall,
                     color = VdaaTextMuted,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,

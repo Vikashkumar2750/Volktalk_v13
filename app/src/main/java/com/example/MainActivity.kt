@@ -66,7 +66,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -126,8 +125,6 @@ import com.example.ui.components.FloatingMiniRoomBar
 import com.example.ui.components.PassThroughJitsiContainer
 import com.example.ui.components.ScreenShareBlackFrameMonitor
 import com.example.ui.components.ShareRoomToFriendsDialog
-import com.example.ui.components.ShareablePrivateBrowserOverlay
-import com.example.ui.components.SyncedCallYouTubeAudioPlayer
 import com.example.ui.components.TAB_CALL
 import com.example.ui.components.TAB_HOME
 import com.example.ui.components.TAB_INBOX
@@ -1035,20 +1032,12 @@ private fun AuthenticatedVdaaShell(
         RandomCallViewModel.canShareScreenInCall(activeCall, currentUserId, callFriendIds)
     }
     var isRemoteScreenViewerMinimized by remember(activeCall?.id) { mutableStateOf(false) }
-    var showPrivateBrowserInCall by rememberSaveable(activeCall?.id) { mutableStateOf(false) }
     var isRemoteScreenProtected by remember(activeCall?.id) { mutableStateOf(false) }
     var isRemoteScreenInitialLoading by remember(activeCall?.id) { mutableStateOf(false) }
     var consecutiveBlackSamples by remember(activeCall?.id) { mutableIntStateOf(0) }
     var remoteScreenRefreshNonce by remember(activeCall?.id) { mutableIntStateOf(0) }
-    val remoteCallMediaAudio by sharedJitsiBridge.remoteCallMediaAudio.collectAsStateWithLifecycle()
-    var callSharedMediaMuted by remember(activeCall?.id) { mutableStateOf(false) }
-    var callSharedMediaVolume by remember(activeCall?.id) { mutableFloatStateOf(1.0f) }
-    var callSharedMediaResyncNonce by remember(activeCall?.id) { mutableIntStateOf(0) }
 
     LaunchedEffect(activeCall?.id, callJitsiState.remoteScreenSharingActive) {
-        if (activeCall == null) {
-            showPrivateBrowserInCall = false
-        }
         if (activeCall == null || !callJitsiState.remoteScreenSharingActive) {
             isRemoteScreenViewerMinimized = false
             isRemoteScreenProtected = false
@@ -1086,8 +1075,7 @@ private fun AuthenticatedVdaaShell(
     val isShowingLiveScreenShareVideo = showFullScreenPrivateCall &&
         canShareScreenInActiveCall &&
         callJitsiState.remoteScreenSharingActive &&
-        !isRemoteScreenViewerMinimized &&
-        !showPrivateBrowserInCall
+        !isRemoteScreenViewerMinimized
     DisposableEffect(mainActivity, activityMeetView, isShowingLiveScreenShareVideo) {
         mainActivity?.revealJitsiVideoSurface = isShowingLiveScreenShareVideo
         if (isShowingLiveScreenShareVideo) {
@@ -1664,6 +1652,7 @@ private fun AuthenticatedVdaaShell(
                     activeFullScreenSession?.let {
                         callEndedSummary = CallEndedSummaryData(
                             title = endedPartner,
+                            partnerId = if (it.callerId == currentUserId) it.calleeId else it.callerId,
                             subtitle = if (it.callType == "group") "Private 1-to-1 Voice Call" else "1-to-1 Voice Call",
                             durationSeconds = endedDuration,
                             isVoiceRoom = false
@@ -1698,31 +1687,6 @@ private fun AuthenticatedVdaaShell(
                     isRemoteScreenProtected = false
                     consecutiveBlackSamples = 0
                     remoteScreenRefreshNonce += 1
-                },
-                onOpenPrivateBrowser = {
-                    showPrivateBrowserInCall = true
-                },
-                remoteCallMediaAudio = if (canShareNow) remoteCallMediaAudio else null,
-                sharedMediaMuted = callSharedMediaMuted,
-                sharedMediaVolume = callSharedMediaVolume,
-                onToggleSharedMediaMuted = {
-                    val nextMuted = !callSharedMediaMuted
-                    callSharedMediaMuted = nextMuted
-                    sharedAudioEngine.setYouTubeStageActive(
-                        active = remoteCallMediaAudio != null,
-                        muted = nextMuted
-                    )
-                },
-                onSetSharedMediaVolume = { vol ->
-                    val clamped = vol.coerceIn(0f, 1f)
-                    callSharedMediaVolume = clamped
-                    if (clamped > 0.01f && callSharedMediaMuted) {
-                        callSharedMediaMuted = false
-                    }
-                    sharedAudioEngine.setYouTubeVolume(clamped, muted = callSharedMediaMuted)
-                },
-                onResyncSharedMedia = {
-                    callSharedMediaResyncNonce += 1
                 },
                 feedbackMessage = callFeedback,
                 adsEnabled = remoteConfig.adsEnabled
@@ -1772,7 +1736,8 @@ private fun AuthenticatedVdaaShell(
             CallEndedSummaryScreen(
                 summary = callEndedSummary!!,
                 adsEnabled = remoteConfig.adsEnabled,
-                onBackToLobby = { callEndedSummary = null }
+                onBackToLobby = { callEndedSummary = null },
+                onReport = { partnerId, reason -> randomVm.reportUser(partnerId, "After a call: $reason") }
             )
         } else if (showLearnAndGrow) {
             LearnAndGrowScreen(
@@ -1960,7 +1925,6 @@ private fun AuthenticatedVdaaShell(
                                     isSelfHosted = remoteConfig.isSelfHosted,
                                     onCallEndedWithSummary = { summary -> callEndedSummary = summary },
                                     onOpenRemoteScreenViewer = { isRemoteScreenViewerMinimized = false },
-                                    onOpenPrivateBrowser = { showPrivateBrowserInCall = true },
                                     isInActiveRoom = activeRoomId != null,
                                     activeRoomTitle = activeRoom?.title,
                                     onReturnToRoom = if (activeRoomId != null) {
@@ -2050,67 +2014,6 @@ private fun AuthenticatedVdaaShell(
                     onDismiss = { showMiniShareDialog = false }
                 )
             }
-        }
-
-        if (showPrivateBrowserInCall && activeCall != null && canShareScreenInActiveCall) {
-            val browserPartnerName = activeCall.partnerNameFor(currentUserId).ifBlank { "Friend" }
-            ShareablePrivateBrowserOverlay(
-                partnerName = browserPartnerName,
-                isMicMuted = isCallMicMuted,
-                isLocalScreenSharing = callJitsiState.isLocalScreenSharing,
-                onToggleMic = {
-                    val hasPerm = androidx.core.content.ContextCompat.checkSelfPermission(
-                        hostContext,
-                        Manifest.permission.RECORD_AUDIO
-                    ) == PackageManager.PERMISSION_GRANTED
-                    if (!hasPerm && isCallMicMuted) {
-                        callAudioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                    } else {
-                        randomVm.toggleMic(hasPerm)
-                    }
-                },
-                onToggleScreenShare = {
-                    mainActivity?.let { act -> runCatching { JitsiMeetActivityDelegate.onHostResume(act) } }
-                    randomVm.toggleScreenShare(activeCall, callFriendIds)
-                },
-                onClose = { showPrivateBrowserInCall = false },
-                speakerphoneOn = callSpeakerphoneOn,
-                onSelectSpeaker = { speakerOn -> randomVm.setSpeakerphone(speakerOn) },
-                onYouTubeMediaStateChanged = { videoId, playing, positionSeconds, title ->
-                    sharedJitsiBridge.broadcastCallMediaAudioSync(
-                        userId = currentUserId,
-                        videoId = videoId,
-                        playing = playing,
-                        positionSeconds = positionSeconds,
-                        title = title
-                    )
-                    sharedAudioEngine.setYouTubeStageActive(
-                        active = !videoId.isNullOrBlank() && playing,
-                        muted = false
-                    )
-                },
-                statusMessage = callFeedback,
-                adsEnabled = remoteConfig.adsEnabled,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-
-        // Synced companion YouTube stereo audio player on the friend's device while watching
-        // (or listening in Audio View to) a 1-to-1 shared screen playing YouTube in Private Browser.
-        if (activeCall != null && canShareScreenInActiveCall && remoteCallMediaAudio != null) {
-            SyncedCallYouTubeAudioPlayer(
-                mediaSync = remoteCallMediaAudio,
-                localMuted = callSharedMediaMuted,
-                localVolume = callSharedMediaVolume,
-                resyncNonce = callSharedMediaResyncNonce,
-                onActiveStateChanged = { active, muted ->
-                    sharedAudioEngine.setYouTubeStageActive(active = active, muted = muted)
-                    if (active) {
-                        sharedAudioEngine.setYouTubeVolume(callSharedMediaVolume, muted = muted)
-                    }
-                },
-                modifier = Modifier.align(Alignment.TopStart)
-            )
         }
 
         // Root-level Incoming Call Heads-Up Banner — visible over ALL screens including active Voice Rooms
