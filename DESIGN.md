@@ -1,6 +1,6 @@
 # Voktalk design guide
 
-Read this before you change anything a user can see. It describes how the app looks and behaves today. If code and this
+Read this before you change anything a user can see. It says how the app should look and behave. If code and this
 guide disagree, follow the guide and fix the code, or update the guide in the same change.
 
 ## The idea
@@ -164,3 +164,4 @@ Do not use `OutlinedButton`, `TabRow`, `FilterChip` or a long `AlertDialog` in n
 These parts work but do not follow the guide yet. Bring them over when you touch them:
 the super admin panels, Learn screens, the call screen for friends, ad cards, the floating mini room, the shared TV
 browser, the entrance banner for the super admin, and the lounge cards.
+The app also still asks for the microphone right after sign-in.
