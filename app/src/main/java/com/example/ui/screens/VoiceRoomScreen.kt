@@ -51,10 +51,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AlternateEmail
 import androidx.compose.material.icons.rounded.Analytics
-import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EventSeat
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Info
@@ -63,6 +64,7 @@ import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
@@ -80,7 +82,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -99,11 +100,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,12 +122,15 @@ import com.example.data.jitsi.JitsiLogLevel
 import com.example.data.jitsi.JitsiMeetViewListener
 import com.example.data.jitsi.JitsiSessionPhase
 import com.example.data.model.Friendship
+import com.example.data.model.RoomMentions
 import com.example.data.model.RoomRole
 import com.example.data.model.RoomSeat
 import com.example.data.model.VoiceRoom
 import com.example.data.repository.RoomRepository
+import com.example.ui.components.AvatarBubble
 import com.example.ui.components.GiftOverlayComponent
 import com.example.ui.components.JitsiAudioBridgeHost
+import com.example.ui.components.PersonActionPill
 import com.example.ui.components.PresentUsersDialog
 import com.example.ui.components.RoomActiveGameStageCard
 import com.example.ui.components.RoomAudioMixerDialog
@@ -164,6 +170,7 @@ import com.example.ui.viewmodel.VoiceRoomViewModel
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VoiceRoomScreen(
     viewModel: VoiceRoomViewModel,
@@ -310,6 +317,21 @@ fun VoiceRoomScreen(
     var tappedChatUser by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showClearChatConfirmDialog by remember { mutableStateOf(false) }
     var chatDraft by remember { mutableStateOf("") }
+    val chatFocusRequester = remember { FocusRequester() }
+    val softKeyboard = LocalSoftwareKeyboardController.current
+    // Raised after a person is tagged from a list, so writing continues right away.
+    var focusChatTick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(focusChatTick) {
+        if (focusChatTick > 0) {
+            delay(200L) // the list has to close before the message box can take focus
+            runCatching { chatFocusRequester.requestFocus() }
+            softKeyboard?.show()
+        }
+    }
+    val mentionInChat: (String) -> Unit = { name ->
+        chatDraft = insertMentionToken(chatDraft, name)
+        focusChatTick += 1
+    }
     var jitsiListenerStatus by remember { mutableStateOf("") }
     var activeParticipantsCount by remember { mutableIntStateOf(jitsiState.participantCount.coerceAtLeast(1)) }
 
@@ -1197,6 +1219,7 @@ fun VoiceRoomScreen(
                     }.take(6)
                 }
             }
+            val myChatName = mySeat?.occupantName ?: myProfile?.publicPersonaName.orEmpty()
             val isMyMicActivelySpeaking = mySeat != null && mySeat.canSpeak && VoiceAudioEngine.isVoiceActive(micLevel)
 
             val chatAndDockPane: @Composable (Modifier) -> Unit = { paneModifier ->
@@ -1265,6 +1288,9 @@ fun VoiceRoomScreen(
                                     items(messages, key = { it.id }) { msg ->
                                         RoomChatBubble(
                                             message = msg,
+                                            mentionsMe = msg.messageType == "text" &&
+                                                msg.senderId != currentUserId &&
+                                                RoomMentions.mentions(msg.content, myChatName),
                                             onSenderClick = if (
                                                 msg.messageType != "system" &&
                                                 msg.senderId.isNotBlank() &&
@@ -1329,6 +1355,7 @@ fun VoiceRoomScreen(
                         pushToTalkEnabled = pushToTalkEnabled,
                         showEmojiPicker = showEmojiPicker,
                         chatDraft = chatDraft,
+                        chatFocusRequester = chatFocusRequester,
                         onChatDraftChange = {
                             chatDraft = it
                             viewModel.onRoomTypingChanged(it)
@@ -1544,6 +1571,11 @@ fun VoiceRoomScreen(
             onlineUserIds = onlineMemberUids,
             participantVolumes = participantVolumes,
             ghostMutedUids = ghostMutedUids,
+            sentFriendRequestIds = sentFriendRequestUids,
+            onMention = { name ->
+                showPresentUsersDialog = false
+                mentionInChat(name)
+            },
             onSetUserVolume = viewModel::setParticipantVolume,
             onToggleGhostMute = viewModel::toggleGhostMute,
             onToggleOccupantLock = viewModel::toggleOccupantLock,
@@ -2056,68 +2088,65 @@ fun VoiceRoomScreen(
                     )
                 },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(
                             text = if (isMutedOrBlocked) {
-                                "This member is muted and blocked on your device. Their voice audio and room messages are hidden only for you; other users still hear and see them."
+                                "You don't hear this person or see their messages. Others in the room still do."
                             } else {
-                                "Mute & block hides this user's voice audio and room messages only on your device. Other members in the room can still hear and see them."
+                                "Mute & block hides their voice and messages only for you."
                             },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = VdaaTextSecondary
                         )
-                        Button(
-                            onClick = {
-                                tappedChatUser = null
-                                viewModel.toggleGhostMute(targetUid, targetName)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isMutedOrBlocked) VdaaAccent else VdaaError,
-                                contentColor = if (isMutedOrBlocked) VdaaOnAccent else VdaaOnError
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("room_tap_mute_block_btn")
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(
-                                imageVector = if (isMutedOrBlocked) Icons.Rounded.VolumeUp else Icons.Rounded.Block,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (isMutedOrBlocked) "Unmute & Unblock (For Me)" else "Mute & Block (For Me)",
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        if (canOfferSeat) {
-                            OutlinedButton(
+                            PersonActionPill(
+                                icon = Icons.Rounded.AlternateEmail,
+                                label = "Mention",
                                 onClick = {
                                     tappedChatUser = null
-                                    viewModel.offerSeatToUser(targetUid, targetName)
+                                    mentionInChat(targetName)
                                 },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("room_tap_offer_seat_btn")
-                            ) {
-                                Text("Offer Speaker Seat", color = VdaaAccent, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                tappedChatUser = null
-                                inspectedRoomUser = InspectedRoomUser(
-                                    uid = targetUid,
-                                    displayName = targetName,
-                                    roleSubtitle = if (targetUid in seatedIds) "Speaker" else "Listener",
-                                    startWithReport = false
+                                testTag = "room_tap_mention_btn",
+                                primary = true
+                            )
+                            PersonActionPill(
+                                icon = if (isMutedOrBlocked) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                                label = if (isMutedOrBlocked) "Unmute & unblock" else "Mute & block for me",
+                                onClick = {
+                                    tappedChatUser = null
+                                    viewModel.toggleGhostMute(targetUid, targetName)
+                                },
+                                testTag = "room_tap_mute_block_btn",
+                                tint = if (isMutedOrBlocked) VdaaTextPrimary else VdaaError
+                            )
+                            if (canOfferSeat) {
+                                PersonActionPill(
+                                    icon = Icons.Rounded.EventSeat,
+                                    label = "Offer a seat",
+                                    onClick = {
+                                        tappedChatUser = null
+                                        viewModel.offerSeatToUser(targetUid, targetName)
+                                    },
+                                    testTag = "room_tap_offer_seat_btn"
                                 )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("room_tap_profile_btn")
-                        ) {
-                            Text("View Profile / Report", color = VdaaTextPrimary, fontWeight = FontWeight.SemiBold)
+                            }
+                            PersonActionPill(
+                                icon = Icons.Rounded.Person,
+                                label = "Profile or report",
+                                onClick = {
+                                    tappedChatUser = null
+                                    inspectedRoomUser = InspectedRoomUser(
+                                        uid = targetUid,
+                                        displayName = targetName,
+                                        roleSubtitle = if (targetUid in seatedIds) "Speaker" else "Listener",
+                                        startWithReport = false
+                                    )
+                                },
+                                testTag = "room_tap_profile_btn"
+                            )
                         }
                     }
                 },
@@ -2313,53 +2342,48 @@ internal fun RoomMentionSuggestionBar(
     candidates: List<Pair<String, String>>,
     onSelectHandle: (String) -> Unit
 ) {
-    val isDark = LocalVdaaDarkTheme.current
-    Surface(
-        color = if (isDark) VdaaMidnightDeep.copy(alpha = 0.94f) else VdaaSurfaceElevated.copy(alpha = 0.98f),
-        border = BorderStroke(0.75.dp, VdaaAccent.copy(alpha = 0.45f)),
+    LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("room_mention_suggestions")
+            .testTag("room_mention_suggestions"),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            items(candidates, key = { it.first }) { (uid, handle) ->
-                Surface(
-                    onClick = { onSelectHandle(handle) },
-                    color = VdaaAccent.copy(alpha = 0.16f),
-                    shape = VdaaCorners.pill,
-                    border = BorderStroke(1.dp, VdaaAccent.copy(alpha = 0.55f)),
-                    modifier = Modifier.testTag("mention_suggestion_$uid")
+        items(candidates, key = { it.first }) { (uid, handle) ->
+            Surface(
+                onClick = { onSelectHandle(handle) },
+                color = VdaaSurfaceElevated,
+                shape = VdaaCorners.pill,
+                modifier = Modifier.testTag("mention_suggestion_$uid")
+            ) {
+                Row(
+                    modifier = Modifier.padding(start = 4.dp, end = 14.dp, top = 2.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        text = "@$handle",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = VdaaAccent,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
+                    AvatarBubble(name = handle, size = 28.dp)
+                    Text(text = handle, style = MaterialTheme.typography.labelLarge, color = VdaaTextPrimary, maxLines = 1)
                 }
             }
         }
     }
 }
 
-internal fun extractActiveMentionQuery(draft: String): String? {
-    val match = Regex("(?:^|\\s)@([A-Za-z0-9_.-]*)$").find(draft) ?: return null
-    return match.groupValues[1]
-}
+private val activeMentionRegex = Regex("(?:^|\\s)@([${RoomMentions.HANDLE_CHARS}]*)$")
 
+internal fun extractActiveMentionQuery(draft: String): String? =
+    activeMentionRegex.find(draft)?.groupValues?.get(1)
+
+/** Finishes the "@na" being typed, or adds the tag at the end of the message. */
 internal fun insertMentionToken(draft: String, handle: String): String {
-    val cleanHandle = handle.trim().replace(" ", "_")
-    val match = Regex("(?:^|\\s)@([A-Za-z0-9_.-]*)$").find(draft) ?: return "$draft@$cleanHandle "
-    val atIndex = draft.indexOf('@', startIndex = match.range.first)
-    if (atIndex < 0) return "$draft@$cleanHandle "
-    return (draft.substring(0, atIndex) + "@$cleanHandle ").take(300)
+    val token = "@${RoomMentions.handleFor(handle)} "
+    val beingTyped = activeMentionRegex.find(draft)
+    val before = when {
+        beingTyped != null -> draft.substring(0, draft.indexOf('@', startIndex = beingTyped.range.first))
+        draft.isEmpty() || draft.last().isWhitespace() -> draft
+        else -> "$draft "
+    }
+    return (before + token).takeIf { it.length <= 300 } ?: draft
 }
 
 private data class InspectedRoomUser(

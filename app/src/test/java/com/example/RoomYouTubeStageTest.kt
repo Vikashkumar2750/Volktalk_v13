@@ -1,6 +1,10 @@
 package com.example
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -23,6 +27,9 @@ class RoomYouTubeStageTest {
 
     private val events = mutableListOf<String>()
 
+    private var typing by mutableStateOf(false)
+    private var hiddenByUser by mutableStateOf(false)
+
     private fun showStage(room: VoiceRoom, canControl: Boolean) {
         composeTestRule.setContent {
             VdaaTalkTheme {
@@ -30,6 +37,9 @@ class RoomYouTubeStageTest {
                     room = room,
                     canControlYouTube = canControl,
                     localMuted = false,
+                    compactKeyboardMode = typing,
+                    collapsedToMiniBar = hiddenByUser,
+                    onToggleCollapsed = { hiddenByUser = !hiddenByUser },
                     accentColor = VdaaAccent,
                     onOpenPicker = { events += "picker" },
                     onTogglePlayPause = {},
@@ -79,12 +89,53 @@ class RoomYouTubeStageTest {
         listOf("youtube_play_pause_btn", "youtube_seek_slider", "youtube_change_video_btn").forEach {
             composeTestRule.onNodeWithTag(it).assertDoesNotExist()
         }
+        tap("youtube_volume_toggle_btn")
         tap("youtube_local_mute_btn")
         tap("youtube_suggest_song_btn")
         tap("youtube_more_btn")
         composeTestRule.onNodeWithTag("youtube_stop_btn").assertDoesNotExist()
         tap("youtube_boost_toggle")
         assertEquals(listOf("mute", "picker", "boost"), events)
+    }
+
+    @Test
+    fun `controls sit inside the video and hide until it is tapped`() {
+        showStage(playingRoom, canControl = true)
+        val video = composeTestRule.onNodeWithTag("room_youtube_viewport_16_9").getBoundsInRoot()
+        val stage = composeTestRule.onNodeWithTag("room_youtube_stage").getBoundsInRoot()
+        assertEquals("Nothing is placed below the video", video.bottom.value, stage.bottom.value, 5f)
+
+        composeTestRule.mainClock.advanceTimeBy(5_000)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("youtube_play_pause_btn").assertDoesNotExist()
+        tap("youtube_video_tap_area")
+        composeTestRule.onNodeWithTag("youtube_play_pause_btn").assertIsDisplayed()
+    }
+
+    @Test
+    fun `controls stay while the video is paused`() {
+        showStage(playingRoom.copy(youtubePlaying = false), canControl = true)
+        composeTestRule.mainClock.advanceTimeBy(5_000)
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("youtube_play_pause_btn").assertIsDisplayed()
+    }
+
+    @Test
+    fun `small video shows while typing even when the big one was hidden`() {
+        hiddenByUser = true
+        showStage(playingRoom, canControl = false)
+        composeTestRule.onNodeWithTag("youtube_mini_music_bar").assertIsDisplayed()
+
+        typing = true
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("youtube_live_keyboard_mini_bar").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("youtube_mini_music_bar").assertDoesNotExist()
+
+        tap("youtube_live_mini_toggle_btn")
+        composeTestRule.onNodeWithTag("youtube_mini_music_bar").assertIsDisplayed()
+        typing = false
+        composeTestRule.waitForIdle()
+        assertEquals("The choice for the big video is kept", true, hiddenByUser)
     }
 
     @Test

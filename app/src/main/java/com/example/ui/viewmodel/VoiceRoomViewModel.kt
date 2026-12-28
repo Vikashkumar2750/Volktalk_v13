@@ -34,6 +34,7 @@ import com.example.data.model.PlatformSettings
 import com.example.data.model.PremiumProtectedException
 import com.example.data.model.RoomActiveGame
 import com.example.data.model.RoomHandRaise
+import com.example.data.model.RoomMentions
 import com.example.data.model.RoomMessage
 import com.example.data.model.RoomPresence
 import com.example.data.model.RoomSeat
@@ -186,6 +187,7 @@ class VoiceRoomViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, _localClearEpochMs.value to emptySet())
 
     private val preGhostVolumes = mutableMapOf<String, Float>()
+    private var silencedUids: Set<String> = emptySet()
 
     private fun loadLocalClearFloorMs(): Long = try {
         localRoomPrefs?.getLong(clearChatPrefKey, 0L) ?: 0L
@@ -985,11 +987,20 @@ class VoiceRoomViewModel(
             ) { mutedUids, seatsUi, joined, _ ->
                 Triple(mutedUids, (seatsUi as? UiState.Success)?.data.orEmpty(), joined)
             }.collect { (mutedUids, seats, joined) ->
-                if (!joined || isExitingRoom || mutedUids.isEmpty()) return@collect
+                if (!joined || isExitingRoom) return@collect
+                // Unblocked somewhere else, such as Settings: bring the voice back.
+                (silencedUids - mutedUids).forEach { uid ->
+                    if (uid !in vipAutoMutedUids && (participantVolumes.value[uid] ?: 1f) <= 0.01f) {
+                        setParticipantVolume(uid, uid, preGhostVolumes.remove(uid) ?: 1f)
+                    }
+                }
+                silencedUids = mutedUids
                 val seatNameByUid = seats.filter { it.occupied }.associate { it.occupantId to it.occupantName }
                 mutedUids.forEach { uid ->
                     if (uid != currentUserId) {
-                        val displayName = seatNameByUid[uid] ?: uid
+                        val displayName = seatNameByUid[uid]
+                            ?: activeProfiles.value.firstOrNull { it.userId == uid || it.id == uid }?.publicPersonaName
+                            ?: uid
                         jitsiBridge.setParticipantVolume(uid, displayName, 0f)
                         liveKitAdapter.setParticipantVolume(uid, 0f)
                         agoraAdapter.setParticipantVolume(uid, 0f)
@@ -1704,6 +1715,9 @@ class VoiceRoomViewModel(
         audioRouteActive = true
         preconnector?.markRoomClaimed(jitsiRoomName)
         jitsiBridge.claimSilentPreconnect(jitsiRoomName)
+        if (!_isStealthMode.value) {
+            jitsiBridge.setLocalIdentity(currentUserId, jitsiRoomName)
+        }
 
         val persona = if (_isStealthMode.value && isSafetyAdmin) {
             "Vdaa_AudioMonitor"
@@ -1861,14 +1875,6 @@ class VoiceRoomViewModel(
         jitsiBridge.setParticipantVolume(userId, displayName, clamped)
         liveKitAdapter.setParticipantVolume(userId, clamped)
         agoraAdapter.setParticipantVolume(userId, clamped)
-        val activeSpeakers = (seatsState.value as? UiState.Success)?.data
-            ?.filter { it.occupied && it.canSpeak }
-            ?.map { it.occupantId }
-            .orEmpty()
-        val effectiveFactor = jitsiBridge.getEffectiveSpeakerVolumeFactor(activeSpeakers, currentUserId)
-        if (effectiveFactor != null) {
-            audioEngine.setMasterVolume(effectiveFactor)
-        }
     }
 
     fun toggleDeafen(mySeat: RoomSeat?) {
@@ -2815,7 +2821,6 @@ class VoiceRoomViewModel(
     }
 
     private fun resolveMentionedUserIds(content: String, room: VoiceRoom): List<String> {
-        val lowered = content.lowercase()
         val seats = (seatsState.value as? UiState.Success)?.data.orEmpty()
         val profileMap = activeProfiles.value.associateBy { it.userId.ifBlank { it.id } }
         val candidateIds = (room.memberUids + seats.filter { it.occupied }.map { it.occupantId } + room.ownerId)
@@ -2831,7 +2836,7 @@ class VoiceRoomViewModel(
                 prof?.displayName?.takeIf { it.isNotBlank() },
                 seat?.occupantName?.takeIf { it.isNotBlank() }
             ).distinct()
-            if (handles.any { handle -> lowered.contains("@${handle.lowercase()}") }) {
+            if (handles.any { handle -> RoomMentions.mentions(content, handle) }) {
                 matched.add(uid)
             }
         }

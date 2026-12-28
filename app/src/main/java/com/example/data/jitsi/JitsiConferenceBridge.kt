@@ -20,6 +20,7 @@ import org.jitsi.meet.sdk.JitsiMeetConferenceOptions
 import org.jitsi.meet.sdk.JitsiMeetOngoingConferenceService
 import org.jitsi.meet.sdk.JitsiMeetUserInfo
 import org.jitsi.meet.sdk.JitsiMeetView
+import com.example.data.audio.RemoteVoiceMixer
 import com.example.data.audio.VdaaWebRtcAudioManager
 import com.example.data.youtube.YouTubeRoomService
 import org.json.JSONArray
@@ -134,7 +135,12 @@ class JitsiConferenceBridge(context: Context) {
         connectTiming.start(roomName.trim(), SystemClock.elapsedRealtime())
     }
 
-    private val displayNameToParticipantId = mutableMapOf<String, String>()
+    /** App user id behind each Jitsi participant, learned from the messages that participant sends. */
+    private val participantIdToUserId = mutableMapOf<String, String>()
+    private val volumeDisplayNames = mutableMapOf<String, String>()
+    private var localIdentityUserId: String = ""
+    private var localIdentityRoom: String = ""
+    private val volumeReapplyRunnable = Runnable { applyParticipantVolumes() }
     private val participantIdToDisplayName = mutableMapOf<String, String>()
 
     private var meetView: JitsiMeetView? = null
@@ -327,6 +333,7 @@ class JitsiConferenceBridge(context: Context) {
         pendingStartScreenShareOnConnect = false
         localJitsiParticipantId = null
         participantIdToDisplayName.clear()
+        participantIdToUserId.clear()
         _remoteCallMediaAudio.value = null
     }
 
@@ -566,6 +573,7 @@ class JitsiConferenceBridge(context: Context) {
                 if (pendingCallAcceptedSessionId.isNotBlank() && pendingCallAcceptedUserId.isNotBlank()) {
                     sendCallAcceptedEndpointPayload(pendingCallAcceptedSessionId, pendingCallAcceptedUserId)
                 }
+                applyParticipantVolumes()
                 listeners.toList().forEach { it.onConferenceJoined(eventData) }
                 val participantsPayload = HashMap(eventData).apply {
                     put("participantCount", _state.value.participantCount)
@@ -717,9 +725,10 @@ class JitsiConferenceBridge(context: Context) {
                     if (pid != null) {
                         remoteParticipantIds.add(pid)
                         if (name.isNotBlank()) {
-                            displayNameToParticipantId[name.lowercase()] = pid
                             participantIdToDisplayName[pid] = name
                         }
+                        announceIdentityTo(pid)
+                        applyParticipantVolumes()
                         _state.value = _state.value.copy(
                             participantCount = 1 + remoteParticipantIds.size
                         )
@@ -756,6 +765,7 @@ class JitsiConferenceBridge(context: Context) {
                     if (pid != null) {
                         remoteParticipantIds.remove(pid)
                         participantIdToDisplayName.remove(pid)
+                        participantIdToUserId.remove(pid)
                         val clearRemoteShare = remoteParticipantIds.isEmpty() ||
                             _state.value.remoteScreenSharingUserId == pid
                         _state.value = _state.value.copy(
@@ -850,6 +860,7 @@ class JitsiConferenceBridge(context: Context) {
             }
             BroadcastEvent.Type.ENDPOINT_TEXT_MESSAGE_RECEIVED -> {
                 val rawText = eventData["message"]?.toString() ?: eventData["text"]?.toString()
+                learnParticipantIdentity(eventData["senderId"]?.toString(), rawText)
                 handleSpeakingEndpointPayload(rawText)
                 handleScreenShareEndpointPayload(rawText)
                 handleCallMediaAudioEndpointPayload(rawText)
@@ -1555,6 +1566,8 @@ class JitsiConferenceBridge(context: Context) {
         currentIceServers = iceServers.filter { it.hasValidUrls }
         currentJoinedDisplayName = displayName.ifBlank { "Vdaa_Speaker" }
         remoteParticipantIds.clear()
+        participantIdToDisplayName.clear()
+        participantIdToUserId.clear()
 
         _state.value = JitsiBridgeState(
             phase = JitsiSessionPhase.CONNECTING,
@@ -1611,6 +1624,12 @@ class JitsiConferenceBridge(context: Context) {
 
             val giphyDisabledConfig = Bundle().apply {
                 putBoolean("enabled", false)
+            }
+
+            val perPersonAudioFlags = Bundle().apply {
+                // With SSRC rewriting the server reuses a few shared audio tracks for whoever is
+                // talking, so one person could not be muted on this phone. Keep one track per person.
+                putBoolean("ssrcRewritingEnabled", false)
             }
 
             val builder = JitsiMeetConferenceOptions.Builder()
@@ -1686,6 +1705,7 @@ class JitsiConferenceBridge(context: Context) {
                 .setConfigOverride("disableAudioLevels", false)
                 .setConfigOverride("enableIceRestart", true)
                 .setConfigOverride("p2p", p2pDisabledConfig)
+                .setConfigOverride("flags", perPersonAudioFlags)
 
             // Do NOT pass ArrayList<Bundle> to setConfigOverride("iceServers", ...):
             // jitsi-meet-sdk 11.6.3 stores it via Bundle.putParcelableArrayList, which crashes
@@ -1822,54 +1842,93 @@ class JitsiConferenceBridge(context: Context) {
     }
 
     /**
-     * Stores fine-grained per-user volume (0.0f..1.0f) keyed by Vdaa userId and dispatches
-     * best-effort participant volume/mute commands to the active Jitsi bridge when matched.
+     * Sets how loud [userId] is on this phone only (0f..1f). Works for people who join later too,
+     * because the volume is applied again when their audio arrives.
      */
     fun setParticipantVolume(userId: String, displayName: String, volume: Float) {
-        val clamped = volume.coerceIn(0f, 1f)
-        val updated = _participantVolumes.value.toMutableMap()
-        updated[userId] = clamped
-        _participantVolumes.value = updated
+        if (userId.isBlank()) return
+        val name = displayName.trim()
+        if (name.isNotBlank() && name != userId) volumeDisplayNames[userId] = name
+        _participantVolumes.value = _participantVolumes.value + (userId to volume.coerceIn(0f, 1f))
+        applyParticipantVolumes()
+    }
 
-        val normName = displayName.trim().lowercase()
-        val matchedPid = displayNameToParticipantId[normName]
-            ?: displayNameToParticipantId.entries.firstOrNull { (k, _) ->
-                normName.isNotBlank() && (k.contains(normName) || normName.contains(k))
-            }?.value
-            ?: displayNameToParticipantId.entries.firstOrNull { (_, v) ->
-                v.equals(userId, ignoreCase = true)
-            }?.value
-        if (matchedPid != null) {
-            try {
-                // Best-effort custom endpoint message for clients/bridges supporting gain attenuation
-                val payload = JSONObject().apply {
-                    put("type", "vdaa_local_volume")
-                    put("targetParticipantId", matchedPid)
-                    put("volume", clamped.toDouble())
-                    put("muted", clamped <= 0.01f)
-                }.toString()
-                broadcastManager.sendBroadcast(
-                    BroadcastIntentHelper.buildSendEndpointTextMessageIntent(matchedPid, payload)
-                )
-            } catch (_: Exception) {
-            }
+    /**
+     * Tells the others in [roomName] which app user this phone belongs to, so that "Mute & block for
+     * me" reaches the right voice even when two people use the same name.
+     */
+    fun setLocalIdentity(userId: String, roomName: String) {
+        if (localIdentityUserId == userId.trim() && localIdentityRoom == roomName.trim()) return
+        localIdentityUserId = userId.trim()
+        localIdentityRoom = roomName.trim()
+        remoteParticipantIds.toList().forEach(::announceIdentityTo)
+    }
+
+    private fun announceIdentityTo(participantId: String) {
+        if (localIdentityUserId.isBlank() || currentJoinedRoom != localIdentityRoom) return
+        // The data channel can open a little after the join, so the message is sent twice.
+        IDENTITY_ANNOUNCE_DELAYS_MS.forEach { delayMs ->
+            mainHandler.postDelayed({
+                val userId = localIdentityUserId
+                val stillThere = participantId in remoteParticipantIds && currentJoinedRoom == localIdentityRoom
+                if (userId.isBlank() || !stillThere) return@postDelayed
+                val payload = JSONObject().put("type", "vdaa_identity").put("uid", userId).toString()
+                runCatching {
+                    broadcastManager.sendBroadcast(
+                        BroadcastIntentHelper.buildSendEndpointTextMessageIntent(participantId, payload)
+                    )
+                }
+            }, delayMs)
         }
     }
 
-    fun getEffectiveSpeakerVolumeFactor(activeSpeakerIds: List<String>, myUserId: String): Float? {
-        val otherSpeakers = activeSpeakerIds.filter { it.isNotBlank() && it != myUserId }
-        if (otherSpeakers.isEmpty()) return null
+    private fun learnParticipantIdentity(senderId: String?, rawText: String?) {
+        val participantId = senderId?.trim().orEmpty()
+        if (participantId.isBlank() || rawText.isNullOrBlank()) return
+        val json = runCatching { JSONObject(rawText.trim()) }.getOrNull() ?: return
+        if (json.optString("type") !in IDENTITY_MESSAGE_TYPES) return
+        val userId = json.optString("uid").trim()
+        if (userId.isBlank() || participantIdToUserId.put(participantId, userId) == userId) return
+        applyParticipantVolumes()
+    }
+
+    /** The chosen volume for each Jitsi participant this phone can recognise. */
+    internal fun resolveParticipantVolumes(): Map<String, Float> {
         val volumes = _participantVolumes.value
-        val hasCustomAdjustment = otherSpeakers.any { volumes.containsKey(it) }
-        if (!hasCustomAdjustment) return null
-        val unmutedVolumes = otherSpeakers.map { volumes[it] ?: 1f }.filter { it > 0.01f }
-        if (unmutedVolumes.isEmpty()) return 0f
-        return unmutedVolumes.maxOf { it }.coerceIn(0f, 1f)
+        val resolved = mutableMapOf<String, Float>()
+        participantIdToUserId.forEach { (participantId, userId) ->
+            volumes[userId]?.let { resolved[participantId] = it }
+        }
+        // Older app versions do not announce themselves. Fall back to the name, but only when exactly
+        // one unknown person has it, so nobody else is muted by mistake.
+        val unknownByName = participantIdToDisplayName
+            .filterKeys { it !in participantIdToUserId }
+            .entries.groupBy({ it.value.trim().lowercase() }, { it.key })
+        val recognisedUserIds = participantIdToUserId.values.toSet()
+        volumes.filterKeys { it !in recognisedUserIds }.forEach { (userId, volume) ->
+            val name = volumeDisplayNames[userId]?.lowercase() ?: return@forEach
+            unknownByName[name]?.singleOrNull()?.let { resolved[it] = volume }
+        }
+        return resolved
+    }
+
+    private fun applyParticipantVolumes() {
+        mainHandler.removeCallbacks(volumeReapplyRunnable)
+        if (_participantVolumes.value.isEmpty() || _state.value.phase != JitsiSessionPhase.CONNECTED) return
+        RemoteVoiceMixer.apply(resolveParticipantVolumes())
+        // A new audio track (rejoin, reconnect, first unmute) starts at full volume.
+        if (_participantVolumes.value.values.any { it < 1f }) {
+            mainHandler.postDelayed(volumeReapplyRunnable, VOLUME_REAPPLY_INTERVAL_MS)
+        }
     }
 
     fun clearParticipantVolumes() {
+        mainHandler.removeCallbacks(volumeReapplyRunnable)
         _participantVolumes.value = emptyMap()
-        displayNameToParticipantId.clear()
+        volumeDisplayNames.clear()
+        participantIdToUserId.clear()
+        localIdentityUserId = ""
+        localIdentityRoom = ""
     }
 
     fun leaveConference() {
@@ -1988,6 +2047,9 @@ class JitsiConferenceBridge(context: Context) {
         const val CONNECT_WILL_JOIN_GRACE_MS = 12_000L
         private const val STALE_TERMINATION_GUARD_MS = 3_500L
         const val MAX_AUTO_RETRIES = 2
+        private const val VOLUME_REAPPLY_INTERVAL_MS = 1_500L
+        private val IDENTITY_ANNOUNCE_DELAYS_MS = listOf(500L, 4_000L)
+        private val IDENTITY_MESSAGE_TYPES = setOf("vdaa_identity", "vdaa_speaking")
         val FAST_UNMUTE_VERIFY_DELAYS_MS = listOf(30L, 100L, 250L, 600L, 1200L)
     }
 }

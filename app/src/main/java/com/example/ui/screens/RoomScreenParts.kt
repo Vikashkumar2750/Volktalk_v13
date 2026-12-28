@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +48,7 @@ import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +69,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -75,9 +79,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -85,12 +91,14 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.audio.VoiceAudioEngine
 import com.example.data.model.MicPrecedence
+import com.example.data.model.RoomMentions
 import com.example.data.model.RoomMessage
 import com.example.data.model.RoomSeat
 import com.example.data.model.VdaaCatalog
 import com.example.data.model.VoiceRoom
 import com.example.ui.components.AvatarBubble
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaAccentContainer
 import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaErrorContainer
@@ -134,7 +142,7 @@ private fun RoomRoundButton(
     }
 }
 
-/** Room name with who is here. Tapping the name lists everyone in the room. */
+/** Room name, and the eye button with how many people are here. */
 @Composable
 internal fun RoomHeaderBar(
     room: VoiceRoom,
@@ -165,9 +173,8 @@ internal fun RoomHeaderBar(
             modifier = Modifier
                 .weight(1f)
                 .clip(VdaaCorners.small)
-                .clickable(onClickLabel = "See everyone in the room", onClick = onShowPresentUsers)
+                .clickable(onClickLabel = "Room info", onClick = onShowInfo)
                 .padding(horizontal = 4.dp, vertical = 2.dp)
-                .testTag("room_eye_users_btn")
         ) {
             Text(
                 text = room.title,
@@ -196,13 +203,6 @@ internal fun RoomHeaderBar(
                         )
                     }
                     Text(
-                        text = "$presentUsersCount here ·",
-                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                        color = VdaaTextSecondary,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                    Text(
                         text = "ID ${room.roomCode}",
                         style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                         color = VdaaTextMuted,
@@ -211,6 +211,37 @@ internal fun RoomHeaderBar(
                         modifier = Modifier.testTag("room_header_room_id_badge")
                     )
                 }
+            }
+        }
+        Surface(
+            onClick = onShowPresentUsers,
+            shape = VdaaCorners.pill,
+            color = VdaaSurfaceElevated,
+            contentColor = VdaaTextPrimary,
+            modifier = Modifier.testTag("room_eye_users_btn")
+        ) {
+            Row(
+                modifier = Modifier
+                    .height(44.dp)
+                    .padding(horizontal = 12.dp)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "$presentUsersCount people in the room. See everyone"
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Visibility,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "$presentUsersCount",
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
         if (!compactMode) {
@@ -704,12 +735,11 @@ internal fun RoomQuickReactions(onReact: (String) -> Unit) {
     }
 }
 
-private val mentionRegex = Regex("@[A-Za-z0-9_.-]+")
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RoomChatBubble(
     message: RoomMessage,
+    mentionsMe: Boolean = false,
     onSenderClick: (() -> Unit)? = null
 ) {
     when (message.messageType) {
@@ -754,8 +784,9 @@ internal fun RoomChatBubble(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(VdaaCorners.medium)
+                .then(if (mentionsMe) Modifier.background(VdaaAccentContainer).testTag("room_message_mentions_me") else Modifier)
                 .then(if (onSenderClick != null) Modifier.clickable(onClick = onSenderClick) else Modifier)
-                .padding(vertical = 2.dp),
+                .padding(horizontal = if (mentionsMe) 6.dp else 0.dp, vertical = if (mentionsMe) 6.dp else 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AvatarBubble(name = message.senderName, size = 30.dp)
@@ -786,7 +817,7 @@ internal fun RoomChatBubble(
                 val text = remember(message.content, mentionColor) {
                     buildAnnotatedString {
                         append(message.content)
-                        mentionRegex.findAll(message.content).forEach { match ->
+                        RoomMentions.regex.findAll(message.content).forEach { match ->
                             addStyle(
                                 SpanStyle(color = mentionColor, fontWeight = FontWeight.Bold),
                                 match.range.first,
@@ -826,8 +857,12 @@ internal fun RoomControlDock(
     isMyHandRaised: Boolean = false,
     onToggleRaiseHand: () -> Unit = {},
     onTakeOpenSeat: (() -> Unit)? = null,
-    isMyMicSpeaking: Boolean = false
+    isMyMicSpeaking: Boolean = false,
+    chatFocusRequester: FocusRequester = remember { FocusRequester() }
 ) {
+    // When the text changes from outside, such as after picking an @name, writing continues at the end.
+    var field by remember { mutableStateOf(TextFieldValue(chatDraft, TextRange(chatDraft.length))) }
+    if (field.text != chatDraft) field = TextFieldValue(chatDraft, TextRange(chatDraft.length))
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -836,11 +871,18 @@ internal fun RoomControlDock(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         OutlinedTextField(
-            value = chatDraft,
-            onValueChange = { onChatDraftChange(it.take(300)) },
+            value = field,
+            onValueChange = { next ->
+                if (next.text.length <= 300) {
+                    field = next
+                    if (next.text != chatDraft) onChatDraftChange(next.text)
+                } else if (next.text.length > chatDraft.length) {
+                    onChatDraftChange(next.text.take(300))
+                }
+            },
             placeholder = {
                 Text(
-                    text = "Message",
+                    text = "Message or @name",
                     style = MaterialTheme.typography.bodyLarge,
                     color = VdaaTextMuted,
                     maxLines = 1
@@ -882,6 +924,7 @@ internal fun RoomControlDock(
             },
             modifier = Modifier
                 .weight(1f)
+                .focusRequester(chatFocusRequester)
                 .testTag("room_chat_input")
         )
         // While writing, the message gets this space
