@@ -1,8 +1,14 @@
 package com.example.ui.screens
 
+import com.example.ui.components.CallReportSheet
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
 import android.app.Activity
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Groups
@@ -41,8 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -51,13 +54,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.ads.AdManager
 import com.example.ui.components.AdMobCompactBanner
+import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaAccent
-import com.example.ui.theme.VdaaGold
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaMidnight
-import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaSurface
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
@@ -65,7 +67,9 @@ data class CallEndedSummaryData(
     val title: String,
     val subtitle: String,
     val durationSeconds: Long,
-    val isVoiceRoom: Boolean
+    val isVoiceRoom: Boolean,
+    /** The other person in a one-to-one call. Empty for a room. */
+    val partnerId: String = ""
 )
 
 /**
@@ -78,12 +82,25 @@ fun CallEndedSummaryScreen(
     summary: CallEndedSummaryData,
     adsEnabled: Boolean,
     onBackToLobby: () -> Unit,
+    onReport: (partnerId: String, reason: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
 
     BackHandler(onBack = onBackToLobby)
+
+    var reporting by remember { mutableStateOf(false) }
+    var reported by rememberSaveable(summary.partnerId) { mutableStateOf(false) }
+    if (reporting) {
+        CallReportSheet(
+            onSubmit = { reason ->
+                onReport(summary.partnerId, reason)
+                reported = true
+            },
+            onDismiss = { reporting = false }
+        )
+    }
 
     LaunchedEffect(summary) {
         AdManager.maybeShowPostCallInterstitial(
@@ -104,11 +121,7 @@ fun CallEndedSummaryScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(VdaaMidnightDeep, VdaaMidnight, VdaaMidnightDeep)
-                )
-            )
+            .background(VdaaMidnight)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(24.dp)
             .testTag("call_ended_summary_screen"),
@@ -122,9 +135,8 @@ fun CallEndedSummaryScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = VdaaCorners.extraLarge,
             colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-            border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.5f)),
             modifier = Modifier
                 .fillMaxWidth()
         ) {
@@ -139,19 +151,19 @@ fun CallEndedSummaryScreen(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(VdaaTeal.copy(alpha = 0.16f)),
+                        .background(VdaaAccent.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (summary.isVoiceRoom) Icons.Rounded.Groups else Icons.Rounded.PhoneInTalk,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(32.dp)
                     )
                 }
 
                 Text(
-                    text = if (summary.isVoiceRoom) "Left Voice Room" else "Voice Call Ended",
+                    text = if (summary.isVoiceRoom) "You left the room" else "Call ended",
                     style = MaterialTheme.typography.headlineSmall,
                     color = VdaaTextPrimary,
                     fontWeight = FontWeight.Bold,
@@ -159,9 +171,9 @@ fun CallEndedSummaryScreen(
                 )
 
                 Text(
-                    text = summary.title.ifBlank { if (summary.isVoiceRoom) "Live Audio Room" else "1-to-1 Voice Call" },
+                    text = summary.title.ifBlank { if (summary.isVoiceRoom) "Voice room" else "Voice call" },
                     style = MaterialTheme.typography.titleMedium,
-                    color = VdaaGold,
+                    color = VdaaTextPrimary,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -180,9 +192,8 @@ fun CallEndedSummaryScreen(
                 }
 
                 Surface(
-                    color = VdaaMidnightDeep,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
+                    color = VdaaSurfaceElevated,
+                    shape = VdaaCorners.large,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -196,12 +207,12 @@ fun CallEndedSummaryScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Schedule,
                                 contentDescription = null,
-                                tint = VdaaTeal,
+                                tint = VdaaAccent,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Session Duration",
+                                text = "Time spent",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = VdaaTextSecondary
                             )
@@ -222,11 +233,11 @@ fun CallEndedSummaryScreen(
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
                         contentDescription = null,
-                        tint = VdaaTeal,
+                        tint = VdaaAccent,
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
-                        text = "Microphone disconnected · Live audio is never recorded",
+                        text = "Your mic is off. Audio is never recorded.",
                         style = MaterialTheme.typography.labelSmall,
                         color = VdaaTextSecondary,
                         textAlign = TextAlign.Center
@@ -239,9 +250,9 @@ fun CallEndedSummaryScreen(
                     onClick = onBackToLobby,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = VdaaAccent,
-                        contentColor = Color.White
+                        contentColor = VdaaOnAccent
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = VdaaCorners.pill,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp)
@@ -254,10 +265,23 @@ fun CallEndedSummaryScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Back to Lobby",
+                        text = "Done",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
                     )
+                }
+                if (summary.partnerId.isNotBlank()) {
+                    TextButton(
+                        onClick = { reporting = true },
+                        enabled = !reported,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("summary_report_btn")
+                    ) {
+                        Text(
+                            text = if (reported) "Report sent" else "Report ${summary.title}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = VdaaTextSecondary
+                        )
+                    }
                 }
             }
         }

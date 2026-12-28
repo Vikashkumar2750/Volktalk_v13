@@ -412,6 +412,22 @@ data class VoiceRoom(
         }
     }
 
+    /**
+     * Whether [uid] may be connected to this room's audio, including the silent connection made
+     * behind the preview screen. Mirrors the server-side checks in RoomRepository.joinRoomById so
+     * nobody receives a locked or full room's audio before they are allowed in.
+     */
+    fun canUserConnectAudio(uid: String, isSafetyAdmin: Boolean = false, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (uid.isBlank() || roomCode.isBlank()) return false
+        if (status == "closed" || status == "suspended") return false
+        if (isSafetyAdmin || uid == ownerId) return true
+        if (uid in bannedUids || isTempBanned(uid, nowMs)) return false
+        val isMember = uid in memberUids
+        if (!isMember && memberUids.size >= VdaaProgression.MAX_ROOM_MEMBERS) return false
+        return canUserEnterRoom(uid, nowMs = nowMs) ||
+            (isMember && effectiveLockMode != LOCK_MODE_FULL)
+    }
+
     fun computeAverageSeatDurationSeconds(
         activeSeats: List<RoomSeat>,
         nowMs: Long = System.currentTimeMillis()
@@ -950,16 +966,6 @@ data class Conversation(
     val lastChanceUsed: Boolean = false,
     val unfollowedByUids: List<String> = emptyList(),
     val postUnfollowMsgCounts: Map<String, Long> = emptyMap(),
-    val coBrowseStatus: String = "off", // "off", "pending", "accepted"
-    val coBrowseInitiatorId: String = "",
-    val coBrowseInitiatorName: String = "",
-    val coBrowseAcceptedBy: String = "",
-    val coBrowseUrl: String = "",
-    val coBrowseUpdatedBy: String = "",
-    val coBrowseUpdatedByName: String = "",
-    val coBrowseNonce: Long = 0L,
-    val coBrowsePlaying: Boolean = false,
-    val coBrowsePositionSec: Long = 0L,
     val gifApprovalStatus: String = "off", // "off", "pending", "accepted"
     val gifRequesterId: String = "",
     val gifRequesterName: String = "",
@@ -988,34 +994,6 @@ data class Conversation(
 
     fun isPostUnfollowLimitReached(uid: String): Boolean =
         isUnfollowActive() && messagesSentAfterUnfollowBy(uid) >= MAX_MESSAGES_AFTER_UNFOLLOW
-
-    fun isCoBrowseAcceptedForBoth(): Boolean =
-        coBrowseStatus == "accepted" &&
-            coBrowseInitiatorId.isNotBlank() &&
-            coBrowseAcceptedBy.isNotBlank() &&
-            coBrowseInitiatorId != coBrowseAcceptedBy
-
-    fun isCoBrowsePending(): Boolean =
-        coBrowseStatus == "pending" && coBrowseInitiatorId.isNotBlank()
-
-    fun isCoBrowseIncomingInviteFor(uid: String): Boolean =
-        isCoBrowsePending() && uid.isNotBlank() && coBrowseInitiatorId != uid
-
-    fun isCoBrowseWaitingForPeerFrom(uid: String): Boolean =
-        isCoBrowsePending() && uid.isNotBlank() && coBrowseInitiatorId == uid
-
-    fun isCoBrowseHost(uid: String): Boolean =
-        uid.isNotBlank() &&
-            (participantIds.isEmpty() || uid in participantIds) &&
-            coBrowseInitiatorId == uid &&
-            (isCoBrowsePending() || isCoBrowseAcceptedForBoth())
-
-    fun isCoBrowseViewer(uid: String): Boolean =
-        isCoBrowseAcceptedForBoth() &&
-            uid.isNotBlank() &&
-            (participantIds.isEmpty() || uid in participantIds) &&
-            coBrowseAcceptedBy == uid &&
-            coBrowseInitiatorId != uid
 
     fun isGifApprovedForBoth(): Boolean =
         gifApprovalStatus == "accepted" &&
@@ -1510,8 +1488,8 @@ object MicPrecedence {
         "announcement_locked" -> "Locked for Announcement"
         "owner_muted" -> "Muted by Owner"
         "admin_muted" -> "Muted by Room Admin"
-        "self_muted" -> "Self Muted"
-        "allowed" -> "Mic Live"
+        "self_muted" -> "Mic off"
+        "allowed" -> "Mic on"
         else -> "Muted"
     }
 

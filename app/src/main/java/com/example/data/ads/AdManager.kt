@@ -43,16 +43,14 @@ object AdManager {
     // You can assign unique Banner Ad Unit IDs per placement in AdMob Console to track eCPM separately.
     private const val PROD_BANNER_AD_UNIT_ID = TEST_BANNER_AD_UNIT_ID
     private const val PROD_CALL_BANNER_AD_UNIT_ID = TEST_BANNER_AD_UNIT_ID
-    private const val PROD_BROWSER_BANNER_AD_UNIT_ID = TEST_BANNER_AD_UNIT_ID
     private const val PROD_YOUTUBE_PICKER_BANNER_AD_UNIT_ID = TEST_BANNER_AD_UNIT_ID
     private const val PROD_NATIVE_AD_UNIT_ID = TEST_NATIVE_AD_UNIT_ID
     private const val PROD_INTERSTITIAL_AD_UNIT_ID = TEST_INTERSTITIAL_AD_UNIT_ID
     private const val PROD_REWARDED_AD_UNIT_ID = TEST_REWARDED_AD_UNIT_ID
 
     // UX-balanced frequency caps: maximizes AdMob revenue without interrupting or spamming users
-    const val INTERSTITIAL_COOLDOWN_MS: Long = 120_000L // 2 minutes global cooldown across call/room/browser exits
+    const val INTERSTITIAL_COOLDOWN_MS: Long = 120_000L // 2 minutes global cooldown across call and room exits
     const val MIN_SESSION_DURATION_SECONDS: Long = 15L // Skip accidental/missed calls under 15s
-    const val MIN_BROWSER_SESSION_SECONDS: Long = 60L // Only show on browser close after >= 60s of browsing
     const val MAX_INTERSTITIALS_PER_HOUR: Int = 6 // Hard UX protection cap per rolling hour
     const val ONE_HOUR_MS: Long = 3_600_000L
     const val REWARDED_AD_BONUS_COINS: Long = 25L
@@ -63,7 +61,6 @@ object AdManager {
         val prodIds = listOf(
             PROD_BANNER_AD_UNIT_ID,
             PROD_CALL_BANNER_AD_UNIT_ID,
-            PROD_BROWSER_BANNER_AD_UNIT_ID,
             PROD_YOUTUBE_PICKER_BANNER_AD_UNIT_ID,
             PROD_NATIVE_AD_UNIT_ID,
             PROD_INTERSTITIAL_AD_UNIT_ID,
@@ -86,9 +83,6 @@ object AdManager {
 
     val callBannerAdUnitId: String
         get() = if (BuildConfig.DEBUG) TEST_BANNER_AD_UNIT_ID else PROD_CALL_BANNER_AD_UNIT_ID
-
-    val browserBannerAdUnitId: String
-        get() = if (BuildConfig.DEBUG) TEST_BANNER_AD_UNIT_ID else PROD_BROWSER_BANNER_AD_UNIT_ID
 
     val youtubePickerBannerAdUnitId: String
         get() = if (BuildConfig.DEBUG) TEST_BANNER_AD_UNIT_ID else PROD_YOUTUBE_PICKER_BANNER_AD_UNIT_ID
@@ -256,26 +250,6 @@ object AdManager {
             activity = activity,
             sessionDurationSeconds = sessionDurationSeconds,
             minDurationSeconds = MIN_SESSION_DURATION_SECONDS,
-            adsEnabled = adsEnabled,
-            onComplete = onComplete
-        )
-    }
-
-    /**
-     * Displays a frequency-capped Interstitial when closing a Shared/Private Browser session
-     * that lasted >= 60 seconds, sharing the exact same 2-minute global cooldown & hourly cap
-     * as call/room disconnects so users are never shown back-to-back ads.
-     */
-    fun maybeShowPostBrowserInterstitial(
-        activity: Activity?,
-        browserDurationSeconds: Long,
-        adsEnabled: Boolean,
-        onComplete: () -> Unit = {}
-    ) {
-        maybeShowFrequencyCappedInterstitial(
-            activity = activity,
-            sessionDurationSeconds = browserDurationSeconds,
-            minDurationSeconds = MIN_BROWSER_SESSION_SECONDS,
             adsEnabled = adsEnabled,
             onComplete = onComplete
         )

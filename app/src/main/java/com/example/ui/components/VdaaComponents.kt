@@ -9,38 +9,35 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WorkspacePremium
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,7 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,17 +65,19 @@ import com.example.ui.theme.AvatarPalette
 import com.example.ui.theme.LocalVdaaDarkTheme
 import com.example.ui.theme.LocalVdaaThemeToggle
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaGreen
+import com.example.ui.theme.VdaaInk
 import com.example.ui.theme.VdaaMidnightDeep
-import com.example.ui.theme.VdaaOutline
+import com.example.ui.theme.VdaaOnAccent
 import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
-import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
 import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 
 @Composable
 fun VdaaLiveBadge(
@@ -95,8 +93,7 @@ fun VdaaLiveBadge(
     )
     Surface(
         color = color.copy(alpha = 0.14f),
-        shape = RoundedCornerShape(999.dp),
-        border = BorderStroke(0.75.dp, color.copy(alpha = 0.36f))
+        shape = VdaaCorners.pill
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.5.dp),
@@ -160,33 +157,19 @@ fun AvatarBubble(
                 label = "speaker_glow_pulse"
             )
             val levelBoost = audioLevel.coerceIn(0f, 1f) * 0.22f
-            val wave1 = waveProgress
-            val wave2 = (waveProgress + 0.33f) % 1f
-            val wave3 = (waveProgress + 0.66f) % 1f
 
-            // Three staggered expanding circular vibration rings around the seat
-            listOf(
-                Triple(wave1, 2.2.dp, 0.90f),
-                Triple(wave2, 1.9.dp, 0.78f),
-                Triple(wave3, 1.5.dp, 0.64f)
-            ).forEach { (phase, strokeWidth, maxAlpha) ->
-                val ringScale = 1.0f + phase * (0.40f + levelBoost)
-                val ringAlpha = ((1f - phase) * maxAlpha).coerceIn(0f, 1f)
-                Box(
-                    modifier = Modifier
-                        .size(size + 6.dp)
-                        .graphicsLayer {
-                            scaleX = ringScale
-                            scaleY = ringScale
-                            alpha = ringAlpha
-                        }
-                        .border(
-                            width = strokeWidth,
-                            color = speakingColor,
-                            shape = CircleShape
-                        )
-                )
-            }
+            // One ring spreading outwards, like the rings on room covers
+            Box(
+                modifier = Modifier
+                    .size(size + 6.dp)
+                    .graphicsLayer {
+                        val ringScale = 1.0f + waveProgress * (0.22f + levelBoost)
+                        scaleX = ringScale
+                        scaleY = ringScale
+                        alpha = (1f - waveProgress) * 0.8f
+                    }
+                    .border(width = 2.dp, color = speakingColor, shape = CircleShape)
+            )
 
             // Soft continuous glowing vibration aura directly hugging the avatar circle
             Box(
@@ -212,22 +195,18 @@ fun AvatarBubble(
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(baseColor, baseColor.copy(alpha = 0.65f))
-                    )
-                )
-                .border(
-                    width = if (isPremium) 2.dp else 1.dp,
-                    color = if (isPremium) VdaaGold else Color.White.copy(alpha = 0.25f),
-                    shape = CircleShape
-                ),
+                .background(baseColor)
+                .then(if (isPremium) Modifier.border(2.dp, VdaaGold, CircleShape) else Modifier),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = name.take(2).uppercase().ifBlank { "VD" },
-                style = if (size <= 34.dp) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                style = when {
+                    size <= 34.dp -> MaterialTheme.typography.labelMedium
+                    size <= 60.dp -> MaterialTheme.typography.titleMedium
+                    else -> MaterialTheme.typography.headlineLarge
+                },
+                color = VdaaInk,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -266,19 +245,9 @@ fun RoomCard(
             .fillMaxWidth()
             .testTag("room_card_${room.roomCode}")
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
+        shape = VdaaCorners.extraLarge,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp),
-        border = BorderStroke(
-            width = 0.75.dp,
-            color = if (room.announcementLocked) {
-                VdaaGold.copy(alpha = 0.65f)
-            } else if (isDark) {
-                VdaaOutline.copy(alpha = 0.55f)
-            } else {
-                VdaaOutline.copy(alpha = 0.75f)
-            }
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isDark) 0.dp else 2.dp)
     ) {
         Column {
             // Clean Studio Artwork Header Strip
@@ -299,8 +268,8 @@ fun RoomCard(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color(0xFF333333).copy(alpha = 0.24f),
-                                    Color(0xFF333333).copy(alpha = 0.86f)
+                                    VdaaInk.copy(alpha = 0.24f),
+                                    VdaaInk.copy(alpha = 0.86f)
                                 )
                             )
                         )
@@ -323,8 +292,8 @@ fun RoomCard(
                             color = if (room.status == "locked") VdaaGold else VdaaAccent
                         )
                         Surface(
-                            color = Color(0xFF333333).copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(999.dp)
+                            color = VdaaInk.copy(alpha = 0.72f),
+                            shape = VdaaCorners.pill
                         ) {
                             Text(
                                 text = room.category,
@@ -340,8 +309,8 @@ fun RoomCard(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        color = Color(0xFF333333).copy(alpha = 0.72f),
-                        shape = RoundedCornerShape(999.dp)
+                        color = VdaaInk.copy(alpha = 0.72f),
+                        shape = VdaaCorners.pill
                     ) {
                         Text(
                             text = room.roomCode,
@@ -382,8 +351,7 @@ fun RoomCard(
                 if (room.announcementLocked && room.announcementText.isNotBlank()) {
                     Surface(
                         color = VdaaGold.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(0.75.dp, VdaaGold.copy(alpha = 0.35f))
+                        shape = VdaaCorners.medium
                     ) {
                         Row(
                             modifier = Modifier
@@ -445,8 +413,8 @@ fun RoomCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            color = VdaaTeal.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(999.dp)
+                            color = VdaaAccent.copy(alpha = 0.12f),
+                            shape = VdaaCorners.pill
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -455,14 +423,14 @@ fun RoomCard(
                                 Icon(
                                     imageVector = Icons.Rounded.Mic,
                                     contentDescription = "Speakers",
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text(
                                     text = "${room.speakerCount}/10",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = VdaaTeal,
+                                    color = VdaaAccent,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     softWrap = false
@@ -471,7 +439,7 @@ fun RoomCard(
                         }
                         Surface(
                             color = VdaaSurfaceElevated,
-                            shape = RoundedCornerShape(999.dp)
+                            shape = VdaaCorners.pill
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -509,65 +477,38 @@ fun RoomCard(
     }
 }
 
+/** The main action on a screen. Use [tonal] while the action is waiting on something. */
 @Composable
-fun VdaaGradientButton(
+fun VdaaPrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tonal: Boolean = false,
     testTag: String = ""
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .height(50.dp)
+            .heightIn(min = 50.dp)
             .then(if (testTag.isNotEmpty()) Modifier.testTag(testTag) else Modifier),
-        contentPadding = PaddingValues(0.dp),
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.pill,
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = VdaaSurfaceElevated
+            containerColor = if (tonal) VdaaSurfaceElevated else VdaaAccent,
+            contentColor = if (tonal) VdaaTextPrimary else VdaaOnAccent,
+            disabledContainerColor = VdaaSurfaceElevated,
+            disabledContentColor = VdaaTextMuted
         )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .background(
-                    brush = if (enabled) {
-                        Brush.horizontalGradient(listOf(VdaaAccent, Color(0xFFFF5E78)))
-                    } else {
-                        Brush.horizontalGradient(listOf(VdaaSurfaceElevated, VdaaSurfaceElevated))
-                    },
-                    shape = RoundedCornerShape(16.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.GraphicEq,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -594,7 +535,6 @@ fun ThemeModeToggleButton(
             Surface(
                 shape = CircleShape,
                 color = VdaaSurface,
-                border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.55f)),
                 modifier = Modifier.size(38.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -610,9 +550,8 @@ fun ThemeModeToggleButton(
     } else {
         Surface(
             onClick = onToggle,
-            shape = RoundedCornerShape(999.dp),
+            shape = VdaaCorners.pill,
             color = VdaaSurface,
-            border = BorderStroke(0.75.dp, VdaaOutline.copy(alpha = 0.55f)),
             modifier = modifier
                 .minimumInteractiveComponentSize()
                 .height(38.dp)

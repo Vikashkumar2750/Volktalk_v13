@@ -402,7 +402,9 @@ class Phase3And4RoadmapTest {
 
         composeTestRule.onNodeWithTag("message_friend_u2").assertIsDisplayed().performClick()
         composeTestRule.onNodeWithTag("call_friend_u2").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithTag("friend_more_u2").performClick()
         composeTestRule.onNodeWithTag("friend_profile_info_u2").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithTag("friend_more_u2").performClick()
         composeTestRule.onNodeWithTag("unfriend_btn_u2").assertIsDisplayed().performClick()
         composeTestRule.waitForIdle()
 

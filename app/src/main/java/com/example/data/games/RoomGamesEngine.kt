@@ -17,9 +17,9 @@ import java.util.Random
 private val Context.roomGamesDataStore by preferencesDataStore(name = "vdaa_room_games_history")
 
 enum class RoomGameType(val wireValue: String, val displayName: String, val badgeEmoji: String) {
-    RAPID_FIRE("rapid_fire", "Rapid Fire", "⚡"),
-    TRUTH_DARE("truth_dare", "Truth & Dare", "🎭"),
-    DEBATE("debate", "Debatable Topics", "⚖️");
+    RAPID_FIRE("rapid_fire", "Rapid fire", "⚡"),
+    TRUTH_DARE("truth_dare", "Truth or dare", "🎭"),
+    DEBATE("debate", "Debate", "⚖️");
 
     companion object {
         fun fromWire(value: String?): RoomGameType? = entries.firstOrNull {

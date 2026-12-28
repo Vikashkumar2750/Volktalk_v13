@@ -96,7 +96,7 @@ object VoktalkStoreCatalog {
             fallbackPriceInr = 99,
             isConsumable = true,
             coinsGranted = 550L,
-            highlightTag = "POPULAR"
+            highlightTag = "Popular"
         ),
         StoreItem(
             id = "coins_1200",
@@ -106,7 +106,7 @@ object VoktalkStoreCatalog {
             fallbackPriceInr = 199,
             isConsumable = true,
             coinsGranted = 1400L,
-            highlightTag = "BEST VALUE"
+            highlightTag = "Best value"
         ),
         StoreItem(
             id = "coins_3000",

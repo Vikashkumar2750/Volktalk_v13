@@ -1,7 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.vdaaChipColors
+import androidx.compose.material3.FilledTonalButton
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -71,6 +70,7 @@ import com.example.data.learn.LearnQuestion
 import com.example.data.learn.LearnQuestionTiming
 import com.example.data.learn.LearnTestDefinition
 import com.example.ui.theme.VdaaAccent
+import com.example.ui.theme.VdaaCorners
 import com.example.ui.theme.VdaaError
 import com.example.ui.theme.VdaaGold
 import com.example.ui.theme.VdaaMidnight
@@ -80,6 +80,7 @@ import com.example.ui.theme.VdaaSurface
 import com.example.ui.theme.VdaaSurfaceElevated
 import com.example.ui.theme.VdaaTeal
 import com.example.ui.theme.VdaaTextMuted
+import com.example.ui.theme.vdaaReadableOn
 import com.example.ui.viewmodel.LearnUiState
 import com.example.ui.viewmodel.LearnViewModel
 import kotlinx.coroutines.delay
@@ -101,7 +102,8 @@ fun LearnTopicDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val meta = remember(target) { detailHeaderMeta(target) }
+    // Holds theme colours, so it must not be remembered across a theme change.
+    val meta = detailHeaderMeta(target)
     val categoryQuestions = remember(meta.category, state.library.questions) {
         LearnDistributionEngine.questionsForCategory(meta.category, state.library.questions)
     }
@@ -259,9 +261,8 @@ fun LearnTopicDetailScreen(
                     completedTestCount.toFloat() / fixedTests.size.toFloat()
                 } else 0f
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = VdaaCorners.large,
                     color = VdaaSurface,
-                    border = BorderStroke(1.dp, VdaaOutline.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -275,23 +276,22 @@ fun LearnTopicDetailScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "$completedTestCount / ${fixedTests.size} Tests Completed",
+                                    text = "$completedTestCount / ${fixedTests.size} tests done",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "${categoryQuestions.size} verified option-type Q&As in this section",
+                                    text = "${categoryQuestions.size} questions in this section",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = VdaaTextMuted
                                 )
                             }
                             if (isTopicMarkedDone) {
-                                BadgePill("Auto-saved ✓", VdaaTeal)
+                                BadgePill("Saved", VdaaTeal)
                             } else {
                                 Surface(
-                                    shape = RoundedCornerShape(999.dp),
+                                    shape = VdaaCorners.pill,
                                     color = meta.accent.copy(alpha = 0.14f),
-                                    border = BorderStroke(1.dp, meta.accent.copy(alpha = 0.4f))
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -300,15 +300,15 @@ fun LearnTopicDetailScreen(
                                     ) {
                                         Icon(
                                             Icons.Rounded.Timer,
-                                            contentDescription = "Auto-tracking active",
+                                            contentDescription = "Study time is counted",
                                             tint = meta.accent,
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Text(
                                             text = if (trackIdentity.third > 0) {
-                                                "Auto-tracking • ${elapsedStudySec.coerceAtMost(trackIdentity.third)}/${trackIdentity.third}s"
+                                                "Study time ${elapsedStudySec.coerceAtMost(trackIdentity.third)}/${trackIdentity.third}s"
                                             } else {
-                                                "Auto-tracking • ${LearnQuestionTiming.formatDuration(elapsedStudySec)}"
+                                                "Study time ${LearnQuestionTiming.formatDuration(elapsedStudySec)}"
                                             },
                                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                             fontWeight = FontWeight.SemiBold,
@@ -338,6 +338,9 @@ fun LearnTopicDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     FilterChip(
+                        shape = VdaaCorners.pill,
+                        border = null,
+                        colors = vdaaChipColors(),
                         selected = modeTab == 0,
                         onClick = { modeTab = 0 },
                         leadingIcon = {
@@ -345,7 +348,7 @@ fun LearnTopicDetailScreen(
                         },
                         label = {
                             Text(
-                                "Tests (${fixedTests.size} × 10 Qs)",
+                                "Tests (${fixedTests.size})",
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
@@ -353,6 +356,9 @@ fun LearnTopicDetailScreen(
                         modifier = Modifier.testTag("learn_detail_mode_tests")
                     )
                     FilterChip(
+                        shape = VdaaCorners.pill,
+                        border = null,
+                        colors = vdaaChipColors(),
                         selected = modeTab == 1,
                         onClick = { modeTab = 1 },
                         leadingIcon = {
@@ -360,7 +366,7 @@ fun LearnTopicDetailScreen(
                         },
                         label = {
                             Text(
-                                "All Q&As (${categoryQuestions.size})",
+                                "All questions (${categoryQuestions.size})",
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
@@ -385,13 +391,13 @@ fun LearnTopicDetailScreen(
                 if (visibleTestCount < fixedTests.size) {
                     item {
                         val remaining = fixedTests.size - visibleTestCount
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { visibleTestCount += 25 },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("learn_detail_load_more_tests_btn")
                         ) {
-                            Text("Show More Tests ($remaining remaining)")
+                            Text("Show more tests ($remaining left)")
                         }
                     }
                 }
@@ -399,7 +405,7 @@ fun LearnTopicDetailScreen(
                 val shownQuestions = categoryQuestions.take(visibleQCount)
                 item {
                     Text(
-                        text = "Showing ${shownQuestions.size} of ${categoryQuestions.size} option-type questions",
+                        text = "Showing ${shownQuestions.size} of ${categoryQuestions.size} questions",
                         style = MaterialTheme.typography.labelSmall,
                         color = VdaaTextMuted
                     )
@@ -425,7 +431,7 @@ fun LearnTopicDetailScreen(
                                 .fillMaxWidth()
                                 .testTag("learn_detail_load_more_q_btn")
                         ) {
-                            Text("+ Show 25 More Q&As ($remaining left)")
+                            Text("Show 25 more ($remaining left)")
                         }
                     }
                 }
@@ -451,16 +457,8 @@ private fun FixedTestRowCard(
         else -> accentColor
     }
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = when {
-                isCompleted -> VdaaTeal.copy(alpha = 0.55f)
-                isFailed -> VdaaGold.copy(alpha = 0.55f)
-                else -> VdaaOutline.copy(alpha = 0.35f)
-            }
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onStart)
@@ -474,7 +472,7 @@ private fun FixedTestRowCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = VdaaCorners.medium,
                 color = badgeColor.copy(alpha = 0.16f),
                 modifier = Modifier.size(44.dp)
             ) {
@@ -487,7 +485,7 @@ private fun FixedTestRowCard(
                         isCompleted -> Icon(
                             Icons.Rounded.CheckCircle,
                             contentDescription = "Passed",
-                            tint = VdaaTeal,
+                            tint = VdaaAccent,
                             modifier = Modifier.size(22.dp)
                         )
                         isFailed -> Icon(
@@ -513,9 +511,9 @@ private fun FixedTestRowCard(
                 )
                 Text(
                     text = when {
-                        isCompleted && lastScore != null -> "Passed ✓ · $lastScore/${testDef.questions.size} · ~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)}"
-                        isFailed && lastScore != null -> "Retry · $lastScore/${testDef.questions.size} (Need ${testDef.passingPercent}%)"
-                        else -> "~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)} · Pass ${testDef.passingPercent}% · ${testDef.questions.size} Qs"
+                        isCompleted && lastScore != null -> "Passed · $lastScore/${testDef.questions.size} · ~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)}"
+                        isFailed && lastScore != null -> "Retry · $lastScore/${testDef.questions.size} (${testDef.passingPercent}% needed)"
+                        else -> "~${LearnQuestionTiming.formatDuration(testDef.estimatedSeconds)} · Pass ${testDef.passingPercent}% · ${testDef.questions.size} questions"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
@@ -526,7 +524,7 @@ private fun FixedTestRowCard(
                 )
             }
             when {
-                isCompleted -> BadgePill("Passed ✓", VdaaTeal)
+                isCompleted -> BadgePill("Passed", VdaaTeal)
                 isFailed -> Button(
                     onClick = onStart,
                     colors = ButtonDefaults.buttonColors(containerColor = VdaaGold, contentColor = VdaaMidnightDeep),
@@ -559,16 +557,8 @@ private fun InteractiveMcqCard(
     val isCorrect = selectedIndex == question.correctOptionIndex
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = VdaaCorners.large,
         colors = CardDefaults.cardColors(containerColor = VdaaSurface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = when {
-                !answered -> VdaaOutline.copy(alpha = 0.35f)
-                isCorrect -> VdaaTeal.copy(alpha = 0.65f)
-                else -> VdaaError.copy(alpha = 0.6f)
-            }
-        ),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("learn_mcq_${question.id}")
@@ -608,9 +598,8 @@ private fun InteractiveMcqCard(
                         else -> VdaaMidnightDeep
                     }
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = VdaaCorners.medium,
                         color = bg,
-                        border = BorderStroke(1.dp, border),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 52.dp)
@@ -627,7 +616,6 @@ private fun InteractiveMcqCard(
                             Surface(
                                 shape = CircleShape,
                                 color = badgeBg,
-                                border = BorderStroke(1.dp, border.copy(alpha = 0.7f)),
                                 modifier = Modifier.size(28.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -635,7 +623,7 @@ private fun InteractiveMcqCard(
                                         text = ('A' + idx).toString(),
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isRight || isWrong || isPicked) Color.White else MaterialTheme.colorScheme.onSurface
+                                        color = if (isRight || isWrong || isPicked) vdaaReadableOn(badgeBg) else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -649,7 +637,7 @@ private fun InteractiveMcqCard(
                                 Icon(
                                     Icons.Rounded.CheckCircle,
                                     contentDescription = "Correct option",
-                                    tint = VdaaTeal,
+                                    tint = VdaaAccent,
                                     modifier = Modifier.size(18.dp)
                                 )
                             } else if (isWrong) {
@@ -672,7 +660,7 @@ private fun InteractiveMcqCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isCorrect) "Correct! ✓" else "सही उत्तर: ${('A' + question.correctOptionIndex)}",
+                        text = if (isCorrect) "Correct" else "सही उत्तर: ${('A' + question.correctOptionIndex)}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (isCorrect) VdaaTeal else VdaaGold
@@ -683,7 +671,7 @@ private fun InteractiveMcqCard(
                 }
                 if (question.explanation.isNotBlank()) {
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = VdaaCorners.medium,
                         color = VdaaSurfaceElevated,
                         modifier = Modifier.fillMaxWidth()
                     ) {
