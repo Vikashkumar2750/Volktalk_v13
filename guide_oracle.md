@@ -28,7 +28,7 @@ Vercel Super Admin Dashboard ──► calls Railway API (via RAILWAY_API_URL)
 ## Prerequisites
 
 1. **Oracle Cloud Always Free Account** (free tier region choose karo — India users ke liye best: **Mumbai `ap-mumbai-1`** ya **Hyderabad `ap-hyderabad-1`**).
-2. **Ek Domain / Subdomain** (e.g., `voktalk.com`) jiska DNS control aapke paas ho (Cloudflare / Namecheap / GoDaddy).
+2. **Ek Domain / Subdomain** (e.g., `voktalk.in`) jiska DNS control aapke paas ho (Cloudflare / Namecheap / GoDaddy).
 3. Already deployed **Railway Backend** URL (e.g., `https://your-service.up.railway.app`).
 4. Already deployed **Vercel Super Admin** URL (e.g., `https://voktalk-admin.vercel.app`).
 
@@ -147,7 +147,7 @@ chmod +x infrastructure/jitsi/install-jitsi-vps.sh
 sudo \
   JITSI_DOMAIN="meet.yourdomain.com" \
   TURN_DOMAIN="turn.yourdomain.com" \
-  LETSENCRYPT_EMAIL="contact@voktalk.com" \
+  LETSENCRYPT_EMAIL="contact@voktalk.in" \
   VPS_PUBLIC_IP="YOUR_ORACLE_PUBLIC_IP" \
   JWT_APP_ID="vdaa_talk" \
   ./infrastructure/jitsi/install-jitsi-vps.sh
@@ -209,7 +209,7 @@ sudo docker logs --tail 40 $(sudo docker ps -qf name=web)
 
 > **Super Admin Iframe Embedding (Vercel ke andar direct audio ke liye):** Public `meet.ffmuc.net` `X-Frame-Options: SAMEORIGIN` bhejta hai isliye iframe block hota hai. Apne Oracle Jitsi server par Vercel Super Admin domain ko embed allow karne ke liye `/opt/voktalk-jitsi/cfg/web/nginx/site-confs/default` (ya `custom-meet.conf`) me ye header add karke web container restart karo:
 > ```nginx
-> add_header Content-Security-Policy "frame-ancestors 'self' https://valktalkv8.vercel.app https://admin.voktalk.com;" always;
+> add_header Content-Security-Policy "frame-ancestors 'self' https://valktalkv8.vercel.app https://admin.voktalk.in;" always;
 > ```
 > (Default `X-Frame-Options` header ko comment out karke sirf `frame-ancestors` rakho.)
 

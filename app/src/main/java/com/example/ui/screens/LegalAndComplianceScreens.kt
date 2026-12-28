@@ -49,7 +49,7 @@ import com.example.ui.theme.VdaaTextPrimary
 import com.example.ui.theme.VdaaTextSecondary
 
 /** Where people can reach us. The web pages in `public` show the same address. */
-const val SupportEmail = "support@volktalk.com"
+const val SupportEmail = "support@voktalk.in"
 
 @Composable
 fun PrivacyPolicyDialog(onDismiss: () -> Unit) {

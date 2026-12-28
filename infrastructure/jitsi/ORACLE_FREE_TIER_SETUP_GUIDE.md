@@ -406,22 +406,22 @@ grep -E '^(PUBLIC_URL|JWT_APP_ID|JWT_APP_SECRET|TURN_HOST|TURN_CREDENTIALS)=' /o
 
 ## Step 9: Baad Me Apna Real Domain Connect Kaise Karein (2-Minute Migration)
 
-Jab aap apna domain (e.g., `voktalk.com`) khareed lein:
+Jab aap apna domain (e.g., `voktalk.in`) khareed lein:
 
 1. **DNS me 2 `A` records banayein** (Cloudflare use karo to **Grey Cloud / DNS Only** rakhna — Orange Proxy band!):
    - `meet` → `<ORACLE_PUBLIC_IP>`
    - `turn` → `<ORACLE_PUBLIC_IP>`
 2. Check propagation:
    ```bash
-   dig +short meet.voktalk.com
-   dig +short turn.voktalk.com
+   dig +short meet.voktalk.in
+   dig +short turn.voktalk.in
    ```
 3. Oracle VM par `.env` me sirf **4 lines update** karein (secrets same rehne dein!):
    ```bash
    sudo -i
    cd /opt/voktalk-jitsi/docker-jitsi-meet
-   NEW_MEET="meet.voktalk.com"
-   NEW_TURN="turn.voktalk.com"
+   NEW_MEET="meet.voktalk.in"
+   NEW_TURN="turn.voktalk.in"
 
    sed -i "s|^PUBLIC_URL=.*|PUBLIC_URL=https://${NEW_MEET}|g" .env
    sed -i "s|^LETSENCRYPT_DOMAIN=.*|LETSENCRYPT_DOMAIN=${NEW_MEET}|g" .env
@@ -436,10 +436,10 @@ Jab aap apna domain (e.g., `voktalk.com`) khareed lein:
      up -d --force-recreate
    ```
 4. **Railway / Vercel Env Vars** me update karein:
-   - `JITSI_DOMAIN=meet.voktalk.com`
-   - `TURN_HOST=turn.voktalk.com`
+   - `JITSI_DOMAIN=meet.voktalk.in`
+   - `TURN_HOST=turn.voktalk.in`
 5. **Firebase Remote Config** me update karein:
-   - `jitsi_server_url=https://meet.voktalk.com`
+   - `jitsi_server_url=https://meet.voktalk.in`
 
 ---
 

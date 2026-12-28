@@ -2,7 +2,7 @@
  * Vdaa Talk Jitsi JWT & Ephemeral TURN Credential Issuer (Blueprint §8.2)
  * Pairs with infrastructure/jitsi/.env.example:
  *   ENABLE_AUTH=1, AUTH_TYPE=jwt, JWT_APP_ID=vdaa_talk
- *   TURN_HOST=turn.vdaatalk.com, TURN_PORT=3478, TURNS_PORT=5349, TURN_CREDENTIALS=...
+ *   TURN_HOST=turn.voktalk.in, TURN_PORT=3478, TURNS_PORT=5349, TURN_CREDENTIALS=...
  * Only the trusted backend should hold JITSI_JWT_SECRET and TURN_CREDENTIALS.
  */
 import crypto from "crypto";
@@ -32,7 +32,7 @@ export interface JitsiSessionCredentialsPayload {
 export async function createJitsiToken(input: JitsiTokenInput): Promise<string> {
   const secretValue = process.env.JITSI_JWT_SECRET || process.env.JWT_APP_SECRET;
   const appId = process.env.JITSI_JWT_APP_ID || process.env.JWT_APP_ID || "vdaa_talk";
-  const publicUrl = process.env.PUBLIC_URL || "https://meet.voktalk.com";
+  const publicUrl = process.env.PUBLIC_URL || "https://meet.voktalk.in";
   const domain = process.env.JITSI_DOMAIN || new URL(publicUrl).host;
 
   if (!secretValue) {
@@ -111,7 +111,7 @@ export async function createJitsiSessionCredentials(
   input: JitsiTokenInput
 ): Promise<JitsiSessionCredentialsPayload> {
   const token = await createJitsiToken(input);
-  const serverUrl = (process.env.PUBLIC_URL || "https://meet.voktalk.com").replace(/\/+$/, "");
+  const serverUrl = (process.env.PUBLIC_URL || "https://meet.voktalk.in").replace(/\/+$/, "");
   const iceServers = createTurnIceServers(input.userId, 3600);
   return {
     token,

@@ -94,16 +94,17 @@ class ExampleUnitTest {
             com.example.data.config.RemoteConfigManager.resolveSafeJitsiServerUrl("https://meet.jit.si", hasAuthCredentials = true)
         )
         assertEquals(
-            "https://meet.voktalk.com",
-            com.example.data.config.RemoteConfigManager.resolveSafeJitsiServerUrl("https://meet.voktalk.com/", hasAuthCredentials = false)
+            "https://meet.voktalk.in",
+            com.example.data.config.RemoteConfigManager.resolveSafeJitsiServerUrl("https://meet.voktalk.in/", hasAuthCredentials = false)
         )
 
-        val vps = JitsiServerConfig(serverUrl = "https://meet.voktalk.com/", jwtToken = "jwt", isSelfHosted = true)
+        assertTrue("Phones that saved the old address", JitsiServerConfig.isOwnServer("https://meet.voktalk.com/"))
+        val vps = JitsiServerConfig(serverUrl = "https://meet.voktalk.in/", jwtToken = "jwt", isSelfHosted = true)
         assertTrue(vps.isSelfHosted)
         assertTrue(vps.isSelfHostedVps)
 
         val room = VoiceRoom(id = "r1", roomCode = "VD883921")
-        assertEquals("https://meet.voktalk.com/vdaa-room-vd883921", room.jitsiConferenceUri)
+        assertEquals("https://meet.voktalk.in/vdaa-room-vd883921", room.jitsiConferenceUri)
     }
 
     @Test

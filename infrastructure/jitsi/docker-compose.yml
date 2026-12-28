@@ -8,7 +8,7 @@
 services:
   web:
     environment:
-      - PUBLIC_URL=${PUBLIC_URL:-https://meet.voktalk.com}
+      - PUBLIC_URL=${PUBLIC_URL:-https://meet.voktalk.in}
       - ENABLE_XMPP_WEBSOCKET=${ENABLE_XMPP_WEBSOCKET:-1}
       - ENABLE_COLIBRI_WEBSOCKET=${ENABLE_COLIBRI_WEBSOCKET:-1}
       - ENABLE_PREJOIN_PAGE=0
@@ -32,7 +32,7 @@ services:
       - JWT_APP_SECRET=${JWT_APP_SECRET}
       - JWT_ACCEPTED_ISSUERS=${JWT_ACCEPTED_ISSUERS:-vdaa_talk}
       - JWT_ACCEPTED_AUDIENCES=${JWT_ACCEPTED_AUDIENCES:-vdaa_talk}
-      - TURN_HOST=${TURN_HOST:-turn.voktalk.com}
+      - TURN_HOST=${TURN_HOST:-turn.voktalk.in}
       - TURN_PORT=${TURN_PORT:-3478}
       - TURNS_PORT=${TURNS_PORT:-5349}
       - TURN_TRANSPORT=${TURN_TRANSPORT:-udp,tcp}
@@ -53,7 +53,7 @@ services:
       - JVB_PORT=${JVB_PORT:-10000}
       - ENABLE_COLIBRI_WEBSOCKET=${ENABLE_COLIBRI_WEBSOCKET:-1}
       - JVB_ENABLE_APIS=${JVB_ENABLE_APIS:-rest,colibri}
-      - JVB_STUN_SERVERS=${JVB_STUN_SERVERS:-turn.voktalk.com:3478,stun.l.google.com:19302}
+      - JVB_STUN_SERVERS=${JVB_STUN_SERVERS:-turn.voktalk.in:3478,stun.l.google.com:19302}
 
   coturn:
     image: coturn/coturn:4.6.2
@@ -66,7 +66,7 @@ services:
       - "--tls-listening-port=${TURNS_PORT:-5349}"
       - "--use-auth-secret"
       - "--static-auth-secret=${TURN_CREDENTIALS}"
-      - "--realm=${TURN_HOST:-turn.voktalk.com}"
+      - "--realm=${TURN_HOST:-turn.voktalk.in}"
       - "--min-port=49152"
       - "--max-port=65535"
       - "--no-cli"

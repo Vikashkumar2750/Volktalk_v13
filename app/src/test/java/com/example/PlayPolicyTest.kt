@@ -64,6 +64,7 @@ class PlayPolicyTest {
         listOf("privacy.html", "terms.html", "child-safety.html", "delete-account.html").forEach { page ->
             assertTrue("$page has no contact address", SupportEmail in File(root, "public/$page").readText())
         }
+        assertEquals("support@voktalk.in", SupportEmail)
         assertTrue("18 and over" in File(root, "public/privacy.html").readText())
     }
 
@@ -73,5 +74,10 @@ class PlayPolicyTest {
         listOf("InboxSharedTvBrowser", "ShareablePrivateBrowserOverlay", "coBrowseActive = true").forEach {
             assertTrue("$it is back. Friends could open any website with it.", it !in code)
         }
+    }
+
+    @Test
+    fun `old project files are not put online with the web pages`() {
+        assertTrue("assets/aistudio/**" in File(root, "firebase.json").readText())
     }
 }

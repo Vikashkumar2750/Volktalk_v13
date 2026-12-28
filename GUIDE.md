@@ -118,7 +118,7 @@ FIRESTORE_DATABASE_ID=ai-studio-android-vdaatalk-38dfaae0-a48d-4056-ab89-36d693c
 SAFETY_ADMIN_EMAILS=smuserd3@gmail.com,smuserd31@gmail.com
 ALLOWED_ORIGINS=https://valktalkv8.vercel.app
 JITSI_JWT_APP_ID=vdaa_talk
-JITSI_DOMAIN=meet.voktalk.com
+JITSI_DOMAIN=meet.voktalk.in
 JITSI_JWT_SECRET=
 ```
 
